@@ -1,0 +1,14 @@
+# Proje anayasası v1 — kullanıcı kararları
+- K01: Ürün sahibi bağımsız kuyumcu; platform aracı. Kendi altın/gümüş stoku ve tüketiciden maden alımı yok.
+- K02: ERP/POS, lisans, abonelik, mağaza, listeleme, temel entegrasyon ve güncelleme ücretsiz; sınırsız şube/personel/ürün hedefi. Altyapı maliyeti kapsam kısıtı olarak kullanılmayacak.
+- K03: Yalnız kendi pazaryerimizde gerçekleşen doğrulanmış siparişlerden komisyon; fiziki ve harici kanal satışından sıfır komisyon. Özel ERP verileri pazaryeri yöneticisine kapalı.
+- K04: ERP pazaryerinden bağımsız perakende satış yazılımı olarak kullanılamaz. Satışa uygun ürün, aktif POS stoğuna alınmadan önce merkezi yayını tamamlar. Taslak/karantina, emanet, tamir, hurda/hammadde ayrı ve satış dışı. Satışa hazır ürün için sadece fiziki satış seçeneği yok. Harici kanallar yasaklanmaz. Veri dışa aktarımı korunur. Modelin hukuki uygunluğu doğrulanmadan canlıya geçilmez.
+- K05: Tek ortak stok, çevrimdışı güvenli tahsis; sahte/çifte satış yok. Kur yükselirse otomatik fiyat artışı; düşüşte manuel karar. Satıcı fiyatı bağımsız belirler.
+- K06: Mağaza adı açık; yıldızlama, şehir/ilçe/mahalle bazlı kuyumcu rehberi/keşif ve harici satış yönlendirmesi yok. Yasal satıcı bilgileri korunur. Mağazadan teslim yalnız platformda ödenmiş siparişle.
+- K07: Web satıcı Partner/ERP paneli yok. Tüm firma yönetimi ve online satıcı işlemleri gerçek Windows ERP/POS'ta. Müşteri hesabı, açık mağaza vitrini, başvuru/indirme ve süper admin web'de.
+- K08: PHP 8.5 / AlmaLinux / CyberPanel / OpenLiteSpeed / MariaDB 10.11.19 InnoDB; Redis zorunlu değil. C# .NET 10 LTS WPF, gömülü SQLite, kendinden yeterli imzalı EXE, otomatik güvenli bağlantı ve güncelleme. PostgreSQL yok.
+- K09: Zarif özgün marka ve yoğun işlevli profesyonel masaüstü; onaylı tasarım, modüler kod, güvenlik ilk günden. Rakip arayüzü/kodu kopyalanmaz. BiSarraf'ın doğrulanabilen işlevleri asgari hedef; fazlası için özellik matrisi.
+- K10: Mesaj, içerik, dosya, teklif, görsel ve API'de platform dışı satış yönlendirmesi denetimi; yasal bilgi ve meşru destek istisnası, itiraz ve mahremiyet.
+- K11: Tekil ihlal geri dönülemez kayıp yaratmamalı. Bağımsız değiştirilemez yedek, güvenilir kaynak arşivi, yerel kurtarma ve tatbikat zorunlu. Mutlak güvenlik garantisi verilmez.
+- K12: Uzaktan destek kullanıcı başlatmalı/onaylamalı, geçici, en az yetki, ayrı güven alanı ve acil kesme. Arka kapı, toplu komut, gizli erişim yasak.
+- K13: 60 sabit oturum; önce şartname/tasarım, sonra Core ve Windows, pazaryeri, entegrasyon, bağımsız kabul. Test edilmeden tamamlandı yok. Değişiklik ancak açık kullanıcı kararı ve DECISIONS güncellemesiyle.

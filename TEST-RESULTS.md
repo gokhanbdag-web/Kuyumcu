@@ -1,0 +1,2 @@
+# Gerçek test kanıtları
+Başlangıç 2026-12-11: üretim kodu yok; PHP, Windows, entegrasyon, finans, pilot ve güvenlik testleri henüz çalıştırılmadı. Hazırlık belgeleri için docs CI eklenecek/çalışması head üzerinden doğrulanacak. Bu kayıt bir başarı beyanı değildir. Yeni kayıt: tarih, head SHA, push/PR workflow URL, job sonuçları, hata ve açık kabul kriterleri. Nihai kanıtlar yalnız doğrulanmış çalışma çıktıları.

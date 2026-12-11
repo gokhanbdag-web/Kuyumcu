@@ -1,0 +1,92 @@
+# Sabit 60 oturum
+Önceki 25/30 planları geçersiz. Oturum sayısı sabit; açık koşullar aynı numarada giderilir. Tasarım, bağımsız denetim, gerçek sağlayıcı ve pilot onayı beklerse oturum açık kalır. Üretim kodu 06 kapanmadan yok.
+
+## 01–06: Hazırlık
+| Oturum | Kapsam |
+|---|---|
+| 01/60 | Proje anayasası, belgeler, handoff |
+| 02/60 | BiSarraf/rekabet ve sektör iş akışları |
+| 03/60 | Marka, logo, tipografi, tasarım sistemi |
+| 04/60 | Müşteri web mobil/masaüstü tasarım kabulü |
+| 05/60 | Windows ERP/POS/installer/admin tasarım kabulü |
+| 06/60 | Teknik mimari, ERD, tehdit, API, Windows prototip, dağıtık kurtarma ve destek |
+
+## 07–16: PHP Core
+| Oturum | Kapsam |
+|---|---|
+| 07/60 | PHP 8.5, MariaDB, migrasyon |
+| 08/60 | Kimlik mimarisi |
+| 09/60 | MFA, cihaz, destek kimlik ayrımı |
+| 10/60 | Firma/şube/depo/personel izolasyonu |
+| 11/60 | Satıcı başvuru/doğrulama |
+| 12/60 | REST/OpenAPI/webhook/rate limit |
+| 13/60 | Merkezi katalog ve nitelikler |
+| 14/60 | Ürün/varyasyon/sertifika/medya |
+| 15/60 | Zorunlu yayın/POS yetkisi |
+| 16/60 | Admin Core, queue, audit, kurtarma ve destek servisleri |
+
+## 17–26: ERP çekirdeği
+| Oturum | Kapsam |
+|---|---|
+| 17/60 | Has, ayar, milyem, karat, gram |
+| 18/60 | İşçilik/maliyet/vergi/marj |
+| 19/60 | Canlı kur ve yedek kaynak |
+| 20/60 | Sadece yükseliş fiyat motoru |
+| 21/60 | Çok birimli tekil stok |
+| 22/60 | Transfer/sayım/rezervasyon |
+| 23/60 | Cari, emanet, çok birim |
+| 24/60 | Kasa/banka/masraf/gün sonu |
+| 25/60 | Hurda/takas/rafineri/atölye |
+| 26/60 | Raporlar, izolasyon ve ERP kabul |
+
+## 27–38: Windows ERP/POS
+| Oturum | Kapsam |
+|---|---|
+| 27/60 | C# WPF SQLite şifreli mimari, destek bileşeni |
+| 28/60 | Özgün masaüstü UI ve kısayol |
+| 29/60 | Otomatik bağlantı ve cihaz kaydı |
+| 30/60 | Ürün ve zorunlu yayın |
+| 31/60 | Stok/şube/depo/sayım |
+| 32/60 | Hesaplama ekranları |
+| 33/60 | Tezgâh/POS/karma ödeme |
+| 34/60 | Cari/kasa/banka/emanet |
+| 35/60 | Hurda/rafineri/atölye |
+| 36/60 | Offline tahsis, sync, dağıtık kurtarma |
+| 37/60 | Terazi/barkod/yazıcı cihazlar |
+| 38/60 | İmzalı self-contained EXE, updater, teşhis ve güvenli destek |
+
+## 39–48: Pazaryeri
+| Oturum | Kapsam |
+|---|---|
+| 39/60 | Premium ön yüz, CMS |
+| 40/60 | Kategori/arama/filtre/karşılaştırma |
+| 41/60 | Ürün/vitrin/sertifika |
+| 42/60 | Müşteri hesabı/favori/yorum/soru |
+| 43/60 | Çok satıcı sepet/rezervasyon/checkout |
+| 44/60 | Ödeme/komisyon/hakediş |
+| 45/60 | Sipariş/sigortalı kargo/teslim |
+| 46/60 | İptal/iade/uyuşmazlık |
+| 47/60 | Mesaj/teklif/OCR/QR/anti-bypass |
+| 48/60 | Kampanya/bildirim/SEO ve kabul |
+
+## 49–54: Entegrasyon
+| Oturum | Kapsam |
+|---|---|
+| 49/60 | Excel/XML kayıpsız aktarım/export |
+| 50/60 | E-belge/muhasebe/mali cihaz |
+| 51/60 | KodPazar ve harici pazaryeri SDK |
+| 52/60 | B2B üretici/toptancı |
+| 53/60 | AI, analiz, eğitim, satıcı kazanımı |
+| 54/60 | Müşteri mobil uygulamalar ve tüm parite doğrulama |
+
+## 55–60: Nihai kabul
+| Oturum | Kapsam |
+|---|---|
+| 55/60 | PHP/C# kaynak ve veri bütünlüğü denetimi |
+| 56/60 | Bağımsız pentest, sync/update/support saldırı testleri |
+| 57/60 | Yük ve çok cihaz kurtarma testleri |
+| 58/60 | Tüm ekran görsel ve erişilebilirlik kabulü |
+| 59/60 | Gerçek kuyumcu pilotu ve destek/donanım/ödeme |
+| 60/60 | Felaket tatbikatı, nihai kapsam, dağıtım, imzalı EXE ve kabul |
+
+Her oturum için kabul: ilgili özellik ve test kanıtı, son head CI, belge/hand-off, gerekiyorsa gerçek görüntü ve dış onay; 60 nihai RELEASE-CHECKLIST.

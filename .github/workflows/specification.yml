@@ -1,0 +1,28 @@
+name: Specification checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  specification:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify required specification and 60 session plan
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          required = '''README AGENTS PROJECT-CONSTITUTION BUSINESS-MODEL FEATURES ARCHITECTURE TECHNOLOGY-STACK DESIGN-SYSTEM DATABASE SECURITY THREAT-MODEL FINANCIAL-RULES PRICING-ENGINE ERP-SPECIFICATION DESKTOP-SPECIFICATION MARKETPLACE-SPECIFICATION SYNC-PROTOCOL DATA-ISOLATION ANTI-BYPASS API COMPETITOR-ANALYSIS DEVELOPMENT-PLAN ACCEPTANCE-CRITERIA TEST-PLAN TEST-RESULTS DECISIONS PROJECT-STATUS SESSION-HANDOFF DISASTER-RECOVERY RELEASE-CHECKLIST CHANGELOG PERFORMANCE REMOTE-SUPPORT SCREEN-INVENTORY'''.split()
+          for name in required:
+              p = Path(name + '.md')
+              assert p.is_file() and p.read_text(encoding='utf-8').strip(), name
+          plan = Path('DEVELOPMENT-PLAN.md').read_text(encoding='utf-8')
+          sessions = re.findall(r'^\| (\d{2})/60 \|', plan, re.M)
+          assert sessions == [f'{i:02}' for i in range(1,61)], sessions
+          constitution = Path('PROJECT-CONSTITUTION.md').read_text(encoding='utf-8')
+          assert all(f'K{i:02}:' in constitution for i in range(1,14))
+          print('Specification presence and numbering verified; no runtime or design acceptance implied.')
+          PY
