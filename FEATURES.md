@@ -34,3 +34,6 @@ Ayrıntı: ERP-SPECIFICATION, MARKETPLACE-SPECIFICATION, DESKTOP-SPECIFICATION, 
 | F25 | Sadakat, izinli bildirim ve özel personel prim raporu | 26,34,48 | PLANLANDI |
 | F26 | TV/müşteri fiyat ekranı, RFID, cihaz matrisi | 19,32,37 | PLANLANDI |
 B01–B26 parite: COMPETITOR-ANALYSIS. W01–W21 ve V01–V08: JEWELRY-WORKFLOWS. Dış doğrulama: SECTOR-VALIDATION. Bu ekler mevcut 60 oturumda; hiçbir üretim işlevi tamamlandı değil.
+
+## Genişletilmiş rekabetçi parite
+COMPETITIVE-PARITY.md içindeki C01–C30, P01–P25 kaynak ve oturum eşleştirmeleri bu matrisin ayrılmaz parçasıdır; tümü PLANLANDI. F01–F26 ve B01–B26 korunur. Özellik satırı yalnız belgelenmiş gereksinimdir, üretim kanıtı değildir. 54 parite denetimi, 59 pilot, 60 nihai kapı. Ücretsiz ERP'de ücretli özellik kilidi yok; anayasa ile çatışan rakip erişim biçimleri eklenmez.

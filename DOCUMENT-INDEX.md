@@ -41,3 +41,5 @@
 - [THREAT-MODEL.md](THREAT-MODEL.md)
 
 02 kaynak ve kabul zinciri: COMPETITOR-ANALYSIS → JEWELRY-WORKFLOWS → FEATURES / TEST-PLAN → SECTOR-VALIDATION. 01 denetim SPECIFICATION-AUDIT. 03–06 tasarım ve mimari onayları henüz yok.
+
+- [COMPETITIVE-PARITY.md](COMPETITIVE-PARITY.md) — P01–P25 kaynak, C01–C30 gereksinim ve kabul, rekabetçi kapsam.

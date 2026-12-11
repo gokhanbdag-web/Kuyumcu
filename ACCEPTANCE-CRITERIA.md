@@ -4,3 +4,6 @@
 
 ## 01–02 ek kanıt
 01: SPECIFICATION-AUDIT karar K01–K13 izlenebilirliği, DOCUMENT-INDEX, mevcut 60 oturum ve güncel head CI; teknik inceleme kullanıcı talimatı kapsamında, yeni kullanıcı kararı varsayılmaz. 02: kaynak R01–R12, BiSarraf B01–B26, W01–W21, V01–V08 ve SECTOR-VALIDATION dış kanıt. Gerçek demo/uzman doğrulaması yoksa 02 açık; 03 resmi geçişi veya 07 üretimi başlatma.
+
+## Rekabetçi kabul genişletmesi
+54/59/60: C01–C30 ve B01–B26 için her ilgili alt işlev, kaynak, uygulama, test SHA ve pilot kanıtı. Açık kritik/yüksek parite açığı veya hukuki/harici hizmet engeli nihai kabulü bloklar. Kullanıcının onaylamadığı model değişiklikleri yok; rakibin pazarlama iddiası test sonucu değildir. Ücretli modül kilidi olmaması zorunlu; yalnız online sipariş komisyonu. 02 dış kanıt kapısı değişmedi.

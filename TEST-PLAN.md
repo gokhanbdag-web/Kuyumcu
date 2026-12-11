@@ -4,3 +4,6 @@ Kritik örnekler: 10g916+50 milyem; kur düşüş/geri yükseliş; concurrent PO
 
 ## 02 izlenebilir kabul
 B01–B26 parite, W01–W21 işlem akışları, V01–V08 hesap örnekleri için test mapping; fiziksel komisyon sıfır, açılış onay reddi, sarrafiye family collision, taş gram düşümü, karma ödeme, cari birim dengesi, fire farkı, bank duplicate, emanet mülkiyeti, fiyat panosu vs korumalı fiyat, cihaz ve personel özel kayıt erişimi. 02 dış demo/uzman protokolü SECTOR-VALIDATION. Belge CI yalnız dosya ve ID bütünlüğü; üretim testleri ayrı.
+
+## Rekabetçi kabul senaryoları
+C01–C30 kabul sütunları ve B01–B26, W01–W21 ile bağlanır. Özellikle C03 milyem mahsup, C04 taş denklik, C05 departman çift onay/fire, C08 toplu RFID, C09 KYC/NFC izin ve gizlilik, C10 banka dedup, C11 özel matrah ve ÖKC, C12 muhasebeci yetki, C18 B2B kısmi tahsis, C20 gerçek fotoğraf ve AI ayrımı, C26 ücretsiz modül ve C27 kurtarma. Gerçek cihaz/sağlayıcı ve yasal doğrulama; sentetik fixture üretim kanıtı değildir.

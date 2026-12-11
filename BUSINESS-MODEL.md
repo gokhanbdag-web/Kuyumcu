@@ -5,3 +5,6 @@ Lansman: sektör görüşmeleri, kapalı pilot, kurucu mağazalar, ulusal kampan
 
 ## 01 denetim netleştirmesi
 Üyelik, mağaza, listeleme, ERP/POS, yazılım güncellemesi ve temel entegrasyon için zorunlu lisans/abonelik/bakım ücreti yok; kullanıcı altyapı maliyetini plan kısıtı olarak istemiyor. Kuyumcunun fiziki ve harici kanal işlemi yalnız kendi işletmesine ait, platform komisyonu sıfır. Zorunlu yayın hükmü indirme/başvuru öncesi şeffaf sözleşme ve rekabet hukuku uzman incelemesine bağlı. Satış dışı kayıtlar ve geçmiş verinin dışa aktarımı korunur.
+
+## Rekabetçi ücretsiz model — kullanıcı talebi
+Kuyumcu ücretli rakiplerden geçerken ilgili profesyonel işlevi kaybetmemeli; lisans, kurulum yazılımı, üyelik, abonelik, şube/personel/ürün kotası ve ERP/POS modülü için ücret kilidi yok. Güncelleme, temel entegrasyon, eğitim ve teknik destek ücretsiz modelin parçası. Dış sağlayıcının kendi mali/ödeme/donanım koşulları platform yazılım lisansı değildir; gerçek entegrasyon doğrulanır. Gelir yalnız doğrulanmış kendi online pazaryeri sipariş komisyonu; fiziki ve harici satış sıfır. Sponsorlu reklam vb. yeni gelir modeli onaysız uygulanmaz. Zorunlu yayın koşulu şeffaf, uzman rekabet hukuku incelemesi gerekir. Rakipleri ürün kalitesiyle geçme hedefi, ticari üstünlük garantisi değildir.

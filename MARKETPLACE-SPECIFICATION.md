@@ -6,3 +6,6 @@ B2B ayrı doğrulanmış işletme/toptancı katalog, teklif, min sipariş, has k
 
 ## 02 ayrıntıları
 Ziynet/sikke ve eski/yeni tarih, nominal/ölçülen ağırlık, rafineri/sertifika ayrımı filtre ve katalogda. Korumalı satış fiyatını canlı gösterge fiyatıyla karıştırma. Onaylı müşteri sadakat ve kampanya, izinli bildirim, özel teklif. Fiziki sadakat ve işlem verisi pazaryerine aktarılmaz. BiKuyum/SurplusGold kamu beyanlarından işlev referansı; müşteri/satış hacmi veya başarı iddiası yok.
+
+## Rekabetçi parite kapsamı
+C16–C19,C21,C25,C28: ortak stok ve zorunlu yayın, yatırım ve ikinci el uygun ürün, sertifika/gerçek durum, doğrulanmış vitrinde kampanya/banner, fiyat karşılaştırma, kayıtlı arama ve bildirim, B2B talep/teklif/kısmi çoklu satıcı karşılama, atomik fiyat/miktar kilidi, teslim kodu, uyuşmazlık ve online finansal mutabakat. Müşteri mobil uygulaması, ERP satıcı web paneli yok; dış mağaza kurucusu ve döviz işlemi yeni kapsam sayılır. Yasal satıcı bilgisi ve tüketici hakları korunur. Platform dışında ödeme yönlendirmesi yok.
