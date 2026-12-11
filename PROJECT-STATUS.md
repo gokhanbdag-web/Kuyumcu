@@ -1,8 +1,6 @@
-# Durum
-Hazırlık fazı 01–06/60; PR #1: https://github.com/gokhanbdag-web/Kuyumcu/pull/1 (taslak, merge yok).
-01/60: ana şartname ilk sürümü gönderildi; ilk belge CI Push ve PR başarılı (TEST-RESULTS). Kullanıcı kapsam incelemesi ve son head doğrulaması bekliyor; nihai kabul sayısı 0/60.
-02/60: BiSarraf/BiKuyum kamu kaynak taraması başlangıç; sektörel iş akışları ve izinli demo doğrulaması açık.
-03–05/60: tasarım brief ve ekran envanteri hazır; gerçek görsel tasarım ve kullanıcı onayı yok.
-06/60: teknik şartname taslak; ayrıntılı ERD, OpenAPI, teknik prototip ve onay yok.
-07–60: başlanmadı. Main'de yalnız başlangıç README. Üretim kodu, EXE, canlı dağıtım yok.
-Bir sonraki adım: açık PR'ın gerçek head CI'sını kontrol et, 01 kapsamını gözden geçir; onay/kanıt tamamlandığında 02 sektör analizi. 60 oturum sabit.
+# Durum — 2026-12-12
+PR #1 https://github.com/gokhanbdag-web/Kuyumcu/pull/1 (taslak, merge yok).
+01/60 teknik şartname denetimi tamamlandı (SPECIFICATION-AUDIT); kapanış koşulu bu değişikliklerin güncel head Push/PR başarılı olması. Önceki head 2/2 başarılı. Yeni head sonuçlarını GitHub'dan oku.
+02/60 kamu kaynaklı BiSarraf/parite ve rakip araştırması, sektörel iş akışları ve örnekler belgelendi. İzinli demo veya gerçek sektör uzmanı iş akışı doğrulaması eksik; 02 AÇIK. SECTOR-VALIDATION protokolü hazır.
+03–05/60 brief ve ekran envanteri; gerçek görsel onay yok. 06/60 mimari taslak; ERD/OpenAPI/prototip açık. 07–60 başlanmadı. Üretim kodu, EXE, canlı dağıtım yok.
+Sıradaki: güncel head CI doğrula; 01 teknik kapanış koşulunu kontrol et; 02 dış kanıtı al ve şartnameye işle. Ancak 02 kabulünden sonra 03. 60 oturum sabit; main değişmedi.

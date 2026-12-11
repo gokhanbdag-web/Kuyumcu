@@ -9,3 +9,6 @@ Tek yönetim merkezi Windows; web satıcı paneli yok. Ücretsiz ve sınırsız 
 - Online: ürün yayını, teklif, mesaj, sipariş, kargo, iptal/iade, kampanya, hakediş, vitrin; yalnız Windows. Online ve fiziki raporlar ayrı.
 - İçe/dışa aktarım Excel/CSV/XML, barkod/seri korunması, cari/stok açılış bakiyesi, dry-run ve mutabakat. E-belge/muhasebe, KodPazar/harici pazar entegrasyonları; özel müşteri ve maliyet verisi sızmaz.
 - Offline, yedek, eğitim, teknik teşhis, erişim rolleri; bağımsız destek. BiSarraf işlev paritesi COMPETITOR-ANALYSIS; gerçek pilot kabul zorunlu.
+
+## 02 ayrıntıları
+B01–B26 parite ve W01–W21 iş akışları zorunlu izlenebilir alt kapsam. Açılış sayımı ve yönetici onayı, eski/yeni tarih ve ziynet/sikke ayrımı, karma alış/satış/takas aynı işlemde ayrı kalem, has/ziynet ile ödeme, gerçek müşteri emanet mülkiyeti, reçete/yarı mamul/fason ve rafineri ölçülen has farkı, banka dosyası/API eşleştirme önerisi ve denetimli onay, personel prim/hakediş ve izinli müşteri sadakati. TV/müşteri ekranı, mağaza etiketleri ve RFID uyumlu cihaz doğrulaması. Tüm fiziki veriler özel; yayınlanabilir perakende ürün zorunlu yayın; satış dışı malzemeler ayrı. Rakip erişim şekli kopyalanmaz; yalnız Windows.

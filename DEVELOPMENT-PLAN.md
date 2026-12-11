@@ -90,3 +90,6 @@
 | 60/60 | Felaket tatbikatı, nihai kapsam, dağıtım, imzalı EXE ve kabul |
 
 Her oturum için kabul: ilgili özellik ve test kanıtı, son head CI, belge/hand-off, gerekiyorsa gerçek görüntü ve dış onay; 60 nihai RELEASE-CHECKLIST.
+
+## 02 araştırmasından gelen izlenebilir ayrıntılar
+B01–B26, W01–W21, V01–V08 ve F20–F26 mevcut oturumlara bağlandı; numara veya faz değişikliği yok. 02 dış doğrulama kapısı SECTOR-VALIDATION.md; 03 öncesinde kapatılmalı. 13/17 sarrafiye/taş; 22/24 açılış/kapanış; 23/33 karma ödeme; 25/35 üretim/rafineri; 19/32/37 fiyat ekranı ve cihaz; 26/34 özel personel/sadakat; 50 banka/e-belge. 54 parite, 59 gerçek pilot.

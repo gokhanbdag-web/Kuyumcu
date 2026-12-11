@@ -22,3 +22,15 @@ Durumlar: PLANLANDI / GELİŞTİRİLİYOR / TEST BEKLİYOR / DOĞRULANDI. Şu an
 | F18 | B2B, AI, eğitim, müşteri mobil | 52–54 | PLANLANDI |
 | F19 | Güvenlik, performans, görsel, pilot, dağıtık kurtarma | 55–60 | PLANLANDI |
 Ayrıntı: ERP-SPECIFICATION, MARKETPLACE-SPECIFICATION, DESKTOP-SPECIFICATION, SECURITY, SYNC-PROTOCOL, DATA-ISOLATION, ANTI-BYPASS, DISASTER-RECOVERY. İptal edilenler: web Partner, yıldızlama, lokasyon keşfi, bağımsız ERP satış, PostgreSQL, Redis zorunluluğu.
+
+## 02 izlenebilir alt kapsam (tamamı PLANLANDI)
+| ID | Ayrıntı | Oturum | Durum |
+|---|---|---|---|
+| F20 | Sarrafiye tür/tarih/nominal ağırlık; taş/net gram | 13,17,30 | PLANLANDI |
+| F21 | Has/ziynet dahil karma ödeme ve tek işlemde takas | 23,25,33 | PLANLANDI |
+| F22 | Sayım onaylı açılış, çok birimli kapanış | 22,24,31,34 | PLANLANDI |
+| F23 | Reçete, yarı mamul, fason ve rafineri farkı | 25,35 | PLANLANDI |
+| F24 | Banka hareketi eşleştirme ve e-belge onayı | 24,34,50 | PLANLANDI |
+| F25 | Sadakat, izinli bildirim ve özel personel prim raporu | 26,34,48 | PLANLANDI |
+| F26 | TV/müşteri fiyat ekranı, RFID, cihaz matrisi | 19,32,37 | PLANLANDI |
+B01–B26 parite: COMPETITOR-ANALYSIS. W01–W21 ve V01–V08: JEWELRY-WORKFLOWS. Dış doğrulama: SECTOR-VALIDATION. Bu ekler mevcut 60 oturumda; hiçbir üretim işlevi tamamlandı değil.
