@@ -6,3 +6,5 @@
 2026-12-12 — rekabetçi kapsam P01–P25/C01–C30; ücretsiz model, mevcut oturumlara özellik/test eşleştirmesi, 54/59/60 parite kapısı; 02 dış kanıt açık. Üretim kodu/merge yok.
 
 2026-12-12 — E01–E12 kaynak ve D01–D10 alt kabul, şube/faaliyet ve satış sonrası, banka/kapora/kanal ayrıntıları, boş sektör tutanağı. Sarraf.io yol haritası düzeltildi. 02 dış kanıt açık; 60 sabit; üretim/merge yok.
+
+2026-12-12 — K14/KI01–KI10 ve F27, KodPazar evrensel entegrasyon merkezi kararı; 60 sabit, 02 dış doğrulama açık; kod veya merge yok.

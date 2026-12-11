@@ -46,3 +46,5 @@
 
 - [SECTOR-EVIDENCE.md](SECTOR-EVIDENCE.md) — ikinci tur kaynak, D01–D10 kabul.
 - [SECTOR-REVIEW-FORM.md](SECTOR-REVIEW-FORM.md) — doldurulmamış gerçek sektör doğrulama tutanağı.
+
+- [KODPAZAR-INTEGRATION.md](KODPAZAR-INTEGRATION.md) — ortak entegrasyon motoru, KI01–KI10, KodPazar UH01–UH16.

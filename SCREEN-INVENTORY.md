@@ -9,3 +9,5 @@ Windows: açılış sayım/onay, çok kalemli alış-satış/takas, sarrafiye t�
 
 ## İkinci tur ekran brief
 D01–D10: başvuru/şube yetki belgesi ve durum; hurda ayrıntılı fiş, kapora/özel sipariş fiyat kilidi, garanti/ölçü/teslim; banka-belge grup/onay, veri eşleştirme raporu, eğitim/sentetik işlem modu, izinli müşteri bildirimi, açılış görevleri ve kalite kayıtları. Satıcı ekranları yalnız Windows; müşteri yasal belge/garanti web hesabında. Tasarım onayı henüz yok.
+
+Windows entegrasyon ekranları: bağlantı/capability, maskeli key veya OAuth, durum, mapping ve ürün gönderim, kanal stok/fiyat, sipariş/kargo/fatura, soru-cevap, iade, hata/yeniden deneme/mutabakat. KODPAZAR-INTEGRATION. Satıcı web paneli yok.

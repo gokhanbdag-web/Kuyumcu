@@ -18,3 +18,6 @@ COMPETITIVE-PARITY C01–C15,C20–C24,C26,C29: çoklu vezne ve klavye/dokunmati
 
 ## 02 ikinci tur
 D02–D05,D07–D10: garanti ve ölçü/tadilat/teslim, hurda hesap özeti (taş/kesinti/has), özel sipariş kapora ve fiyat kilidi, banka hareketlerinden yetkili belge taslağı, veri geçişi, eğitim alanı, izinli CRM ve açılış/kalite görevleri. Fiziki veriler özel; garanti belgeleri müşteriye güvenli erişilebilir. İmalat ve satış dışı malzemeler ayrı. Mali cihaz ve yasal belge kuralları 50/60 öncesi doğrulanır.
+
+## Harici kanal entegrasyon merkezi
+KODPAZAR-INTEGRATION KI01–KI10. Tüm bağlantı, mapping, ürün/fiyat/stok, sipariş/kargo/fatura, soru-cevap, iptal/iade ve kanal raporu Windows ERP'de, capability bazlı. Ek KodPazar kullanıcı hesabı veya ücret yok; dış satış komisyonu sıfır. KodPazar worker masaüstü kapalıyken çalışır. Fiziki stok tek otorite Kuyumcu; yalnız ayrık harici tahsis, özel ERP verisi aktarılmaz.

@@ -13,3 +13,5 @@
 10. COMPETITIVE-PARITY.md zorunlu kapsam kaynağıdır. P01–P25 kaynak ve C01–C30 kabul grupları her ilgili oturumda kontrol edilir; 54 parite, 59 pilot ve 60 nihai kabul. Yeni doğrulanmış ilgili rakip özelliğini mevcut 60 oturumda değerlendir; anayasa çelişkisi veya yeni iş modeli kullanıcı onayı ister. Ücretsiz ERP'de modül/şube/kullanıcı lisans kilidi yok. Rakibin beyanını gerçek test diye işaretleme.
 
 11. İkinci turda SECTOR-EVIDENCE ve SECTOR-REVIEW-FORM oku; D01–D10 kabul ayrıntılarını ilgili oturumlarda uygula. Kamu ekran açıklaması/video başlığı gerçek demo veya uzman onayı değildir. Kanıt olmadan tutanağı doldurma; kullanıcı adına üçüncü taraf kayıt açma.
+
+12. KodPazar ortak merkez kararı K14/KODPAZAR-INTEGRATION KI01–KI10. KodPazar taslak PR #9 ve UH01–UH16 sözleşmesi; gerçek API/CI ve sağlayıcı izinlerini doğrula. Aynı adaptörü yeniden yazma, ayrı stok otoritesi yaratma. KodPazar aktif Core PR'ına yetkisiz müdahale etme. 02 açık, 60 sabit.

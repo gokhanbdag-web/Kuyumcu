@@ -10,3 +10,6 @@ C01–C30 kabul sütunları ve B01–B26, W01–W21 ile bağlanır. Özellikle C
 
 ## İkinci tur kabul ayrıntısı
 D01–D10 için SECTOR-EVIDENCE beklenen davranış ve oturum eşleştirmesi. Şube belge uygunluğu, satış sonrası, hurda özeti, kapora snapshot, banka belge dedup, kanal mapping, kayıpsız geçiş, izole eğitim, iletişim izni, görev/kalite. Gerçek test daha sonra; SECTOR-REVIEW-FORM boş dış doğrulama tutanağıdır.
+
+## KodPazar
+KI01–KI10/UH01–UH16 contract fixtures, app/tenant/connection negatif test, key/OAuth vault redaction, duplicate/late events, remote listing stale/zero acknowledgement, allocation race, timeout/retry ve mutabakat, gerçek provider kategori izinleri ve E2E, ücretsiz model ve dış satış sıfır komisyon. KodPazar kapalıyken güvenli iç satış, ayrılmış harici stok geri açılmaz. 51/56/57/59 kanıtı gerekir.

@@ -9,3 +9,5 @@
 54/59/60: C01–C30 ve B01–B26 için her ilgili alt işlev, kaynak, uygulama, test SHA ve pilot kanıtı. Açık kritik/yüksek parite açığı veya hukuki/harici hizmet engeli nihai kabulü bloklar. Kullanıcının onaylamadığı model değişiklikleri yok; rakibin pazarlama iddiası test sonucu değildir. Ücretli modül kilidi olmaması zorunlu; yalnız online sipariş komisyonu. 02 dış kanıt kapısı değişmedi.
 
 02 ikinci tur: E01–E12 kaynak ve D01–D10 alt kabul, SECTOR-REVIEW-FORM boş tutanak. Gerçek demo/uzman kanıtı kapısı sürer; 03 başlamaz. 54/59/60 D gereksinimleri de kanıtlanır; şube belgesi politikası hukuk doğrulamasına bağlı.
+
+K14 ve KI01–KI10 kabul: 06/12 versioned contract, 21–22 authoritative tahsis, 51 KodPazar gerçek servis ve izinli provider, 56/57 isolation/outage/race, 59 gerçek pilot. 60 açık bağlantı veya kritik parite eksiği ile kabul edilmez. 02 dış kanıt şartı değişmedi.

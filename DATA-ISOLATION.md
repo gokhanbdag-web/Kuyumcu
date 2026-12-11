@@ -4,3 +4,6 @@ Ayrıcalıklı altyapı erişimi teknik zorunlulukta sınırlı, denetimli, yetk
 
 ## 02 ek denetim
 Özel banka hareketleri, kimlik/emanet/tamir kayıtları, müşteri sadakat geçmişi, personel primleri, üretim reçetesi, tedarikçi ve rafineri hesapları özel ERP'de kalır. Fiziki satışı online satış olarak etiketlemek istemci tercihi değildir; platform komisyonu sunucu order/payment kanıtı gerektirir. Teknik destek export ve telemetri bu ayrımı ihlal edemez.
+
+## KodPazar güven sınırı
+App/tenant/connection kapsamı ve ayrı DB, servis kimliği, kullanıcı delegasyonu. Dış siparişin ifası için asgari gerekli alan; fiziksel müşteri/cari/kasa/banka/emanet/maliyet ve özel işlem raporları KodPazar'a veya marketplace admin'e aktarılmaz. KodPazar merkezi ekranı yalnız açıkça yetkilendirilmiş entegrasyon verisi. Provider sırları sadece KodPazar vault, Kuyumcu log/DB/SQLite/export yok. KI01–KI10.

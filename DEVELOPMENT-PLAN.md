@@ -99,3 +99,6 @@ P01–P25/C01–C30 kaynak/özellik/test planı COMPETITIVE-PARITY.md. 17–26 v
 
 ## İkinci tur araştırma eşleştirmesi
 D01–D10 mevcut oturumlara ek kabul ayrıntıları: 11/15 satıcı belge; 17/25/33 hurda; 23/43–46 kapora; 24/34/50 banka-belge; 49/51 kanal ve geçiş; 38/53 eğitim; 22/26/31 kalite; 59/60 doğrulama. 60 numara ve faz korunur. 02 gerçek dış doğrulama açık.
+
+## KodPazar ortak merkez
+K14 ve KI01–KI10 mevcut oturumlara bağlandı: 06 sözleşme/mimari, 12 API, 15 yayın, 21–22 tahsis, 27–38 Windows, 51 gerçek bağlantı, 56/57/59/60 güvenlik/yük/pilot/kabul. KodPazar UH01–UH16 ayrı taslak PR #9. 51 uygun KodPazar sürümü ve gerçek sağlayıcıya bağımlı; eksikse açık. 60 sabit; 02 dış kanıt kapısı korunur.

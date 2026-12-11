@@ -11,3 +11,6 @@ Kuyumcu ücretli rakiplerden geçerken ilgili profesyonel işlevi kaybetmemeli; 
 
 ## Şube/faaliyet bazlı doğrulama
 Ticaret Bakanlığı sektörel SSS (SECTOR-EVIDENCE E11) işlenmiş altın perakendesi için işletme ve her şube yetki belgesini ayrı ele alır; yalnız imalat/toptan ve yalnız perakende gümüş için bu yönetmelik kapsamında istisna belirtir. Başvuru ve yayına izin politikası faaliyet/şube/ürün türü ile sürümlü olmalı; platformun yükümlülükleri ve diğer kurallar güncel hukuk incelemesiyle doğrulanır. Muafiyet tüm mevzuattan muafiyet anlamına gelmez. KTBS erişim/entegrasyon yetkisi varsayılmaz.
+
+## Ortak entegrasyon hizmeti
+KodPazar ücretsiz SaaS üzerinden yetkili otomatik bağlama, ek yazılım üyeliği/entegrasyon lisansı/komisyonu yok. Harici sağlayıcı kendi ücret ve ticari/API izinleri ayrı. Kendi pazaryeri online komisyonu tek platform geliri; harici ve fiziksel satış sıfır. Yeni iş modeli veya sağlayıcı kapsamı onaysız genişlemez.

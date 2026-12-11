@@ -12,3 +12,5 @@
 - K11: Tekil ihlal geri dönülemez kayıp yaratmamalı. Bağımsız değiştirilemez yedek, güvenilir kaynak arşivi, yerel kurtarma ve tatbikat zorunlu. Mutlak güvenlik garantisi verilmez.
 - K12: Uzaktan destek kullanıcı başlatmalı/onaylamalı, geçici, en az yetki, ayrı güven alanı ve acil kesme. Arka kapı, toplu komut, gizli erişim yasak.
 - K13: 60 sabit oturum; önce şartname/tasarım, sonra Core ve Windows, pazaryeri, entegrasyon, bağımsız kabul. Test edilmeden tamamlandı yok. Değişiklik ancak açık kullanıcı kararı ve DECISIONS güncellemesiyle.
+
+- K14: KodPazar evrensel entegrasyon merkezi; harici kanal entegrasyonları yalnız Windows yönetimi ve merkezi KodPazar servisleriyle. Ayrı üyelik zorunlu değil, ücretsiz model korunur; Kuyumcu fiziksel stok ve iş verisinin tek otoritesi, ayrı tenant/app/DB/sırlar. İç operasyon KodPazar kesintisinde güvenli ayrılmış stokla sürer; harici satış komisyonu sıfır. KODPAZAR-INTEGRATION.md ve KodPazar UH01–UH16. Yeni sağlayıcı ve yasal izinler ayrı doğrulanır.

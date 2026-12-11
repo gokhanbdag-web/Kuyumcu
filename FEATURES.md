@@ -40,3 +40,6 @@ COMPETITIVE-PARITY.md içindeki C01–C30, P01–P25 kaynak ve oturum eşleştir
 
 ## İkinci tur ayrıntı
 D01–D10 (SECTOR-EVIDENCE.md) planlanmış alt kabul maddeleridir. Şube/faaliyet bazlı belge, satış sonrası ölçü/garanti, hurda özeti, has kapora, banka-belge gruplama, kanal marj/eşleştirme, geçiş, eğitim, izinli CRM ve iş organizasyonu. Tümü PLANLANDI; 02 dış doğrulama açık.
+
+## Evrensel entegrasyon hedefi
+F27 — KodPazar bağlantısı, yetkili otomatik provisioning, dinamik provider capability, harici stok tahsisi ve ücretsiz Windows yönetimi. PLANLANDI; KI01–KI10, UH01–UH16, oturum 06/12/15/21–22/27–38/51/56/57/59/60. Gerçek bağlantı ve sağlayıcı modülleri doğrulanmadı.
