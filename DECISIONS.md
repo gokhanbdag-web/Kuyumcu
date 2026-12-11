@@ -10,3 +10,5 @@ Açık: final logo/font/renk ve gerçek ekran onayları, rakip demo/iş akış, 
 2026-12-12 — ikinci tur kanıt: Sarraf.io harici entegrasyonu yol haritası; BiSarraf deneme kaydı kişisel bilgi gerektiriyor. MYK mesleki referans ve Ticaret Bakanlığı şube/faaliyet ayrımı işlendi; D01–D10 aynı oturumlara bağlandı. Yeni ticari veya hukuki karar alınmadı. Gerçek demo/uzman şartı ve 60 plan korunur.
 
 2026-12-12 — kullanıcı KodPazar'ın gelecekteki bütün bağımsız yazılımlar için merkezi sektör bağımsız entegrasyon motoru olmasını onayladı. Kuyumcu ilk tüketici; ayrı üyelik/manuel KodPazar anahtarı yok, kendi sağlayıcı kimliğini Windows'tan girer; ücretsiz harici entegrasyon, tek stok otoritesi, izole servisler. K14, KI01–KI10, KodPazar taslak PR #9. 60 sabit; üretim yok.
+
+2026-12-12 — kullanıcı teyidi: her sektör kendi masaüstü ve kendi pazaryerine otomatik/doğrudan bağlanır; KodPazar arka planda yalnız harici entegrasyon vekili. KodPazar API anahtarı/üyelik/ikinci yazılım yok; yalnız harici provider key/OAuth kendi Windows ekranından. Sektör ve yetki bazlı görünürlük ve sunucu tarafı reddi. KodPazar UX01–UX08, önerilen 8 oturum, Kuyumcu 60 sabit.

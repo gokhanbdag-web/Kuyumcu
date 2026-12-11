@@ -1,3 +1,5 @@
 # Yeni sohbet geçişi
 Kullanıcı: Kuyumcu projesine kaldığımız yerden devam edelim.
 Repo gokhanbdag-web/Kuyumcu, PR #1, dal preparation/master-specification. Önce gerçek head ve Push/PR CI. Oku AGENTS, PROJECT-CONSTITUTION, DECISIONS, DOCUMENT-INDEX, PROJECT-STATUS, DEVELOPMENT-PLAN, FEATURES, TEST-RESULTS, SPECIFICATION-AUDIT, COMPETITOR-ANALYSIS, COMPETITIVE-PARITY, JEWELRY-WORKFLOWS, SECTOR-VALIDATION, SECTOR-EVIDENCE, SECTOR-REVIEW-FORM, KODPAZAR-INTEGRATION. 01 tamamlandı, 02 dış uzman/demo kanıtı açık; 03 resmi geçişi yok. K14/KI01–KI10/F27 ve KodPazar UH01–UH16 taslak PR #9; KodPazar aktif Core PR #8 korunur. 60 sabit, ücretsiz ERP/POS/harici entegrasyon, yalnız online kendi satış komisyonu, zorunlu yayın, özel veri ve web Partner iptali. Gerçek bağlantı henüz yok. Üretim ve main merge yok. Kaynak kod dökme.
+
+Son kullanıcı teyidi UX01–UX08: her sektörde direkt kendi ERP/pazaryeri, KodPazar harici vekil; otomatik işletme binding ve sektör bazlı policy. KodPazar PR #9 92235a87b0106d8b379f08f1f74d896586449ebf, 8 oturum önerisi; PR #8'e müdahale yok. 02 açık; 60 sabit.

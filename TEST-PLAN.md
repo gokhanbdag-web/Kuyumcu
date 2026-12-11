@@ -13,3 +13,5 @@ D01–D10 için SECTOR-EVIDENCE beklenen davranış ve oturum eşleştirmesi. Ş
 
 ## KodPazar
 KI01–KI10/UH01–UH16 contract fixtures, app/tenant/connection negatif test, key/OAuth vault redaction, duplicate/late events, remote listing stale/zero acknowledgement, allocation race, timeout/retry ve mutabakat, gerçek provider kategori izinleri ve E2E, ücretsiz model ve dış satış sıfır komisyon. KodPazar kapalıyken güvenli iç satış, ayrılmış harici stok geri açılmaz. 51/56/57/59 kanıtı gerekir.
+
+UX01–UX08: iki eşzamanlı onboarding, alıcı/personel başına hesap yok, KodPazar API key gerektirmeden provider bağlantısı, uygunsuz yemek modülü URL/API/queue/cache/notification/export negatif test, ortak e-belge/kargo capability, schema compatibility ve revocation, Hub outage iç satış/tahsis testi. Gerçek provider erişimi ve Windows E2E 51/59.

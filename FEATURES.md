@@ -43,3 +43,5 @@ D01–D10 (SECTOR-EVIDENCE.md) planlanmış alt kabul maddeleridir. Şube/faaliy
 
 ## Evrensel entegrasyon hedefi
 F27 — KodPazar bağlantısı, yetkili otomatik provisioning, dinamik provider capability, harici stok tahsisi ve ücretsiz Windows yönetimi. PLANLANDI; KI01–KI10, UH01–UH16, oturum 06/12/15/21–22/27–38/51/56/57/59/60. Gerçek bağlantı ve sağlayıcı modülleri doğrulanmadı.
+
+F27 alt kabul genişletmesi: UX01–UX08 sektör bazlı capability, gömülü onboarding, dinamik panel/form/API yetkisi, doğrudan kendi pazaryeri, provider secret write-only. PLANLANDI, gerçek entegrasyon yok.

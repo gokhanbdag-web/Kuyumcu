@@ -6,3 +6,6 @@ Gerçek Windows CI build, kurulum/upgrade/uninstall/reinstall/offline test; ger�
 
 ## KodPazar
 Windows'ta Entegrasyonlar: capability keşif, dinamik ve maskeli sağlayıcı kimlik formu, OAuth izin akışı, bağlantı test/durum/iptal, mapping, ürün ve sipariş/kargo/iade, kuyruk/uyarı ve mutabakat. KodPazar paneline gitmek veya ikinci uygulama kurmak yok. Sağlayıcı sırları SQLite, log ve export'ta kalıcı olmaz. Gerçek servis API'si 06/12/51; UI tasarımı 05 ve 27–38.
+
+## Sektör bazlı dinamik entegrasyon ekranı
+UX01–UX08: yetkili capability listesi, güvenli sürümlü form metadata; yemek/uygunsuz modül görünmez ve backend reddeder. Kendi pazar bağlantısı otomatik, KodPazar üyelik/anahtar alanı yok; harici provider key/OAuth yalnız yetkili kullanıcı. Standart yeni modül mevcut renderer ile keşfedilir; yeni şema/renderer için imzalı sürüm gerekebilir. Gizli anahtar tekrar gösterilmez; uzaktan çalıştırılabilir UI kodu kabul edilmez.

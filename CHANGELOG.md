@@ -8,3 +8,5 @@
 2026-12-12 — E01–E12 kaynak ve D01–D10 alt kabul, şube/faaliyet ve satış sonrası, banka/kapora/kanal ayrıntıları, boş sektör tutanağı. Sarraf.io yol haritası düzeltildi. 02 dış kanıt açık; 60 sabit; üretim/merge yok.
 
 2026-12-12 — K14/KI01–KI10 ve F27, KodPazar evrensel entegrasyon merkezi kararı; 60 sabit, 02 dış doğrulama açık; kod veya merge yok.
+
+2026-12-12 — UX01–UX08 sektör policy, gömülü provider bağlantısı, doğrudan kendi pazar ve metadata uyumu; KodPazar 8 oturum önerisi. Üretim/merge yok.

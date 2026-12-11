@@ -5,3 +5,5 @@ Makine okunur OpenAPI, endpoint field schemas, permission matrix, error codes ve
 
 ## KodPazar servis sınırı
 KODPAZAR-INTEGRATION.md: ayrı app+tenant+connection binding, capability metadata, yetkili bağlantı ve credential write-only aktarımı, kısa ömürlü issuer/audience/scope, imzalı olay ve cursor/retry, kaynak ownership/version, idempotency ve callback. Mevcut KodPazar API'sinde bu genişletmeler doğrulanmadı; endpoint ve makine sözleşmesi 06/12'de tasarlanacak. Sağlayıcı sırrı Kuyumcu'da kalıcı olmaz.
+
+UX01–UX08: server-to-server application registration, idempotent business binding, delegated user scope. Effective capabilities app/sector/tenant/user/module/connection/provider/mode kesişimi; API ve worker aynı policy. Versioned declarative metadata and client compatibility; revoke and cache invalidation; first-party marketplace route KodPazar'a bağımlı değil. Endpoint henüz geliştirilmedi.

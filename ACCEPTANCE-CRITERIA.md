@@ -11,3 +11,5 @@
 02 ikinci tur: E01–E12 kaynak ve D01–D10 alt kabul, SECTOR-REVIEW-FORM boş tutanak. Gerçek demo/uzman kanıtı kapısı sürer; 03 başlamaz. 54/59/60 D gereksinimleri de kanıtlanır; şube belgesi politikası hukuk doğrulamasına bağlı.
 
 K14 ve KI01–KI10 kabul: 06/12 versioned contract, 21–22 authoritative tahsis, 51 KodPazar gerçek servis ve izinli provider, 56/57 isolation/outage/race, 59 gerçek pilot. 60 açık bağlantı veya kritik parite eksiği ile kabul edilmez. 02 dış kanıt şartı değişmedi.
+
+UX01–UX08 K14/KI01–KI10 alt kabul: sektör policy hem UI hem sunucu; kendi pazaryeri direkt; ayrı KodPazar üyelik/API anahtarı yok; provider bilgisi kendi Windows ekranı; dinamik metadata uyumluluğu ve sır izolasyonu. 06/12/27–38/51/56/59/60. 02 kapısı değişmedi.

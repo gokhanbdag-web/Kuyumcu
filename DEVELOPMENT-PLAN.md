@@ -102,3 +102,5 @@ D01–D10 mevcut oturumlara ek kabul ayrıntıları: 11/15 satıcı belge; 17/25
 
 ## KodPazar ortak merkez
 K14 ve KI01–KI10 mevcut oturumlara bağlandı: 06 sözleşme/mimari, 12 API, 15 yayın, 21–22 tahsis, 27–38 Windows, 51 gerçek bağlantı, 56/57/59/60 güvenlik/yük/pilot/kabul. KodPazar UH01–UH16 ayrı taslak PR #9. 51 uygun KodPazar sürümü ve gerçek sağlayıcıya bağımlı; eksikse açık. 60 sabit; 02 dış kanıt kapısı korunur.
+
+K14/KI/UX kapsamı 06/12/27–38/51/56/59/60 içinde. KodPazar PR #9 önerilen 8 Hub Core oturumu ayrı; Kuyumcu 60 sabit, 02 uzman/demo açık. 51 gerçek uyumlu Hub ve provider gerektirir.

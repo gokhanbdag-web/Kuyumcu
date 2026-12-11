@@ -14,3 +14,5 @@
 - K13: 60 sabit oturum; önce şartname/tasarım, sonra Core ve Windows, pazaryeri, entegrasyon, bağımsız kabul. Test edilmeden tamamlandı yok. Değişiklik ancak açık kullanıcı kararı ve DECISIONS güncellemesiyle.
 
 - K14: KodPazar evrensel entegrasyon merkezi; harici kanal entegrasyonları yalnız Windows yönetimi ve merkezi KodPazar servisleriyle. Ayrı üyelik zorunlu değil, ücretsiz model korunur; Kuyumcu fiziksel stok ve iş verisinin tek otoritesi, ayrı tenant/app/DB/sırlar. İç operasyon KodPazar kesintisinde güvenli ayrılmış stokla sürer; harici satış komisyonu sıfır. KODPAZAR-INTEGRATION.md ve KodPazar UH01–UH16. Yeni sağlayıcı ve yasal izinler ayrı doğrulanır.
+
+K14 açıklaması (yeni numara değil): kendi sektör pazaryerine doğrudan otomatik bağlantı, KodPazar yalnız harici entegrasyon vekili. Ayrı KodPazar üyeliği/API anahtarı/panel yok. Yetkili işletme ilk kullanımda otomatik bağlanır. Sektör ve yetki bazlı dinamik modül/UI/API; server-side deny, özel veri ve sırlar korunur. UX01–UX08 kabulü. Gelecek sektörlerin kendi ERP ve pazaryeri modeli ortak hedef; yeni projelerin hukuki ve ticari kabulü ayrı.
