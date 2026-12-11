@@ -6,3 +6,6 @@ Kritik akışlar: ürün girişi->yayın->POS, offline tahsis, checkout fiyat/st
 
 ## 02 tasarım brief ekleri
 Windows: açılış sayım/onay, çok kalemli alış-satış/takas, sarrafiye tür/tarih seçici, has/ziynet karma ödeme, banka eşleştirme, üretim reçetesi/yarı mamul/fason, rafineri farkı, personel prim, sadakat, TV/müşteri fiyat ekranı, cihaz durum ve kalibrasyon, veri geçiş dry-run. Web: sarrafiye ayrım/filtre, sadakat, güvence, gerçek kur ile ürün fiyatı ayrımı. Admin: yalnız online veriler; fiziksel rapor ekranı yok. Görsel kabul henüz yok.
+
+## İkinci tur ekran brief
+D01–D10: başvuru/şube yetki belgesi ve durum; hurda ayrıntılı fiş, kapora/özel sipariş fiyat kilidi, garanti/ölçü/teslim; banka-belge grup/onay, veri eşleştirme raporu, eğitim/sentetik işlem modu, izinli müşteri bildirimi, açılış görevleri ve kalite kayıtları. Satıcı ekranları yalnız Windows; müşteri yasal belge/garanti web hesabında. Tasarım onayı henüz yok.

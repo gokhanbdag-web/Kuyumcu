@@ -96,3 +96,6 @@ B01–B26, W01–W21, V01–V08 ve F20–F26 mevcut oturumlara bağlandı; numar
 
 ## Rekabetçi kabul — 60 oturum değişmedi
 P01–P25/C01–C30 kaynak/özellik/test planı COMPETITIVE-PARITY.md. 17–26 ve 33–35 üretim/taş/mahsup/cari, 37 RFID/QR/etiket, 49–50 banka ve mevzuat/e-belge, 52 kısmi B2B talep, 53 AI/ücretsiz geçiş eğitim, 54 kapsam ve parite, 59 gerçek pilot, 60 açık kritik/yüksek ilgili parite eksiği olmadan kabul. 02 izinli demo/uzman kanıtı halen açık. 03 resmi geçişi yok.
+
+## İkinci tur araştırma eşleştirmesi
+D01–D10 mevcut oturumlara ek kabul ayrıntıları: 11/15 satıcı belge; 17/25/33 hurda; 23/43–46 kapora; 24/34/50 banka-belge; 49/51 kanal ve geçiş; 38/53 eğitim; 22/26/31 kalite; 59/60 doğrulama. 60 numara ve faz korunur. 02 gerçek dış doğrulama açık.

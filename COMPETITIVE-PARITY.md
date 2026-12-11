@@ -71,3 +71,6 @@ Tüm C01–C30 gereksinimleri PLANLANDI. Kaynaklarda açıkça beyan edilen işl
 
 ## Anayasa ile çatışan / onay bekleyen erişim biçimleri
 Rakiplerin web/mobil satıcı yönetimi, lokasyon rehberi, isteğe bağlı sadece fiziksel ürün, ücretli paket, serbest dış iletişim, standalone satış ve ayrı satıcı e-ticaret site kurucusu otomatik eklenmez. Gerekli işlev Windows ERP veya platform içi müşteri vitrini üzerinden karşılanır. ERP verileri özel; muhasebeci ayrı yetkili Windows rolü veya izinli export. B2B altın/döviz ilanı beyanları, döviz ticareti izni veya platform cüzdanı açma yetkisi değildir. AI gerçek ürün görselini değiştiremez. Resmi ve fiziki stok mutabakatı şeffaf; kayıt dışı satışa/çift deftere hizmet edilmez.
+
+## Kaynak düzeltmesi ve ikinci tur
+SECTOR-EVIDENCE E01–E12, D01–D10. P03'ün Trendyol/Hepsiburada/n11/Amazon kanalları resmi sarraf.io sayfasında önizleme/yol haritası; canlı entegrasyon olarak işaretlenmez. P11 M&L video başlığı/açıklaması mevcut; tam eğitim kataloğu bu tur açılamadı. P14 kapora/has, hurda hesap özeti, satış sonrası; P12 kanal özel marj/yuvarlama, kod eşleştirme ve değişiklik aktarımı. D01–D10 mevcut kabul kapsamına ek ayrıntıdır; gerçek test yok. Ücretsiz model, 60 plan, kullanıcı onaylı sınırlar korunur.

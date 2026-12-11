@@ -4,3 +4,5 @@
 2026-12-12 — 01 şartname denetimi, belge indeksi, 02 kamu kaynaklı 12 referans, B01–B26, W01–W21, V01–V08, F20–F26; gerçek sektör doğrulama protokolü ve genişletilmiş docs CI. 60 sabit; üretim ve merge yok.
 
 2026-12-12 — rekabetçi kapsam P01–P25/C01–C30; ücretsiz model, mevcut oturumlara özellik/test eşleştirmesi, 54/59/60 parite kapısı; 02 dış kanıt açık. Üretim kodu/merge yok.
+
+2026-12-12 — E01–E12 kaynak ve D01–D10 alt kabul, şube/faaliyet ve satış sonrası, banka/kapora/kanal ayrıntıları, boş sektör tutanağı. Sarraf.io yol haritası düzeltildi. 02 dış kanıt açık; 60 sabit; üretim/merge yok.

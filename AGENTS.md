@@ -11,3 +11,5 @@
 9. 02 için SPECIFICATION-AUDIT, DOCUMENT-INDEX, COMPETITOR-ANALYSIS, JEWELRY-WORKFLOWS, SECTOR-VALIDATION oku. Kaynak beyanı, izinli demo, uzman onayı ve gerçek üretim testi ayrı. Dış kanıt yoksa 02 açık kalır; 03 resmi geçişi sunma. Kullanıcının izin vermediği hesap oluşturma veya rakip iletişimi yok.
 
 10. COMPETITIVE-PARITY.md zorunlu kapsam kaynağıdır. P01–P25 kaynak ve C01–C30 kabul grupları her ilgili oturumda kontrol edilir; 54 parite, 59 pilot ve 60 nihai kabul. Yeni doğrulanmış ilgili rakip özelliğini mevcut 60 oturumda değerlendir; anayasa çelişkisi veya yeni iş modeli kullanıcı onayı ister. Ücretsiz ERP'de modül/şube/kullanıcı lisans kilidi yok. Rakibin beyanını gerçek test diye işaretleme.
+
+11. İkinci turda SECTOR-EVIDENCE ve SECTOR-REVIEW-FORM oku; D01–D10 kabul ayrıntılarını ilgili oturumlarda uygula. Kamu ekran açıklaması/video başlığı gerçek demo veya uzman onayı değildir. Kanıt olmadan tutanağı doldurma; kullanıcı adına üçüncü taraf kayıt açma.

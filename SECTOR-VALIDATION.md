@@ -18,3 +18,6 @@ Her senaryo için tarih, kaynak türü, anonim rol, girdi (sentetik veya anoniml
 10. Veri aktarımı, rapor, izinli destek ve felaket kurtarma; gerçek kasa/müşteri kaydı paylaşımı zorunlu değil.
 
 02 kapısı: rakip kaynak matrisi mevcut + izinli demo/uzman iş akışı kanıtı + farklılıkların şartnameye işlenmesi + head CI. Dış kanıt olmadan tamamlandı denmez. 03'e resmi geçiş yok; mevcut tasarım brief korunur. 60 oturum sabit, açık iş 02 numarası altında devam eder.
+
+## 12 Aralık ikinci tur
+SECTOR-EVIDENCE E01–E12 kamu kaynakları, D01–D10 kabul senaryoları; SECTOR-REVIEW-FORM boş tutanak. Resmi MYK yeterliliği, yetki belgesi SSS, erişilebilir rakip ekran açıklaması/eğitim başlıkları okundu. Gerçek demo/uzman görüşmesi yapılmadı. Formun anonim rol ve kanıt alanlarını izinli görüşme/demo sonrası doldur. Mevcut 02 kapısı değiştirilmedi. D01–D10 ilgili W/C kapsamına bağlanır. Kullanıcı adına üçüncü taraf hesap/başvuru yapılmaz.

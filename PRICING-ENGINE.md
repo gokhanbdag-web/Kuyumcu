@@ -5,3 +5,6 @@ Kaynak adapter, birim/saﬂık, timestamp, outlier, freshness, yedek sağlayıc�
 
 ## 02 veri ve ekran ayrımı
 Kaynak R12 resmi TCMB gösterge kuru iş günü günlüktür; anlık maden kaynağı seçimi 19/60. Sarrafiye türü ve tarihi, metal saflığı, alış/satış makası ve fiyat referansı ayrı. Mağaza TV/müşteri fiyat ekranı gerçek alış/satış referansını ve zamanını gösterir; korumalı ürün satış fiyatıyla karıştırılmaz. V06 düşüş/geri yükseliş örneği zorunlu test. Otomatik düşürme yok.
+
+## Kanal ve kapora
+D04,D06: sözleşmeli özel sipariş kaporası ve fiyat kilidi tarihli kur ve ayrı ödeme hareketi; kalan tutar ve iptal/iade mutabakatı. Harici kanalda izinli bağımsız marj/yuvarlama, SKU/barkod mapping ve değişiklik bazlı gönderim; kendi pazaryerinde otomatik düşüş yok. Kanal bağımsız fiyat ve satış koruması çelişirse mevcut anayasa üstün.

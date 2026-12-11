@@ -7,3 +7,6 @@ B01–B26 parite, W01–W21 işlem akışları, V01–V08 hesap örnekleri için
 
 ## Rekabetçi kabul senaryoları
 C01–C30 kabul sütunları ve B01–B26, W01–W21 ile bağlanır. Özellikle C03 milyem mahsup, C04 taş denklik, C05 departman çift onay/fire, C08 toplu RFID, C09 KYC/NFC izin ve gizlilik, C10 banka dedup, C11 özel matrah ve ÖKC, C12 muhasebeci yetki, C18 B2B kısmi tahsis, C20 gerçek fotoğraf ve AI ayrımı, C26 ücretsiz modül ve C27 kurtarma. Gerçek cihaz/sağlayıcı ve yasal doğrulama; sentetik fixture üretim kanıtı değildir.
+
+## İkinci tur kabul ayrıntısı
+D01–D10 için SECTOR-EVIDENCE beklenen davranış ve oturum eşleştirmesi. Şube belge uygunluğu, satış sonrası, hurda özeti, kapora snapshot, banka belge dedup, kanal mapping, kayıpsız geçiş, izole eğitim, iletişim izni, görev/kalite. Gerçek test daha sonra; SECTOR-REVIEW-FORM boş dış doğrulama tutanağıdır.

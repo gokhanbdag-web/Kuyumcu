@@ -5,3 +5,6 @@ TL, döviz, metal cari ayrı birimler; kur kaynağı/zamanı, satış anı snaps
 
 ## 02 örnekleri ve sınırlar
 JEWELRY-WORKFLOWS V01–V08: karat kütlesi dönüşümü (1 ct = 0,2 g), nominal sarrafiye ile ölçülen gram ayrı, alış/satış/takas kalemleri ve has/ziynet ödeme ayrı kayıt, rafineri farkı gerekçeli, birim bazlı borç bakiyeleri. Has bazlı ciro, gerçekleşmiş kâr, yeniden değerleme ve personel primleri ayrı rapor. Özel matrah ve belge türü sabit varsayılmaz; yürürlükteki mevzuat, mali müşavir ve gerçek entegratör 50/60 öncesi doğrulanır. Sentetik hesap örneği test sonucu değildir.
+
+## D03–D05
+Hurda alımında gerçek net metal/has ile ticari kesinti ve ödenecek değer ayrı, müşteriye hesap özeti. Sipariş kapora TL veya has eşdeğeri zaman damgalı kur ve sözleşmeye göre; has eşdeğeri otomatik mülkiyet devri veya platform saklama değildir. Banka hareketi-belge gruplama ve mükerrer engelleme, belirsiz eşleşme onayı. Yasal belge/vergiler uzman ve entegratör doğrulamasına tabi.

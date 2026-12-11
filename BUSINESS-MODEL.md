@@ -8,3 +8,6 @@ Lansman: sektör görüşmeleri, kapalı pilot, kurucu mağazalar, ulusal kampan
 
 ## Rekabetçi ücretsiz model — kullanıcı talebi
 Kuyumcu ücretli rakiplerden geçerken ilgili profesyonel işlevi kaybetmemeli; lisans, kurulum yazılımı, üyelik, abonelik, şube/personel/ürün kotası ve ERP/POS modülü için ücret kilidi yok. Güncelleme, temel entegrasyon, eğitim ve teknik destek ücretsiz modelin parçası. Dış sağlayıcının kendi mali/ödeme/donanım koşulları platform yazılım lisansı değildir; gerçek entegrasyon doğrulanır. Gelir yalnız doğrulanmış kendi online pazaryeri sipariş komisyonu; fiziki ve harici satış sıfır. Sponsorlu reklam vb. yeni gelir modeli onaysız uygulanmaz. Zorunlu yayın koşulu şeffaf, uzman rekabet hukuku incelemesi gerekir. Rakipleri ürün kalitesiyle geçme hedefi, ticari üstünlük garantisi değildir.
+
+## Şube/faaliyet bazlı doğrulama
+Ticaret Bakanlığı sektörel SSS (SECTOR-EVIDENCE E11) işlenmiş altın perakendesi için işletme ve her şube yetki belgesini ayrı ele alır; yalnız imalat/toptan ve yalnız perakende gümüş için bu yönetmelik kapsamında istisna belirtir. Başvuru ve yayına izin politikası faaliyet/şube/ürün türü ile sürümlü olmalı; platformun yükümlülükleri ve diğer kurallar güncel hukuk incelemesiyle doğrulanır. Muafiyet tüm mevzuattan muafiyet anlamına gelmez. KTBS erişim/entegrasyon yetkisi varsayılmaz.

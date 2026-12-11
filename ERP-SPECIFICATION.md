@@ -15,3 +15,6 @@ B01–B26 parite ve W01–W21 iş akışları zorunlu izlenebilir alt kapsam. A�
 
 ## Rekabetçi parite kapsamı
 COMPETITIVE-PARITY C01–C15,C20–C24,C26,C29: çoklu vezne ve klavye/dokunmatik POS, eksi/artı milyem, taş/model denkliği, barkodlu tabla ve iki taraflı aşama teslimi, kalite/yeniden işleme ve ölçülen fire, üretim darboğaz/süre, kısmi sevkiyat ve ihracat belge takibi, RFID/QR, özelleştirilebilir garanti/etiket, banka güvenli eşleştirme, NFC/OCR kimlik ve risk kayıtları yalnız yasal ve sağlayıcı doğrulamasıyla, yetkili muhasebeci Windows/export, kur arşivi/alarmlar, stok yaşlandırma/minimum, CRM ve izinli sadakat. AI gerçek ürünü yanıltıcı değiştirmez. Fiziki satış komisyonu sıfır; ticari veri admin'e kapalı; ücretsiz modül kilidi yok. Her ilgili işlev test kanıtıyla kabul edilir.
+
+## 02 ikinci tur
+D02–D05,D07–D10: garanti ve ölçü/tadilat/teslim, hurda hesap özeti (taş/kesinti/has), özel sipariş kapora ve fiyat kilidi, banka hareketlerinden yetkili belge taslağı, veri geçişi, eğitim alanı, izinli CRM ve açılış/kalite görevleri. Fiziki veriler özel; garanti belgeleri müşteriye güvenli erişilebilir. İmalat ve satış dışı malzemeler ayrı. Mali cihaz ve yasal belge kuralları 50/60 öncesi doğrulanır.

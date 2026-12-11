@@ -12,3 +12,5 @@ Bu kanıt kaydı yeni belge commit'i oluşturur; yeni head için GitHub'dan tekr
 - Yeni head için CI GitHub üzerinden yeniden doğrulanacak; bu dosya kendisini içeren commit'in sonucunu önceden beyan etmez.
 
 2026-12-12 — önceki head `7fbd31ea7d11940a01812e329f938187e2cc6be7`: Push success https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/48880556964 ; PR success https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/48880563763. 01 teknik doküman kabulü. Yeni rekabetçi matris kamu araştırmasıdır; gerçek demo, uzman, runtime veya üstünlük kanıtı değil. Yeni head CI ayrıca GitHub'dan doğrulanır.
+
+2026-12-12 — önceki head d6ba3e31b304d70b535fe8f996649ebf1fdef4c0: Push success https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/48881768927 ; PR success https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/48881777150 . İkinci tur kamu kaynak incelemesi; gerçek demo, uzman, uygulama, ödeme/cihaz veya hukuki kabul testi yok. Yeni head CI ayrıca GitHub'dan doğrulanır.

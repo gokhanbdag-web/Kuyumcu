@@ -57,3 +57,6 @@ Kendi üstünlük hedefimiz: ücretsiz gerçek Windows, zorunlu ortak yayın, ar
 
 ## 12 Aralık genişletilmiş inceleme
 COMPETITIVE-PARITY.md: P01–P25 kamuya açık rakip/çözüm referansı ve C01–C30 kabul grubu, önceki B01–B26'nın üstüne eklendi. Sarraf.io kendi Sarraf Çarşı entegrasyonunu anlatıyor; sarrafcarsi.com bu incelemede "Çok Yakında" gösteriyor; aktif pazaryeri olarak doğrulanmadı. Sarraf Piyasa B2B kısmi teklif ve fiyat kilidi ile ayrı rakip. BiKuyum bağımsız mağaza listesi sunuyor. SurplusGold açık sayfa B2C/B2B iddiaları ve paket içeriyor; sayaç değerleri gerçek hacim kanıtı değil. Üretim ve mevzuat odaklı rakipler ayrı grupta. Kamu araştırması tüm özel fonksiyonları veya Türkiye'deki tüm firmaları kapsama garantisi vermez. 02 gerçek uzman/demo kapısı korunur.
+
+## 02 ikinci tur kanıt
+SECTOR-EVIDENCE.md E01–E12, D01–D10. Resmi MYK ve Ticaret Bakanlığı metinleri ile perakende, belge, şube yetki ve satış sonrası iş akışları ayrıştırıldı. BiSarraf kayıt gerektiren demo, M&L erişilemeyen eğitim kataloğu ve Sarraf.io harici entegrasyon yol haritası ayrı kayıt. Kamu kaynaklarının işlev beyanı bağımsız çalışırlık kanıtı değildir.

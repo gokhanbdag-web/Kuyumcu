@@ -43,3 +43,6 @@
 02 kaynak ve kabul zinciri: COMPETITOR-ANALYSIS → JEWELRY-WORKFLOWS → FEATURES / TEST-PLAN → SECTOR-VALIDATION. 01 denetim SPECIFICATION-AUDIT. 03–06 tasarım ve mimari onayları henüz yok.
 
 - [COMPETITIVE-PARITY.md](COMPETITIVE-PARITY.md) — P01–P25 kaynak, C01–C30 gereksinim ve kabul, rekabetçi kapsam.
+
+- [SECTOR-EVIDENCE.md](SECTOR-EVIDENCE.md) — ikinci tur kaynak, D01–D10 kabul.
+- [SECTOR-REVIEW-FORM.md](SECTOR-REVIEW-FORM.md) — doldurulmamış gerçek sektör doğrulama tutanağı.

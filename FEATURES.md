@@ -37,3 +37,6 @@ B01–B26 parite: COMPETITOR-ANALYSIS. W01–W21 ve V01–V08: JEWELRY-WORKFLOWS
 
 ## Genişletilmiş rekabetçi parite
 COMPETITIVE-PARITY.md içindeki C01–C30, P01–P25 kaynak ve oturum eşleştirmeleri bu matrisin ayrılmaz parçasıdır; tümü PLANLANDI. F01–F26 ve B01–B26 korunur. Özellik satırı yalnız belgelenmiş gereksinimdir, üretim kanıtı değildir. 54 parite denetimi, 59 pilot, 60 nihai kapı. Ücretsiz ERP'de ücretli özellik kilidi yok; anayasa ile çatışan rakip erişim biçimleri eklenmez.
+
+## İkinci tur ayrıntı
+D01–D10 (SECTOR-EVIDENCE.md) planlanmış alt kabul maddeleridir. Şube/faaliyet bazlı belge, satış sonrası ölçü/garanti, hurda özeti, has kapora, banka-belge gruplama, kanal marj/eşleştirme, geçiş, eğitim, izinli CRM ve iş organizasyonu. Tümü PLANLANDI; 02 dış doğrulama açık.
