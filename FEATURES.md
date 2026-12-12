@@ -1,0 +1,49 @@
+# Özellik kabul matrisi — başlangıç
+Durumlar: PLANLANDI / GELİŞTİRİLİYOR / TEST BEKLİYOR / DOĞRULANDI. Şu anda hiçbir üretim işlevi doğrulanmadı. Alt gereksinimler bağlı şartnamelerde, oturum bazlı izlenebilir ID ile genişletilecek; tamamlandı demek için gerçek test kanıtı.
+| ID | Alan | Oturum | Durum |
+|---|---|---|---|
+| F01 | Kimlik, rol, şube, cihaz, doğrulama | 07–12 | PLANLANDI |
+| F02 | Katalog, varyasyon, sertifika, medya, zorunlu yayın | 13–15 | PLANLANDI |
+| F03 | Admin, CMS, queue, audit, gözlem | 16,39 | PLANLANDI |
+| F04 | Has/milyem/ayar/karat, işçilik, ondalık | 17–18 | PLANLANDI |
+| F05 | Canlı kur, yükseliş koruması | 19–20 | PLANLANDI |
+| F06 | Ortak stok, transfer, sayım, atomik tahsis | 21–22 | PLANLANDI |
+| F07 | Cari/emanet/kasa/banka/masraf | 23–24 | PLANLANDI |
+| F08 | Hurda/takas/rafineri/atölye | 25 | PLANLANDI |
+| F09 | Has ve TL rapor, özel veri izolasyonu | 26 | PLANLANDI |
+| F10 | Windows ERP/POS, offline ve cihazlar | 27–37 | PLANLANDI |
+| F11 | İmzalı EXE, updater, destek ve teşhis | 38 | PLANLANDI |
+| F12 | Premium web, arama, ürün, vitrin, müşteri | 39–42 | PLANLANDI |
+| F13 | Sepet, checkout, ödeme, hakediş | 43–44 | PLANLANDI |
+| F14 | Sipariş, kargo, teslim, iade ve uyuşmazlık | 45–46 | PLANLANDI |
+| F15 | Anti-bypass, mesaj ve teklif | 47 | PLANLANDI |
+| F16 | Kampanya, SEO/GEO, bildirim | 48 | PLANLANDI |
+| F17 | Import/export, e-belge, harici SDK | 49–51 | PLANLANDI |
+| F18 | B2B, AI, eğitim, müşteri mobil | 52–54 | PLANLANDI |
+| F19 | Güvenlik, performans, görsel, pilot, dağıtık kurtarma | 55–60 | PLANLANDI |
+Ayrıntı: ERP-SPECIFICATION, MARKETPLACE-SPECIFICATION, DESKTOP-SPECIFICATION, SECURITY, SYNC-PROTOCOL, DATA-ISOLATION, ANTI-BYPASS, DISASTER-RECOVERY. İptal edilenler: web Partner, yıldızlama, lokasyon keşfi, bağımsız ERP satış, PostgreSQL, Redis zorunluluğu.
+
+## 02 izlenebilir alt kapsam (tamamı PLANLANDI)
+| ID | Ayrıntı | Oturum | Durum |
+|---|---|---|---|
+| F20 | Sarrafiye tür/tarih/nominal ağırlık; taş/net gram | 13,17,30 | PLANLANDI |
+| F21 | Has/ziynet dahil karma ödeme ve tek işlemde takas | 23,25,33 | PLANLANDI |
+| F22 | Sayım onaylı açılış, çok birimli kapanış | 22,24,31,34 | PLANLANDI |
+| F23 | Reçete, yarı mamul, fason ve rafineri farkı | 25,35 | PLANLANDI |
+| F24 | Banka hareketi eşleştirme ve e-belge onayı | 24,34,50 | PLANLANDI |
+| F25 | Sadakat, izinli bildirim ve özel personel prim raporu | 26,34,48 | PLANLANDI |
+| F26 | TV/müşteri fiyat ekranı, RFID, cihaz matrisi | 19,32,37 | PLANLANDI |
+B01–B26 parite: COMPETITOR-ANALYSIS. W01–W21 ve V01–V08: JEWELRY-WORKFLOWS. Dış doğrulama: SECTOR-VALIDATION. Bu ekler mevcut 60 oturumda; hiçbir üretim işlevi tamamlandı değil.
+
+## Genişletilmiş rekabetçi parite
+COMPETITIVE-PARITY.md içindeki C01–C30, P01–P25 kaynak ve oturum eşleştirmeleri bu matrisin ayrılmaz parçasıdır; tümü PLANLANDI. F01–F26 ve B01–B26 korunur. Özellik satırı yalnız belgelenmiş gereksinimdir, üretim kanıtı değildir. 54 parite denetimi, 59 pilot, 60 nihai kapı. Ücretsiz ERP'de ücretli özellik kilidi yok; anayasa ile çatışan rakip erişim biçimleri eklenmez.
+
+## İkinci tur ayrıntı
+D01–D10 (SECTOR-EVIDENCE.md) planlanmış alt kabul maddeleridir. Şube/faaliyet bazlı belge, satış sonrası ölçü/garanti, hurda özeti, has kapora, banka-belge gruplama, kanal marj/eşleştirme, geçiş, eğitim, izinli CRM ve iş organizasyonu. Tümü PLANLANDI; 02 kapsam kabulü tamam; resmi kapanış head CI; kendi ürün testleri ve pilot açık.
+
+## Evrensel entegrasyon hedefi
+F27 — KodPazar bağlantısı, yetkili otomatik provisioning, dinamik provider capability, harici stok tahsisi ve ücretsiz Windows yönetimi. PLANLANDI; KI01–KI10, UH01–UH16, oturum 06/12/15/21–22/27–38/51/56/57/59/60. Gerçek bağlantı ve sağlayıcı modülleri doğrulanmadı.
+
+F27 alt kabul genişletmesi: UX01–UX08 sektör bazlı capability, gömülü onboarding, dinamik panel/form/API yetkisi, doğrudan kendi pazaryeri, provider secret write-only. PLANLANDI, gerçek entegrasyon yok.
+
+12 Aralık 2026 güncel karar: ilgili rakip beyanları bağlayıcı rekabetçi kapsam; 02 için rakip işlem/uzman kanıtı zorunlu değil. Kendi ürünümüzün gerçek testleri, pilot ve nihai kabul korunur. 95 madde ve 60 oturum sabit.

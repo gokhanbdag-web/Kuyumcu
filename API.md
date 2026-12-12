@@ -1,0 +1,9 @@
+# API sözleşme taslağı
+Sürümlü /api/v1; HTTPS, cihaz/user scoped kısa access token ve güvenli refresh rotation, MFA/role/tenant/branch authorization, request id, idempotency key, rate limit, schema validation, error contract, optimistic version. Hiçbir DB sırrı istemcide yok.
+Alanlar: auth/device, catalog/media, private ERP inventory/physical-sale/ledger/workshop, marketplace offers/publication/reservation/orders/payments/settlements/messages/returns, sync batch/cursor/ack, update manifest, diagnostics. Admin private ERP endpoint'ine erişemez. Webhook signature, replay window, unique provider event, transactional outbox. İşlem ve fiyat kuralları versiyonlanır; ortak PHP/C# golden vectors.
+Makine okunur OpenAPI, endpoint field schemas, permission matrix, error codes ve contract tests 06/12'de tamamlanır. Uzak destek genel komut endpoint'i değildir; ayrı güven alanı. Sözleşme uyumsuzluğu ve eski istemci fail-safe.
+
+## KodPazar servis sınırı
+KODPAZAR-INTEGRATION.md: ayrı app+tenant+connection binding, capability metadata, yetkili bağlantı ve credential write-only aktarımı, kısa ömürlü issuer/audience/scope, imzalı olay ve cursor/retry, kaynak ownership/version, idempotency ve callback. Mevcut KodPazar API'sinde bu genişletmeler doğrulanmadı; endpoint ve makine sözleşmesi 06/12'de tasarlanacak. Sağlayıcı sırrı Kuyumcu'da kalıcı olmaz.
+
+UX01–UX08: server-to-server application registration, idempotent business binding, delegated user scope. Effective capabilities app/sector/tenant/user/module/connection/provider/mode kesişimi; API ve worker aynı policy. Versioned declarative metadata and client compatibility; revoke and cache invalidation; first-party marketplace route KodPazar'a bağımlı değil. Endpoint henüz geliştirilmedi.

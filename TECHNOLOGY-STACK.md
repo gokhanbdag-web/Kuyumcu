@@ -1,0 +1,4 @@
+# Teknoloji kararı
+Sunucu: AlmaLinux, CyberPanel, OpenLiteSpeed, PHP 8.5 (siteye henüz atanmadı; dağıtım öncesi gerçek web SAPI doğrula), MariaDB 10.11.19 x86_64 (kullanıcı terminal çıktısı), InnoDB/utf8mb4. Redis yok ve zorunlu değil; DB tabanlı dayanıklı kuyruk/önbellek arayüzü, gerekirse opsiyonel adapter. PostgreSQL yok.
+Windows: C# .NET 10 LTS, WPF/XAML, SQLite gömülü ve uygun şifreleme sağlayıcısı; self-contained imzalı EXE/MSI, kullanıcıya ayrı runtime/DB kurulumu yok. Windows destek matrisi ve imzalama sağlayıcısı 06/60'da doğrulanır.
+Web: özgün responsive HTML/CSS/JS, Bootstrap 5 temel bileşen (hazır tema görünümü yasak). REST/OpenAPI, HTTPS, SSE; real-time bağlantı prototipi. GitHub Actions Linux MariaDB 10.11 ve gerçek Windows runner. Harici arama/depolama sağlayıcıları prototip ve onay ile; zorunlu yeni sunucu bağımlılığı yok. PWA/native müşteri uygulamaları 54; satıcı web yönetimi yok.
