@@ -17,3 +17,6 @@ KI01–KI10/UH01–UH16 contract fixtures, app/tenant/connection negatif test, k
 UX01–UX08: iki eşzamanlı onboarding, alıcı/personel başına hesap yok, KodPazar API key gerektirmeden provider bağlantısı, uygunsuz yemek modülü URL/API/queue/cache/notification/export negatif test, ortak e-belge/kargo capability, schema compatibility ve revocation, Hub outage iç satış/tahsis testi. Gerçek provider erişimi ve Windows E2E 51/59.
 
 12 Aralık 2026 güncel karar: ilgili rakip beyanları bağlayıcı rekabetçi kapsam; 02 için rakip işlem/uzman kanıtı zorunlu değil. Kendi ürünümüzün gerçek testleri, pilot ve nihai kabul korunur. 95 madde ve 60 oturum sabit.
+
+## 06/60 teknik sözleşme adayı
+contracts/06-STOCK.md ST01–ST12, contracts/06-SECURITY-DR.md T01–T15, prototypes/session06/README.md. Önceki gereksinimler aynen yürürlükte. 06 aday tasarım ve izole prototip kanıtı; gerçek Windows çalıştırma/kurulum, MariaDB yarış, mimari inceleme ve kullanıcı kabulü açık. Üretim 07 öncesi yok; gerçek sağlayıcı, pilot, pentest ve nihai test şartları korunur.

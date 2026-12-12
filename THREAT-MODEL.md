@@ -2,3 +2,6 @@
 Varlık: ödeme/ledger, ürün ve stok, özel ERP, kullanıcı ve cihaz kimliği, güncelleme imzası, yedekler, destek kanalı. Sınırlar: web/API, ERP tenant, yerel Windows, ödeme/kargo/kur, CI/supply chain, bağımsız destek ve kurtarma.
 Riskler ve kontroller: IDOR -> yetki ve tenant testleri; concurrent sale -> transactional reservation; sahte kur -> provenance/freshness/outlier; sahte webhook -> imza/dedup; malicious file -> quarantine; compromised admin -> scoped roles/MFA/dual approval; compromised web -> ayrı imza/destek trust roots; ransomware -> immutability/offsite; malicious sync -> version/append-only/karantina; offline duplicate -> exclusive lease; device theft -> encryption/revoke; social engineering -> local consent, identity, no unattended; supply chain -> signed verified artifact, dependency review; abuse and DDoS -> WAF/rate limits/monitoring; insider -> audit and separation.
 Her risk için test/owner/evidence 06 ve 56'da kesinleştir. Public depoda canlı topoloji, anahtarlar, IP, alarm eşiği veya işletmeye özel müdahale detayları yok.
+
+## 06/60 teknik sözleşme adayı
+contracts/06-SECURITY-DR.md. Önceki gereksinimler aynen yürürlükte. 06 aday tasarım ve izole prototip kanıtı; gerçek Windows çalıştırma/kurulum, MariaDB yarış, mimari inceleme ve kullanıcı kabulü açık. Üretim 07 öncesi yok; gerçek sağlayıcı, pilot, pentest ve nihai test şartları korunur.

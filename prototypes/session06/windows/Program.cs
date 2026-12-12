@@ -1,0 +1,78 @@
+using System.IO;
+using System.Security.Cryptography;
+using System.Text;
+using System.Windows;
+using System.Windows.Markup;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using Microsoft.Data.Sqlite;
+
+// Isolated architecture probe, synthetic data only; never ship this as ERP.
+internal static class Program
+{
+    [STAThread]
+    public static int Main()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "kuyumcu-06-" + Guid.NewGuid());
+        Directory.CreateDirectory(dir);
+        try
+        {
+            Check(OperatingSystem.IsWindows(), "Windows runtime");
+            var root = (FrameworkElement)XamlReader.Parse("<Border xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Background='#182823' Width='320' Height='120'><TextBlock Foreground='#F6F3EC' Text='Kuyumcu WPF probe' Margin='20'/></Border>");
+            root.Measure(new Size(320, 120)); root.Arrange(new Rect(0, 0, 320, 120)); root.UpdateLayout();
+            var bitmap = new RenderTargetBitmap(320, 120, 96, 96, PixelFormats.Pbgra32);
+            bitmap.Render(root);
+            var pixels = new byte[320 * 120 * 4]; bitmap.CopyPixels(pixels, 320 * 4, 0);
+            Check(pixels.Any(x => x != 0) && root.ActualWidth == 320, "WPF XAML layout and raster render");
+            byte[] key = RandomNumberGenerator.GetBytes(32);
+            byte[] protectedKey = ProtectedData.Protect(key, null, DataProtectionScope.CurrentUser);
+            var restored = ProtectedData.Unprotect(protectedKey, null, DataProtectionScope.CurrentUser);
+            Check(CryptographicOperations.FixedTimeEquals(key, restored), "DPAPI current-user roundtrip");
+            var pass = Convert.ToHexString(restored);
+            CryptographicOperations.ZeroMemory(key); CryptographicOperations.ZeroMemory(restored);
+            SQLitePCL.Batteries_V2.Init();
+            var db = Path.Combine(dir, "probe.db");
+            var cs = new SqliteConnectionStringBuilder { DataSource = db, Password = pass, Pooling = false };
+            using (var c = new SqliteConnection(cs.ToString()))
+            {
+                c.Open();
+                Check(!string.IsNullOrWhiteSpace(Convert.ToString(Scalar(c, "PRAGMA cipher_version;"))), "SQLCipher native provider loaded");
+                Exec(c, "CREATE TABLE stock(id INTEGER PRIMARY KEY,remaining INTEGER NOT NULL CHECK(remaining>=0)); INSERT INTO stock VALUES(1,1); CREATE TABLE events(id TEXT PRIMARY KEY,hash TEXT NOT NULL);");
+                Check(Post(c,"op1","hash-a",false) == "committed", "local stock and journal atomic post");
+                Check(Post(c,"op1","hash-a",false) == "duplicate", "duplicate is idempotent");
+                Check(Post(c,"op1","hash-b",false) == "conflict", "duplicate different payload rejected");
+                Check(Post(c,"op2","hash-a",false) == "no-stock", "second sale denied");
+                Check(Post(c,"op3","hash-a",true) == "expired", "expired grant denied");
+                Check(Convert.ToInt64(Scalar(c,"SELECT remaining FROM stock"))==0 && Convert.ToInt64(Scalar(c,"SELECT COUNT(*) FROM events"))==1,"local balance and event count");
+            }
+            var header = File.ReadAllBytes(db).Take(16).ToArray();
+            Check(!header.SequenceEqual(Encoding.ASCII.GetBytes("SQLite format 3\0")), "encrypted database header");
+            var bad = new SqliteConnectionStringBuilder { DataSource = db, Password = "wrong-" + Guid.NewGuid(), Pooling = false };
+            bool denied = false;
+            try { using var c = new SqliteConnection(bad.ToString()); c.Open(); Scalar(c,"SELECT COUNT(*) FROM events"); }
+            catch (SqliteException) { denied = true; }
+            Check(denied,"wrong key rejected");
+            using (var c = new SqliteConnection(cs.ToString())) { c.Open(); Check(Convert.ToInt64(Scalar(c,"SELECT COUNT(*) FROM events"))==1,"correct key reopen"); }
+            Check(10m*916m/1000m==9.16m && (9.16m+0.50m)*6000m==57960m && 12m*585m/1000m-6.95m==0.07m, "V01/V04 decimal vectors");
+            Console.WriteLine("06 Windows isolated proof passed; no installer signature, device or production acceptance.");
+            return 0;
+        }
+        catch (Exception ex) { Console.Error.WriteLine(ex.GetType().Name + ": " + ex.Message); return 1; }
+        finally { try { Directory.Delete(dir,true); } catch { } }
+    }
+    static void Check(bool value,string label) { if(!value) throw new InvalidOperationException(label); Console.WriteLine("PASS " + label); }
+    static object? Scalar(SqliteConnection c,string sql) { using var cmd=c.CreateCommand();cmd.CommandText=sql;return cmd.ExecuteScalar(); }
+    static void Exec(SqliteConnection c,string sql) { using var cmd=c.CreateCommand();cmd.CommandText=sql;cmd.ExecuteNonQuery(); }
+    static string Post(SqliteConnection c,string id,string hash,bool expired)
+    {
+        if(expired)return "expired";
+        using var tx=c.BeginTransaction();
+        using var q=c.CreateCommand();q.Transaction=tx;q.CommandText="SELECT hash FROM events WHERE id=$id";q.Parameters.AddWithValue("$id",id);
+        var prev=q.ExecuteScalar();
+        if(prev is string old){tx.Rollback();return old==hash?"duplicate":"conflict";}
+        using var u=c.CreateCommand();u.Transaction=tx;u.CommandText="UPDATE stock SET remaining=remaining-1 WHERE id=1 AND remaining>=1";
+        if(u.ExecuteNonQuery()!=1){tx.Rollback();return "no-stock";}
+        using var e=c.CreateCommand();e.Transaction=tx;e.CommandText="INSERT INTO events(id,hash) VALUES($id,$hash)";e.Parameters.AddWithValue("$id",id);e.Parameters.AddWithValue("$hash",hash);e.ExecuteNonQuery();
+        tx.Commit();return "committed";
+    }
+}

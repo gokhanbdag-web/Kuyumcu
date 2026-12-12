@@ -6,3 +6,6 @@ Destek ve güncelleme imza güven kökleri pazaryeri dışında. Güvenli kurtar
 
 ## Evrensel entegrasyon merkezi
 KODPAZAR-INTEGRATION KI01–KI10: Windows -> Kuyumcu API -> KodPazar gateway -> sağlayıcı. Ayrı DB ve güven sınırları; Kuyumcu authoritative stok ve domain, KodPazar provider projection/worker. Harici kanal tahsisleri doğrulanmadan geri açılmaz. Merkezi UI yalnız yetkili entegrasyon verisi; özel ERP erişimi yok. 06'da kontrat prototipi ve KodPazar UH01–UH16 ile uyum; doğrudan SQL yok.
+
+## 06/60 teknik sözleşme adayı
+contracts/06-ARCHITECTURE.md. Önceki gereksinimler aynen yürürlükte. 06 aday tasarım ve izole prototip kanıtı; gerçek Windows çalıştırma/kurulum, MariaDB yarış, mimari inceleme ve kullanıcı kabulü açık. Üretim 07 öncesi yok; gerçek sağlayıcı, pilot, pentest ve nihai test şartları korunur.

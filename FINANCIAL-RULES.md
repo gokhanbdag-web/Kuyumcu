@@ -8,3 +8,6 @@ JEWELRY-WORKFLOWS V01–V08: karat kütlesi dönüşümü (1 ct = 0,2 g), nomina
 
 ## D03–D05
 Hurda alımında gerçek net metal/has ile ticari kesinti ve ödenecek değer ayrı, müşteriye hesap özeti. Sipariş kapora TL veya has eşdeğeri zaman damgalı kur ve sözleşmeye göre; has eşdeğeri otomatik mülkiyet devri veya platform saklama değildir. Banka hareketi-belge gruplama ve mükerrer engelleme, belirsiz eşleşme onayı. Yasal belge/vergiler uzman ve entegratör doğrulamasına tabi.
+
+## 06/60 teknik sözleşme adayı
+contracts/06-FINANCE.md. Önceki gereksinimler aynen yürürlükte. 06 aday tasarım ve izole prototip kanıtı; gerçek Windows çalıştırma/kurulum, MariaDB yarış, mimari inceleme ve kullanıcı kabulü açık. Üretim 07 öncesi yok; gerçek sağlayıcı, pilot, pentest ve nihai test şartları korunur.

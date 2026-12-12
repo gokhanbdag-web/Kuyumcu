@@ -6,3 +6,6 @@ Kurtarma modu: normal sync durur, yerel kayıtlar korunur; güvenilir ayrı imza
 
 ## Dış kanallar
 Ayrık external channel allocation, total allocations <= available physical stock; provider projection tek otorite değil. Versioned allocation ve sipariş/line/event id, atomik tüketim, dedup ve cancellation/return mutabakatı. Kesintide dış tahsis kilitli kalır; remote listing kapanma teyidi ve bekleyen sipariş mutabakatı olmadan geri açma yok. İç işlemler sadece ayrılmış stokla sürer. KodPazar mevcut stock motorunun çift düşüm yaratmaması UH07–UH08 kabul şartı.
+
+## 06/60 teknik sözleşme adayı
+contracts/06-STOCK.md. Önceki gereksinimler aynen yürürlükte. 06 aday tasarım ve izole prototip kanıtı; gerçek Windows çalıştırma/kurulum, MariaDB yarış, mimari inceleme ve kullanıcı kabulü açık. Üretim 07 öncesi yok; gerçek sağlayıcı, pilot, pentest ve nihai test şartları korunur.

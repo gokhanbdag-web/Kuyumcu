@@ -5,3 +5,6 @@ Atomik satır kilidi/koşullu update, benzersiz idempotency, immutable ledger re
 
 ## 02 kavramsal genişletme
 Sarrafiye type/family/year, nominal ve measured mass, gemstone mass, lot/serial; özel ERP purchase/sale bundle ve settlement legs, custody ownership, refinery batch, manufacturing recipe/WIP/fason, bank import matching and approval, opening/closing count approval, staff incentive ve loyalty private ledger. Model adaylarıdır; ERD 06/60, migrasyon 07/60 sonrası. Mülkiyet ve satış uygunluğu ayrı; platforma sadece yayın projeksiyonu.
+
+## 06/60 teknik sözleşme adayı
+contracts/06-ERD.md. Önceki gereksinimler aynen yürürlükte. 06 aday tasarım ve izole prototip kanıtı; gerçek Windows çalıştırma/kurulum, MariaDB yarış, mimari inceleme ve kullanıcı kabulü açık. Üretim 07 öncesi yok; gerçek sağlayıcı, pilot, pentest ve nihai test şartları korunur.

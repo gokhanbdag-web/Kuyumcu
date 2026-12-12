@@ -5,3 +5,6 @@ Bağımsız pentest; sıfır bilinen kritik/yüksek açık kabul hedefi. Güvenl
 
 ## Sistemler arası güven
 KI01–KI10 ve UH01–UH16: ayrı app/tenant/connection, kısa ömürlü audience/issuer/scope token ve replay/rotate/revoke; ayrı güven alanı, vault, callback allowlist ve SSRF önleme, şifreli aktarım, sır redaction, minimum PII, audit. Compromised app/hub, çapraz tenant, provider key leak, restore ve bağlantı iptali negatif testleri. KodPazar uzaktan destek/güncelleme güven köküne erişemez.
+
+## 06/60 teknik sözleşme adayı
+contracts/06-SECURITY-DR.md. Önceki gereksinimler aynen yürürlükte. 06 aday tasarım ve izole prototip kanıtı; gerçek Windows çalıştırma/kurulum, MariaDB yarış, mimari inceleme ve kullanıcı kabulü açık. Üretim 07 öncesi yok; gerçek sağlayıcı, pilot, pentest ve nihai test şartları korunur.
