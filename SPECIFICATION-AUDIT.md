@@ -18,5 +18,7 @@ Denetim tabanı: 3882e0d0cb00923af25d0290590f9bf59f02743e; PR #1; 35 değişikli
 | K13 60 sabit, hazırlık onaysız üretim yok | DEVELOPMENT-PLAN, AGENTS, SESSION-HANDOFF | Uyumlu |
 
 Eksik/iyileştirme: belge indeksi ve karar izlenebilirliği; rakip özelliklerinin kaynak ve kabul senaryosu düzeyinde ayrıştırılması; sarrafiye ürün türleri; çok kalemli takas ve ayni ödeme; sadakat, fiyat panosu, üretim reçetesi, banka hareketi eşleştirme; gerçek sektör doğrulama protokolü; eski CI'nin yeni belgeleri kapsamaması. Bu tur bunları mevcut plan içinde şartnameye işler. Üretim yeteneği doğrulanmadı.
-Açık kapılar: 02 gerçek demo veya meslek uzmanı iş akışı kanıtı; 03–05 kullanıcı görsel kabulü; 06 teknik prototip, ERD ve API; hukuk, ödeme, kargo, gerçek cihaz ve canlı kur doğrulaması ilgili oturumlarda. Bu belge kabul koşullarını gevşetmez.
+Açık kapılar: 02 kapsam ve güncel head CI (rakip demo/uzman şartı açık kullanıcı kararıyla kaldırıldı); 03–05 kullanıcı görsel kabulü; 06 teknik prototip, ERD ve API; hukuk, ödeme, kargo, gerçek cihaz ve canlı kur doğrulaması ilgili oturumlarda. Bu belge kabul koşullarını gevşetmez.
 01 teknik doküman denetimi tamamlanmıştır; kapanış yalnız bu değişikliklerin güncel head Push/PR başarılı olduğunda geçerlidir. Bu kayıt kullanıcıya ait yeni imza/onay iddiası değildir.
+
+12 Aralık 2026 güncel karar: ilgili rakip beyanları bağlayıcı rekabetçi kapsam; 02 için rakip işlem/uzman kanıtı zorunlu değil. Kendi ürünümüzün gerçek testleri, pilot ve nihai kabul korunur. 95 madde ve 60 oturum sabit.

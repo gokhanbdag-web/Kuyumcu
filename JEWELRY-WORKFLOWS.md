@@ -1,5 +1,5 @@
 # Kuyumculuk iş akışları ve kabul senaryoları — 02/60
-Kamu kaynakları R01–R12, COMPETITOR-ANALYSIS. Aşağıdakiler özgün yazılım gereksinimi ve sentetik örnektir; gerçek kuyumcu ile doğrulanmayı bekler. Fiyatlar örnek, piyasa verisi değil. Özel işlem ayrıntıları ERP alanından çıkmaz.
+Kamu kaynakları R01–R12, COMPETITOR-ANALYSIS. Aşağıdakiler özgün yazılım gereksinimi ve sentetik örnektir; kendi yazılımımızın gerçek test ve 59 pilot doğrulamasını bekler; rakip demo/uzman doğrulaması 02 için zorunlu değil. Fiyatlar örnek, piyasa verisi değil. Özel işlem ayrıntıları ERP alanından çıkmaz.
 
 | ID | İş akışı / beklenen davranış | Oturum |
 |---|---|---|
@@ -35,3 +35,5 @@ Kamu kaynakları R01–R12, COMPETITOR-ANALYSIS. Aşağıdakiler özgün yazıl�
 - V07: satılabilir 2 tekil ürün, biri offline cihaz tahsisli, online kullanılabilir 1. Online ve fiziksel satış aynı son seri için eşzamanlı istekte yalnız biri başarılı; expiry sonrasında tahsis mutabakat olmadan geri açılmaz.
 - V08: 5 g has borç ve 1000 TL borç iki ayrı bakiye; 2 g has ödeme sonrası 3 g has ve 1000 TL kalır. Kurla dönüştürme açık onay.
 Bu örnekler belge incelemesidir; çalışan PHP/C# testlerinin sonucu değildir. 06 makine sözleşmesi, 17–26 golden vectors, 59 uzman mutabakatı.
+
+12 Aralık 2026 güncel karar: ilgili rakip beyanları bağlayıcı rekabetçi kapsam; 02 için rakip işlem/uzman kanıtı zorunlu değil. Kendi ürünümüzün gerçek testleri, pilot ve nihai kabul korunur. 95 madde ve 60 oturum sabit.

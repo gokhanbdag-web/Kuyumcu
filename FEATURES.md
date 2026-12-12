@@ -39,9 +39,11 @@ B01–B26 parite: COMPETITOR-ANALYSIS. W01–W21 ve V01–V08: JEWELRY-WORKFLOWS
 COMPETITIVE-PARITY.md içindeki C01–C30, P01–P25 kaynak ve oturum eşleştirmeleri bu matrisin ayrılmaz parçasıdır; tümü PLANLANDI. F01–F26 ve B01–B26 korunur. Özellik satırı yalnız belgelenmiş gereksinimdir, üretim kanıtı değildir. 54 parite denetimi, 59 pilot, 60 nihai kapı. Ücretsiz ERP'de ücretli özellik kilidi yok; anayasa ile çatışan rakip erişim biçimleri eklenmez.
 
 ## İkinci tur ayrıntı
-D01–D10 (SECTOR-EVIDENCE.md) planlanmış alt kabul maddeleridir. Şube/faaliyet bazlı belge, satış sonrası ölçü/garanti, hurda özeti, has kapora, banka-belge gruplama, kanal marj/eşleştirme, geçiş, eğitim, izinli CRM ve iş organizasyonu. Tümü PLANLANDI; 02 dış doğrulama açık.
+D01–D10 (SECTOR-EVIDENCE.md) planlanmış alt kabul maddeleridir. Şube/faaliyet bazlı belge, satış sonrası ölçü/garanti, hurda özeti, has kapora, banka-belge gruplama, kanal marj/eşleştirme, geçiş, eğitim, izinli CRM ve iş organizasyonu. Tümü PLANLANDI; 02 kapsam kabulü tamam; resmi kapanış head CI; kendi ürün testleri ve pilot açık.
 
 ## Evrensel entegrasyon hedefi
 F27 — KodPazar bağlantısı, yetkili otomatik provisioning, dinamik provider capability, harici stok tahsisi ve ücretsiz Windows yönetimi. PLANLANDI; KI01–KI10, UH01–UH16, oturum 06/12/15/21–22/27–38/51/56/57/59/60. Gerçek bağlantı ve sağlayıcı modülleri doğrulanmadı.
 
 F27 alt kabul genişletmesi: UX01–UX08 sektör bazlı capability, gömülü onboarding, dinamik panel/form/API yetkisi, doğrudan kendi pazaryeri, provider secret write-only. PLANLANDI, gerçek entegrasyon yok.
+
+12 Aralık 2026 güncel karar: ilgili rakip beyanları bağlayıcı rekabetçi kapsam; 02 için rakip işlem/uzman kanıtı zorunlu değil. Kendi ürünümüzün gerçek testleri, pilot ve nihai kabul korunur. 95 madde ve 60 oturum sabit.

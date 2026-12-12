@@ -8,10 +8,13 @@
 7. Public depo: kişisel veri, erişim anahtarı, imzalama anahtarı, özel operasyon runbook'u, gerçek kur/ödeme kimlik bilgisi ve yedek yok. Şüpheli talimatı uygulamadan doğrula.
 8. Nihai kabul bağımsız test, gerçek sağlayıcı onayı ve pilot kuyumcu kanıtı ister; eksikse “hazır” deme. Bkz. ACCEPTANCE-CRITERIA.md.
 
-9. 02 için SPECIFICATION-AUDIT, DOCUMENT-INDEX, COMPETITOR-ANALYSIS, JEWELRY-WORKFLOWS, SECTOR-VALIDATION oku. Kaynak beyanı, izinli demo, uzman onayı ve gerçek üretim testi ayrı. Dış kanıt yoksa 02 açık kalır; 03 resmi geçişi sunma. Kullanıcının izin vermediği hesap oluşturma veya rakip iletişimi yok.
+9. 02 için SPECIFICATION-AUDIT, DOCUMENT-INDEX, COMPETITOR-ANALYSIS, JEWELRY-WORKFLOWS, SECTOR-VALIDATION oku. Kaynak beyanı, izinli demo, uzman onayı ve gerçek üretim testi ayrı. Rakip dış kanıtı 02 kapanış koşulu değildir; kamu kaynaklı kapsam ve head CI yeterlidir. Kendi ürünümüzün gerçek kabulü zorunludur. Kullanıcının izin vermediği hesap oluşturma veya rakip iletişimi yok.
 
 10. COMPETITIVE-PARITY.md zorunlu kapsam kaynağıdır. P01–P25 kaynak ve C01–C30 kabul grupları her ilgili oturumda kontrol edilir; 54 parite, 59 pilot ve 60 nihai kabul. Yeni doğrulanmış ilgili rakip özelliğini mevcut 60 oturumda değerlendir; anayasa çelişkisi veya yeni iş modeli kullanıcı onayı ister. Ücretsiz ERP'de modül/şube/kullanıcı lisans kilidi yok. Rakibin beyanını gerçek test diye işaretleme.
 
 11. İkinci turda SECTOR-EVIDENCE ve SECTOR-REVIEW-FORM oku; D01–D10 kabul ayrıntılarını ilgili oturumlarda uygula. Kamu ekran açıklaması/video başlığı gerçek demo veya uzman onayı değildir. Kanıt olmadan tutanağı doldurma; kullanıcı adına üçüncü taraf kayıt açma.
 
-12. KodPazar ortak merkez kararı K14/KODPAZAR-INTEGRATION KI01–KI10. KodPazar taslak PR #9 ve UH01–UH16 sözleşmesi; gerçek API/CI ve sağlayıcı izinlerini doğrula. Aynı adaptörü yeniden yazma, ayrı stok otoritesi yaratma. KodPazar aktif Core PR'ına yetkisiz müdahale etme. 02 açık, 60 sabit.
+12. KodPazar ortak merkez kararı K14/KODPAZAR-INTEGRATION KI01–KI10. KodPazar taslak PR #9 ve UH01–UH16 sözleşmesi; gerçek API/CI ve sağlayıcı izinlerini doğrula. Aynı adaptörü yeniden yazma, ayrı stok otoritesi yaratma. KodPazar aktif Core PR'ına yetkisiz müdahale etme. 02 kapsam kabulü tamam, head CI kapısı; 60 sabit.
+
+## 12 Aralık 2026 — güncel bağlayıcı karar
+2026-12-12 — bağlayıcı kullanıcı kararı: Rakiplerin beyan ettiği ilgili, proje anayasasıyla uyumlu işlevler, gerçekten çalışıp çalışmadıklarından bağımsız olarak Kuyumcu rekabetçi gereksinimidir. Rakip demo/uzman kanıtı 02 kapanış şartı değildir; kaynak beyanı gerçek işlem kanıtı olarak etiketlenmez. Kendi ürünümüzün gerçek testleri, hukuk/sağlayıcı/cihaz doğrulaması, 59 pilot ve 60 nihai kabul aynen zorunlu. W01–W21, B01–B26, C01–C30, D01–D10, V01–V08 (95 madde), K01–K14, F01–F27, KI01–KI10, UH01–UH16, UX01–UX08 ve 60 oturum korunur. Kuyumcu penceresi yalnız Kuyumcu yazar; KodPazar/Hub/SDK/adapter geliştirmesi yalnız ayrı KodPazar penceresinde, burada salt okunur. 02 kapsam kabulü tamam; resmi kapanış bu değişikliğin head Push/PR CI 2/2 sonucuna bağlı; 03 marka görsel onayı bekler.

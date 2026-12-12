@@ -92,15 +92,18 @@
 Her oturum için kabul: ilgili özellik ve test kanıtı, son head CI, belge/hand-off, gerekiyorsa gerçek görüntü ve dış onay; 60 nihai RELEASE-CHECKLIST.
 
 ## 02 araştırmasından gelen izlenebilir ayrıntılar
-B01–B26, W01–W21, V01–V08 ve F20–F26 mevcut oturumlara bağlandı; numara veya faz değişikliği yok. 02 dış doğrulama kapısı SECTOR-VALIDATION.md; 03 öncesinde kapatılmalı. 13/17 sarrafiye/taş; 22/24 açılış/kapanış; 23/33 karma ödeme; 25/35 üretim/rafineri; 19/32/37 fiyat ekranı ve cihaz; 26/34 özel personel/sadakat; 50 banka/e-belge. 54 parite, 59 gerçek pilot.
+B01–B26, W01–W21, V01–V08 ve F20–F26 mevcut oturumlara bağlandı; numara veya faz değişikliği yok. 02 kapsam kabulü SECTOR-VALIDATION.md; head CI ile 03 geçişi. 13/17 sarrafiye/taş; 22/24 açılış/kapanış; 23/33 karma ödeme; 25/35 üretim/rafineri; 19/32/37 fiyat ekranı ve cihaz; 26/34 özel personel/sadakat; 50 banka/e-belge. 54 parite, 59 gerçek pilot.
 
 ## Rekabetçi kabul — 60 oturum değişmedi
-P01–P25/C01–C30 kaynak/özellik/test planı COMPETITIVE-PARITY.md. 17–26 ve 33–35 üretim/taş/mahsup/cari, 37 RFID/QR/etiket, 49–50 banka ve mevzuat/e-belge, 52 kısmi B2B talep, 53 AI/ücretsiz geçiş eğitim, 54 kapsam ve parite, 59 gerçek pilot, 60 açık kritik/yüksek ilgili parite eksiği olmadan kabul. 02 izinli demo/uzman kanıtı halen açık. 03 resmi geçişi yok.
+P01–P25/C01–C30 kaynak/özellik/test planı COMPETITIVE-PARITY.md. 17–26 ve 33–35 üretim/taş/mahsup/cari, 37 RFID/QR/etiket, 49–50 banka ve mevzuat/e-belge, 52 kısmi B2B talep, 53 AI/ücretsiz geçiş eğitim, 54 kapsam ve parite, 59 gerçek pilot, 60 açık kritik/yüksek ilgili parite eksiği olmadan kabul. 02 rakip demo/uzman kanıtı zorunlu değil; head CI ile 03 geçişi.
 
 ## İkinci tur araştırma eşleştirmesi
-D01–D10 mevcut oturumlara ek kabul ayrıntıları: 11/15 satıcı belge; 17/25/33 hurda; 23/43–46 kapora; 24/34/50 banka-belge; 49/51 kanal ve geçiş; 38/53 eğitim; 22/26/31 kalite; 59/60 doğrulama. 60 numara ve faz korunur. 02 gerçek dış doğrulama açık.
+D01–D10 mevcut oturumlara ek kabul ayrıntıları: 11/15 satıcı belge; 17/25/33 hurda; 23/43–46 kapora; 24/34/50 banka-belge; 49/51 kanal ve geçiş; 38/53 eğitim; 22/26/31 kalite; 59/60 doğrulama. 60 numara ve faz korunur. 02 kapsam kabulü tamam, head CI beklenir.
 
 ## KodPazar ortak merkez
-K14 ve KI01–KI10 mevcut oturumlara bağlandı: 06 sözleşme/mimari, 12 API, 15 yayın, 21–22 tahsis, 27–38 Windows, 51 gerçek bağlantı, 56/57/59/60 güvenlik/yük/pilot/kabul. KodPazar UH01–UH16 ayrı taslak PR #9. 51 uygun KodPazar sürümü ve gerçek sağlayıcıya bağımlı; eksikse açık. 60 sabit; 02 dış kanıt kapısı korunur.
+K14 ve KI01–KI10 mevcut oturumlara bağlandı: 06 sözleşme/mimari, 12 API, 15 yayın, 21–22 tahsis, 27–38 Windows, 51 gerçek bağlantı, 56/57/59/60 güvenlik/yük/pilot/kabul. KodPazar UH01–UH16 ayrı taslak PR #9. 51 uygun KodPazar sürümü ve gerçek sağlayıcıya bağımlı; eksikse açık. 60 sabit; 02 kapsam ve head CI kapısı geçerlidir.
 
-K14/KI/UX kapsamı 06/12/27–38/51/56/59/60 içinde. KodPazar PR #9 önerilen 8 Hub Core oturumu ayrı; Kuyumcu 60 sabit, 02 uzman/demo açık. 51 gerçek uyumlu Hub ve provider gerektirir.
+K14/KI/UX kapsamı 06/12/27–38/51/56/59/60 içinde. KodPazar PR #9 önerilen 8 Hub Core oturumu ayrı; Kuyumcu 60 sabit, 02 rakip uzman/demo şartı kaldırıldı. 51 gerçek uyumlu Hub ve provider gerektirir.
+
+## 12 Aralık 2026 — güncel bağlayıcı karar
+2026-12-12 — bağlayıcı kullanıcı kararı: Rakiplerin beyan ettiği ilgili, proje anayasasıyla uyumlu işlevler, gerçekten çalışıp çalışmadıklarından bağımsız olarak Kuyumcu rekabetçi gereksinimidir. Rakip demo/uzman kanıtı 02 kapanış şartı değildir; kaynak beyanı gerçek işlem kanıtı olarak etiketlenmez. Kendi ürünümüzün gerçek testleri, hukuk/sağlayıcı/cihaz doğrulaması, 59 pilot ve 60 nihai kabul aynen zorunlu. W01–W21, B01–B26, C01–C30, D01–D10, V01–V08 (95 madde), K01–K14, F01–F27, KI01–KI10, UH01–UH16, UX01–UX08 ve 60 oturum korunur. Kuyumcu penceresi yalnız Kuyumcu yazar; KodPazar/Hub/SDK/adapter geliştirmesi yalnız ayrı KodPazar penceresinde, burada salt okunur. 02 kapsam kabulü tamam; resmi kapanış bu değişikliğin head Push/PR CI 2/2 sonucuna bağlı; 03 marka görsel onayı bekler.

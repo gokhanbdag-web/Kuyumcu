@@ -48,3 +48,7 @@
 - [SECTOR-REVIEW-FORM.md](SECTOR-REVIEW-FORM.md) — doldurulmamış gerçek sektör doğrulama tutanağı.
 
 - [KODPAZAR-INTEGRATION.md](KODPAZAR-INTEGRATION.md) — ortak entegrasyon motoru, KI01–KI10, KodPazar UH01–UH16.
+
+Güncel devir için MASTER-PROMPT.md ve SESSION-HANDOFF.md; 02 yeni kapsam kabulü ve CI, 03 görsel seçimi.
+
+12 Aralık 2026 güncel karar: ilgili rakip beyanları bağlayıcı rekabetçi kapsam; 02 için rakip işlem/uzman kanıtı zorunlu değil. Kendi ürünümüzün gerçek testleri, pilot ve nihai kabul korunur. 95 madde ve 60 oturum sabit.

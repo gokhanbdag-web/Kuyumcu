@@ -21,4 +21,7 @@ Sonuç: AÇIK
 | Satıcı doğrulama ve satış sonrası | D01,D02,D09,W20 | | AÇIK | |
 | Destek, kurtarma ve eğitim | W18,D08,C27 | | AÇIK | |
 
-Her satır için kanıt türü, görülen davranış, beklenen davranış ve varsa fark. Demo özellikleri yalnız demo için kanıt; gerçek ERP/POS üretim kabulü ayrı. Eksik alanı doğrulanmış gibi işaretleme. 02 kapısı SECTOR-VALIDATION.md. Uzman görüşmesi alınmadan bu tutanak tamamlanmış değildir.
+Her satır için kanıt türü, görülen davranış, beklenen davranış ve varsa fark. Demo özellikleri yalnız demo için kanıt; gerçek ERP/POS üretim kabulü ayrı. Eksik alanı doğrulanmış gibi işaretleme. Tutanak isteğe bağlı rakip/uzman gözlemi için boş bırakılmıştır; 02 kapanışını engellemez. Kendi ürün pilotu ve kabulü ayrı zorunludur.
+
+## 12 Aralık 2026 — güncel bağlayıcı karar
+2026-12-12 — bağlayıcı kullanıcı kararı: Rakiplerin beyan ettiği ilgili, proje anayasasıyla uyumlu işlevler, gerçekten çalışıp çalışmadıklarından bağımsız olarak Kuyumcu rekabetçi gereksinimidir. Rakip demo/uzman kanıtı 02 kapanış şartı değildir; kaynak beyanı gerçek işlem kanıtı olarak etiketlenmez. Kendi ürünümüzün gerçek testleri, hukuk/sağlayıcı/cihaz doğrulaması, 59 pilot ve 60 nihai kabul aynen zorunlu. W01–W21, B01–B26, C01–C30, D01–D10, V01–V08 (95 madde), K01–K14, F01–F27, KI01–KI10, UH01–UH16, UX01–UX08 ve 60 oturum korunur. Kuyumcu penceresi yalnız Kuyumcu yazar; KodPazar/Hub/SDK/adapter geliştirmesi yalnız ayrı KodPazar penceresinde, burada salt okunur. 02 kapsam kabulü tamam; resmi kapanış bu değişikliğin head Push/PR CI 2/2 sonucuna bağlı; 03 marka görsel onayı bekler.
