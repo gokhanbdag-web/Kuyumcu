@@ -54,6 +54,32 @@ internal static class Program
             Check(denied,"wrong key rejected");
             using (var c = new SqliteConnection(cs.ToString())) { c.Open(); Check(Convert.ToInt64(Scalar(c,"SELECT COUNT(*) FROM events"))==1,"correct key reopen"); }
             Check(10m*916m/1000m==9.16m && (9.16m+0.50m)*6000m==57960m && 12m*585m/1000m-6.95m==0.07m, "V01/V04 decimal vectors");
+            // Synthetic asymmetric lease signature: no production trust root or clock claims.
+            using var signer = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+            using var verifier = ECDsa.Create();
+            verifier.ImportSubjectPublicKeyInfo(signer.ExportSubjectPublicKeyInfo(),out _);
+            var expiry = DateTimeOffset.UtcNow.AddMinutes(5).ToUnixTimeSeconds();
+            var lease = Encoding.UTF8.GetBytes("tenant-1|device-1|epoch-1|allocation-1|" + expiry);
+            var signature = signer.SignData(lease,HashAlgorithmName.SHA256);
+            Check(verifier.VerifyData(lease,signature,HashAlgorithmName.SHA256), "signed lease verified with public key");
+            var forged = Encoding.UTF8.GetBytes("tenant-2|device-1|epoch-1|allocation-1|" + expiry);
+            Check(!verifier.VerifyData(forged,signature,HashAlgorithmName.SHA256), "changed tenant lease denied");
+            Check(expiry > DateTimeOffset.UtcNow.ToUnixTimeSeconds() && expiry <= DateTimeOffset.UtcNow.AddMinutes(6).ToUnixTimeSeconds(), "lease expiry bounded in fixture");
+            var backup = Path.Combine(dir,"backup.db");
+            var digest = SHA256.HashData(File.ReadAllBytes(db));
+            File.Copy(db,backup);
+            Check(CryptographicOperations.FixedTimeEquals(digest,SHA256.HashData(File.ReadAllBytes(backup))),"closed encrypted backup digest");
+            var recovered = Path.Combine(dir,"recovered.db");
+            File.Copy(backup,recovered);
+            var rc = new SqliteConnectionStringBuilder { DataSource = recovered, Password = pass, Pooling = false };
+            using(var c = new SqliteConnection(rc.ToString())) {
+                c.Open();
+                Check(Convert.ToInt64(Scalar(c,"SELECT remaining FROM stock"))==0 && Convert.ToInt64(Scalar(c,"SELECT COUNT(*) FROM events"))==1,"restored encrypted stock and journal");
+                Check(Post(c,"op1","hash-a",false)=="duplicate","restored event replay idempotent");
+                Check(Post(c,"op1","hash-b",false)=="conflict","restored conflicting event denied");
+            }
+            var damaged = File.ReadAllBytes(backup); damaged[0] ^= 1;
+            Check(!CryptographicOperations.FixedTimeEquals(digest,SHA256.HashData(damaged)),"tampered backup digest denied");
             Console.WriteLine("06 Windows isolated proof passed; no installer signature, device or production acceptance.");
             return 0;
         }

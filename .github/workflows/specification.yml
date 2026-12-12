@@ -62,7 +62,7 @@ jobs:
                       assert op['security'] == [{'admin':[]}], path
                   if path.startswith('/staff/'):
                       assert op['security'] == [{'staff':[]}], path
-          assert len(ids) == len(set(ids)) == 93
+          assert len(ids) == len(set(ids)) == 113
           def walk(node):
               if isinstance(node,dict):
                   for k,v in node.items():
@@ -73,6 +73,12 @@ jobs:
               elif isinstance(node,list):
                   for value in node: walk(value)
           walk(spec)
+          model = json.loads(Path('contracts/physical-model-v0.2.json').read_text(encoding='utf-8'))
+          assert len(model['tables']) == 160
+          assert sum(len(t['cols']) for t in model['tables'].values()) == model['metrics']['columns']
+          assert all(name in model['tables'] for name in ['channel_route','offline_lease','price_alert','public_offer_price_event','merchant_projection_status','organic_metric_daily'])
+          assert Path('SEO-GROWTH-SPECIFICATION.md').is_file()
+          assert re.findall(r'^\| (G\d{2}) \|', Path('SEO-GROWTH-SPECIFICATION.md').read_text(encoding='utf-8'), re.M) == [f'G{i:02}' for i in range(1,13)]
           for name in ['MASTER-PROMPT.md','prototypes/session06/README.md','prototypes/session06/windows/WindowsProbe.csproj','prototypes/session06/windows/Program.cs','prototypes/session06/mariadb_probe.py','.github/workflows/session06-prototypes.yml']:
               assert Path(name).read_text(encoding='utf-8').strip(), name
           print('Specification, 60-session numbering and OpenAPI structural checks verified; no runtime or design acceptance implied.')

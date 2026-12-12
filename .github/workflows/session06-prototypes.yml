@@ -40,3 +40,7 @@ jobs:
         env:
           PROBE_CONTAINER: ${{ job.services.mariadb.id }}
         run: python3 prototypes/session06/mariadb_probe.py
+      - name: Build and verify physical schema design fixture on exact engine
+        env:
+          PROBE_CONTAINER: ${{ job.services.mariadb.id }}
+        run: python3 prototypes/session06/physical_schema_probe.py
