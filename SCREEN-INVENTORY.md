@@ -16,7 +16,7 @@ Windows entegrasyon ekranları: bağlantı/capability, maskeli key veya OAuth, d
 2026-12-12 — kullanıcı A/Zümrüt kimliğini nihai seçti ve sıradaki oturuma geçişe onay verdi. KÇ monogramı, çarşı kemeri, mat altın, Playfair Display başlık ve Inter arayüz/veri; ana #182823, vurgu #B49A64, zemin #F6F3EC, metin #2B2B2B, ikincil #6B4F3B, yumuşak yeşil #DDE7DF. Onaylı hero: solda kapalı çarşı, ortada marka, sağda yeşil kadife üzerinde yüzük/kolye; mevcut kırpım aynen referans, kullanıcı ek görsel istemedi. Marka panosu ve hero konsept referansı, gerçek web/ERP uygulaması değildir. Panodaki örnek mobil ERP veya fiziksel mağaza tabelası ticari/mimari kapsam onayı değildir; satıcı yönetimi yalnız Windows ve platform aracı. 03 görsel kabul tamam; resmi kapanış bu commit head Push/PR CI 2/2 ile; 04 müşteri web desktop/mobil görsel kabulü ayrı ve açık. 60 plan ve tüm kapsam/gerçek test/pilot koşulları korunur.
 
 
-## 04 tasarım paketi (nihai onay açık)
+## 04 tasarım paketi (nihai kullanıcı onayı verildi)
 - WEB01: Ana sayfa — masaüstü/mobil normal ve beş durum paneli; görsel taslak.
 - WEB02: Kategori ve filtreler — masaüstü/mobil normal ve beş durum paneli; görsel taslak.
 - WEB03: Arama sonuçları — masaüstü/mobil normal ve beş durum paneli; görsel taslak.
@@ -46,4 +46,79 @@ Windows entegrasyon ekranları: bağlantı/capability, maskeli key veya OAuth, d
 Kütüphane /Kuyumcu-04-Musteri-Ekranlari.pdf (26 sayfa; SHA-256 debb211f20e7d2a02458d919d534d2051a6642a51901174a4ea1214ab841c3dc), /Kuyumcu-04-Ekran-Durumlari.pdf (26 sayfa; SHA-256 e9d9059a0d717b590c9e7d91e0061258189d840f1a4621dadfda89af5038e462). PDF'ler GitHub binary olarak yüklenmedi. Durum panelleri normal ekranlara ait örnek tasarım bileşenleri; her işlem alt adımının çalışan prototipi veya gerçek test değildir.
 
 ## Güncel 04 görsel paket ve geçiş protokolü
-04/60 — 26 müşteri ekran grubu WEB01–WEB26 için masaüstü 1180px ve mobil 390px görsel tasarım, ayrıca ekran başına yükleniyor/boş/hata/bağlantı yok/işlem kapalı ortak durum paneli; 104 ayrı yerel Chromium görüntüsü, 52 PDF sayfası. A/Zümrüt, orijinal hero bytes ve KÇ referansı korunur. Ürün/kur/satıcı/işlem örnekleri sentetiktir. HTML yalnız yerel görsel üretim, depoda veya canlıda üretim kodu yok. Playfair Display onaylı font şartı değişmez; yerel önizlemede font bulunmadığından Noto Serif fallback, Inter mevcut. Nihai font ve gerçek erişilebilirlik/runtime doğrulaması açık. Kullanıcı henüz 04 nihai görsel onayı vermedi; 04 açık, 05 başlamaz. 60 plan, 95 rekabetçi madde, K01–K14, F01–F27, KI01–KI10/UH01–UH16/UX01–UX08, tüm pilot/gerçek kabul koşulları korunur. Her oturum raporu sonunda güncel head, gerçek Push/PR 2/2 kontrolü, başarısızsa düzelt/yeniden doğrula, yalnız açık yetkili merge, kalıcı hafıza ve sıradaki tam promptu içeren geçiş butonu zorunlu. Main merge/dağıtım yok, KodPazar salt okunur.
+04/60 — 26 müşteri ekran grubu WEB01–WEB26 için masaüstü 1180px ve mobil 390px görsel tasarım, ayrıca ekran başına yükleniyor/boş/hata/bağlantı yok/işlem kapalı ortak durum paneli; 104 ayrı yerel Chromium görüntüsü, 52 PDF sayfası. A/Zümrüt, orijinal hero bytes ve KÇ referansı korunur. Ürün/kur/satıcı/işlem örnekleri sentetiktir. HTML yalnız yerel görsel üretim, depoda veya canlıda üretim kodu yok. Playfair Display onaylı font şartı değişmez; yerel önizlemede font bulunmadığından Noto Serif fallback, Inter mevcut. Nihai font ve gerçek erişilebilirlik/runtime doğrulaması açık. Tarihsel durum: 04 görsel paketi ilk sunulduğunda onay açıktı; güncel 05 geçiş kararı aşağıdadır. 60 plan, 95 rekabetçi madde, K01–K14, F01–F27, KI01–KI10/UH01–UH16/UX01–UX08, tüm pilot/gerçek kabul koşulları korunur. Her oturum raporu sonunda güncel head, gerçek Push/PR 2/2 kontrolü, başarısızsa düzelt/yeniden doğrula, yalnız açık yetkili merge, kalıcı hafıza ve sıradaki tam promptu içeren geçiş butonu zorunlu. Main merge/dağıtım yok, KodPazar salt okunur.
+
+
+## 05 ekran dizini — görsel inceleme açık
+- WIN01: Kurulum karşılama
+- WIN02: Kurulum seçenekleri ve doğrulama
+- WIN03: Kurulum ilerleme ve sonuç
+- WIN04: Giriş ve çok faktörlü doğrulama
+- WIN05: İlk kullanım ve cihaz eşleştirme
+- WIN06: İşletme, şube ve depo yönetimi
+- WIN07: Yetki belgesi ve faaliyet türü
+- WIN08: Dashboard ve şube pozisyonu
+- WIN09: Ürün kartı ve zorunlu yayın
+- WIN10: Sarrafiye, taş ve sertifika
+- WIN11: Stok ve tahsis görünümü
+- WIN12: Açılış sayımı ve fark onayı
+- WIN13: Şube/depo transferi
+- WIN14: Has, ayar ve işçilik hesaplayıcısı
+- WIN15: Canlı kur ve fiyat koruması
+- WIN16: Hızlı satış POS
+- WIN17: Hurda, takas ve karma ödeme
+- WIN18: Satış iptali ve ters işlem
+- WIN19: Kasa hareketleri
+- WIN20: Cari ve çok birimli bakiyeler
+- WIN21: Banka eşleştirme ve belge grubu
+- WIN22: Emanet kabul ve kısmi iade
+- WIN23: Gün sonu mutabakatı
+- WIN24: E-belge ve muhasebe
+- WIN25: Hurda alım hesap özeti
+- WIN26: Rafineri lot ve has farkı
+- WIN27: Atölye iş emri ve tamir
+- WIN28: Reçete, yarı mamul ve fason
+- WIN29: Üretim planı ve kalite
+- WIN30: Personel, rol ve prim
+- WIN31: İşletme raporları ve kârlılık
+- WIN32: Özel CRM, sadakat ve kapora
+- WIN33: Online sipariş ve rezervasyon
+- WIN34: Kargo, mağazadan teslim ve kod
+- WIN35: İade ve uyuşmazlık
+- WIN36: Mesajlar, sorular ve özel teklif
+- WIN37: Mağaza vitrini ve kampanya
+- WIN38: Online hakediş ve komisyon
+- WIN39: B2B teklif ve kısmi karşılama
+- WIN40: Cihazlar, terazi ve etiket
+- WIN41: TV ve müşteri fiyat ekranı
+- WIN42: Veri geçişi ve dry-run
+- WIN43: Çevrimdışı satış ve tahsis
+- WIN44: Senkronizasyon ve mutabakat
+- WIN45: Yedekleme ve felaket kurtarma
+- WIN46: Uzaktan destek izni
+- WIN47: Aktif destek ve yerel sonlandırma
+- WIN48: İmzalı güncelleme ve geri alma
+- WIN49: Ayarlar, eğitim ve teşhis
+- WIN50: Entegrasyonlar ve capability
+- WIN51: Sağlayıcı bağlantısı ve OAuth
+- WIN52: Katalog eşleştirme ve yayın
+- WIN53: Kanal stok, fiyat ve işlem kuyruğu
+
+- ADM01: Süper yönetici dashboard
+- ADM02: Başvurular ve işletme doğrulama
+- ADM03: Online katalog ve moderasyon
+- ADM04: Kur kaynakları ve sağlık
+- ADM05: Online sipariş ve teslimat
+- ADM06: Online ödeme, komisyon ve hakediş
+- ADM07: İade, uyuşmazlık ve anti-bypass
+- ADM08: CMS, menü ve kampanya
+- ADM09: Kullanıcı ve platform rolleri
+- ADM10: Sürüm ve cihaz sağlık durumu
+- ADM11: Destek talepleri ve denetim
+- ADM12: Güvenlik olayları ve audit
+- ADM13: Queue, kurtarma ve hizmet sağlığı
+
+Kütüphane /Kuyumcu-05-Windows-ERP-POS.pdf — 54 sayfa, SHA-256 4938d47899f8aaa7d1f7585a496e4d39742d3a38c1ee541ea445b38803b124e5; /Kuyumcu-05-Super-Yonetim.pdf — 14 sayfa, SHA-256 824dede738f905c4003c6bedd09b811258739be2492aa4aec8e55c60b245d987. PDF maketleri GitHub binary değil, kalıcı kütüphane referansı.
+
+## Güncel 04 kabul / 05 tasarım ve devam kararı
+2026-12-12 — 04/60 WEB01–WEB26 masaüstü/mobil görsel paketinin kullanıcı nihai onayı alındı; önceki kesin head ae36182d82ddbd2ef1c11b64ed4746eccf27a280 Push/PR CI 2/2 doğrulandı. 04 resmi kapanış kaydı bu değişiklikle işlenir. 05/60 Windows ve platform süper yönetimi tasarım incelemesi açık: WIN01–WIN53 ve ADM01–ADM13, 66 ayrı ekran grubu statik vektör PDF maketi, iki dizin sayfasıyla 68 sayfa. Tüm sayfalar yerel PDF renderer ile açıldı ve genel görsel dizilim incelendi. İşlem alt durumlarının tamamı, gerçek WPF/EXE/MSI, gerçek DPI/klavye/erişilebilirlik, sağlayıcı, güvenlik, finansal ve runtime kabulü henüz test edilmedi. Örnek değerler sentetiktir; gerçek işletme/sağlayıcı bağlantısı yok. A/Zümrüt onaylı renkleri ve orijinal KÇ referansı kullanıldı; orijinal hero değiştirilmedi (SHA-256 902a0d1d396d92bfe8579832e56aa988ec0015896302672847c8ff8f7a102bf6). PDF yerel Noto Sans/Serif geçici fontlarıdır; Playfair Display ve Inter nihai şartı değişmez. Satıcı yönetimi sadece gerçek Windows; platform admin yalnız online ve asgari teknik projeksiyon; fiziki özel veri yok. Hub yalnız KodPazar penceresinde geliştirilir; kendi pazar doğrudan, sağlayıcı sırları vault, yetkisiz capability görünmez. 05 kullanıcı nihai görsel onayı olmadan kapanmaz; 06 başlamaz. 60 plan ve K01–K14/F01–F27/95 madde/KI01–KI10/UH01–UH16/UX01–UX08 ile bütün kendi ürün test/pilot koşulları korunur. Her oturum gerçek head Push/PR 2/2, kalıcı hafıza ve tam promptlu geçiş butonu; yalnız açık yetkili birleştirme; main merge/dağıtım yok, üretim 07 öncesi yok, KodPazar'a müdahale yok.
