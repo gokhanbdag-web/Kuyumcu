@@ -21,3 +21,8 @@ D02–D05,D07–D10: garanti ve ölçü/tadilat/teslim, hurda hesap özeti (taş
 
 ## Harici kanal entegrasyon merkezi
 KODPAZAR-INTEGRATION KI01–KI10. Tüm bağlantı, mapping, ürün/fiyat/stok, sipariş/kargo/fatura, soru-cevap, iptal/iade ve kanal raporu Windows ERP'de, capability bazlı. Ek KodPazar kullanıcı hesabı veya ücret yok; dış satış komisyonu sıfır. KodPazar worker masaüstü kapalıyken çalışır. Fiziki stok tek otorite Kuyumcu; yalnız ayrık harici tahsis, özel ERP verisi aktarılmaz.
+
+Pazaryeri ERP mağaza/ürün/stok/fiyat/sipariş/iade senkronizasyonu KodPazar üzerinden; müşterinin web işlemleri bağımsız pazaryerinde, hiçbir pazaryeri başka kanalın adaptörü değildir.
+
+## EKOSİSTEM-01 — güncel rota
+[Bağlayıcı ortak karar](ECOSYSTEM-DECISION.md) tüm çelişkili eski yönlendirme hükümlerinden üstündür. Kendi ve harici pazaryeri ERP senkronizasyonu yalnız KodPazar üzerinden; bağımsız ERP iş hizmetleri ve web pazaryeri korunur. Gerçek yeni rota henüz doğrulanmadı.

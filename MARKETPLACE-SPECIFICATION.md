@@ -12,3 +12,8 @@ C16–C19,C21,C25,C28: ortak stok ve zorunlu yayın, yatırım ve ikinci el uygu
 
 ## 02 ikinci tur
 D01,D02,D04: satıcı ve ilgili şube/faaliyet/yasal ürün uygunluğu doğrulanır; eksik veya geçersiz gerekli belgede ilgili yayın durur. Müşteri satış ve garanti belgesi, ölçü/tadilat ve satış sonrası iş akışı. Özel sipariş fiyat kilidi ve kapora yalnız uygun lisanslı ödeme ve açık sözleşme ile; dış ödeme/iletişim yönlendirmesi yok. Fiziki veriler özel.
+
+Pazaryeri ERP mağaza/ürün/stok/fiyat/sipariş/iade senkronizasyonu KodPazar üzerinden; müşterinin web işlemleri bağımsız pazaryerinde, hiçbir pazaryeri başka kanalın adaptörü değildir.
+
+## EKOSİSTEM-01 — güncel rota
+[Bağlayıcı ortak karar](ECOSYSTEM-DECISION.md) tüm çelişkili eski yönlendirme hükümlerinden üstündür. Kendi ve harici pazaryeri ERP senkronizasyonu yalnız KodPazar üzerinden; bağımsız ERP iş hizmetleri ve web pazaryeri korunur. Gerçek yeni rota henüz doğrulanmadı.
