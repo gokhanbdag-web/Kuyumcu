@@ -8,3 +8,8 @@ Sarrafiye type/family/year, nominal ve measured mass, gemstone mass, lot/serial;
 
 ## 06/60 teknik sözleşme adayı
 contracts/06-ERD.md. Önceki gereksinimler aynen yürürlükte. 06 aday tasarım ve izole prototip kanıtı; gerçek Windows çalıştırma/kurulum, MariaDB yarış, mimari inceleme ve kullanıcı kabulü açık. Üretim 07 öncesi yok; gerçek sağlayıcı, pilot, pentest ve nihai test şartları korunur.
+
+G01–G12 aday model ve API ekleri SEO-GROWTH-SPECIFICATION.md 06 briefinde. 06 fiziksel ERD ve makine sözleşmesine işlenecek; mevcut model silinmez. Gerçek Google erişimi doğrulanmadı.
+
+## 13 Aralık 2026 — G01–G12 organik büyüme kapsamı
+[SEO, Merchant Center ve organik büyüme şartnamesi](SEO-GROWTH-SPECIFICATION.md) bağlayıcı F12/F16/F17/F27 alt kapsamdır. Google Merchant API, teknik SEO, otomatik sitemap, yapılandırılmış veri, gerçek fiyat geçmişi, fiyat/stok alarmı, paylaşılabilir fırsat kartları, organik trafik ve SEO sağlık paneli, içerik/GEO. EKOSİSTEM-01: Google sağlayıcı API adaptörleri yalnız KodPazar; web SEO ve kamuya açık ticaret verisi Kuyumcu. 95 rekabetçi madde, F01–F27, K01–K14, KI/UH/UX, 60 oturum ve onaylı Zümrüt korunur. G01–G12 PLANLANDI; 06 teknik tasarım uyarlaması açık. Üretim, main merge, dağıtım ve diğer repo değişikliği yok.

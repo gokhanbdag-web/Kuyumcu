@@ -42,3 +42,8 @@ contracts/06-ARCHITECTURE.md, contracts/06-STOCK.md ve contracts/06-API.md. Önc
 
 ## EKOSİSTEM-01 — güncel rota
 [Bağlayıcı ortak karar](ECOSYSTEM-DECISION.md) tüm çelişkili eski yönlendirme hükümlerinden üstündür. Kendi ve harici pazaryeri ERP senkronizasyonu yalnız KodPazar üzerinden; bağımsız ERP iş hizmetleri ve web pazaryeri korunur. Gerçek yeni rota henüz doğrulanmadı.
+
+Google Merchant, Search Console, GA4 server API ortak adaptörleri KodPazar'a bağımlıdır. Merchant bir web görünürlük/katalog servisi, sipariş pazaryeri değil. Site HTML/sitemap/structured data ve public web analytics Kuyumcu; doğrulanmış platform mülkü yetkisi ve tenant/app scope, platform admin consent; secret vault yalnız KodPazar. Rakip kanala web transit yok.
+
+## 13 Aralık 2026 — G01–G12 organik büyüme kapsamı
+[SEO, Merchant Center ve organik büyüme şartnamesi](SEO-GROWTH-SPECIFICATION.md) bağlayıcı F12/F16/F17/F27 alt kapsamdır. Google Merchant API, teknik SEO, otomatik sitemap, yapılandırılmış veri, gerçek fiyat geçmişi, fiyat/stok alarmı, paylaşılabilir fırsat kartları, organik trafik ve SEO sağlık paneli, içerik/GEO. EKOSİSTEM-01: Google sağlayıcı API adaptörleri yalnız KodPazar; web SEO ve kamuya açık ticaret verisi Kuyumcu. 95 rekabetçi madde, F01–F27, K01–K14, KI/UH/UX, 60 oturum ve onaylı Zümrüt korunur. G01–G12 PLANLANDI; 06 teknik tasarım uyarlaması açık. Üretim, main merge, dağıtım ve diğer repo değişikliği yok.
