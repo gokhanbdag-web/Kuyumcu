@@ -21,6 +21,9 @@ jobs:
         run: |
           & ./probe-output/WindowsProbe.exe
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build sign install execute uninstall reinstall isolated MSI
+        shell: pwsh
+        run: ./prototypes/session06/windows/installer_probe.ps1
   mariadb-probe:
     runs-on: ubuntu-latest
     timeout-minutes: 10
