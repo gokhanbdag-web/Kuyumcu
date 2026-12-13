@@ -1085,11 +1085,12 @@ CREATE TABLE `k06_erp`.`import_row` (
   `row_no` BIGINT UNSIGNED NOT NULL,
   `source_key` VARCHAR(191) NOT NULL,
   `result` VARCHAR(191) NOT NULL,
-  `target_ref` BINARY(16) NOT NULL,
+  `target_ref` BINARY(16) NULL,
   PRIMARY KEY (`tenant_id`,`id`),
   UNIQUE KEY `u0` (`tenant_id`,`batch_id`,`row_no`),
   KEY `i0` (`tenant_id`),
-  KEY `i1` (`tenant_id`,`batch_id`)
+  KEY `i1` (`tenant_id`,`batch_id`),
+  CONSTRAINT `ck_import_row_0` CHECK (target_ref IS NOT NULL OR result IN ('quarantine','conflict','missing','unavailable'))
 ) ENGINE=InnoDB;
 CREATE TABLE `k06_erp`.`equipment` (
   `tenant_id` BINARY(16) NOT NULL,
@@ -2463,3 +2464,94 @@ ALTER TABLE `k06_commerce`.`category_tariff_version` ADD CONSTRAINT `fk_category
 ALTER TABLE `k06_commerce`.`order_line_tariff_snapshot` ADD CONSTRAINT `fk_order_line_tariff_snapshot_0` FOREIGN KEY (`tenant_id`,`order_line_id`,`order_id`) REFERENCES `k06_commerce`.`order_line` (`tenant_id`,`id`,`order_id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`order_line_tariff_snapshot` ADD CONSTRAINT `fk_order_line_tariff_snapshot_1` FOREIGN KEY (`target_app_id`,`central_category_id`) REFERENCES `k06_catalog`.`category_target_projection` (`target_app_id`,`central_category_id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`order_line_tariff_snapshot` ADD CONSTRAINT `fk_order_line_tariff_snapshot_2` FOREIGN KEY (`target_app_id`,`source_category_id`,`tariff_version`) REFERENCES `k06_commerce`.`category_tariff_version` (`target_app_id`,`central_category_id`,`tariff_version`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+
+-- 002/852 additive candidate v0.2.5: design fixtures only.
+CREATE TABLE `k06_erp`.`import_source_instance` (
+  `tenant_id` BINARY(16) NOT NULL,
+  `id` BINARY(16) NOT NULL,
+  `provider_key` VARCHAR(191) NOT NULL,
+  `source_instance_ref` VARCHAR(191) NOT NULL,
+  `source_version` VARCHAR(191) NOT NULL,
+  `source_kind` VARCHAR(191) NOT NULL,
+  PRIMARY KEY (`tenant_id`,`id`),
+  UNIQUE KEY `u0` (`tenant_id`,`provider_key`,`source_instance_ref`),
+  KEY `i0` (`tenant_id`),
+  KEY `i1` (`tenant_id`,`source_kind`),
+  CONSTRAINT `ck_import_source_instance_0` CHECK (source_kind IN ('own_erp','web_integration','external_erp'))
+) ENGINE=InnoDB;
+CREATE TABLE `k06_erp`.`import_source_grant` (
+  `tenant_id` BINARY(16) NOT NULL,
+  `id` BINARY(16) NOT NULL,
+  `revision` BIGINT UNSIGNED NOT NULL,
+  `source_instance_id` BINARY(16) NOT NULL,
+  `actor_id` BINARY(16) NOT NULL,
+  `capability` VARCHAR(191) NOT NULL,
+  `context_digest` BINARY(32) NOT NULL,
+  `consent_digest` BINARY(32) NOT NULL,
+  `expires_at` DATETIME(6) NOT NULL,
+  `revoked` TINYINT UNSIGNED NOT NULL,
+  PRIMARY KEY (`tenant_id`,`id`,`revision`),
+  UNIQUE KEY `u0` (`tenant_id`,`id`,`revision`,`source_instance_id`),
+  KEY `i0` (`tenant_id`),
+  KEY `i1` (`tenant_id`,`source_instance_id`),
+  KEY `i2` (`tenant_id`,`actor_id`),
+  CONSTRAINT `ck_import_source_grant_0` CHECK (revision > 0),
+  CONSTRAINT `ck_import_source_grant_1` CHECK (capability IN ('file_once','api_once','db_once','api_continuous')),
+  CONSTRAINT `ck_import_source_grant_2` CHECK (revoked IN (0,1))
+) ENGINE=InnoDB;
+CREATE TABLE `k06_erp`.`import_batch_context` (
+  `tenant_id` BINARY(16) NOT NULL,
+  `batch_id` BINARY(16) NOT NULL,
+  `source_instance_id` BINARY(16) NOT NULL,
+  `grant_id` BINARY(16) NOT NULL,
+  `grant_revision` BIGINT UNSIGNED NOT NULL,
+  `data_group` VARCHAR(191) NOT NULL,
+  `manifest_digest` BINARY(32) NOT NULL,
+  `preview_digest` BINARY(32) NOT NULL,
+  `approval_digest` BINARY(32) NULL,
+  `expected_authority_epoch` BIGINT UNSIGNED NOT NULL,
+  `checkpoint` BIGINT UNSIGNED NOT NULL,
+  PRIMARY KEY (`tenant_id`,`batch_id`),
+  KEY `i0` (`tenant_id`,`grant_id`,`grant_revision`,`source_instance_id`),
+  CONSTRAINT `ck_import_batch_context_0` CHECK (grant_revision > 0 AND expected_authority_epoch > 0)
+) ENGINE=InnoDB;
+CREATE TABLE `k06_erp`.`import_source_identity` (
+  `tenant_id` BINARY(16) NOT NULL,
+  `source_instance_id` BINARY(16) NOT NULL,
+  `data_group` VARCHAR(191) NOT NULL,
+  `source_key` VARCHAR(191) NOT NULL,
+  `record_digest` BINARY(32) NOT NULL,
+  `first_row_id` BINARY(16) NOT NULL,
+  `target_ref` BINARY(16) NOT NULL,
+  PRIMARY KEY (`tenant_id`,`source_instance_id`,`data_group`,`source_key`),
+  UNIQUE KEY `u0` (`tenant_id`,`first_row_id`),
+  KEY `i0` (`tenant_id`,`first_row_id`)
+) ENGINE=InnoDB;
+CREATE TABLE `k06_commerce`.`order_line_tariff_evidence` (
+  `tenant_id` BINARY(16) NOT NULL,
+  `order_line_id` BINARY(16) NOT NULL,
+  `order_id` BINARY(16) NOT NULL,
+  `intent_id` BINARY(16) NOT NULL,
+  `currency` CHAR(3) NOT NULL,
+  `quote_digest` BINARY(32) NOT NULL,
+  `admission_digest` BINARY(32) NOT NULL,
+  `policy_digest` BINARY(32) NOT NULL,
+  `admission_event` VARCHAR(191) NOT NULL,
+  `authority_epoch` BIGINT UNSIGNED NOT NULL,
+  PRIMARY KEY (`tenant_id`,`order_line_id`),
+  UNIQUE KEY `u0` (`tenant_id`,`quote_digest`),
+  KEY `i0` (`tenant_id`,`order_line_id`,`order_id`),
+  KEY `i1` (`tenant_id`,`order_id`,`intent_id`,`currency`),
+  CONSTRAINT `ck_order_line_tariff_evidence_0` CHECK (authority_epoch > 0)
+) ENGINE=InnoDB;
+ALTER TABLE `k06_erp`.`import_source_instance` ADD CONSTRAINT `fk_import_source_instance_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_erp`.`import_source_grant` ADD CONSTRAINT `fk_import_source_grant_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_erp`.`import_source_grant` ADD CONSTRAINT `fk_import_source_grant_1` FOREIGN KEY (`tenant_id`,`source_instance_id`) REFERENCES `k06_erp`.`import_source_instance` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_erp`.`import_source_grant` ADD CONSTRAINT `fk_import_source_grant_2` FOREIGN KEY (`tenant_id`,`actor_id`) REFERENCES `k06_identity`.`staff` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_erp`.`import_batch_context` ADD CONSTRAINT `fk_import_batch_context_0` FOREIGN KEY (`tenant_id`,`batch_id`) REFERENCES `k06_erp`.`import_batch` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_erp`.`import_batch_context` ADD CONSTRAINT `fk_import_batch_context_1` FOREIGN KEY (`tenant_id`,`grant_id`,`grant_revision`,`source_instance_id`) REFERENCES `k06_erp`.`import_source_grant` (`tenant_id`,`id`,`revision`,`source_instance_id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_erp`.`import_source_identity` ADD CONSTRAINT `fk_import_source_identity_0` FOREIGN KEY (`tenant_id`,`source_instance_id`) REFERENCES `k06_erp`.`import_source_instance` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_erp`.`import_source_identity` ADD CONSTRAINT `fk_import_source_identity_1` FOREIGN KEY (`tenant_id`,`first_row_id`) REFERENCES `k06_erp`.`import_row` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_commerce`.`order_line_tariff_evidence` ADD CONSTRAINT `fk_order_line_tariff_evidence_0` FOREIGN KEY (`tenant_id`,`order_line_id`) REFERENCES `k06_commerce`.`order_line_tariff_snapshot` (`tenant_id`,`order_line_id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_commerce`.`order_line_tariff_evidence` ADD CONSTRAINT `fk_order_line_tariff_evidence_1` FOREIGN KEY (`tenant_id`,`order_line_id`,`order_id`) REFERENCES `k06_commerce`.`order_line` (`tenant_id`,`id`,`order_id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_commerce`.`order_line_tariff_evidence` ADD CONSTRAINT `fk_order_line_tariff_evidence_2` FOREIGN KEY (`tenant_id`,`order_id`,`intent_id`,`currency`) REFERENCES `k06_commerce`.`payment_allocation` (`tenant_id`,`order_id`,`intent_id`,`currency`) ON DELETE RESTRICT ON UPDATE RESTRICT;

@@ -100,3 +100,8 @@ jobs:
         run: python3 prototypes/session06/source_migration_probe.py
       - name: Verify isolated signed category admission and quote binding
         run: python3 prototypes/session06/signed_tariff_probe.py
+
+      - name: Verify K06 v0.2.5 physical candidate source and evidence relations
+        env:
+          PROBE_CONTAINER: ${{ job.services.mariadb.id }}
+        run: python3 prototypes/session06/model_v025_probe.py
