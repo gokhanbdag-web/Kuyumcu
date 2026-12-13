@@ -1,0 +1,516 @@
+{
+  "version": "0.2.7-review",
+  "baseline": "28ed973a499f45577e4fc3b8038b1194d896108c",
+  "master_blob": "5e64c6f47b4c22ee9421e1a937b37620a8221287",
+  "plan_blob": "a006f53dd510c330bc1173154c3f90a0e9b6cf5e",
+  "files": [
+    {
+      "path": ".github/workflows/session06-prototypes.yml",
+      "blob": "bc8b40384885ca0dc5a2c12debd7fcb7dbc10048",
+      "bytes": 5139
+    },
+    {
+      "path": ".github/workflows/specification.yml",
+      "blob": "c5d39192684cb7c8b96f2e91318b8690cf60e78d",
+      "bytes": 13884
+    },
+    {
+      "path": "ACCEPTANCE-CRITERIA.md",
+      "blob": "7c8bf1969aeac1a77000ab32be23c013b4dff6bc",
+      "bytes": 10113
+    },
+    {
+      "path": "AGENTS.md",
+      "blob": "3a74e5acf0c11c8dc04d2ec88b27c06b142b3622",
+      "bytes": 8410
+    },
+    {
+      "path": "ANTI-BYPASS.md",
+      "blob": "995d0ee9359a2becf8b5ccd4febae226f76c08dd",
+      "bytes": 1006
+    },
+    {
+      "path": "API.md",
+      "blob": "19845d8f1a004b062bd70b598ccc514d33898376",
+      "bytes": 5976
+    },
+    {
+      "path": "ARCHITECTURE.md",
+      "blob": "4d2d8f5e3509d4712309cc6976043d0710b01fb7",
+      "bytes": 3910
+    },
+    {
+      "path": "BUSINESS-MODEL.md",
+      "blob": "05a2dc7d93de589459fe31765da01df3b1cc8beb",
+      "bytes": 3417
+    },
+    {
+      "path": "CHANGELOG.md",
+      "blob": "8f9cf9327942feaa62ae67e87f81c2673d80ad70",
+      "bytes": 26417
+    },
+    {
+      "path": "COMPETITIVE-PARITY.md",
+      "blob": "b666e8f5f6da2abb05a62081d78a37e33bbfc3de",
+      "bytes": 14659
+    },
+    {
+      "path": "COMPETITOR-ANALYSIS.md",
+      "blob": "9e39854385dc49e0628823290b62f4faf42c673e",
+      "bytes": 8455
+    },
+    {
+      "path": "DATA-ISOLATION.md",
+      "blob": "df96a903ddd21061427ade8d97318f8c081d0297",
+      "bytes": 5212
+    },
+    {
+      "path": "DATABASE.md",
+      "blob": "034b4ca658266c7ac8e4e43e2f23877b862e09a0",
+      "bytes": 7304
+    },
+    {
+      "path": "DECISIONS.md",
+      "blob": "4de9a332b05492d7da30c6efdaa9f99cb63a074e",
+      "bytes": 12603
+    },
+    {
+      "path": "DESIGN-SYSTEM.md",
+      "blob": "5948b306b1d057a0fe27750857e3ce481cd0fc0e",
+      "bytes": 10226
+    },
+    {
+      "path": "DESKTOP-SPECIFICATION.md",
+      "blob": "90296446926697fb6618fcabf6a1c44464ec3d88",
+      "bytes": 5464
+    },
+    {
+      "path": "DEVELOPMENT-PLAN.md",
+      "blob": "904b0dfd5dcdde67f3c0f845492409b63812eeae",
+      "bytes": 9798
+    },
+    {
+      "path": "DISASTER-RECOVERY.md",
+      "blob": "368adecaabb98bf4834351c7e6e3991e2595bf7f",
+      "bytes": 1643
+    },
+    {
+      "path": "DOCUMENT-INDEX.md",
+      "blob": "a765c5483b09163ae50054bc97c4677a7f1e819c",
+      "bytes": 16480
+    },
+    {
+      "path": "ECOSYSTEM-DECISION.md",
+      "blob": "e26479dd87a637bd625fd415a4b627b88bc04d79",
+      "bytes": 4094
+    },
+    {
+      "path": "ERP-SPECIFICATION.md",
+      "blob": "cd6ef5d41ceabde0bdc773ddcbfda1132cb66fb5",
+      "bytes": 5929
+    },
+    {
+      "path": "FEATURES.md",
+      "blob": "cff2caec0c5ad6beb554d9295c44590fad79e65e",
+      "bytes": 14418
+    },
+    {
+      "path": "FINANCIAL-RULES.md",
+      "blob": "5b1139bd00af62ac733bb478c0ef2d6961e16b6f",
+      "bytes": 4434
+    },
+    {
+      "path": "JEWELRY-WORKFLOWS.md",
+      "blob": "369cab753d3f9295fe4205f7984c3b49a2c7014a",
+      "bytes": 6403
+    },
+    {
+      "path": "KODPAZAR-INTEGRATION.md",
+      "blob": "7b4438b524c06ca832a5d11f63baa54c8c47b1ce",
+      "bytes": 13920
+    },
+    {
+      "path": "MARKETPLACE-SPECIFICATION.md",
+      "blob": "f2b58d2f1cd46d6532649dc2a5615fa58c7f5511",
+      "bytes": 5433
+    },
+    {
+      "path": "MASTER-PROMPT.md",
+      "blob": "09776b2b9c1ce080d1b00f4cc12c4760b8f8da8b",
+      "bytes": 19692
+    },
+    {
+      "path": "PERFORMANCE.md",
+      "blob": "e8cdf699fcc4cf82c764238938b4dc66827b9c8e",
+      "bytes": 628
+    },
+    {
+      "path": "PRICING-ENGINE.md",
+      "blob": "9cc9091b4faad020f4c70db33223ae52e4e716ba",
+      "bytes": 2022
+    },
+    {
+      "path": "PROJECT-CONSTITUTION.md",
+      "blob": "f92d30d12ca9ced67cdf28c72b6df99618c2bc7c",
+      "bytes": 6849
+    },
+    {
+      "path": "PROJECT-STATUS.md",
+      "blob": "92582d516fa44fcfe6b3cf8a37bec19e0c3a5784",
+      "bytes": 45892
+    },
+    {
+      "path": "README.md",
+      "blob": "15dc269b12262035e671ff5ca424841d35a34fa9",
+      "bytes": 7936
+    },
+    {
+      "path": "RELEASE-CHECKLIST.md",
+      "blob": "eeda850b929825f8460fcebc676a1d7ca91c70a8",
+      "bytes": 918
+    },
+    {
+      "path": "REMOTE-SUPPORT.md",
+      "blob": "4350368769b78e77ea8815365f566b7a23c381c9",
+      "bytes": 1312
+    },
+    {
+      "path": "SCREEN-INVENTORY.md",
+      "blob": "9218ba717e4dcfdc326a3c24fbb319ee28e38cd7",
+      "bytes": 16033
+    },
+    {
+      "path": "SECTOR-EVIDENCE.md",
+      "blob": "e00dc58803215cd341c7715039ad4c2528611431",
+      "bytes": 7478
+    },
+    {
+      "path": "SECTOR-REVIEW-FORM.md",
+      "blob": "5fc932c0344c0dcb5554a66ece4794f4fd84297c",
+      "bytes": 2579
+    },
+    {
+      "path": "SECTOR-VALIDATION.md",
+      "blob": "733dcc8ed72b480aec904b0d7ccd3c48f8f8cc75",
+      "bytes": 4008
+    },
+    {
+      "path": "SECURITY.md",
+      "blob": "675b449a8012f35f1d0df8f3b666dc6dd54de334",
+      "bytes": 2043
+    },
+    {
+      "path": "SEO-GROWTH-SPECIFICATION.md",
+      "blob": "7d9aec5f227860a19ee2ebfaf70778fb299f6465",
+      "bytes": 10093
+    },
+    {
+      "path": "SESSION-HANDOFF.md",
+      "blob": "c0b95daebf564a47f102fa06f04077f88e73797e",
+      "bytes": 55867
+    },
+    {
+      "path": "SPECIFICATION-AUDIT.md",
+      "blob": "65e2752413c128f2a941dd2b048d0407fa118b97",
+      "bytes": 3453
+    },
+    {
+      "path": "SYNC-PROTOCOL.md",
+      "blob": "555bef17ea3c46e95c7259cfbf9267a71a6a71ab",
+      "bytes": 2710
+    },
+    {
+      "path": "TECHNOLOGY-STACK.md",
+      "blob": "4be5c0721002d15b7bb2e73338cc4b5c02c66595",
+      "bytes": 979
+    },
+    {
+      "path": "TEST-PLAN.md",
+      "blob": "c1c600ce523c65b90e27b716f76f645063213cda",
+      "bytes": 15987
+    },
+    {
+      "path": "TEST-RESULTS.md",
+      "blob": "a4b7aac565d8fd03d5bb93a3daafff7eaeb76815",
+      "bytes": 48265
+    },
+    {
+      "path": "THREAT-MODEL.md",
+      "blob": "ed40b3f709968822cb0a6a3ff5746ca10a134d94",
+      "bytes": 2874
+    },
+    {
+      "path": "contracts/06-ACCEPTANCE-GAPS.md",
+      "blob": "69baeeb340a0147cfa9104b341c988c472706d7d",
+      "bytes": 21335
+    },
+    {
+      "path": "contracts/06-API.md",
+      "blob": "5a3426b03080bf84f58c225dd864d450cbad69a2",
+      "bytes": 6870
+    },
+    {
+      "path": "contracts/06-ARCHITECTURE.md",
+      "blob": "ee7a8fb8104da6d56f7b1d20d2bb6b658ad157ec",
+      "bytes": 6667
+    },
+    {
+      "path": "contracts/06-BACKUP-KEY-CUSTODY.md",
+      "blob": "7ff47257cf0c26f3fab1c5181e47e87fd96a4c83",
+      "bytes": 3225
+    },
+    {
+      "path": "contracts/06-ERD.md",
+      "blob": "ef613ff9804c4f305c927be2ccf8ed8e2a53ea5f",
+      "bytes": 27744
+    },
+    {
+      "path": "contracts/06-FINANCE.md",
+      "blob": "bed30450bbd2a687b5e7b0d1881d60c4f5b8fb9e",
+      "bytes": 15443
+    },
+    {
+      "path": "contracts/06-FINITE-DESIGN-REVIEW.md",
+      "blob": "d77135dde186b70ed455fd7c5eca3e37b0b9ed39",
+      "bytes": 5627
+    },
+    {
+      "path": "contracts/06-I02-SEMANTIC-TRACE.md",
+      "blob": "2aeb5f827fd0620df23af938651745595d40cb57",
+      "bytes": 47263
+    },
+    {
+      "path": "contracts/06-PHYSICAL-MODEL.md",
+      "blob": "b7fd28a138f0800a08cfe8e352805ed7e1c75763",
+      "bytes": 3181
+    },
+    {
+      "path": "contracts/06-RECONCILIATION-HANDOFF.md",
+      "blob": "2ffd78ba5f1f5b0ce06b89503684f00f2ee981d3",
+      "bytes": 7233
+    },
+    {
+      "path": "contracts/06-SECURITY-DR.md",
+      "blob": "daa063f03add223b015cb3398ad067e090bbd6c6",
+      "bytes": 17096
+    },
+    {
+      "path": "contracts/06-SOURCE-MIGRATION-HARDWARE.md",
+      "blob": "194e79a81995575f0c754fba01122742009f0340",
+      "bytes": 22357
+    },
+    {
+      "path": "contracts/06-STOCK.md",
+      "blob": "f0c41bda15d497029fc6125a23ac36942a641e21",
+      "bytes": 15785
+    },
+    {
+      "path": "contracts/06-source-migration.schema.json",
+      "blob": "ae8fe8e2bac412caa62500e88c668758ebc7b450",
+      "bytes": 6175
+    },
+    {
+      "path": "contracts/openapi-v1.json",
+      "blob": "41a1d8377f0d93e49f3885fd5a08e3c856a5ca96",
+      "bytes": 570066
+    },
+    {
+      "path": "contracts/physical-model-v0.2.json",
+      "blob": "1a04266888022de26d5a79ed5e9b64ea8f43cc8e",
+      "bytes": 265388
+    },
+    {
+      "path": "prototypes/session06/README.md",
+      "blob": "449e83c05309e5ae8c87db739f1f40513e24703b",
+      "bytes": 19495
+    },
+    {
+      "path": "prototypes/session06/backup_envelope_probe.py",
+      "blob": "55b8c7bb0447b08ad8f8ec23bc1e69ea607d68ed",
+      "bytes": 2953
+    },
+    {
+      "path": "prototypes/session06/category_tariff_probe.py",
+      "blob": "fcac04ab97339ea3ef4b7595366679687a142f1c",
+      "bytes": 12848
+    },
+    {
+      "path": "prototypes/session06/consent_recovery_probe.py",
+      "blob": "1765be446da0819f7e74494327666b1ce509426f",
+      "bytes": 2396
+    },
+    {
+      "path": "prototypes/session06/final_scope_probe.py",
+      "blob": "0ea21e071afe2e9c45c4065dfb7d85c16b390fd4",
+      "bytes": 14036
+    },
+    {
+      "path": "prototypes/session06/ledger_reversal_probe.py",
+      "blob": "7369fde18345da75543bba34c44ba1fa34f0bed2",
+      "bytes": 4559
+    },
+    {
+      "path": "prototypes/session06/mariadb_probe.py",
+      "blob": "6561ccbb77eb737f5acd3584dd5044348a1274a9",
+      "bytes": 2305
+    },
+    {
+      "path": "prototypes/session06/model_v025_probe.py",
+      "blob": "49b0642692f7b800d05af73a462dab14d5100bf9",
+      "bytes": 4664
+    },
+    {
+      "path": "prototypes/session06/model_v026_probe.py",
+      "blob": "9b2485ce870ecaf1b26ddf72e4b28a14dce2b95e",
+      "bytes": 5265
+    },
+    {
+      "path": "prototypes/session06/physical-schema.sql",
+      "blob": "5daaad8d22225f7c8ff2d8593ba833ec96e33e04",
+      "bytes": 158324
+    },
+    {
+      "path": "prototypes/session06/physical_schema_probe.py",
+      "blob": "84817fea4f98a8dfd67fe77ac09e05f88ddd220c",
+      "bytes": 4960
+    },
+    {
+      "path": "prototypes/session06/pitr_probe.py",
+      "blob": "53b3bf41794468dc89de4db52607ae67676ad061",
+      "bytes": 3764
+    },
+    {
+      "path": "prototypes/session06/semantic_probe.py",
+      "blob": "d56c60dcb21daa7e57adf4470176fd2c9b742909",
+      "bytes": 7607
+    },
+    {
+      "path": "prototypes/session06/signed_tariff_probe.py",
+      "blob": "3a042f0ab33d6fe41da8b4b4de785b3492cccd88",
+      "bytes": 7847
+    },
+    {
+      "path": "prototypes/session06/source_migration_contract.py",
+      "blob": "5a9b3f32c691a2d22f175397aa0dfb533122fa67",
+      "bytes": 15864
+    },
+    {
+      "path": "prototypes/session06/source_migration_probe.py",
+      "blob": "15c14c6ac019cb4840564e27ff02604e0aaa77ac",
+      "bytes": 28853
+    },
+    {
+      "path": "prototypes/session06/source_migration_probe.sql",
+      "blob": "ef4d8d989f908fdd51a257018a44a6ebda6e8b0a",
+      "bytes": 20175
+    },
+    {
+      "path": "prototypes/session06/support_tls_probe.py",
+      "blob": "76b41015927416f545dfa0114b76d267357c06cb",
+      "bytes": 4330
+    },
+    {
+      "path": "prototypes/session06/windows/Program.cs",
+      "blob": "60728c6f731d2f9f850ae002bb1d2ddc5cde68db",
+      "bytes": 10775
+    },
+    {
+      "path": "prototypes/session06/windows/SourceMigrationProbe.cs",
+      "blob": "5d052c5fd22824095c0d244281b9ab47fa4ce1e0",
+      "bytes": 57113
+    },
+    {
+      "path": "prototypes/session06/windows/WindowsProbe.csproj",
+      "blob": "efe32ac3cbaaa45c66ff0f07f6b25ff2a5293458",
+      "bytes": 743
+    },
+    {
+      "path": "prototypes/session06/windows/build_installer.py",
+      "blob": "fa254625fa9ef4b0c8bf68b43895e1fa76742ce6",
+      "bytes": 1902
+    },
+    {
+      "path": "prototypes/session06/windows/installer_probe.ps1",
+      "blob": "5b34a76d7f86115fc0ee5edcdbc0f2becccddd38",
+      "bytes": 5977
+    }
+  ],
+  "model": {
+    "blob": "1a04266888022de26d5a79ed5e9b64ea8f43cc8e",
+    "metrics": {
+      "tables": 174,
+      "columns": 1184,
+      "fks": 362,
+      "unique": 96,
+      "checks": 60,
+      "indexes": 447
+    },
+    "identity_key": [
+      "tenant_id",
+      "source_instance_id",
+      "data_group",
+      "source_key"
+    ],
+    "import_row_checks": [
+      "target_ref IS NOT NULL OR result IN ('quarantine','conflict','missing','unavailable')"
+    ]
+  },
+  "api": {
+    "blob": "41a1d8377f0d93e49f3885fd5a08e3c856a5ca96",
+    "operations": 115,
+    "schemas": 114
+  },
+  "reviewed": [
+    "contracts/06-FINITE-DESIGN-REVIEW.md",
+    "contracts/06-ARCHITECTURE.md",
+    "contracts/06-RECONCILIATION-HANDOFF.md",
+    "contracts/06-ACCEPTANCE-GAPS.md",
+    "contracts/physical-model-v0.2.json",
+    "contracts/openapi-v1.json (inventory)",
+    "contracts/06-source-migration.schema.json",
+    "prototypes/session06/source_migration_contract.py",
+    "prototypes/session06/source_migration_probe.py",
+    "prototypes/session06/source_migration_probe.sql",
+    "prototypes/session06/model_v026_probe.py",
+    "prototypes/session06/signed_tariff_probe.py",
+    ".github/workflows/session06-prototypes.yml"
+  ],
+  "not_full_semantic_audit": true,
+  "parent_ci": [
+    {
+      "run": 49158314503,
+      "job": 151220983379,
+      "event": "push",
+      "exact": true,
+      "pass": 98
+    },
+    {
+      "run": 49158318355,
+      "job": 151220996201,
+      "event": "pull_request",
+      "exact": true,
+      "pass": 98,
+      "event_sha": "2d4747faabfbaf8ea5679f18d4840986d4f18903"
+    },
+    {
+      "run": 49158314489,
+      "job": 151220983405,
+      "event": "push",
+      "exact": true,
+      "pass": 389
+    },
+    {
+      "run": 49158314489,
+      "job": 151220983724,
+      "event": "push",
+      "exact": true,
+      "pass": 405,
+      "unique": 143
+    }
+  ],
+  "unsubmitted": {
+    "tree": "6fc98a561902a2529cd4d30df0a1a94d95ff24fd",
+    "manifest_sha256": "d2cf08a15bfada89a732c7213e1bcd98f599527333f90351abbdf1bd64f973f2",
+    "status": "GitHub tree 404; original scratch unavailable; file search found historical memory not original verified source; not merged"
+  }
+}

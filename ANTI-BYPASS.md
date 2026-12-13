@@ -1,0 +1,4 @@
+# Güvenli iletişim ve platform dışı satış denetimi
+Her kanal sunucuda: mesaj, edit, konuşma geçmişi, ürün metni, mağaza, soru-cevap, yorum, teklif, foto, PDF/ek, OCR/QR, dosya adı/metadata, bildirim ve API. Normalize Unicode, boşluk/karakter, yazıyla rakam, bölünmüş mesaj ve URL, sosyal medya, e-posta, telefon, IBAN, harici ödeme/satış yönlendirmesi; bağlamsal risk ve inceleme.
+Dosya tip allowlist, malware tarama, karantina, metadata temizleme; denetlenmemiş içerik teslim edilmez. Kesintide fail-closed ile kuyruk, meşru destek kanalı. Gramaj/milyem/seri/sertifika yanlış pozitif testleri. Yasal satıcı bilgisi, fatura, garanti, teslimat ve tüketici hakları istisnası; erişim sınırlı, saklama minimizasyonu, kullanıcıya açıklama ve itiraz.
+İhlal uyarı -> inceleme -> orantılı kısıt/sözleşme süreci. Mağaza adı açık, maskeleme yok. Harici pazarlama yönlendirmesi engellenir; sistem içi özel teklif, sipariş, ödeme, şikayet alternatifleri.
