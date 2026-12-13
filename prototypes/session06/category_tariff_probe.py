@@ -47,15 +47,20 @@ SET src=cat;
 SELECT COUNT(*) INTO matches FROM k06_commerce.category_tariff_version WHERE target_app_id=target AND central_category_id=cat AND effective_from<=at_time AND (effective_to IS NULL OR at_time<effective_to);
 IF matches=0 AND parent_id IS NOT NULL THEN
 SET src=parent_id;
-SELECT COUNT(*) INTO matches FROM k06_commerce.category_tariff_version t JOIN k06_catalog.category_target_projection p USING(target_app_id,central_category_id) WHERE t.target_app_id=target AND t.central_category_id=src AND p.state='active' AND t.allow_inherit=1 AND effective_from<=at_time AND (effective_to IS NULL OR at_time<effective_to);
+SELECT COUNT(*) INTO matches FROM k06_commerce.category_tariff_version t JOIN k06_catalog.category_target_projection p USING(target_app_id,central_category_id) WHERE t.target_app_id=target AND t.central_category_id=src AND p.state='active' AND effective_from<=at_time AND (effective_to IS NULL OR at_time<effective_to);
 END IF;
 IF matches<>1 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='missing or ambiguous tariff'; END IF;
+IF src<>cat AND NOT EXISTS(SELECT 1 FROM k06_commerce.category_tariff_version WHERE target_app_id=target AND central_category_id=src AND allow_inherit=1 AND effective_from<=at_time AND (effective_to IS NULL OR at_time<effective_to)) THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='inheritance not authorized'; END IF;
 SELECT HEX(central_category_id),tariff_version,rate FROM k06_commerce.category_tariff_version WHERE target_app_id=target AND central_category_id=src AND effective_from<=at_time AND (effective_to IS NULL OR at_time<effective_to) AND (src=cat OR allow_inherit=1);
 END//
 DELIMITER ;""")
 def quote(target,cat,when="2026-12-13"):
     return f"CALL k06_tariff_probe.quote_fixture({target},{cat},'{when}')"
 ck(val(quote(own,child)).split("\t")[1:]==["1","0.02000000"],"explicit inherited own-target tariff selected")
+sql(f"INSERT INTO k06_commerce.category_tariff_version VALUES({own},{parent},2,0.05,'2026-12-01','2027-01-01',0,1,1,{H('bc')})")
+reject(quote(own,child),"overlapping parent tariff denied even when only one permits inheritance",(1644,))
+sql(f"DELETE FROM k06_commerce.category_tariff_version WHERE target_app_id={own} AND central_category_id={parent} AND tariff_version=2")
+ck(val(quote(own,child)).split("\t")[1:]==["1","0.02000000"],"unambiguous parent tariff restored")
 ck(Decimal(val(f"SELECT rate FROM k06_commerce.category_tariff_version WHERE target_app_id={other} AND central_category_id={child}"))==Decimal("0.07"),"same category foreign target has independent fixture rate")
 reject(quote(other,child),"foreign target quote denied",(1644,))
 reject(quote(own,missing),"unassigned category quote denied",(1644,))
