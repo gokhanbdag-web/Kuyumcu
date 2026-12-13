@@ -29,10 +29,22 @@ INSERT INTO k06_identity.warehouse VALUES({u(1)},{u(21)},{u(11)},'W','active');"
 check(sql(f"INSERT INTO k06_identity.warehouse VALUES({u(2)},{u(22)},{u(11)},'W','active');",False).returncode!=0,"physical composite FK rejects other tenant branch")
 sql(f"INSERT INTO k06_commerce.sitemap_manifest VALUES({u(40)},1,'published',NOW(6));")
 check(sql(f"INSERT INTO k06_commerce.sitemap_segment VALUES({u(41)},{u(40)},'test',50001,100,UNHEX(REPEAT('ab',32)),NOW(6));",False).returncode!=0,"sitemap URL limit check rejects overflow")
-# Restrict web account to commerce projection; no private schema read.
-sql("CREATE USER 'probe_web'@'localhost' IDENTIFIED BY 'fixture-only'; GRANT SELECT ON k06_commerce.* TO 'probe_web'@'localhost';")
+# Restrict anonymous web reader to an explicit public projection, not the commerce schema.
+# The disposable definer is fixture-only; production uses a dedicated least-privilege definer.
+sql("""CREATE SQL SECURITY DEFINER VIEW k06_commerce.probe_public_offer AS
+SELECT o.id,o.variant_id,o.price,o.currency,s.display_name
+FROM k06_commerce.offer o JOIN k06_commerce.seller_public s
+ON s.tenant_id=o.tenant_id AND s.id=o.seller_id
+WHERE o.state='published' AND s.state='active' AND s.verified=1;
+CREATE USER 'probe_web'@'localhost' IDENTIFIED BY 'fixture-only';
+GRANT SELECT ON k06_commerce.probe_public_offer TO 'probe_web'@'localhost';""")
 def web(query): return subprocess.run(["docker","exec",service,"mariadb","-uprobe_web","-pfixture-only","-e",query],capture_output=True,text=True)
-check(web("SELECT COUNT(*) FROM k06_commerce.offer").returncode==0,"commerce reader can access public projection fixture")
+check(web("SELECT COUNT(*) FROM k06_commerce.probe_public_offer").returncode==0,"commerce reader can access public projection fixture")
+for table in ("offer","customer_address","order_header","payment_intent","payment_event","refund"):
+    result=web("SELECT COUNT(*) FROM k06_commerce."+table)
+    check(result.returncode!=0 and "ERROR 1142" in result.stderr,"public reader cannot read raw commerce "+table)
+result=web("UPDATE k06_commerce.probe_public_offer SET price=0")
+check(result.returncode!=0 and "ERROR 1142" in result.stderr,"public projection reader cannot write")
 check(web("SELECT COUNT(*) FROM k06_erp.business_tx").returncode!=0,"commerce reader cannot access private ERP fixture")
 # Real isolated logical dump and restore of populated schema. No production DR or RPO/RTO claim.
 dump=subprocess.run(["docker","exec",service,"mariadb-dump","-uroot","-p06-ci-only","--single-transaction","--no-create-info","k06_identity","warehouse"],capture_output=True,text=True,check=True).stdout
