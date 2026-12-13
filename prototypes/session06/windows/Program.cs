@@ -80,12 +80,51 @@ internal static class Program
             }
             var damaged = File.ReadAllBytes(backup); damaged[0] ^= 1;
             Check(!CryptographicOperations.FixedTimeEquals(digest,SHA256.HashData(damaged)),"tampered backup digest denied");
+            OfflineClockAndCloseProbe();
             Console.WriteLine("06 Windows isolated proof passed; no installer signature, device or production acceptance.");
             return 0;
         }
         catch (Exception ex) { Console.Error.WriteLine(ex.GetType().Name + ": " + ex.Message); return 1; }
         finally { try { Directory.Delete(dir,true); } catch { } }
     }
+
+    // In-process monotonic anchor only. Reboot/process restart must reacquire online authorization.
+    static void OfflineClockAndCloseProbe()
+    {
+        var wall = DateTimeOffset.UtcNow;
+        var anchor = System.Diagnostics.Stopwatch.GetTimestamp();
+        var boot = Guid.NewGuid();
+        long epoch = 7;
+        bool ClockAllowed(DateTimeOffset observed,Guid session,long tokenEpoch,bool revoked)
+        {
+            if(session!=boot || tokenEpoch!=epoch || revoked) return false;
+            var elapsed=System.Diagnostics.Stopwatch.GetElapsedTime(anchor);
+            if(elapsed<TimeSpan.Zero || elapsed>=TimeSpan.FromMinutes(5))return false;
+            return (observed-(wall+elapsed)).Duration()<=TimeSpan.FromSeconds(5);
+        }
+        Check(ClockAllowed(DateTimeOffset.UtcNow,boot,7,false),"real monotonic anchor allows current session");
+        Check(!ClockAllowed(wall.AddMinutes(-10),boot,7,false),"wall clock rollback denied");
+        Check(!ClockAllowed(wall.AddMinutes(10),boot,7,false),"wall clock forward jump denied");
+        Check(!ClockAllowed(DateTimeOffset.UtcNow,Guid.NewGuid(),7,false),"new process session requires online renewal");
+        Check(!ClockAllowed(DateTimeOffset.UtcNow,boot,6,false),"stale lease epoch denied");
+        Check(!ClockAllowed(DateTimeOffset.UtcNow,boot,7,true),"locally observed revocation denied");
+        using var device=ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        using var key=ECDsa.Create();
+        key.ImportSubjectPublicKeyInfo(device.ExportSubjectPublicKeyInfo(),out _);
+        using var wrong=ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        var close=Encoding.UTF8.GetBytes("tenant-A|device-D|allocation-L|epoch-7|seq-2|remaining-1");
+        var sig=device.SignData(close,HashAlgorithmName.SHA256);
+        bool CloseAllowed(byte[] data,byte[] proof,int acknowledged,int last,bool revoked)
+            => acknowledged==last && last==2 && !revoked &&
+               data.SequenceEqual(close) && key.VerifyData(data,proof,HashAlgorithmName.SHA256);
+        Check(CloseAllowed(close,sig,2,2,false),"device signed close verifies at reconciled cursor");
+        Check(!CloseAllowed(close,sig,1,2,false),"close before contiguous acknowledgement denied");
+        Check(!CloseAllowed(close,wrong.SignData(close,HashAlgorithmName.SHA256),2,2,false),"foreign device close signature denied");
+        Check(!CloseAllowed(Encoding.UTF8.GetBytes("altered"),sig,2,2,false),"tampered close denied");
+        Check(!CloseAllowed(close,sig,2,2,true),"revoked fixture close requires supervised reconciliation");
+        // No actual stock release here: atomic server-side release after receipt verification remains required.
+    }
+
     static void Check(bool value,string label) { if(!value) throw new InvalidOperationException(label); Console.WriteLine("PASS " + label); }
     static object? Scalar(SqliteConnection c,string sql) { using var cmd=c.CreateCommand();cmd.CommandText=sql;return cmd.ExecuteScalar(); }
     static void Exec(SqliteConnection c,string sql) { using var cmd=c.CreateCommand();cmd.CommandText=sql;cmd.ExecuteNonQuery(); }
