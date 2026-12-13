@@ -9,10 +9,10 @@ with tempfile.TemporaryDirectory() as tmp:
     def openssl(*args):
         subprocess.run(["openssl",*args],cwd=p,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,check=True,timeout=20)
     for name in ("support","market"):
-        openssl("req","-x509","-newkey","rsa:2048","-nodes","-days","1","-subj","/CN="+name+"-fixture-CA","-keyout",name+".key","-out",name+".crt")
+        openssl("req","-x509","-newkey","rsa:2048","-nodes","-days","1","-subj","/CN="+name+"-fixture-CA","-addext","basicConstraints=critical,CA:TRUE","-addext","keyUsage=critical,keyCertSign,cRLSign","-addext","subjectKeyIdentifier=hash","-keyout",name+".key","-out",name+".crt")
     def issue(name,ca,server=False):
         openssl("req","-new","-newkey","rsa:2048","-nodes","-subj","/CN="+name,"-keyout",name+".key","-out",name+".csr")
-        (p/(name+".ext")).write_text("extendedKeyUsage="+("serverAuth\nsubjectAltName=DNS:localhost" if server else "clientAuth")+"\n")
+        (p/(name+".ext")).write_text("basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature,keyEncipherment\nsubjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid,issuer\nextendedKeyUsage="+("serverAuth\nsubjectAltName=DNS:localhost" if server else "clientAuth")+"\n")
         openssl("x509","-req","-in",name+".csr","-CA",ca+".crt","-CAkey",ca+".key","-CAcreateserial","-days","1","-extfile",name+".ext","-out",name+".crt")
     issue("localhost","support",True);issue("expert","support");issue("market-admin","market")
     context=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
@@ -30,10 +30,11 @@ with tempfile.TemporaryDirectory() as tmp:
                 with context.wrap_socket(raw,server_side=True) as tls:
                     tls.settimeout(5)
                     request=json.loads(tls.makefile("rb").readline(4096))
-                    name=dict(x[0] for x in tls.getpeercert()["subject"]).get("commonName")
+                    name=dict(item for rdn in tls.getpeercert()["subject"] for item in rdn).get("commonName")
                     ok=name=="expert" and consent["active"] and time.monotonic()<consent["deadline"] and all(request.get(k)==consent[k] for k in ("tenant","device","scope"))
                     tls.sendall(b"allowed\n" if ok else b"denied\n")
-            except (ssl.SSLError,OSError,ValueError):
+            except (ssl.SSLError,OSError,ValueError) as exc:
+                print("TLS server rejected:",type(exc).__name__,str(exc),flush=True)
                 raw.close()
     thread=threading.Thread(target=serve,daemon=True);thread.start()
     def ask(cert,scope="diagnostics",tenant="A"):
@@ -44,7 +45,9 @@ with tempfile.TemporaryDirectory() as tmp:
                 with ctx.wrap_socket(raw,server_hostname="localhost") as tls:
                     tls.sendall((json.dumps({"tenant":tenant,"device":"D","scope":scope})+"\n").encode())
                     return tls.makefile("rb").readline(256).strip()
-        except (ssl.SSLError,OSError):return b"tls-rejected"
+        except (ssl.SSLError,OSError) as exc:
+            print("TLS client rejected:",type(exc).__name__,str(exc),flush=True)
+            return b"tls-rejected"
     ck(ask("expert")==b"allowed","mTLS independent support expert scoped consent")
     ck(ask("market-admin")==b"tls-rejected","mTLS marketplace CA rejected")
     ck(ask(None)==b"tls-rejected","mTLS unauthenticated connection rejected")
