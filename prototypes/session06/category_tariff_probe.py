@@ -33,24 +33,36 @@ reject(f"INSERT INTO k06_catalog.category_target_projection VALUES({other},{miss
 reject(f"INSERT INTO k06_commerce.category_tariff_version VALUES({own},{missing},1,0.01,'2026-01-01',NULL,0,1,1,{H('b3')})","missing category tariff FK denied",(1452,))
 reject(f"INSERT INTO k06_commerce.category_tariff_version VALUES({own},{child},1,1.1,'2026-01-01',NULL,0,1,1,{H('b3')})","invalid tariff fraction denied",(4025,))
 reject(f"INSERT INTO k06_commerce.category_tariff_version VALUES({own},{child},1,0.03,'2026-02-01','2026-01-01',0,1,1,{H('b3')})","invalid tariff effective interval denied",(4025,))
-# Fixture-specific trusted target and one-level known parent. General hierarchy/cycle and
-# signed event admission are production design requirements, not implemented here.
+# Isolated trusted-target fixture; validate the whole active ancestry even for direct tariffs.
+# The 64-node defensive bound is a fixture guard, not a production taxonomy limit.
+# Signed event admission and transactional concurrency remain separate requirements.
 sql(f"""CREATE DATABASE IF NOT EXISTS k06_tariff_probe;
 DELIMITER //
 CREATE PROCEDURE k06_tariff_probe.quote_fixture(IN target BINARY(16),IN cat BINARY(16),IN at_time DATETIME(6))
 BEGIN
-DECLARE parent_id BINARY(16); DECLARE st VARCHAR(191); DECLARE matches INT; DECLARE src BINARY(16);
+DECLARE parent_id BINARY(16); DECLARE st VARCHAR(191); DECLARE matches INT;
+DECLARE src BINARY(16) DEFAULT NULL; DECLARE node_id BINARY(16);
+DECLARE depth_count INT DEFAULT 0; DECLARE visited VARCHAR(2200) DEFAULT ',';
 IF target IS NULL OR target<>{own} OR cat IS NULL OR at_time IS NULL THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='target scope'; END IF;
-SELECT parent_central_id,state INTO parent_id,st FROM k06_catalog.category_target_projection WHERE target_app_id=target AND central_category_id=cat;
-IF st IS NULL OR st<>'active' THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='projection unavailable'; END IF;
-SET src=cat;
-SELECT COUNT(*) INTO matches FROM k06_commerce.category_tariff_version WHERE target_app_id=target AND central_category_id=cat AND effective_from<=at_time AND (effective_to IS NULL OR at_time<effective_to);
-IF matches=0 AND parent_id IS NOT NULL THEN
-SET src=parent_id;
-SELECT COUNT(*) INTO matches FROM k06_commerce.category_tariff_version t JOIN k06_catalog.category_target_projection p USING(target_app_id,central_category_id) WHERE t.target_app_id=target AND t.central_category_id=src AND p.state='active' AND effective_from<=at_time AND (effective_to IS NULL OR at_time<effective_to);
-END IF;
-IF matches<>1 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='missing or ambiguous tariff'; END IF;
-IF src<>cat AND NOT EXISTS(SELECT 1 FROM k06_commerce.category_tariff_version WHERE target_app_id=target AND central_category_id=src AND allow_inherit=1 AND effective_from<=at_time AND (effective_to IS NULL OR at_time<effective_to)) THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='inheritance not authorized'; END IF;
+SET node_id=cat;
+WHILE node_id IS NOT NULL DO
+  SET depth_count=depth_count+1;
+  IF depth_count>64 OR LOCATE(CONCAT(',',HEX(node_id),','),visited)>0 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='invalid ancestry'; END IF;
+  SET visited=CONCAT(visited,HEX(node_id),',');
+  SET st=NULL; SET parent_id=NULL;
+  SELECT parent_central_id,state INTO parent_id,st FROM k06_catalog.category_target_projection WHERE target_app_id=target AND central_category_id=node_id;
+  IF st IS NULL OR st<>'active' THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='projection unavailable'; END IF;
+  IF src IS NULL THEN
+    SELECT COUNT(*) INTO matches FROM k06_commerce.category_tariff_version WHERE target_app_id=target AND central_category_id=node_id AND effective_from<=at_time AND (effective_to IS NULL OR at_time<effective_to);
+    IF matches>1 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='ambiguous tariff'; END IF;
+    IF matches=1 THEN
+      IF node_id<>cat AND NOT EXISTS(SELECT 1 FROM k06_commerce.category_tariff_version WHERE target_app_id=target AND central_category_id=node_id AND allow_inherit=1 AND effective_from<=at_time AND (effective_to IS NULL OR at_time<effective_to)) THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='inheritance not authorized'; END IF;
+      SET src=node_id;
+    END IF;
+  END IF;
+  SET node_id=parent_id;
+END WHILE;
+IF src IS NULL THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='missing tariff'; END IF;
 SELECT HEX(central_category_id),tariff_version,rate FROM k06_commerce.category_tariff_version WHERE target_app_id=target AND central_category_id=src AND effective_from<=at_time AND (effective_to IS NULL OR at_time<effective_to) AND (src=cat OR allow_inherit=1);
 END//
 DELIMITER ;""")
@@ -72,6 +84,23 @@ ck(val(quote(own,child)).split("\t")[1:]==["1","0.03000000"],"exact category ove
 sql(f"INSERT INTO k06_commerce.category_tariff_version VALUES({own},{child},2,0.04,'2026-12-01','2027-01-01',0,1,1,{H('b5')})")
 reject(quote(own,child),"overlapping active tariff fails closed",(1644,))
 sql(f"DELETE FROM k06_commerce.category_tariff_version WHERE target_app_id={own} AND central_category_id={child} AND tariff_version=2")
+# Multi-level ancestry tests; separate synthetic category so existing order fixture is unchanged.
+grand,localgrand=U(9901),U(9902)
+sql(f"""INSERT INTO k06_catalog.category VALUES({localgrand},{localchild},'ek02-grand','Fixture grandchild',1,'active');
+INSERT INTO k06_catalog.category_target_projection VALUES({own},{grand},{child},{localgrand},1,1,{H('d1')},'active');""")
+reject(quote(own,grand),"nearest noninheritable tariff blocks fallback to grandparent",(1644,))
+sql(f"UPDATE k06_commerce.category_tariff_version SET allow_inherit=1 WHERE target_app_id={own} AND central_category_id={child} AND tariff_version=1")
+ck(val(quote(own,grand)).split("\t")[1:]==["1","0.03000000"],"nearest explicitly inheritable parent wins")
+ck(val(quote(own,grand,"2027-01-01")).split("\t")[1:]==["1","0.02000000"],"grandparent inheritance when nearer interval expired")
+sql(f"UPDATE k06_commerce.category_tariff_version SET allow_inherit=0 WHERE target_app_id={own} AND central_category_id={child} AND tariff_version=1")
+sql(f"UPDATE k06_catalog.category_target_projection SET state='pending' WHERE target_app_id={own} AND central_category_id={parent}")
+reject(quote(own,child),"direct tariff cannot bypass pending ancestor",(1644,))
+reject(quote(own,grand,"2027-01-01"),"grandparent pending denies inherited quote",(1644,))
+sql(f"UPDATE k06_catalog.category_target_projection SET state='active' WHERE target_app_id={own} AND central_category_id={parent}")
+sql(f"UPDATE k06_catalog.category_target_projection SET parent_central_id={grand} WHERE target_app_id={own} AND central_category_id={parent}")
+reject(quote(own,child),"multi-node cycle denies even direct tariff",(1644,))
+sql(f"UPDATE k06_catalog.category_target_projection SET parent_central_id=NULL WHERE target_app_id={own} AND central_category_id={parent}")
+ck(val(quote(own,child)).split("\t")[1:]==["1","0.03000000"],"valid ancestry restored after cycle")
 # Use existing order line with captured allocation and matching canonical category.
 row=val(f"""SELECT HEX(l.id),HEX(l.order_id) FROM k06_commerce.order_line l
 JOIN k06_commerce.offer o ON o.tenant_id=l.tenant_id AND o.id=l.offer_id
@@ -102,4 +131,4 @@ reject(f"UPDATE k06_commerce.order_line_tariff_snapshot SET commission_amount=0 
 reject(f"DELETE FROM k06_commerce.order_line_tariff_snapshot WHERE tenant_id={a} AND order_line_id={line}","limited snapshot writer cannot delete history",(1142,),"probe_tariff_writer","fixture-only")
 reject("SELECT COUNT(*) FROM k06_commerce.category_tariff_version","public reader cannot access tariffs",(1142,),"probe_web","fixture-only")
 reject("SELECT COUNT(*) FROM k06_commerce.order_line_tariff_snapshot","public reader cannot access private commission snapshots",(1142,),"probe_web","fixture-only")
-print("EKOSISTEM-02 fixture only; full signed ingest, ancestry, refund/ledger and cross-app service acceptance open.")
+print("EKOSISTEM-02 fixture only; full signed ingest, concurrent admission/snapshot, refund/ledger and cross-app service acceptance open.")
