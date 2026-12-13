@@ -88,3 +88,8 @@ Kuyumcu başlangıç head `4aabf86355d4f1aa19f07aff3365f9300bc0768d`, main `8ef0
 
 Ana model/API/DDL aynı kalır: 163 tablo /1081 kolon/338 FK/80 unique/426 index/43 check; 115 operation/114 schema. Signed admission ve quote kanıtı kalıcı order_line_tariff_snapshot transaction/lock/replay, gerçek current-policy resolver, key lifecycle ve gerçek Hub admission yerine geçmez. Bu dilim 06'yı kapatmaz. 07 başlamadı. Üretim, cihaz/sağlayıcı, hukuk, pilot ve önceki açık teknik kapılar korunur. Main merge, deploy, force push, diğer depo/dal yazımı veya canlı aktivasyon yok. Yeni exact-head iş sonuçları PR #1 güncel kanıtına ayrıca yazılır. Sonraki yetkili proje bu çalışma dilimi sonunda KodPazar Core 15/15, sonra Pazardayız 07/80, sonra Kuyumcu açık 06; Hub uygulaması Core kabulünden önce yok.
 
+
+
+## 13.12.2026 — v0.2.6 CI fixture kök nedeni
+
+Güncel 4bc527bf kaynaklı MariaDB testinde yanlış kısıta takılan şube/cihaz kontrolü düzeltildi: inquiry kurulumu iki operation negatifinin sonrasına alındı, 1452 hedef constraint adları da doğrulanıyor. Çocuğu bulunan operation tutarına ayrı 1451/constraint negatif eklendi; önceki 13 kontrol korunup 14 oldu. Workflow exact-source guard korunarak github.sha logu eklendi. Son kendi kaynak SHA'sındaki dört job CI kanıtı PR1'de tamamlanır. [Birleşim/handoff](contracts/06-RECONCILIATION-HANDOFF.md) gönderilmemiş yerel aday ile yeni 174 tabloluk modelin sınırını, açık teknik işleri ve163/867 ile v1.7/877 plan çelişkisini kaydeder; 06 açık, 07 başlamadı; gerçek cihaz/sağlayıcı/üretim kabulü yok.

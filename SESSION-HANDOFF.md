@@ -1,5 +1,16 @@
 # Yeni sohbet geçişi
 
+## 13.12.2026 — güncel v0.2.6 CI kök neden düzeltmesi ve açık birleşim
+
+Başlangıç 4aabf863 iken dal bu çalışma sırasında 4bc527bf8b2338a6e7cd0ce5561cf2dc307d18e4 başına ilerledi. Bu düzeltme yalnız güncel remote kaynağı esas alır; gönderilmemiş yerel büyük adayın sonuçları yeni head'e taşınmaz. [Tam devam/kanıt kaydı](contracts/06-RECONCILIATION-HANDOFF.md).
+
+Başarısız MariaDB job151218790741'de inquiry çocukları, şube/cihaz negatifinin hedeflediği 1452 yerine 1451 üretmişti. Inquiry fixture sırası düzeltildi; iki mevcut 1452 negatifinde gerçek constraint adı da doğrulanıyor. Çocuğu bulunan operation tutarının değiştirilememesi ayrı 1451+constraint kontrolüyle sınanıyor. Önceki 13 kontrol korunup 14'e çıktı; hata kodu listesi gevşetilmedi. Expected/actual source guard korunarak github.sha ayrıca loglanır.
+
+Bu commit'in kendi Push spec, PR spec, MariaDB ve Windows işlerinin sonuçları yazım anında BEKLENİYOR; final head/log kanıtı PR #1'de tamamlanır. 174/1184/362/96/447/60 model ve 115/114 API aynı kalır. 01–05 kabul;06 teknik birleşim ve ayrı mimari kabul açık,07 başlamadı. Yerel ortam offline/502 olduğu için 36 dosyalık eski tabanlı aday güncel kaynakla henüz birleştirilmedi. 163/867 kullanıcı talimatı ile yeni Master v1.7/877 planı çelişkisi açıktır; bu commit yeni plan/kapsam onayı değildir.
+
+Sıradaki proje yalnız kullanıcı geçişiyle KodPazar'ın güncel açık Core15 kabulüdür. Aşağıdaki eski başlıklar tarihsel; en son PR1 ve bu kaynak birlikte okunur.
+
+
 ## Güncel K06/60 devam — Master v1.7 / v0.2.6
 Three master/plan copies exact. Core 285e3b0 and P07 efb9e00 observed job metadata 36/36 and 4/4 success (actual current logs to be checked before their own acceptance). Kuyumcu predecessor 20a8aa53d8a4566f7ce5b4741baaccaa253fe377 4/4, previous exact logs retained. Candidate 174 tables/1184 columns/362 FK/96 unique/447 indexes/60 checks; 168 baseline entities preserved, 115 operations/114 schemas unchanged. [Finite review](contracts/06-FINITE-DESIGN-REVIEW.md): A01–13, device/fiscal scope and definitive query, source rights/receipt, tariff currency FK. New exact-engine probe and strengthened old FK count; old tests retained. New CI pending; no local runtime or real device/provider/permission claimed. I02 full semantic review and final design acceptance open, K07 not started. Actual Hub E2E K51, no Hub prerequisite for design. Only Kuyumcu branch; no main merge/deploy/force/other repo write. No new package accepted in this turn until evidence.
 

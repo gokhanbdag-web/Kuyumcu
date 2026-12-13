@@ -111,3 +111,8 @@ Başlangıç 08a27b22fa1feb53fe0ea778a9000bc1660e398b gerçek 4/4, Windows 111 P
 ## 06 kaynak, geçiş ve donanım adayı
 
 - [06 kaynak, veri geçişi ve yerel donanım sözleşmesi](contracts/06-SOURCE-MIGRATION-HARDWARE.md): Master v1.6 §§13–16; eski kaynak kısıtı açıklaması, mevcut fiziksel model boşlukları, ayrı aday JSON sözleşmesi ve izole fixture/kabul sınırı. Bu eklemeden sonra 56 Markdown vardır; 60 ana oturum ve tüm ID envanteri değişmez.
+
+
+## Güncel 06 kaynak uzlaştırması
+
+- [CI kök nedeni, gerçek kanıt sınırı ve gönderilmemiş adayın birleşim handoff'u](contracts/06-RECONCILIATION-HANDOFF.md). Yeni kendi-head CI tamamlanmadan başarı veya 06 kabulü verilmez.

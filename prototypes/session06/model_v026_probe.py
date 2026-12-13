@@ -7,9 +7,10 @@ def sql(q,ok=True):
     return p
 def U(i): return "UNHEX(LPAD(HEX(%d),32,'0'))"%i
 def H(s): return "UNHEX(REPEAT('%s',32))"%s
-def deny(q,label,codes):
+def deny(q,label,codes,constraint=None):
     p=sql(q,False)
     if not p.returncode or not any("ERROR "+str(c) in p.stderr for c in codes): raise AssertionError(label+" "+p.stderr[-500:])
+    if constraint is not None and ("CONSTRAINT `"+constraint+"`") not in p.stderr: raise AssertionError(label+" unexpected constraint "+p.stderr[-1000:])
     print("PASS K06 v0.2.6",label,flush=True)
 def ck(ok,label):
     if not ok: raise AssertionError(label)
@@ -22,10 +23,13 @@ INSERT INTO k06_erp.business_tx VALUES({a},{tx},{branch},{actor},'physical','sal
 INSERT INTO k06_erp.fiscal_document VALUES({a},{doc},{tx},'receipt','fixture-ref','pending',1,{H('93')});
 INSERT INTO k06_erp.equipment_profile_evidence VALUES({a},{eq},1,'fixture-maker','fixture-model','fw1','driver1','Windows fixture','USB','fixture-protocol',{H('94')},{H('95')},{H('96')},'2026-01-01','2099-01-01','candidate');
 INSERT INTO k06_erp.fiscal_operation_context VALUES({a},{op},{tx},{branch},{dev},{eq},1,{doc},'v026-operation',100.00,'TRY',{H('97')},'unknown');
-INSERT INTO k06_erp.fiscal_inquiry_evidence VALUES({a},{inq1},{op},{dev},{eq},100.00,'TRY','unknown',{H('98')},'2026-01-01'),({a},{inq2},{op},{dev},{eq},100.00,'TRY','definitive_failure',{H('99')},'2026-01-02');
 """)
-deny(f"UPDATE k06_erp.fiscal_operation_context SET device_id={dev2} WHERE tenant_id={a} AND id={op}","other branch device denied",(1452,))
-deny(f"UPDATE k06_erp.fiscal_operation_context SET profile_revision=2 WHERE tenant_id={a} AND id={op}","absent profile revision denied",(1452,))
+deny(f"UPDATE k06_erp.fiscal_operation_context SET device_id={dev2} WHERE tenant_id={a} AND id={op}","other branch device denied",(1452,),"fk_fiscal_operation_context_1")
+deny(f"UPDATE k06_erp.fiscal_operation_context SET profile_revision=2 WHERE tenant_id={a} AND id={op}","absent profile revision denied",(1452,),"fk_fiscal_operation_context_3")
+# Verify operation admission before children can reject a parent-key update.
+# A child-protection error is different evidence from the intended scope FK.
+sql(f"""INSERT INTO k06_erp.fiscal_inquiry_evidence VALUES({a},{inq1},{op},{dev},{eq},100.00,'TRY','unknown',{H('98')},'2026-01-01'),({a},{inq2},{op},{dev},{eq},100.00,'TRY','definitive_failure',{H('99')},'2026-01-02');""")
+deny(f"UPDATE k06_erp.fiscal_operation_context SET amount=101.00 WHERE tenant_id={a} AND id={op}","inquiry freezes original operation amount",(1451,),"fk_fiscal_inquiry_evidence_0")
 deny(f"INSERT INTO k06_erp.fiscal_inquiry_evidence VALUES({a},{inq3},{op},{dev},{eq},101.00,'TRY','definitive_failure',{H('9a')},'2026-01-02')","wrong inquiry amount denied",(1452,))
 deny(f"INSERT INTO k06_erp.fiscal_inquiry_evidence VALUES({a},{inq3},{op},{dev},{eq},100.00,'USD','definitive_failure',{H('9a')},'2026-01-02')","wrong inquiry currency denied",(1452,))
 def retry(i,outcome,digest):

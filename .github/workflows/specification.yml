@@ -15,9 +15,11 @@ jobs:
         shell: bash
         env:
           EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          EVENT_SHA: ${{ github.sha }}
         run: |
           actual_head="$(git rev-parse HEAD)"
           printf 'Expected head: %s\nActual head: %s\n' "$EXPECTED_HEAD" "$actual_head"
+          printf 'GitHub event SHA: %s\n' "$EVENT_SHA"
           test "$actual_head" = "$EXPECTED_HEAD"
       - name: Verify required specification and 60 session plan
         shell: bash
