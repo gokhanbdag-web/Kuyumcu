@@ -62,3 +62,9 @@ jobs:
         run: python3 prototypes/session06/pitr_probe.py
       - name: Verify isolated mutual TLS support trust and consent
         run: python3 prototypes/session06/support_tls_probe.py
+      - name: Verify scoped partial refunds and atomic offline closure
+        env:
+          PROBE_CONTAINER: ${{ job.services.mariadb.id }}
+        run: python3 prototypes/session06/final_scope_probe.py
+      - name: Verify encrypted backup envelope independent signing and tamper rejection
+        run: python3 prototypes/session06/backup_envelope_probe.py

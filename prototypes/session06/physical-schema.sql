@@ -1,4 +1,4 @@
--- 06 design probe ONLY; isolated synthetic MariaDB instance, never production migration.
+-- Isolated session 06 design fixture only.
 CREATE DATABASE `k06_identity` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE DATABASE `k06_catalog` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE DATABASE `k06_erp` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -447,7 +447,7 @@ CREATE TABLE `k06_erp`.`inventory_lot` (
   `tenant_id` BINARY(16) NOT NULL,
   `id` BINARY(16) NOT NULL,
   `product_id` BINARY(16) NOT NULL,
-  `supplier_party_id` BINARY(16) NOT NULL,
+  `supplier_party_id` BINARY(16) NULL,
   `lot_code` VARCHAR(191) NOT NULL,
   `received_at` DATETIME(6) NOT NULL,
   PRIMARY KEY (`tenant_id`,`id`),
@@ -478,7 +478,7 @@ CREATE TABLE `k06_erp`.`stock_bucket` (
 CREATE TABLE `k06_erp`.`stock_movement` (
   `tenant_id` BINARY(16) NOT NULL,
   `id` BINARY(16) NOT NULL,
-  `unit_id` BINARY(16) NOT NULL,
+  `unit_id` BINARY(16) NULL,
   `bucket_id` BINARY(16) NOT NULL,
   `source_tx_id` BINARY(16) NOT NULL,
   `type` VARCHAR(191) NOT NULL,
@@ -489,7 +489,8 @@ CREATE TABLE `k06_erp`.`stock_movement` (
   KEY `i0` (`tenant_id`),
   KEY `i1` (`tenant_id`,`unit_id`),
   KEY `i2` (`tenant_id`,`bucket_id`),
-  KEY `i3` (`tenant_id`,`source_tx_id`)
+  KEY `i3` (`tenant_id`,`source_tx_id`),
+  CONSTRAINT `ck_stock_movement_0` CHECK (qty_delta <> 0)
 ) ENGINE=InnoDB;
 CREATE TABLE `k06_erp`.`stock_allocation` (
   `tenant_id` BINARY(16) NOT NULL,
@@ -650,7 +651,8 @@ CREATE TABLE `k06_erp`.`payment_leg` (
   `direction` VARCHAR(191) NOT NULL,
   PRIMARY KEY (`tenant_id`,`id`),
   KEY `i0` (`tenant_id`),
-  KEY `i1` (`tenant_id`,`tx_id`)
+  KEY `i1` (`tenant_id`,`tx_id`),
+  CONSTRAINT `ck_payment_leg_0` CHECK (qty > 0)
 ) ENGINE=InnoDB;
 CREATE TABLE `k06_erp`.`ledger_account` (
   `tenant_id` BINARY(16) NOT NULL,
@@ -967,7 +969,8 @@ CREATE TABLE `k06_erp`.`rate_snapshot` (
   `quality` VARCHAR(191) NOT NULL,
   PRIMARY KEY (`tenant_id`,`id`),
   KEY `i0` (`tenant_id`),
-  KEY `i1` (`metal_id`)
+  KEY `i1` (`metal_id`),
+  CONSTRAINT `ck_rate_snapshot_0` CHECK (bid > 0 AND ask >= bid)
 ) ENGINE=InnoDB;
 CREATE TABLE `k06_erp`.`price_rule` (
   `tenant_id` BINARY(16) NOT NULL,
@@ -980,6 +983,7 @@ CREATE TABLE `k06_erp`.`price_rule` (
   `state` VARCHAR(191) NOT NULL,
   PRIMARY KEY (`tenant_id`,`id`),
   UNIQUE KEY `u0` (`tenant_id`,`product_id`,`channel`,`version`),
+  UNIQUE KEY `u1` (`tenant_id`,`id`,`product_id`,`channel`),
   KEY `i0` (`tenant_id`,`state`),
   KEY `i1` (`tenant_id`),
   KEY `i2` (`tenant_id`,`product_id`)
@@ -998,7 +1002,9 @@ CREATE TABLE `k06_erp`.`price_state` (
   KEY `i0` (`tenant_id`),
   KEY `i1` (`tenant_id`,`product_id`),
   KEY `i2` (`tenant_id`,`rule_id`),
-  KEY `i3` (`tenant_id`,`rate_id`)
+  KEY `i3` (`tenant_id`,`rate_id`),
+  KEY `i4` (`tenant_id`,`rule_id`,`product_id`,`channel`),
+  CONSTRAINT `ck_price_state_0` CHECK (price >= 0 AND high_water >= 0 AND baseline >= 0)
 ) ENGINE=InnoDB;
 CREATE TABLE `k06_erp`.`integration_binding` (
   `tenant_id` BINARY(16) NOT NULL,
@@ -1165,6 +1171,7 @@ CREATE TABLE `k06_commerce`.`cart` (
   `state` VARCHAR(191) NOT NULL,
   `version` BIGINT UNSIGNED NOT NULL,
   PRIMARY KEY (`id`),
+  UNIQUE KEY `u0` (`id`,`customer_id`),
   KEY `i0` (`state`),
   KEY `i1` (`customer_id`)
 ) ENGINE=InnoDB;
@@ -1188,9 +1195,12 @@ CREATE TABLE `k06_commerce`.`checkout` (
   `idempotency_ref` VARCHAR(191) NOT NULL,
   `expires_at` DATETIME(6) NOT NULL,
   PRIMARY KEY (`id`),
+  UNIQUE KEY `u0` (`id`,`customer_id`),
+  UNIQUE KEY `u1` (`customer_id`,`idempotency_ref`),
   KEY `i0` (`state`,`expires_at`),
   KEY `i1` (`cart_id`),
-  KEY `i2` (`customer_id`)
+  KEY `i2` (`customer_id`),
+  KEY `i3` (`cart_id`,`customer_id`)
 ) ENGINE=InnoDB;
 CREATE TABLE `k06_commerce`.`customer_address` (
   `id` BINARY(16) NOT NULL,
@@ -1198,6 +1208,7 @@ CREATE TABLE `k06_commerce`.`customer_address` (
   `protected_address` BLOB NOT NULL,
   `state` VARCHAR(191) NOT NULL,
   PRIMARY KEY (`id`),
+  UNIQUE KEY `u0` (`id`,`customer_id`),
   KEY `i0` (`state`),
   KEY `i1` (`customer_id`)
 ) ENGINE=InnoDB;
@@ -1211,11 +1222,14 @@ CREATE TABLE `k06_commerce`.`order_header` (
   `currency` CHAR(3) NOT NULL,
   `version` BIGINT UNSIGNED NOT NULL,
   PRIMARY KEY (`tenant_id`,`id`),
+  UNIQUE KEY `u0` (`tenant_id`,`id`,`checkout_id`,`currency`),
   KEY `i0` (`tenant_id`,`state`),
   KEY `i1` (`tenant_id`),
   KEY `i2` (`checkout_id`),
   KEY `i3` (`customer_id`),
-  KEY `i4` (`address_ref`)
+  KEY `i4` (`address_ref`),
+  KEY `i5` (`checkout_id`,`customer_id`),
+  KEY `i6` (`address_ref`,`customer_id`)
 ) ENGINE=InnoDB;
 CREATE TABLE `k06_commerce`.`order_line` (
   `tenant_id` BINARY(16) NOT NULL,
@@ -1227,9 +1241,11 @@ CREATE TABLE `k06_commerce`.`order_line` (
   `qty` DECIMAL(24,8) NOT NULL,
   `tax_rule_version` BIGINT UNSIGNED NOT NULL,
   PRIMARY KEY (`tenant_id`,`id`),
+  UNIQUE KEY `u0` (`tenant_id`,`id`,`order_id`),
   KEY `i0` (`tenant_id`),
   KEY `i1` (`tenant_id`,`order_id`),
-  KEY `i2` (`tenant_id`,`offer_id`)
+  KEY `i2` (`tenant_id`,`offer_id`),
+  CONSTRAINT `ck_order_line_0` CHECK (qty > 0 AND price_snapshot >= 0)
 ) ENGINE=InnoDB;
 CREATE TABLE `k06_commerce`.`payment_intent` (
   `id` BINARY(16) NOT NULL,
@@ -1239,10 +1255,16 @@ CREATE TABLE `k06_commerce`.`payment_intent` (
   `currency` CHAR(3) NOT NULL,
   `state` VARCHAR(191) NOT NULL,
   `version` BIGINT UNSIGNED NOT NULL,
+  `provider_code` VARCHAR(64) NOT NULL,
+  `connection_ref` VARCHAR(191) NOT NULL,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `u0` (`provider_ref`),
+  UNIQUE KEY `u0` (`provider_code`,`connection_ref`,`provider_ref`),
+  UNIQUE KEY `u1` (`id`,`provider_code`,`connection_ref`),
+  UNIQUE KEY `u2` (`id`,`checkout_id`,`currency`),
+  UNIQUE KEY `u3` (`id`,`currency`),
   KEY `i0` (`state`),
-  KEY `i1` (`checkout_id`)
+  KEY `i1` (`checkout_id`),
+  CONSTRAINT `ck_payment_intent_0` CHECK (amount > 0)
 ) ENGINE=InnoDB;
 CREATE TABLE `k06_commerce`.`payment_event` (
   `id` BINARY(16) NOT NULL,
@@ -1251,10 +1273,13 @@ CREATE TABLE `k06_commerce`.`payment_event` (
   `digest` BINARY(32) NOT NULL,
   `state` VARCHAR(191) NOT NULL,
   `received_at` DATETIME(6) NOT NULL,
+  `provider_code` VARCHAR(64) NOT NULL,
+  `connection_ref` VARCHAR(191) NOT NULL,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `u0` (`intent_id`,`provider_event_id`),
+  UNIQUE KEY `u0` (`provider_code`,`connection_ref`,`provider_event_id`),
   KEY `i0` (`state`,`received_at`),
-  KEY `i1` (`intent_id`)
+  KEY `i1` (`intent_id`),
+  KEY `i2` (`intent_id`,`provider_code`,`connection_ref`)
 ) ENGINE=InnoDB;
 CREATE TABLE `k06_commerce`.`payment_allocation` (
   `tenant_id` BINARY(16) NOT NULL,
@@ -1263,10 +1288,15 @@ CREATE TABLE `k06_commerce`.`payment_allocation` (
   `intent_id` BINARY(16) NOT NULL,
   `amount` DECIMAL(24,4) NOT NULL,
   `currency` CHAR(3) NOT NULL,
+  `checkout_id` BINARY(16) NOT NULL,
   PRIMARY KEY (`tenant_id`,`id`),
+  UNIQUE KEY `u0` (`tenant_id`,`order_id`,`intent_id`,`currency`),
   KEY `i0` (`tenant_id`),
   KEY `i1` (`tenant_id`,`order_id`),
-  KEY `i2` (`intent_id`)
+  KEY `i2` (`intent_id`),
+  KEY `i3` (`tenant_id`,`order_id`,`checkout_id`,`currency`),
+  KEY `i4` (`intent_id`,`checkout_id`,`currency`),
+  CONSTRAINT `ck_payment_allocation_0` CHECK (amount > 0)
 ) ENGINE=InnoDB;
 CREATE TABLE `k06_commerce`.`commerce_journal` (
   `tenant_id` BINARY(16) NOT NULL,
@@ -1312,10 +1342,12 @@ CREATE TABLE `k06_commerce`.`commission` (
   `currency` CHAR(3) NOT NULL,
   `state` VARCHAR(191) NOT NULL,
   PRIMARY KEY (`tenant_id`,`id`),
+  UNIQUE KEY `u0` (`tenant_id`,`id`,`order_id`),
   KEY `i0` (`tenant_id`,`state`),
   KEY `i1` (`tenant_id`),
   KEY `i2` (`tenant_id`,`order_id`),
-  KEY `i3` (`rule_id`)
+  KEY `i3` (`rule_id`),
+  CONSTRAINT `ck_commission_0` CHECK (basis >= 0 AND amount >= 0 AND amount <= basis)
 ) ENGINE=InnoDB;
 CREATE TABLE `k06_commerce`.`settlement` (
   `tenant_id` BINARY(16) NOT NULL,
@@ -1325,8 +1357,10 @@ CREATE TABLE `k06_commerce`.`settlement` (
   `amount` DECIMAL(24,4) NOT NULL,
   `state` VARCHAR(191) NOT NULL,
   `reconciled_at` DATETIME(6) NULL,
+  `provider_code` VARCHAR(64) NOT NULL,
+  `connection_ref` VARCHAR(191) NOT NULL,
   PRIMARY KEY (`tenant_id`,`id`),
-  UNIQUE KEY `u0` (`tenant_id`,`provider_ref`),
+  UNIQUE KEY `u0` (`provider_code`,`connection_ref`,`provider_ref`),
   KEY `i0` (`tenant_id`,`state`,`reconciled_at`),
   KEY `i1` (`tenant_id`)
 ) ENGINE=InnoDB;
@@ -1341,7 +1375,8 @@ CREATE TABLE `k06_commerce`.`settlement_line` (
   KEY `i0` (`tenant_id`),
   KEY `i1` (`tenant_id`,`settlement_id`),
   KEY `i2` (`tenant_id`,`order_id`),
-  KEY `i3` (`tenant_id`,`commission_id`)
+  KEY `i3` (`tenant_id`,`commission_id`),
+  KEY `i4` (`tenant_id`,`commission_id`,`order_id`)
 ) ENGINE=InnoDB;
 CREATE TABLE `k06_commerce`.`shipment` (
   `tenant_id` BINARY(16) NOT NULL,
@@ -1374,6 +1409,7 @@ CREATE TABLE `k06_commerce`.`return_case` (
   `reason` VARCHAR(1024) NOT NULL,
   `version` BIGINT UNSIGNED NOT NULL,
   PRIMARY KEY (`tenant_id`,`id`),
+  UNIQUE KEY `u0` (`tenant_id`,`id`,`order_id`),
   KEY `i0` (`tenant_id`,`state`),
   KEY `i1` (`tenant_id`),
   KEY `i2` (`tenant_id`,`order_id`)
@@ -1386,25 +1422,40 @@ CREATE TABLE `k06_commerce`.`return_line` (
   `qty` DECIMAL(24,8) NOT NULL,
   `inspection` VARCHAR(191) NOT NULL,
   `restock_decision` VARCHAR(191) NOT NULL,
+  `order_id` BINARY(16) NOT NULL,
   PRIMARY KEY (`tenant_id`,`id`),
+  UNIQUE KEY `u0` (`tenant_id`,`case_id`,`order_line_id`),
   KEY `i0` (`tenant_id`),
   KEY `i1` (`tenant_id`,`case_id`),
-  KEY `i2` (`tenant_id`,`order_line_id`)
+  KEY `i2` (`tenant_id`,`order_line_id`),
+  KEY `i3` (`tenant_id`,`case_id`,`order_id`),
+  KEY `i4` (`tenant_id`,`order_line_id`,`order_id`),
+  CONSTRAINT `ck_return_line_0` CHECK (qty > 0)
 ) ENGINE=InnoDB;
 CREATE TABLE `k06_commerce`.`refund` (
   `tenant_id` BINARY(16) NOT NULL,
   `id` BINARY(16) NOT NULL,
   `return_id` BINARY(16) NOT NULL,
   `intent_id` BINARY(16) NOT NULL,
-  `provider_ref` VARCHAR(191) NOT NULL,
+  `provider_ref` VARCHAR(191) NULL,
   `amount` DECIMAL(24,4) NOT NULL,
   `state` VARCHAR(191) NOT NULL,
+  `provider_code` VARCHAR(64) NOT NULL,
+  `connection_ref` VARCHAR(191) NOT NULL,
+  `order_id` BINARY(16) NOT NULL,
+  `currency` CHAR(3) NOT NULL,
+  `idempotency_ref` VARCHAR(191) NOT NULL,
   PRIMARY KEY (`tenant_id`,`id`),
-  UNIQUE KEY `u0` (`tenant_id`,`provider_ref`),
+  UNIQUE KEY `u0` (`provider_code`,`connection_ref`,`provider_ref`),
+  UNIQUE KEY `u1` (`tenant_id`,`idempotency_ref`),
   KEY `i0` (`tenant_id`,`state`),
   KEY `i1` (`tenant_id`),
   KEY `i2` (`tenant_id`,`return_id`),
-  KEY `i3` (`intent_id`)
+  KEY `i3` (`intent_id`),
+  KEY `i4` (`tenant_id`,`return_id`,`order_id`),
+  KEY `i5` (`tenant_id`,`order_id`,`intent_id`,`currency`),
+  KEY `i6` (`intent_id`,`provider_code`,`connection_ref`),
+  CONSTRAINT `ck_refund_0` CHECK (amount > 0)
 ) ENGINE=InnoDB;
 CREATE TABLE `k06_commerce`.`dispute` (
   `tenant_id` BINARY(16) NOT NULL,
@@ -2192,6 +2243,7 @@ ALTER TABLE `k06_erp`.`price_state` ADD CONSTRAINT `fk_price_state_0` FOREIGN KE
 ALTER TABLE `k06_erp`.`price_state` ADD CONSTRAINT `fk_price_state_1` FOREIGN KEY (`tenant_id`,`product_id`) REFERENCES `k06_erp`.`product` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_erp`.`price_state` ADD CONSTRAINT `fk_price_state_2` FOREIGN KEY (`tenant_id`,`rule_id`) REFERENCES `k06_erp`.`price_rule` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_erp`.`price_state` ADD CONSTRAINT `fk_price_state_3` FOREIGN KEY (`tenant_id`,`rate_id`) REFERENCES `k06_erp`.`rate_snapshot` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_erp`.`price_state` ADD CONSTRAINT `fk_price_state_4` FOREIGN KEY (`tenant_id`,`rule_id`,`product_id`,`channel`) REFERENCES `k06_erp`.`price_rule` (`tenant_id`,`id`,`product_id`,`channel`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_erp`.`integration_binding` ADD CONSTRAINT `fk_integration_binding_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_erp`.`integration_connection` ADD CONSTRAINT `fk_integration_connection_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_erp`.`integration_connection` ADD CONSTRAINT `fk_integration_connection_1` FOREIGN KEY (`tenant_id`,`binding_id`) REFERENCES `k06_erp`.`integration_binding` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
@@ -2225,19 +2277,25 @@ ALTER TABLE `k06_commerce`.`cart_line` ADD CONSTRAINT `fk_cart_line_1` FOREIGN K
 ALTER TABLE `k06_commerce`.`cart_line` ADD CONSTRAINT `fk_cart_line_2` FOREIGN KEY (`tenant_id`,`offer_id`) REFERENCES `k06_commerce`.`offer` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`checkout` ADD CONSTRAINT `fk_checkout_0` FOREIGN KEY (`cart_id`) REFERENCES `k06_commerce`.`cart` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`checkout` ADD CONSTRAINT `fk_checkout_1` FOREIGN KEY (`customer_id`) REFERENCES `k06_identity`.`customer` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_commerce`.`checkout` ADD CONSTRAINT `fk_checkout_2` FOREIGN KEY (`cart_id`,`customer_id`) REFERENCES `k06_commerce`.`cart` (`id`,`customer_id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`customer_address` ADD CONSTRAINT `fk_customer_address_0` FOREIGN KEY (`customer_id`) REFERENCES `k06_identity`.`customer` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`order_header` ADD CONSTRAINT `fk_order_header_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`order_header` ADD CONSTRAINT `fk_order_header_1` FOREIGN KEY (`checkout_id`) REFERENCES `k06_commerce`.`checkout` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`order_header` ADD CONSTRAINT `fk_order_header_2` FOREIGN KEY (`customer_id`) REFERENCES `k06_identity`.`customer` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`order_header` ADD CONSTRAINT `fk_order_header_3` FOREIGN KEY (`address_ref`) REFERENCES `k06_commerce`.`customer_address` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_commerce`.`order_header` ADD CONSTRAINT `fk_order_header_4` FOREIGN KEY (`checkout_id`,`customer_id`) REFERENCES `k06_commerce`.`checkout` (`id`,`customer_id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_commerce`.`order_header` ADD CONSTRAINT `fk_order_header_5` FOREIGN KEY (`address_ref`,`customer_id`) REFERENCES `k06_commerce`.`customer_address` (`id`,`customer_id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`order_line` ADD CONSTRAINT `fk_order_line_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`order_line` ADD CONSTRAINT `fk_order_line_1` FOREIGN KEY (`tenant_id`,`order_id`) REFERENCES `k06_commerce`.`order_header` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`order_line` ADD CONSTRAINT `fk_order_line_2` FOREIGN KEY (`tenant_id`,`offer_id`) REFERENCES `k06_commerce`.`offer` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`payment_intent` ADD CONSTRAINT `fk_payment_intent_0` FOREIGN KEY (`checkout_id`) REFERENCES `k06_commerce`.`checkout` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`payment_event` ADD CONSTRAINT `fk_payment_event_0` FOREIGN KEY (`intent_id`) REFERENCES `k06_commerce`.`payment_intent` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_commerce`.`payment_event` ADD CONSTRAINT `fk_payment_event_1` FOREIGN KEY (`intent_id`,`provider_code`,`connection_ref`) REFERENCES `k06_commerce`.`payment_intent` (`id`,`provider_code`,`connection_ref`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`payment_allocation` ADD CONSTRAINT `fk_payment_allocation_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`payment_allocation` ADD CONSTRAINT `fk_payment_allocation_1` FOREIGN KEY (`tenant_id`,`order_id`) REFERENCES `k06_commerce`.`order_header` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`payment_allocation` ADD CONSTRAINT `fk_payment_allocation_2` FOREIGN KEY (`intent_id`) REFERENCES `k06_commerce`.`payment_intent` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_commerce`.`payment_allocation` ADD CONSTRAINT `fk_payment_allocation_3` FOREIGN KEY (`tenant_id`,`order_id`,`checkout_id`,`currency`) REFERENCES `k06_commerce`.`order_header` (`tenant_id`,`id`,`checkout_id`,`currency`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_commerce`.`payment_allocation` ADD CONSTRAINT `fk_payment_allocation_4` FOREIGN KEY (`intent_id`,`checkout_id`,`currency`) REFERENCES `k06_commerce`.`payment_intent` (`id`,`checkout_id`,`currency`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`commerce_journal` ADD CONSTRAINT `fk_commerce_journal_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`commerce_journal` ADD CONSTRAINT `fk_commerce_journal_1` FOREIGN KEY (`tenant_id`,`order_id`) REFERENCES `k06_commerce`.`order_header` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`commerce_journal` ADD CONSTRAINT `fk_commerce_journal_2` FOREIGN KEY (`tenant_id`,`reversal_ref`) REFERENCES `k06_commerce`.`commerce_journal` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
@@ -2251,6 +2309,7 @@ ALTER TABLE `k06_commerce`.`settlement_line` ADD CONSTRAINT `fk_settlement_line_
 ALTER TABLE `k06_commerce`.`settlement_line` ADD CONSTRAINT `fk_settlement_line_1` FOREIGN KEY (`tenant_id`,`settlement_id`) REFERENCES `k06_commerce`.`settlement` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`settlement_line` ADD CONSTRAINT `fk_settlement_line_2` FOREIGN KEY (`tenant_id`,`order_id`) REFERENCES `k06_commerce`.`order_header` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`settlement_line` ADD CONSTRAINT `fk_settlement_line_3` FOREIGN KEY (`tenant_id`,`commission_id`) REFERENCES `k06_commerce`.`commission` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_commerce`.`settlement_line` ADD CONSTRAINT `fk_settlement_line_4` FOREIGN KEY (`tenant_id`,`commission_id`,`order_id`) REFERENCES `k06_commerce`.`commission` (`tenant_id`,`id`,`order_id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`shipment` ADD CONSTRAINT `fk_shipment_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`shipment` ADD CONSTRAINT `fk_shipment_1` FOREIGN KEY (`tenant_id`,`order_id`) REFERENCES `k06_commerce`.`order_header` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`delivery_token` ADD CONSTRAINT `fk_delivery_token_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
@@ -2260,9 +2319,14 @@ ALTER TABLE `k06_commerce`.`return_case` ADD CONSTRAINT `fk_return_case_1` FOREI
 ALTER TABLE `k06_commerce`.`return_line` ADD CONSTRAINT `fk_return_line_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`return_line` ADD CONSTRAINT `fk_return_line_1` FOREIGN KEY (`tenant_id`,`case_id`) REFERENCES `k06_commerce`.`return_case` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`return_line` ADD CONSTRAINT `fk_return_line_2` FOREIGN KEY (`tenant_id`,`order_line_id`) REFERENCES `k06_commerce`.`order_line` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_commerce`.`return_line` ADD CONSTRAINT `fk_return_line_3` FOREIGN KEY (`tenant_id`,`case_id`,`order_id`) REFERENCES `k06_commerce`.`return_case` (`tenant_id`,`id`,`order_id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_commerce`.`return_line` ADD CONSTRAINT `fk_return_line_4` FOREIGN KEY (`tenant_id`,`order_line_id`,`order_id`) REFERENCES `k06_commerce`.`order_line` (`tenant_id`,`id`,`order_id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`refund` ADD CONSTRAINT `fk_refund_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`refund` ADD CONSTRAINT `fk_refund_1` FOREIGN KEY (`tenant_id`,`return_id`) REFERENCES `k06_commerce`.`return_case` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`refund` ADD CONSTRAINT `fk_refund_2` FOREIGN KEY (`intent_id`) REFERENCES `k06_commerce`.`payment_intent` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_commerce`.`refund` ADD CONSTRAINT `fk_refund_3` FOREIGN KEY (`tenant_id`,`return_id`,`order_id`) REFERENCES `k06_commerce`.`return_case` (`tenant_id`,`id`,`order_id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_commerce`.`refund` ADD CONSTRAINT `fk_refund_4` FOREIGN KEY (`tenant_id`,`order_id`,`intent_id`,`currency`) REFERENCES `k06_commerce`.`payment_allocation` (`tenant_id`,`order_id`,`intent_id`,`currency`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_commerce`.`refund` ADD CONSTRAINT `fk_refund_5` FOREIGN KEY (`intent_id`,`provider_code`,`connection_ref`) REFERENCES `k06_commerce`.`payment_intent` (`id`,`provider_code`,`connection_ref`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`dispute` ADD CONSTRAINT `fk_dispute_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`dispute` ADD CONSTRAINT `fk_dispute_1` FOREIGN KEY (`tenant_id`,`order_id`) REFERENCES `k06_commerce`.`order_header` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`dispute` ADD CONSTRAINT `fk_dispute_2` FOREIGN KEY (`assigned_admin_id`) REFERENCES `k06_identity`.`platform_admin` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;

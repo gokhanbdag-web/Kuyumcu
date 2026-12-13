@@ -1,5 +1,5 @@
 {
-  "version": "0.2.1-candidate",
+  "version": "0.2.3-candidate",
   "domains": {
     "identity": "k06_identity",
     "catalog": "k06_catalog",
@@ -9,11 +9,11 @@
   },
   "metrics": {
     "tables": 160,
-    "columns": 1035,
-    "fks": 319,
-    "unique": 64,
-    "checks": 24,
-    "indexes": 406
+    "columns": 1048,
+    "fks": 332,
+    "unique": 79,
+    "checks": 34,
+    "indexes": 419
   },
   "tables": {
     "tenant": {
@@ -2668,7 +2668,7 @@
         {
           "n": "supplier_party_id",
           "t": "BINARY(16)",
-          "null": false
+          "null": true
         },
         {
           "n": "lot_code",
@@ -2871,7 +2871,7 @@
         {
           "n": "unit_id",
           "t": "BINARY(16)",
-          "null": false
+          "null": true
         },
         {
           "n": "bucket_id",
@@ -2949,7 +2949,9 @@
         }
       ],
       "u": [],
-      "checks": [],
+      "checks": [
+        "qty_delta <> 0"
+      ],
       "idx": [
         [
           "tenant_id"
@@ -4048,7 +4050,9 @@
         }
       ],
       "u": [],
-      "checks": [],
+      "checks": [
+        "qty > 0"
+      ],
       "idx": [
         [
           "tenant_id"
@@ -6231,7 +6235,9 @@
         }
       ],
       "u": [],
-      "checks": [],
+      "checks": [
+        "bid > 0 AND ask >= bid"
+      ],
       "idx": [
         [
           "tenant_id"
@@ -6317,6 +6323,12 @@
           "product_id",
           "channel",
           "version"
+        ],
+        [
+          "tenant_id",
+          "id",
+          "product_id",
+          "channel"
         ]
       ],
       "checks": [],
@@ -6430,10 +6442,27 @@
             "tenant_id",
             "id"
           ]
+        },
+        {
+          "l": [
+            "tenant_id",
+            "rule_id",
+            "product_id",
+            "channel"
+          ],
+          "target": "price_rule",
+          "r": [
+            "tenant_id",
+            "id",
+            "product_id",
+            "channel"
+          ]
         }
       ],
       "u": [],
-      "checks": [],
+      "checks": [
+        "price >= 0 AND high_water >= 0 AND baseline >= 0"
+      ],
       "idx": [
         [
           "tenant_id"
@@ -6449,6 +6478,12 @@
         [
           "tenant_id",
           "rate_id"
+        ],
+        [
+          "tenant_id",
+          "rule_id",
+          "product_id",
+          "channel"
         ]
       ]
     },
@@ -7511,7 +7546,12 @@
           ]
         }
       ],
-      "u": [],
+      "u": [
+        [
+          "id",
+          "customer_id"
+        ]
+      ],
       "checks": [],
       "idx": [
         [
@@ -7660,9 +7700,29 @@
           "r": [
             "id"
           ]
+        },
+        {
+          "l": [
+            "cart_id",
+            "customer_id"
+          ],
+          "target": "cart",
+          "r": [
+            "id",
+            "customer_id"
+          ]
         }
       ],
-      "u": [],
+      "u": [
+        [
+          "id",
+          "customer_id"
+        ],
+        [
+          "customer_id",
+          "idempotency_ref"
+        ]
+      ],
       "checks": [],
       "idx": [
         [
@@ -7673,6 +7733,10 @@
           "cart_id"
         ],
         [
+          "customer_id"
+        ],
+        [
+          "cart_id",
           "customer_id"
         ]
       ]
@@ -7715,7 +7779,12 @@
           ]
         }
       ],
-      "u": [],
+      "u": [
+        [
+          "id",
+          "customer_id"
+        ]
+      ],
       "checks": [],
       "idx": [
         [
@@ -7810,9 +7879,38 @@
           "r": [
             "id"
           ]
+        },
+        {
+          "l": [
+            "checkout_id",
+            "customer_id"
+          ],
+          "target": "checkout",
+          "r": [
+            "id",
+            "customer_id"
+          ]
+        },
+        {
+          "l": [
+            "address_ref",
+            "customer_id"
+          ],
+          "target": "customer_address",
+          "r": [
+            "id",
+            "customer_id"
+          ]
         }
       ],
-      "u": [],
+      "u": [
+        [
+          "tenant_id",
+          "id",
+          "checkout_id",
+          "currency"
+        ]
+      ],
       "checks": [],
       "idx": [
         [
@@ -7830,6 +7928,14 @@
         ],
         [
           "address_ref"
+        ],
+        [
+          "checkout_id",
+          "customer_id"
+        ],
+        [
+          "address_ref",
+          "customer_id"
         ]
       ]
     },
@@ -7914,8 +8020,16 @@
           ]
         }
       ],
-      "u": [],
-      "checks": [],
+      "u": [
+        [
+          "tenant_id",
+          "id",
+          "order_id"
+        ]
+      ],
+      "checks": [
+        "qty > 0 AND price_snapshot >= 0"
+      ],
       "idx": [
         [
           "tenant_id"
@@ -7970,6 +8084,16 @@
           "n": "version",
           "t": "BIGINT UNSIGNED",
           "null": false
+        },
+        {
+          "n": "provider_code",
+          "t": "VARCHAR(64)",
+          "null": false
+        },
+        {
+          "n": "connection_ref",
+          "t": "VARCHAR(191)",
+          "null": false
         }
       ],
       "fk": [
@@ -7985,10 +8109,28 @@
       ],
       "u": [
         [
+          "provider_code",
+          "connection_ref",
           "provider_ref"
+        ],
+        [
+          "id",
+          "provider_code",
+          "connection_ref"
+        ],
+        [
+          "id",
+          "checkout_id",
+          "currency"
+        ],
+        [
+          "id",
+          "currency"
         ]
       ],
-      "checks": [],
+      "checks": [
+        "amount > 0"
+      ],
       "idx": [
         [
           "state"
@@ -8033,6 +8175,16 @@
           "n": "received_at",
           "t": "DATETIME(6)",
           "null": false
+        },
+        {
+          "n": "provider_code",
+          "t": "VARCHAR(64)",
+          "null": false
+        },
+        {
+          "n": "connection_ref",
+          "t": "VARCHAR(191)",
+          "null": false
         }
       ],
       "fk": [
@@ -8044,11 +8196,25 @@
           "r": [
             "id"
           ]
+        },
+        {
+          "l": [
+            "intent_id",
+            "provider_code",
+            "connection_ref"
+          ],
+          "target": "payment_intent",
+          "r": [
+            "id",
+            "provider_code",
+            "connection_ref"
+          ]
         }
       ],
       "u": [
         [
-          "intent_id",
+          "provider_code",
+          "connection_ref",
           "provider_event_id"
         ]
       ],
@@ -8060,6 +8226,11 @@
         ],
         [
           "intent_id"
+        ],
+        [
+          "intent_id",
+          "provider_code",
+          "connection_ref"
         ]
       ]
     },
@@ -8099,6 +8270,11 @@
           "n": "currency",
           "t": "CHAR(3)",
           "null": false
+        },
+        {
+          "n": "checkout_id",
+          "t": "BINARY(16)",
+          "null": false
         }
       ],
       "fk": [
@@ -8130,10 +8306,47 @@
           "r": [
             "id"
           ]
+        },
+        {
+          "l": [
+            "tenant_id",
+            "order_id",
+            "checkout_id",
+            "currency"
+          ],
+          "target": "order_header",
+          "r": [
+            "tenant_id",
+            "id",
+            "checkout_id",
+            "currency"
+          ]
+        },
+        {
+          "l": [
+            "intent_id",
+            "checkout_id",
+            "currency"
+          ],
+          "target": "payment_intent",
+          "r": [
+            "id",
+            "checkout_id",
+            "currency"
+          ]
         }
       ],
-      "u": [],
-      "checks": [],
+      "u": [
+        [
+          "tenant_id",
+          "order_id",
+          "intent_id",
+          "currency"
+        ]
+      ],
+      "checks": [
+        "amount > 0"
+      ],
       "idx": [
         [
           "tenant_id"
@@ -8144,6 +8357,17 @@
         ],
         [
           "intent_id"
+        ],
+        [
+          "tenant_id",
+          "order_id",
+          "checkout_id",
+          "currency"
+        ],
+        [
+          "intent_id",
+          "checkout_id",
+          "currency"
         ]
       ]
     },
@@ -8434,8 +8658,16 @@
           ]
         }
       ],
-      "u": [],
-      "checks": [],
+      "u": [
+        [
+          "tenant_id",
+          "id",
+          "order_id"
+        ]
+      ],
+      "checks": [
+        "basis >= 0 AND amount >= 0 AND amount <= basis"
+      ],
       "idx": [
         [
           "tenant_id",
@@ -8494,6 +8726,16 @@
           "n": "reconciled_at",
           "t": "DATETIME(6)",
           "null": true
+        },
+        {
+          "n": "provider_code",
+          "t": "VARCHAR(64)",
+          "null": false
+        },
+        {
+          "n": "connection_ref",
+          "t": "VARCHAR(191)",
+          "null": false
         }
       ],
       "fk": [
@@ -8509,7 +8751,8 @@
       ],
       "u": [
         [
-          "tenant_id",
+          "provider_code",
+          "connection_ref",
           "provider_ref"
         ]
       ],
@@ -8605,6 +8848,19 @@
             "tenant_id",
             "id"
           ]
+        },
+        {
+          "l": [
+            "tenant_id",
+            "commission_id",
+            "order_id"
+          ],
+          "target": "commission",
+          "r": [
+            "tenant_id",
+            "id",
+            "order_id"
+          ]
         }
       ],
       "u": [],
@@ -8624,6 +8880,11 @@
         [
           "tenant_id",
           "commission_id"
+        ],
+        [
+          "tenant_id",
+          "commission_id",
+          "order_id"
         ]
       ]
     },
@@ -8835,7 +9096,13 @@
           ]
         }
       ],
-      "u": [],
+      "u": [
+        [
+          "tenant_id",
+          "id",
+          "order_id"
+        ]
+      ],
       "checks": [],
       "idx": [
         [
@@ -8892,6 +9159,11 @@
           "n": "restock_decision",
           "t": "VARCHAR(191)",
           "null": false
+        },
+        {
+          "n": "order_id",
+          "t": "BINARY(16)",
+          "null": false
         }
       ],
       "fk": [
@@ -8925,10 +9197,44 @@
             "tenant_id",
             "id"
           ]
+        },
+        {
+          "l": [
+            "tenant_id",
+            "case_id",
+            "order_id"
+          ],
+          "target": "return_case",
+          "r": [
+            "tenant_id",
+            "id",
+            "order_id"
+          ]
+        },
+        {
+          "l": [
+            "tenant_id",
+            "order_line_id",
+            "order_id"
+          ],
+          "target": "order_line",
+          "r": [
+            "tenant_id",
+            "id",
+            "order_id"
+          ]
         }
       ],
-      "u": [],
-      "checks": [],
+      "u": [
+        [
+          "tenant_id",
+          "case_id",
+          "order_line_id"
+        ]
+      ],
+      "checks": [
+        "qty > 0"
+      ],
       "idx": [
         [
           "tenant_id"
@@ -8940,6 +9246,16 @@
         [
           "tenant_id",
           "order_line_id"
+        ],
+        [
+          "tenant_id",
+          "case_id",
+          "order_id"
+        ],
+        [
+          "tenant_id",
+          "order_line_id",
+          "order_id"
         ]
       ]
     },
@@ -8973,7 +9289,7 @@
         {
           "n": "provider_ref",
           "t": "VARCHAR(191)",
-          "null": false
+          "null": true
         },
         {
           "n": "amount",
@@ -8982,6 +9298,31 @@
         },
         {
           "n": "state",
+          "t": "VARCHAR(191)",
+          "null": false
+        },
+        {
+          "n": "provider_code",
+          "t": "VARCHAR(64)",
+          "null": false
+        },
+        {
+          "n": "connection_ref",
+          "t": "VARCHAR(191)",
+          "null": false
+        },
+        {
+          "n": "order_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "currency",
+          "t": "CHAR(3)",
+          "null": false
+        },
+        {
+          "n": "idempotency_ref",
           "t": "VARCHAR(191)",
           "null": false
         }
@@ -9015,15 +9356,63 @@
           "r": [
             "id"
           ]
+        },
+        {
+          "l": [
+            "tenant_id",
+            "return_id",
+            "order_id"
+          ],
+          "target": "return_case",
+          "r": [
+            "tenant_id",
+            "id",
+            "order_id"
+          ]
+        },
+        {
+          "l": [
+            "tenant_id",
+            "order_id",
+            "intent_id",
+            "currency"
+          ],
+          "target": "payment_allocation",
+          "r": [
+            "tenant_id",
+            "order_id",
+            "intent_id",
+            "currency"
+          ]
+        },
+        {
+          "l": [
+            "intent_id",
+            "provider_code",
+            "connection_ref"
+          ],
+          "target": "payment_intent",
+          "r": [
+            "id",
+            "provider_code",
+            "connection_ref"
+          ]
         }
       ],
       "u": [
         [
-          "tenant_id",
+          "provider_code",
+          "connection_ref",
           "provider_ref"
+        ],
+        [
+          "tenant_id",
+          "idempotency_ref"
         ]
       ],
-      "checks": [],
+      "checks": [
+        "amount > 0"
+      ],
       "idx": [
         [
           "tenant_id",
@@ -9038,6 +9427,22 @@
         ],
         [
           "intent_id"
+        ],
+        [
+          "tenant_id",
+          "return_id",
+          "order_id"
+        ],
+        [
+          "tenant_id",
+          "order_id",
+          "intent_id",
+          "currency"
+        ],
+        [
+          "intent_id",
+          "provider_code",
+          "connection_ref"
         ]
       ]
     },

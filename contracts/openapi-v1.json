@@ -4297,7 +4297,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Offline close only: verified device identity/signature over tenant, device, lease, allocation, epoch, expected version, last_seq and final_hash. Close evidence and authenticated binding checked server-side; lock bucket/allocation/lease/cursor and return stored receipt on same command digest, conflict on altered command. Uncertain or revoked device requires supervised reconciliation. Release and outbox atomically. External channel closure remains Hub-only."
       }
     },
     "/staff/stock/transfers": {
@@ -8000,7 +8001,8 @@
               }
             }
           }
-        }
+        },
+        "description": "All line IDs must belong to the requested order and authenticated buyer. Positive quantities, unique lines, durable pending and completed quantities and captured allocation amounts capped under locks. Returns do not automatically restock; inspection and provider settlement verified independently."
       }
     },
     "/staff/returns/decision": {
@@ -8154,7 +8156,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Require seller scope and expected version. No duplicate refund initiation; reserve pending amount and quantity, quarantine uncertain outcome until provider reconciliation."
       }
     },
     "/staff/shipments": {
@@ -10267,7 +10270,7 @@
             }
           }
         },
-        "description": "Proposed normalized internal event envelope. Provider-specific verified ingress first validates actual raw body/signature, timestamp and authoritative provider/account mapping; no client-supplied tenant trusted. Actual provider wire contracts require sandbox validation."
+        "description": "Proposed normalized internal event envelope. Provider-specific verified ingress first validates actual raw body/signature, timestamp and authoritative provider/account mapping; no client-supplied tenant trusted. Actual provider wire contracts require sandbox validation. Provider/account connection namespace is derived from authenticated adapter, not the body. Unique provider/account/event; conflicting payload quarantined. Same provider reference in another verified connection is independent. Capture and refund cumulative caps lock intent and allocation."
       }
     },
     "/webhooks/shipping": {
@@ -18091,13 +18094,29 @@
           "last_seq": {
             "type": "integer",
             "minimum": 0
+          },
+          "lease_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "epoch": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "final_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
           }
         },
         "required": [
           "allocation_id",
           "expected_version",
           "close_evidence_ref",
-          "last_seq"
+          "last_seq",
+          "lease_id",
+          "epoch",
+          "final_hash"
         ],
         "additionalProperties": false
       },
