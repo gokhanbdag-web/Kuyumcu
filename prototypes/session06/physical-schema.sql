@@ -2396,3 +2396,70 @@ ALTER TABLE `k06_erp`.`offline_lease` ADD CONSTRAINT `fk_offline_lease_2` FOREIG
 ALTER TABLE `k06_erp`.`offline_lease` ADD CONSTRAINT `fk_offline_lease_3` FOREIGN KEY (`tenant_id`,`allocation_id`,`device_id`) REFERENCES `k06_erp`.`stock_allocation` (`tenant_id`,`id`,`grantee_id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_erp`.`lease_close_receipt` ADD CONSTRAINT `fk_lease_close_receipt_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_erp`.`lease_close_receipt` ADD CONSTRAINT `fk_lease_close_receipt_1` FOREIGN KEY (`tenant_id`,`lease_id`) REFERENCES `k06_erp`.`offline_lease` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+
+-- EKOSISTEM-02: additional isolated design tables (not a production migration).
+CREATE TABLE `k06_catalog`.`category_target_projection` (
+  `target_app_id` BINARY(16) NOT NULL,
+  `central_category_id` BINARY(16) NOT NULL,
+  `parent_central_id` BINARY(16) NULL,
+  `local_category_id` BINARY(16) NOT NULL,
+  `distribution_version` BIGINT UNSIGNED NOT NULL,
+  `schema_version` BIGINT UNSIGNED NOT NULL,
+  `digest` BINARY(32) NOT NULL,
+  `state` VARCHAR(191) NOT NULL,
+  PRIMARY KEY (`target_app_id`,`central_category_id`),
+  UNIQUE KEY `u0` (`target_app_id`,`local_category_id`),
+  KEY `i0` (`target_app_id`,`parent_central_id`),
+  KEY `i1` (`local_category_id`),
+  KEY `i2` (`target_app_id`,`state`),
+  CONSTRAINT `ck_category_target_projection_0` CHECK (distribution_version > 0 AND schema_version > 0),
+  CONSTRAINT `ck_category_target_projection_1` CHECK (state IN ('active','withdrawn','pending')),
+  CONSTRAINT `ck_category_target_projection_2` CHECK (parent_central_id IS NULL OR parent_central_id <> central_category_id)
+) ENGINE=InnoDB;
+CREATE TABLE `k06_commerce`.`category_tariff_version` (
+  `target_app_id` BINARY(16) NOT NULL,
+  `central_category_id` BINARY(16) NOT NULL,
+  `tariff_version` BIGINT UNSIGNED NOT NULL,
+  `rate` DECIMAL(24,8) NOT NULL,
+  `effective_from` DATETIME(6) NOT NULL,
+  `effective_to` DATETIME(6) NULL,
+  `allow_inherit` TINYINT UNSIGNED NOT NULL,
+  `tax_rule_version` BIGINT UNSIGNED NOT NULL,
+  `rounding_version` BIGINT UNSIGNED NOT NULL,
+  `evidence_digest` BINARY(32) NOT NULL,
+  PRIMARY KEY (`target_app_id`,`central_category_id`,`tariff_version`),
+  KEY `i0` (`target_app_id`,`central_category_id`,`effective_from`),
+  CONSTRAINT `ck_category_tariff_version_0` CHECK (tariff_version > 0 AND tax_rule_version > 0 AND rounding_version > 0),
+  CONSTRAINT `ck_category_tariff_version_1` CHECK (rate >= 0 AND rate <= 1),
+  CONSTRAINT `ck_category_tariff_version_2` CHECK (effective_to IS NULL OR effective_to > effective_from),
+  CONSTRAINT `ck_category_tariff_version_3` CHECK (allow_inherit IN (0,1))
+) ENGINE=InnoDB;
+CREATE TABLE `k06_commerce`.`order_line_tariff_snapshot` (
+  `tenant_id` BINARY(16) NOT NULL,
+  `order_line_id` BINARY(16) NOT NULL,
+  `order_id` BINARY(16) NOT NULL,
+  `target_app_id` BINARY(16) NOT NULL,
+  `central_category_id` BINARY(16) NOT NULL,
+  `source_category_id` BINARY(16) NOT NULL,
+  `tariff_version` BIGINT UNSIGNED NOT NULL,
+  `basis` DECIMAL(24,4) NOT NULL,
+  `rate` DECIMAL(24,8) NOT NULL,
+  `commission_amount` DECIMAL(24,4) NOT NULL,
+  `commission_tax` DECIMAL(24,4) NOT NULL,
+  `currency` CHAR(3) NOT NULL,
+  `tax_rule_version` BIGINT UNSIGNED NOT NULL,
+  `rounding_version` BIGINT UNSIGNED NOT NULL,
+  `selected_at` DATETIME(6) NOT NULL,
+  PRIMARY KEY (`tenant_id`,`order_line_id`),
+  KEY `i0` (`tenant_id`,`order_line_id`,`order_id`),
+  KEY `i1` (`target_app_id`,`central_category_id`),
+  KEY `i2` (`target_app_id`,`source_category_id`,`tariff_version`),
+  CONSTRAINT `ck_order_line_tariff_snapshot_0` CHECK (basis >= 0 AND rate >= 0 AND rate <= 1 AND commission_amount >= 0 AND commission_amount <= basis AND commission_tax >= 0),
+  CONSTRAINT `ck_order_line_tariff_snapshot_1` CHECK (tariff_version > 0 AND tax_rule_version > 0 AND rounding_version > 0)
+) ENGINE=InnoDB;
+ALTER TABLE `k06_catalog`.`category_target_projection` ADD CONSTRAINT `fk_category_target_projection_0` FOREIGN KEY (`local_category_id`) REFERENCES `k06_catalog`.`category` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_catalog`.`category_target_projection` ADD CONSTRAINT `fk_category_target_projection_1` FOREIGN KEY (`target_app_id`,`parent_central_id`) REFERENCES `k06_catalog`.`category_target_projection` (`target_app_id`,`central_category_id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_commerce`.`category_tariff_version` ADD CONSTRAINT `fk_category_tariff_version_0` FOREIGN KEY (`target_app_id`,`central_category_id`) REFERENCES `k06_catalog`.`category_target_projection` (`target_app_id`,`central_category_id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_commerce`.`order_line_tariff_snapshot` ADD CONSTRAINT `fk_order_line_tariff_snapshot_0` FOREIGN KEY (`tenant_id`,`order_line_id`,`order_id`) REFERENCES `k06_commerce`.`order_line` (`tenant_id`,`id`,`order_id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_commerce`.`order_line_tariff_snapshot` ADD CONSTRAINT `fk_order_line_tariff_snapshot_1` FOREIGN KEY (`target_app_id`,`central_category_id`) REFERENCES `k06_catalog`.`category_target_projection` (`target_app_id`,`central_category_id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_commerce`.`order_line_tariff_snapshot` ADD CONSTRAINT `fk_order_line_tariff_snapshot_2` FOREIGN KEY (`target_app_id`,`source_category_id`,`tariff_version`) REFERENCES `k06_commerce`.`category_tariff_version` (`target_app_id`,`central_category_id`,`tariff_version`) ON DELETE RESTRICT ON UPDATE RESTRICT;

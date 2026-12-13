@@ -1,5 +1,5 @@
 {
-  "version": "0.2.3-candidate",
+  "version": "0.2.4-candidate",
   "domains": {
     "identity": "k06_identity",
     "catalog": "k06_catalog",
@@ -8,12 +8,12 @@
     "ops": "k06_ops"
   },
   "metrics": {
-    "tables": 160,
-    "columns": 1048,
-    "fks": 332,
-    "unique": 79,
-    "checks": 34,
-    "indexes": 419
+    "tables": 163,
+    "columns": 1081,
+    "fks": 338,
+    "unique": 80,
+    "checks": 43,
+    "indexes": 426
   },
   "tables": {
     "tenant": {
@@ -12962,6 +12962,332 @@
         ],
         [
           "tenant_id"
+        ]
+      ]
+    },
+    "category_target_projection": {
+      "domain": "catalog",
+      "keys": [
+        "target_app_id",
+        "central_category_id"
+      ],
+      "cols": [
+        {
+          "n": "target_app_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "central_category_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "parent_central_id",
+          "t": "BINARY(16)",
+          "null": true
+        },
+        {
+          "n": "local_category_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "distribution_version",
+          "t": "BIGINT UNSIGNED",
+          "null": false
+        },
+        {
+          "n": "schema_version",
+          "t": "BIGINT UNSIGNED",
+          "null": false
+        },
+        {
+          "n": "digest",
+          "t": "BINARY(32)",
+          "null": false
+        },
+        {
+          "n": "state",
+          "t": "VARCHAR(191)",
+          "null": false
+        }
+      ],
+      "fk": [
+        {
+          "l": [
+            "local_category_id"
+          ],
+          "target": "category",
+          "r": [
+            "id"
+          ]
+        },
+        {
+          "l": [
+            "target_app_id",
+            "parent_central_id"
+          ],
+          "target": "category_target_projection",
+          "r": [
+            "target_app_id",
+            "central_category_id"
+          ]
+        }
+      ],
+      "u": [
+        [
+          "target_app_id",
+          "local_category_id"
+        ]
+      ],
+      "checks": [
+        "distribution_version > 0 AND schema_version > 0",
+        "state IN ('active','withdrawn','pending')",
+        "parent_central_id IS NULL OR parent_central_id <> central_category_id"
+      ],
+      "idx": [
+        [
+          "target_app_id",
+          "parent_central_id"
+        ],
+        [
+          "local_category_id"
+        ],
+        [
+          "target_app_id",
+          "state"
+        ]
+      ]
+    },
+    "category_tariff_version": {
+      "domain": "commerce",
+      "keys": [
+        "target_app_id",
+        "central_category_id",
+        "tariff_version"
+      ],
+      "cols": [
+        {
+          "n": "target_app_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "central_category_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "tariff_version",
+          "t": "BIGINT UNSIGNED",
+          "null": false
+        },
+        {
+          "n": "rate",
+          "t": "DECIMAL(24,8)",
+          "null": false
+        },
+        {
+          "n": "effective_from",
+          "t": "DATETIME(6)",
+          "null": false
+        },
+        {
+          "n": "effective_to",
+          "t": "DATETIME(6)",
+          "null": true
+        },
+        {
+          "n": "allow_inherit",
+          "t": "TINYINT UNSIGNED",
+          "null": false
+        },
+        {
+          "n": "tax_rule_version",
+          "t": "BIGINT UNSIGNED",
+          "null": false
+        },
+        {
+          "n": "rounding_version",
+          "t": "BIGINT UNSIGNED",
+          "null": false
+        },
+        {
+          "n": "evidence_digest",
+          "t": "BINARY(32)",
+          "null": false
+        }
+      ],
+      "fk": [
+        {
+          "l": [
+            "target_app_id",
+            "central_category_id"
+          ],
+          "target": "category_target_projection",
+          "r": [
+            "target_app_id",
+            "central_category_id"
+          ]
+        }
+      ],
+      "u": [],
+      "checks": [
+        "tariff_version > 0 AND tax_rule_version > 0 AND rounding_version > 0",
+        "rate >= 0 AND rate <= 1",
+        "effective_to IS NULL OR effective_to > effective_from",
+        "allow_inherit IN (0,1)"
+      ],
+      "idx": [
+        [
+          "target_app_id",
+          "central_category_id",
+          "effective_from"
+        ]
+      ]
+    },
+    "order_line_tariff_snapshot": {
+      "domain": "commerce",
+      "keys": [
+        "tenant_id",
+        "order_line_id"
+      ],
+      "cols": [
+        {
+          "n": "tenant_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "order_line_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "order_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "target_app_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "central_category_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "source_category_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "tariff_version",
+          "t": "BIGINT UNSIGNED",
+          "null": false
+        },
+        {
+          "n": "basis",
+          "t": "DECIMAL(24,4)",
+          "null": false
+        },
+        {
+          "n": "rate",
+          "t": "DECIMAL(24,8)",
+          "null": false
+        },
+        {
+          "n": "commission_amount",
+          "t": "DECIMAL(24,4)",
+          "null": false
+        },
+        {
+          "n": "commission_tax",
+          "t": "DECIMAL(24,4)",
+          "null": false
+        },
+        {
+          "n": "currency",
+          "t": "CHAR(3)",
+          "null": false
+        },
+        {
+          "n": "tax_rule_version",
+          "t": "BIGINT UNSIGNED",
+          "null": false
+        },
+        {
+          "n": "rounding_version",
+          "t": "BIGINT UNSIGNED",
+          "null": false
+        },
+        {
+          "n": "selected_at",
+          "t": "DATETIME(6)",
+          "null": false
+        }
+      ],
+      "fk": [
+        {
+          "l": [
+            "tenant_id",
+            "order_line_id",
+            "order_id"
+          ],
+          "target": "order_line",
+          "r": [
+            "tenant_id",
+            "id",
+            "order_id"
+          ]
+        },
+        {
+          "l": [
+            "target_app_id",
+            "central_category_id"
+          ],
+          "target": "category_target_projection",
+          "r": [
+            "target_app_id",
+            "central_category_id"
+          ]
+        },
+        {
+          "l": [
+            "target_app_id",
+            "source_category_id",
+            "tariff_version"
+          ],
+          "target": "category_tariff_version",
+          "r": [
+            "target_app_id",
+            "central_category_id",
+            "tariff_version"
+          ]
+        }
+      ],
+      "u": [],
+      "checks": [
+        "basis >= 0 AND rate >= 0 AND rate <= 1 AND commission_amount >= 0 AND commission_amount <= basis AND commission_tax >= 0",
+        "tariff_version > 0 AND tax_rule_version > 0 AND rounding_version > 0"
+      ],
+      "idx": [
+        [
+          "tenant_id",
+          "order_line_id",
+          "order_id"
+        ],
+        [
+          "target_app_id",
+          "central_category_id"
+        ],
+        [
+          "target_app_id",
+          "source_category_id",
+          "tariff_version"
         ]
       ]
     }

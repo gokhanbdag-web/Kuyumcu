@@ -204,3 +204,14 @@ This model maps core domains and WIN/WEB/ADM inventory; physical DDL, complete p
 
 ## 13 Aralık 2026 — 06 fiziksel model / API v0.2
 Önceki head 229188b61cfd7f084166544455b5131bfaffd5a8 gerçek Push 49031489476, PR 49031494063, Windows ve MariaDB 49031489551 4/4 job success. EKOSİSTEM-01 ve G01–G12 korunur. contracts/physical-model-v0.2.json: 160 tablo (önceki 143 + 17), 1035 kolon, 312 FK, 56 explicit unique, 17 explicit check, 399 explicit secondary index; prototypes/session06/physical-schema.sql yalnız geçici CI fixture, üretim migrasyonu değil. OpenAPI v0.2: 113 operation (önceki 93 dahil, iki eski rota deprecated), 110 path, 111 schema; own/external channel route, reservation, history/alert/share, SEO/sitemap/Merchant/organic/consent. Yeni gerçek schema/negative/restore ve Windows imzalı lease/tamper/şifreli backup testleri Actions'da bu head üzerinden doğrulanacak. Bunlar sentetik izole teknik prototip; actual Hub/Google/production provider, signed EXE/MSI installer, full offline clock/revoke, full domain state/ledger, independent remote support, distributed recovery and timed RPO/RTO, exact legal/retention/accessibility/scale proof açık. 06 kapanmaz, 07 başlamaz. K01–K14/F01–F27/95/KI01–KI10/UH01–UH16/UX01–UX08/G01–G12, 60 plan ve Zümrüt kimliği korunur. Yalnız Kuyumcu; KodPazar/Pazardayız yazma, main merge/dağıtım yok.
+
+
+## EKOSİSTEM-02 — 06/60 v0.2.4 candidate / 13.12.2026
+| Yeni varlık | Kimlik / ilişki |
+|---|---|
+| category_target_projection | PK target_app_id+central_category_id; same-target parent FK, local_category FK, distribution/schema version + digest/state |
+| category_tariff_version | PK target_app_id+central_category_id+tariff_version; projection FK, rate fraction, effective interval, inherit, tax/rounding/evidence |
+| order_line_tariff_snapshot | PK tenant_id+order_line_id, same tenant/order/line FK, own-target category + source tariff FK, basis/rate/amount/tax/currency/time/version |
+
+Projection parent same target; cycle and full hierarchy/schema validation at admission; target scope derived from trusted binding, not client. Snapshot immutable and survives withdrawal; legacy commission_rule/commission retained as historical/aggregate design, no double posting. Order-line source must be same category or explicitly inherited ancestor; active version selection serialized, overlaps reject. Actual production schema and full domain review open.
+Ortak master v1.2 §12 blob f8c96db97489ddc4803a58886624aa5b8fe52715 bağlayıcı. KodPazar merkezi taxonomy ve target+category tarife yönetim otoritesi; Kuyumcu kendi canonical ürün/varyant ve own-order komisyon/hakediş ledger otoritesi. Kategori seçimi many-to-many, satıcı satış yetkisi değil. Harici mapping korunur. Pazardayız %8 tavanı Kuyumcu'ya uygulanmaz, gerçek oran onaylanmadı. 60/95, Zümrüt, EKOSİSTEM-01, K/F/KI/UH/UX/G korunur. Core bitmeden Hub geliştirmesi yok; yalnız tasarım ve izole fixture.

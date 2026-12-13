@@ -68,3 +68,7 @@ jobs:
         run: python3 prototypes/session06/final_scope_probe.py
       - name: Verify encrypted backup envelope independent signing and tamper rejection
         run: python3 prototypes/session06/backup_envelope_probe.py
+      - name: Verify EKOSISTEM-02 scoped category and immutable tariff snapshots
+        env:
+          PROBE_CONTAINER: ${{ job.services.mariadb.id }}
+        run: python3 prototypes/session06/category_tariff_probe.py
