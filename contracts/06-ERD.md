@@ -1,4 +1,7 @@
 # 06/60 — Mantıksal ERD ve veri sözlüğü v0.1
+
+> Güncel 06 temel adayı: 163 tablo/1081 kolon/338 FK/80 unique/426 index/43 check; API 115/114. Eski sayılar aşağıda tarihsel kayıttır. Master v1.6 kaynak/donanım uzantısı ayrı fixture olarak tasarlanır; ana modelin eksik alanları ve 06 kabulü açık. [06 kaynak, veri geçişi ve donanım adayı](06-SOURCE-MIGRATION-HARDWARE.md).
+
 İnceleme adayı; DDL/migrasyon değil. 143 mantıksal varlık; uygulama migrasyonlarında fiziki alan tipleri, nullable, FK/index ve partition/retention tabloları tek tek doğrulanacak.
 
 ## Ortak tip ve sınırlar
@@ -223,3 +226,9 @@ Exact predecessor 4617e34daf424a4f0fa738a73ff7e5234ea21e36: Push spec 4909618525
 
 ## 06/60 — üçüncü tur: çok seviyeli tarife hiyerarşisi / 13.12.2026
 Exact predecessor ddb0f6ab5654be31fc563865caf7d553eeb6c4aa: Push spec 49096572034, PR spec 49096576611, teknik Push 49096572045 gerçek 4/4. MariaDB 151024851650 147 PASS/147 farklı; Windows 151024851863 111 PASS/45 farklı; 258/192. Önceki üst tarife çakışma negatifleri, signed test MSI, SQLCipher, PITR ve backup/stock/refund testleri başarılı. İzole category_tariff_probe artık bütün own-target aktif üst yolu doğrular (doğrudan tarife dahil), en yakın geçerli tek tarife ve açık devralma, eksik/çakışan/izin vermeyen yakın tarife güvenli ret; daha uzak oranla yetki atlanmaz. 64 node fixture güvenlik sınırı üretim kategori limiti değildir; döngü ret, pending ancestor ret, interval sonu ve restore için 7 yeni gerçek MariaDB regresyonu eklendi. Tam şema/evidence imzası, concurrent admission/quote/snapshot ve DB transaction, gerçek ledger reversal/stock withdrawal E2E, dinamik signed close, gerçek reboot/uzak destek/immutable offsite/KMS/ölçülen DR henüz açık. 163/1081/338/80/426/43 ve 115 API/114 schema değişmedi; üretim oranı/Hub yok. AC06 açık, 07 yok; 60/95/Zümrüt, EKOSİSTEM-01/02 ve diğer bağlayıcı gereksinimler korunur. Yeni exact-head CI beklenir. Sıradaki KodPazar Core 15/15; Pazardayız v1.3 yerel 384 kontrolü henüz GitHub'a aktarılmadı, kendi sonraki turunda giderilecek. Main merge/deploy/diğer çalışma dallarına yazma yok.
+
+## 13.12.2026 — Master v1.6 kaynak/migration/donanım uyarlaması
+
+Mevcut fiziksel aday 163 tablo/1081 kolon/338 FK/80 unique/426 index/43 check ve OpenAPI 115/114 değişmez. `import_batch` source_digest/mapping_version/approved_by taşır fakat tam kaynak bağlamı, preview signature/hash, checkpoint, cutover epoch yoktur. `import_row.target_ref` NOT NULL olduğu için no-target quarantine mevcut modelle temsil edilemez; immutable kaynak instance+key/digest eşsizliği ve satır hata/dönüşüm izi ayrıca gerekir. `equipment` sürüm/izin/gerçek test matrisi; `fiscal_document` unknown/inquiry/retry/idempotency alanları eksiktir. Ayrı fixture tabloları bu fiziksel tasarım boşluklarını kapanmış göstermez; 06 domain review ve planlı model/migrasyon açık kalır.
+
+Ayrıntı ve izlenebilirlik: [06 kaynak, veri geçişi ve donanım adayı](06-SOURCE-MIGRATION-HARDWARE.md).

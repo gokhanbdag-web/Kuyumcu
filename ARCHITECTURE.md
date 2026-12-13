@@ -12,3 +12,9 @@ contracts/06-ARCHITECTURE.md. Önceki gereksinimler aynen yürürlükte. 06 aday
 
 ## EKOSİSTEM-01 — güncel rota
 [Bağlayıcı ortak karar](ECOSYSTEM-DECISION.md) tüm çelişkili eski yönlendirme hükümlerinden üstündür. Kendi ve harici pazaryeri ERP senkronizasyonu yalnız KodPazar üzerinden; bağımsız ERP iş hizmetleri ve web pazaryeri korunur. Gerçek yeni rota henüz doğrulanmadı.
+
+## 13.12.2026 — Master v1.6 kaynak ve migration sınırı
+
+[06 kaynak, veri geçişi ve yerel donanım sözleşmesi](contracts/06-SOURCE-MIGRATION-HARDWARE.md) bağlayıcı 06 aday sözleşmesidir. Kendi ERP, yetkili harici ERP veya KodPazar web kaynağı aynı tenant/stok kapsamına iki bağımsız yazar oluşturamaz; marketplace commerce order/ledger otoritesi ve özel ERP izolasyonu ayrı kalır. Dört kaynak capability bağımsız test edilir; imzalı önizleme aynı bağlam, kaynak sürümü, mapping revision ve digest ile onaylanır. Checkpoint/replay/karantina, exact birim mutabakatı, kaynak freeze/delta/cutover ve yerel mali unknown-query-retry durumu ayrı kabul ister.
+
+Mevcut fiziksel aday **163/1081/338/80/426/43** (tablo/kolon/FK/unique/index/check) ve OpenAPI **115 operation/114 schema** korunur. `contracts/06-source-migration.schema.json` ayrı izole prototip sözleşmesidir; yeni production endpoint veya ana model migrasyonu değildir. Mevcut `import_batch/import_row/equipment/fiscal_document` tam migration ve cihaz kanıtını karşılamaz; eksik alanlar aday sözleşmedeki izlenebilirlik tablosunda açık tutulur. 06 açık, 07 yok; Core 15 nihai kabulü öncesi Hub uygulaması yok.

@@ -1,4 +1,15 @@
 # Gerçek test kanıtları
+
+## Güncel yetkili dilim — 13.12.2026, Kuyumcu 06/60
+
+01–05 kabulü korunur; **06 teknik kabul açık, 07 başlamadı**. Ortak Master v1.6 §§13–16, aynı blob `744d773df594cc4bf4267a53b4ebaeb5c97d5843`, üç katılım yolu ve migration/yerel donanım aday sözleşmesi bu dilimin güncel kapsamıdır. Eski yalnız kendi Windows ERP kaynağı kısıtı §14 ile güncellenmiştir; tam sektör web/mobil ERP yasağı ve tek Hub/özel veri sınırları korunur. [Güncel kaynak/migration/donanım sözleşmesi](contracts/06-SOURCE-MIGRATION-HARDWARE.md).
+
+Mevcut fiziksel model **163 tablo/1081 kolon/338 FK/80 unique/426 index/43 check**, OpenAPI **115 operation/114 schema** korunur. Yeni fixture bu modelin migration/quarantine/device eksik alanlarını kapanmış göstermez. K01–K14/F01–F27/95/KI/UH/UX/G, 60 oturum, A/Zümrüt, 163 ana ve 867 tahmini toplam program değişmez.
+
+Başlangıç head `5d8b6ceb76550bfa1da3e38a2a751cb5768898ae`, main `8ef00fdd47d46a920fb432485ee8370636359144`. Eski 4/4 başarılı job kaydı yeni SHA kabulü değildir: önceki PR specification işi merge adayı `0927e4c48af819831f8a51e057baad29f566ee5f` checkout etmiştir. Yeni exact-head checkout ve sonuçlar commit sonrası loglardan doğrulanır. Aşağıdaki eski tarih/sayı/kapanış metinleri tarihsel kayıttır; bu güncel bölüm ve en son kanıt kaydı esas alınır.
+
+Sıradaki proje **KodPazar Core 15/15**; Core nihai kabulü açıkken Hub 01/08 geliştirmesi yok. Yalnız Kuyumcu çalışma dalı; main merge, deploy, force push, diğer depo değişikliği, canlı sağlayıcı/cihaz aktivasyonu veya ücretli işlem yok.
+
 2026-12-11 — ilk şartname commit'i `3c0ce75db730b5940cb9eb9d4bc2760a24ad8471`.
 - Push Specification checks: başarılı, tamamlandı. https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/48873519365
 - Pull request Specification checks: başarılı, tamamlandı. https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/48873539507
@@ -79,3 +90,26 @@ Exact predecessor 4617e34daf424a4f0fa738a73ff7e5234ea21e36: Push spec 4909618525
 
 ## 06/60 — üçüncü tur: çok seviyeli tarife hiyerarşisi / 13.12.2026
 Exact predecessor ddb0f6ab5654be31fc563865caf7d553eeb6c4aa: Push spec 49096572034, PR spec 49096576611, teknik Push 49096572045 gerçek 4/4. MariaDB 151024851650 147 PASS/147 farklı; Windows 151024851863 111 PASS/45 farklı; 258/192. Önceki üst tarife çakışma negatifleri, signed test MSI, SQLCipher, PITR ve backup/stock/refund testleri başarılı. İzole category_tariff_probe artık bütün own-target aktif üst yolu doğrular (doğrudan tarife dahil), en yakın geçerli tek tarife ve açık devralma, eksik/çakışan/izin vermeyen yakın tarife güvenli ret; daha uzak oranla yetki atlanmaz. 64 node fixture güvenlik sınırı üretim kategori limiti değildir; döngü ret, pending ancestor ret, interval sonu ve restore için 7 yeni gerçek MariaDB regresyonu eklendi. Tam şema/evidence imzası, concurrent admission/quote/snapshot ve DB transaction, gerçek ledger reversal/stock withdrawal E2E, dinamik signed close, gerçek reboot/uzak destek/immutable offsite/KMS/ölçülen DR henüz açık. 163/1081/338/80/426/43 ve 115 API/114 schema değişmedi; üretim oranı/Hub yok. AC06 açık, 07 yok; 60/95/Zümrüt, EKOSİSTEM-01/02 ve diğer bağlayıcı gereksinimler korunur. Yeni exact-head CI beklenir. Sıradaki KodPazar Core 15/15; Pazardayız v1.3 yerel 384 kontrolü henüz GitHub'a aktarılmadı, kendi sonraki turunda giderilecek. Main merge/deploy/diğer çalışma dallarına yazma yok.
+
+<!-- KUY06-CURRENT-EVIDENCE-BEGIN -->
+## 13.12.2026 — 06 kaynak/migration/donanım dilimi: kanıt ve açık kabul
+
+### Değişiklik ve kapsam
+
+Ayrı `contracts/06-source-migration.schema.json`, `source_migration_contract.py`, `source_migration_probe.py` ve Windows `SourceMigrationProbe.cs` 06 izole teknik prototip kapsamındadır. Üç katılım yolu, dört ayrı source capability, doğrulanmış scoped manifest/preview onayı, exact birim/karantina, private ERP staging, idempotent checkpoint/replay, tek stock writer/epoch/cutover ve yerel mali unknown/query/retry hedeflenir. Ana physical-model/OpenAPI değişmez; gerçek Hub/sağlayıcı/cihaz uygulaması veya 07 üretim kodu değildir. Mevcut tüm baseline kontroller korunur.
+
+### Başlangıç head'ine bağlı tarihsel kanıt
+
+- `5d8b6ceb76550bfa1da3e38a2a751cb5768898ae` Push specification [49101213450](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/49101213450) başarılı; teknik Push [49101213451](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/49101213451) başarılı: MariaDB job `151039555439`, 154 PASS /154 farklı; Windows job `151039555663`, 111 PASS /45 farklı. Toplam 265 çıktı/199 farklı kontrol; production kabulü değil.
+- PR specification [49101217254](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/49101217254), job `151039567925` başarılıdır; run.head_sha yukarıdaki source head olsa da checkout logu `0927e4c48af819831f8a51e057baad29f566ee5f` merge adayını gösterir. Eski “4/4” gerçek job sonucudur, source SHA'nın PR'da test edildiğinin kanıtı değildir. Bu kök neden beklenen source head checkout ve `git rev-parse HEAD` eşitliği kontrolüyle giderilir.
+### Bu dilimin yerel kanıtı ve CI sınırı
+
+- Windows uzantısının aynı `SourceMigrationProbe.cs` kaynağı, Linux üzerinde .NET SDK 10.0.405 ve gerçek native SQLCipher ile **98/98 farklı kontrol** geçti. Kaynak SHA256: `7daf3c20443f3e37c9ce742b1a30ca49d898e107cdcbf4abfcce4bc39e5ae284`. Bu Linux kanıtıdır; Windows/WPF/DPAPI/MSI çalıştırması veya gerçek cihaz kabulü değildir.
+- Tam Windows hedefli proje yerelde cross-build edildi: **0 warning, 0 error**. `Program.cs`, yalnız `SourceMigrationProbe.Run(c, Check)` çağrısı çıkarıldığında başlangıç dosyasıyla byte eşittir; mevcut csproj, installer Python/PowerShell dosyaları değişmedi. Eski assert'ler azaltılmadı. Windows runner sonuçları yeni CI'dan okunacaktır; beklenen sayı başarılı sonuç diye yazılmadı.
+- Python kaynak/migration sözleşmesi yerelde **95/95 kontrol** geçti; ayrı JSON Schema'nın tam admission alan envanteri de doğrulandı. Bu contract/fixture kanıtıdır, gerçek kaynak adaptörü veya MariaDB transaction çalıştırma sonucu değildir.
+- Güncel MariaDB uzantısının gerçek engine/runtime ve yeni Windows runner sonuçları **CI'da doğrulanacak**. Önceki ara SQL DDL bootstrap çalışması güncel kaynakla aynı değildir ve güncel runtime kanıtı olarak kullanılmaz. Yeni commit sonrası Push ve PR actual checkout/job/step logları ayrıca okunacak; bu dosya kendi commit SHA veya sonucu önceden yazmaz.
+
+### Açık kabul
+
+Tam domain ERD/API incelemesi; import source/preview/quarantine/checkpoint/cutover/equipment/fiscal alanlarının ana fiziksel modele eşlenmesi; gerçek source freeze/delta ve iki sistem cutover/rollback; dinamik signed close ve evidence trust lifecycle; gerçek cihaz reboot, driver/firmware/Windows/GİB/üretici/servis; bağımsız uzak destek, immutable offsite/KMS/key custody ve ölçülen RPO/RTO; gerçek Hub/Google/sağlayıcı, hukuk ve pilot açık. Fixture başarısı bunları kapatmaz. **06 açık; 07 başlamadı.**
+<!-- KUY06-CURRENT-EVIDENCE-END -->

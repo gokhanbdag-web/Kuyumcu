@@ -1,6 +1,15 @@
 # Physical model v0.2.3 candidate
+
+> Güncel 06 temel adayı: 163 tablo/1081 kolon/338 FK/80 unique/426 index/43 check; API 115/114. Eski sayılar aşağıda tarihsel kayıttır. Master v1.6 kaynak/donanım uzantısı ayrı fixture olarak tasarlanır; ana modelin eksik alanları ve 06 kabulü açık. [06 kaynak, veri geçişi ve donanım adayı](06-SOURCE-MIGRATION-HARDWARE.md).
+
 {"tables":160,"columns":1048,"fks":332,"unique":79,"checks":34,"indexes":419}
 Existing 160 entities retained. Payment provider/account connection namespace, event uniqueness across intents, checkout/customer/address ownership, return case/order-line match, payment allocation checkout/currency and refund allocation identity, settlement commission/order and pricing rule product/channel compound FKs. Pending refund external reference nullable; local idempotency required. No provider credentials in this schema. Amount and quantity checks not sufficient for cumulative caps: lock intent/order/line and allocation, sum durable pending+confirmed amounts and quantities in same transaction, do not release uncertain capture/refund. Scope derived from verified provider connection and authenticated order; no raw provider payload or secret. Bulk movement optional serial, optional unknown supplier. SQL fixture only. Production migration, full domain-specific semantics and query plans in original sessions.
 
 ## EKOSİSTEM-02 — 06/60 v0.2.4 candidate / 13.12.2026
 {"tables":163,"columns":1081,"fks":338,"unique":80,"checks":43,"indexes":426}; önceki 160 tablo değişmeden üç ek tasarım tablosu. 115 API operations / 114 schemas; yeni aday service projection ve admin read-only snapshot. Rate fraction 0..1 (teknik aralık, ticari tavan değil); tarih aralığı [from,to), açık inherit, tax/rounding evidence. Composite same-target FK ve tenant+order+line FK; ancestry/overlap, verified target, actual category/offer, captured payment, immutable write role, idempotent ingest ve ledger posting ayrıca servis işlemiyle denetlenir. Ortak master v1.2 §12 blob f8c96db97489ddc4803a58886624aa5b8fe52715 bağlayıcı. KodPazar merkezi taxonomy ve target+category tarife yönetim otoritesi; Kuyumcu kendi canonical ürün/varyant ve own-order komisyon/hakediş ledger otoritesi. Kategori seçimi many-to-many, satıcı satış yetkisi değil. Harici mapping korunur. Pazardayız %8 tavanı Kuyumcu'ya uygulanmaz, gerçek oran onaylanmadı. 60/95, Zümrüt, EKOSİSTEM-01, K/F/KI/UH/UX/G korunur. Core bitmeden Hub geliştirmesi yok; yalnız tasarım ve izole fixture.
+
+## 13.12.2026 — Master v1.6 kaynak/migration/donanım uyarlaması
+
+v0.2.4 temel modeli bu dilimde dondurulmuştur: 163 tablo, 1081 kolon, 338 FK, 80 unique, 426 explicit index, 43 check. Mevcut JSON/DDL değiştirilmez. Ayrı source-migration fixture şeması üretim tablosu sayısına eklenmez. Import source/context/preview/checkpoint/cutover, no-target quarantine, device evidence ve fiscal query/retry alanlarının ana model eşlemesi açık kabul boşluğudur; yeni prototip PASS sonucu bu eksiği kapatmaz.
+
+Ayrıntı ve izlenebilirlik: [06 kaynak, veri geçişi ve donanım adayı](06-SOURCE-MIGRATION-HARDWARE.md).

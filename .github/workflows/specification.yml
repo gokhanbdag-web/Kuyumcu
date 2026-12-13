@@ -9,6 +9,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify exact source head
+        shell: bash
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          actual_head="$(git rev-parse HEAD)"
+          printf 'Expected head: %s\nActual head: %s\n' "$EXPECTED_HEAD" "$actual_head"
+          test "$actual_head" = "$EXPECTED_HEAD"
       - name: Verify required specification and 60 session plan
         shell: bash
         run: |
@@ -102,3 +112,5 @@ jobs:
               assert sum(len(t['idx' if key=='indexes' else key]) for t in model['tables'].values()) == model['metrics'][key]
           print('Specification, 60-session numbering and OpenAPI structural checks verified; no runtime or design acceptance implied.')
           PY
+      - name: Verify source migration contract and negative fixtures
+        run: python3 prototypes/session06/source_migration_probe.py --contract-only

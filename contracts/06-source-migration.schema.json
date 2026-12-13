@@ -1,0 +1,249 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:kuyumcu:session06:source-migration:1",
+  "title": "06 candidate source admission and bounded local migration contract",
+  "$comment": "Isolated design candidate. Not an implemented Hub/provider endpoint or production migration. Existing 115 OpenAPI operations and 163 physical tables remain unchanged. Runtime permission, freshness, signature and transaction checks are mandatory.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "admission",
+    "mapping_version",
+    "mapping",
+    "source_rows"
+  ],
+  "properties": {
+    "admission": {
+      "$ref": "#/$defs/Admission"
+    },
+    "mapping_version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9223372036854775807
+    },
+    "mapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "amount",
+        "currency",
+        "kind",
+        "quantity",
+        "source_id",
+        "unit"
+      ],
+      "properties": {
+        "source_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+        },
+        "kind": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+        },
+        "quantity": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+        },
+        "unit": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+        },
+        "amount": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+        }
+      }
+    },
+    "source_rows": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "$defs": {
+    "Admission": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tenant": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+        },
+        "app": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+        },
+        "sector": {
+          "const": "jewelry"
+        },
+        "target": {
+          "const": "kuyumcu"
+        },
+        "store": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+        },
+        "actor": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+        },
+        "source_kind": {
+          "enum": [
+            "own_erp",
+            "web_integration",
+            "external_erp"
+          ]
+        },
+        "source_ref": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+        },
+        "source_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+        },
+        "consent_ref": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+        },
+        "route": {
+          "const": "kodpazar"
+        },
+        "capability": {
+          "enum": [
+            "file_once",
+            "api_once",
+            "api_continuous",
+            "db_once"
+          ]
+        },
+        "grant_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "device_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "device_epoch": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        }
+      },
+      "required": [
+        "actor",
+        "app",
+        "capability",
+        "consent_ref",
+        "device_epoch",
+        "device_id",
+        "grant_version",
+        "route",
+        "sector",
+        "source_kind",
+        "source_ref",
+        "source_version",
+        "store",
+        "target",
+        "tenant"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "source_kind": {
+                "const": "own_erp"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "device_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+              },
+              "device_epoch": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "device_id": {
+                "type": "null"
+              },
+              "device_epoch": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "NormalizedSourceRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "amount",
+        "currency",
+        "kind",
+        "quantity",
+        "source_id",
+        "unit"
+      ],
+      "properties": {
+        "source_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+        },
+        "kind": {
+          "enum": [
+            "stock",
+            "history_sale"
+          ]
+        },
+        "quantity": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,8})?$"
+        },
+        "unit": {
+          "enum": [
+            "g",
+            "piece"
+          ]
+        },
+        "amount": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,4})?$"
+        },
+        "currency": {
+          "enum": [
+            "TRY",
+            "USD",
+            "EUR"
+          ]
+        }
+      }
+    }
+  }
+}

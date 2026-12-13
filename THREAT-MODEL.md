@@ -5,3 +5,9 @@ Her risk için test/owner/evidence 06 ve 56'da kesinleştir. Public depoda canl�
 
 ## 06/60 teknik sözleşme adayı
 contracts/06-SECURITY-DR.md. Önceki gereksinimler aynen yürürlükte. 06 aday tasarım ve izole prototip kanıtı; gerçek Windows çalıştırma/kurulum, MariaDB yarış, mimari inceleme ve kullanıcı kabulü açık. Üretim 07 öncesi yok; gerçek sağlayıcı, pilot, pentest ve nihai test şartları korunur.
+
+## 13.12.2026 — kaynak ve yerel donanım tehdit sınırı
+
+[06 kaynak, veri geçişi ve yerel donanım sözleşmesi](contracts/06-SOURCE-MIGRATION-HARDWARE.md) kapsamındaki yeni riskler: web/harici ERP kaynağını Windows kimliği gibi kabul etmek; yanlış tenant/sector/connection/target; registry durumunu yetki saymak; değişmiş mapping/kaynak için stale preview onayı; özel ERP/secret alanlarını genel projeksiyona sızdırmak; decimal/birim kayması veya karantinadaki satırları sessiz atmak; kaynak kimliği replay'iyle ikinci stok/komisyon; checkpoint'in commit'ten önce ilerlemesi; iki eşzamanlı kaynak yazarı; mali unknown sonucunda kör tekrar ve query replay'iyle yeni tekrar hakkı.
+
+Kontroller: doğrulanmış tam bağlam+revocation, imzalı aynı sürüm/digest onayı, explicit minimal projection ve ayrı DB rolleri, exact birim/kimlik/karantina, kalıcı idempotency+atomik checkpoint, scope lock+epoch+mutabakatla devir, sorguya bağlı tek kullanımlık kalıcı tekrar izni, şifreli yerel store ve secret redaction. Gerçek harici kaynak freeze, vault/anahtar yaşam döngüsü, farklı cihaz reboot ve GİB/driver/firmware kanıtı fixture ile kapanmaz. Format tehditleri (CSV formül, XXE, arşiv bombası, SQLi, SSRF, path traversal) tüm yetkili reader türleri için planlı gerçek negatif test ister. Public belgeye sır/özel işletme örneği eklenmez.

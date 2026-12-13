@@ -10,6 +10,18 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify exact source head on Windows
+        shell: pwsh
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          $actualHead = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Write-Host "Expected head: $env:EXPECTED_HEAD"
+          Write-Host "Actual head: $actualHead"
+          if ($actualHead -ne $env:EXPECTED_HEAD) { throw "Checkout does not match the exact source head" }
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
@@ -40,6 +52,16 @@ jobs:
           --health-retries=20
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify exact source head for MariaDB proofs
+        shell: bash
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          actual_head="$(git rev-parse HEAD)"
+          printf 'Expected head: %s\nActual head: %s\n' "$EXPECTED_HEAD" "$actual_head"
+          test "$actual_head" = "$EXPECTED_HEAD"
       - name: Validate exact-engine stock race and tenant constraint
         env:
           PROBE_CONTAINER: ${{ job.services.mariadb.id }}
@@ -72,3 +94,7 @@ jobs:
         env:
           PROBE_CONTAINER: ${{ job.services.mariadb.id }}
         run: python3 prototypes/session06/category_tariff_probe.py
+      - name: Verify isolated source migration and sole stock writer
+        env:
+          PROBE_CONTAINER: ${{ job.services.mariadb.id }}
+        run: python3 prototypes/session06/source_migration_probe.py

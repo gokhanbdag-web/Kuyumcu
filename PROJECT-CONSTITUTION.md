@@ -1,4 +1,9 @@
 # Proje anayasası v1 — kullanıcı kararları
+
+## Güncel kaynak istemcisi kararı — 13.12.2026
+
+Ortak Master v1.6 §§14–16 (blob `744d773df594cc4bf4267a53b4ebaeb5c97d5843`) tarihsel yalnız kendi Windows ERP kaynağı sınırlamasını günceller. Üç yol: ücretsiz kendi sektör ERP/POS, ücretsiz KodPazar web/SaaS entegrasyonu, yetkili harici ERP üzerinden KodPazar bağlantısı. Masaüstü kurmak katılımın zorunlu teknik önkoşulu değildir; tam sektör ERP'sinin web/mobil kopyası açılmaz. Tek stok yazarı seçilen yola göre kendi ERP, devam eden harici ERP veya yetkili KodPazar stok yönetimidir. Kaynak devri açık onay, mutabakat ve kontrollü cutover ister. Bağımsız DB/özel ERP sınırları, tek Hub, D19/yayın ve hukuk kapıları, ücretsiz temel hizmetler ve fiziksel/harici satışta sıfır komisyon korunur. Eski metinler tarihsel bağlamıyla aşağıda saklanmıştır; çelişen kaynak kısıtında bu güncel karar uygulanır. Ayrıntı: [06 kaynak, veri geçişi ve yerel donanım sözleşmesi](contracts/06-SOURCE-MIGRATION-HARDWARE.md).
+
 - K01: Ürün sahibi bağımsız kuyumcu; platform aracı. Kendi altın/gümüş stoku ve tüketiciden maden alımı yok.
 - K02: ERP/POS, lisans, abonelik, mağaza, listeleme, temel entegrasyon ve güncelleme ücretsiz; sınırsız şube/personel/ürün hedefi. Altyapı maliyeti kapsam kısıtı olarak kullanılmayacak.
 - K03: Yalnız kendi pazaryerimizde gerçekleşen doğrulanmış siparişlerden komisyon; fiziki ve harici kanal satışından sıfır komisyon. Özel ERP verileri pazaryeri yöneticisine kapalı.
@@ -22,3 +27,7 @@ K14 açıklaması (yeni numara değil): kendi sektör pazaryerine doğrudan otom
 
 ## EKOSİSTEM-01 — güncel rota
 [Bağlayıcı ortak karar](ECOSYSTEM-DECISION.md) tüm çelişkili eski yönlendirme hükümlerinden üstündür. Kendi ve harici pazaryeri ERP senkronizasyonu yalnız KodPazar üzerinden; bağımsız ERP iş hizmetleri ve web pazaryeri korunur. Gerçek yeni rota henüz doğrulanmadı.
+
+## K07/K14 kaynak kapsamı açıklaması — Master v1.6
+
+K07'nin Windows sektör ERP şartı kendi ERP/POS ürününün hedef platformudur; bütün pazaryeri katılım yollarını Windows kurulumuna zorlamaz. K14/KI01/KI06'daki kendi ERP örnekleri artık üç kaynaktan biridir. K04'ün satışa uygun stok/yayın, hukuk ve arşiv/veri çıkışı hükümleri korunur; kaynak bağımsız satıcı politikası mevcut 15/60 kapsamında doğrulanır. K01–K14 yeniden numaralanmaz; 60 ana oturum, 95 gereksinim ve onaylı A/Zümrüt değişmez. 163 ana/867 toplam tahmini program ayrı ortak plandır. Bu karar kaydı üretim veya 06 kabulü değildir.

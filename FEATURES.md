@@ -53,3 +53,7 @@ F27 alt kabul genişletmesi: UX01–UX08 sektör bazlı capability, gömülü on
 
 ## 13 Aralık 2026 — G01–G12 organik büyüme kapsamı
 [SEO, Merchant Center ve organik büyüme şartnamesi](SEO-GROWTH-SPECIFICATION.md) bağlayıcı F12/F16/F17/F27 alt kapsamdır. Google Merchant API, teknik SEO, otomatik sitemap, yapılandırılmış veri, gerçek fiyat geçmişi, fiyat/stok alarmı, paylaşılabilir fırsat kartları, organik trafik ve SEO sağlık paneli, içerik/GEO. EKOSİSTEM-01: Google sağlayıcı API adaptörleri yalnız KodPazar; web SEO ve kamuya açık ticaret verisi Kuyumcu. 95 rekabetçi madde, F01–F27, K01–K14, KI/UH/UX, 60 oturum ve onaylı Zümrüt korunur. G01–G12 PLANLANDI; 06 teknik tasarım uyarlaması açık. Üretim, main merge, dağıtım ve diğer repo değişikliği yok.
+
+## 13.12.2026 — 06 teknik dilimde Master v1.6 alt kapsamı
+
+F01–F27 ve 95 rekabetçi gereksinim korunur. ERP, dışa/içe aktarma, cihaz, güvenlik ve F27 entegrasyon alt kapsamı [06 kaynak, veri geçişi ve yerel donanım sözleşmesi](contracts/06-SOURCE-MIGRATION-HARDWARE.md) ile üç kaynak yolu, dört bağımsız kaynak capability, imzalı önizleme/onay, private ERP staging, source identity/checkpoint/karantina, kontrollü tek-yazarlı cutover ve yerel mali sorgu/tekrar güvenliğine bağlandı. Kendi ERP kurma şartı pazaryerine katılımın genel şartı olmaktan §14 ile çıkar; tam sektör web/mobil ERP yasağı korunur. Ana model/API sayıları değişmez. Yeni izole Python/MariaDB/Windows fixture kodu üretim migration engine veya gerçek sağlayıcı/cihaz desteği değildir. 06 açık, 07 başlamadı; gerçek sonuçlar TEST-RESULTS içindedir.

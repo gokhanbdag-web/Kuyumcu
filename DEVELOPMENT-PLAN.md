@@ -115,3 +115,9 @@ G01–G12: 06 model/contract; 12/13–15 feed/metadata/yayın; 19–20 fiyat ge�
 
 ## 13 Aralık 2026 — G01–G12 organik büyüme kapsamı
 [SEO, Merchant Center ve organik büyüme şartnamesi](SEO-GROWTH-SPECIFICATION.md) bağlayıcı F12/F16/F17/F27 alt kapsamdır. Google Merchant API, teknik SEO, otomatik sitemap, yapılandırılmış veri, gerçek fiyat geçmişi, fiyat/stok alarmı, paylaşılabilir fırsat kartları, organik trafik ve SEO sağlık paneli, içerik/GEO. EKOSİSTEM-01: Google sağlayıcı API adaptörleri yalnız KodPazar; web SEO ve kamuya açık ticaret verisi Kuyumcu. 95 rekabetçi madde, F01–F27, K01–K14, KI/UH/UX, 60 oturum ve onaylı Zümrüt korunur. G01–G12 PLANLANDI; 06 teknik tasarım uyarlaması açık. Üretim, main merge, dağıtım ve diğer repo değişikliği yok.
+
+## 13.12.2026 — sabit plana EKOSİSTEM-03/04 eşlemesi
+
+60 satırlı ana plan ve kabul sırası değişmez. 06 teknik sözleşme/ERD/tehdit/izole veri prototipi; 12 API/bağlama; 12–14 katalog/veri; 15 kaynak bağımsız satıcı politikası; 17–26 gram/ayar/milyem/has/işçilik/emanet/hurda/stok/cari/finans dönüşümü; 27–38 yerel WPF/okuyucu/şifreli SQLite/cihaz; 49 kapsamlı izinli format/API/DB veri geçişi; 50 tarihsel mali belgeyi yeniden düzenlememe; 51 gerçek Hub/web/harici ERP; 55–60 güvenlik, kurtarma, gerçek kuyumcu ve cihaz pilotu/nihai kabul. Ayrıntı: [06 kaynak, veri geçişi ve yerel donanım sözleşmesi](contracts/06-SOURCE-MIGRATION-HARDWARE.md).
+
+06 uzantısı mevcut physical-model ve OpenAPI'yi değiştirmeden ayrı aday sözleşme ve izole testler ekler. Test geçmesi 06 tam mimari kabulü veya 07 başlangıcı sayılmaz. Ortak 15+8+80+60=163 ana ve düzeltilmiş HD001–164 ile 867 tahmini toplam program korunur. Master §16'daki sağlayıcı/cihaz ve 17 kalıcı plan belgesinin tamamı bu dilimde hazırlanmış sayılmaz; ilgili yetkili sırada izlenir. Sıradaki proje KodPazar Core 15/15; Hub geliştirmesi Core nihai kabulünü bekler.

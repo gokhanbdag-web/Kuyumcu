@@ -1,4 +1,9 @@
 # Profesyonel kuyumcu ERP/POS
+
+## Güncel kaynak istemcisi kararı — 13.12.2026
+
+Ortak Master v1.6 §§14–16 (blob `744d773df594cc4bf4267a53b4ebaeb5c97d5843`) tarihsel yalnız kendi Windows ERP kaynağı sınırlamasını günceller. Üç yol: ücretsiz kendi sektör ERP/POS, ücretsiz KodPazar web/SaaS entegrasyonu, yetkili harici ERP üzerinden KodPazar bağlantısı. Masaüstü kurmak katılımın zorunlu teknik önkoşulu değildir; tam sektör ERP'sinin web/mobil kopyası açılmaz. Tek stok yazarı seçilen yola göre kendi ERP, devam eden harici ERP veya yetkili KodPazar stok yönetimidir. Kaynak devri açık onay, mutabakat ve kontrollü cutover ister. Bağımsız DB/özel ERP sınırları, tek Hub, D19/yayın ve hukuk kapıları, ücretsiz temel hizmetler ve fiziksel/harici satışta sıfır komisyon korunur. Eski metinler tarihsel bağlamıyla aşağıda saklanmıştır; çelişen kaynak kısıtında bu güncel karar uygulanır. Ayrıntı: [06 kaynak, veri geçişi ve yerel donanım sözleşmesi](contracts/06-SOURCE-MIGRATION-HARDWARE.md).
+
 Tek yönetim merkezi Windows; web satıcı paneli yok. Ücretsiz ve sınırsız işletme/şube/personel/ürün hedefi.
 - Ürün kartı: ayar, gerçek milyem, net/brüt/has, taş karat, sertifika, renk, rafineri, seri, barkod, foto/video, ölçü, varyasyon, alış maliyeti, işçilik, fiyat. Merkezi katalog ve otomatik yayın zorunlu. Satış dışı kayıtlar ayrı.
 - Envanter: adet/gram/has/karat, tekil ürün, vitrin/kasa/depo/şube, sayım (gün başı onay, gün sonu fark), transfer, rezervasyon, stok yaşı, değerleme, has farkı, negatif stok yok.

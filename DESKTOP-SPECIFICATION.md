@@ -18,3 +18,7 @@ Kütüphane /Kuyumcu-05-Windows-ERP-POS.pdf — 54 sayfa, SHA-256 4938d47899f8aa
 
 ## EKOSİSTEM-01 — güncel rota
 [Bağlayıcı ortak karar](ECOSYSTEM-DECISION.md) tüm çelişkili eski yönlendirme hükümlerinden üstündür. Kendi ve harici pazaryeri ERP senkronizasyonu yalnız KodPazar üzerinden; bağımsız ERP iş hizmetleri ve web pazaryeri korunur. Gerçek yeni rota henüz doğrulanmadı.
+
+## 13.12.2026 — üç kaynak yolunda Windows'un sınırı
+
+Bu belgedeki native WPF/.NET10, SQLCipher/DPAPI, offline tahsis, yerel cihaz ve kendinden yeterli imzalı EXE/MSI şartları kendi sektör ERP/POS yolu için aynen geçerlidir. Master v1.6 §14 uyarınca ücretsiz KodPazar web entegrasyonu ve yetkili harici ERP yolu masaüstü kurulumuna zorlanmaz; web paneli tam sektör ERP'si değildir ve offline/fiziksel ERP yeteneği sayılmaz. Yerel veri geçişi ve mali cihaz durum sözleşmesi: [06 kaynak, veri geçişi ve yerel donanım sözleşmesi](contracts/06-SOURCE-MIGRATION-HARDWARE.md). 06 uzantısı gerçek SQLCipher üzerinde sentetik fixture olarak sınanır; Windows sürüm/driver/firmware/GİB/gerçek cihaz/pilot kabulü ayrıdır.

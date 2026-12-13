@@ -44,6 +44,7 @@ internal static class Program
                 Check(Post(c,"op2","hash-a",false) == "no-stock", "second sale denied");
                 Check(Post(c,"op3","hash-a",true) == "expired", "expired grant denied");
                 Check(Convert.ToInt64(Scalar(c,"SELECT remaining FROM stock"))==0 && Convert.ToInt64(Scalar(c,"SELECT COUNT(*) FROM events"))==1,"local balance and event count");
+                SourceMigrationProbe.Run(c, Check);
             }
             var header = File.ReadAllBytes(db).Take(16).ToArray();
             Check(!header.SequenceEqual(Encoding.ASCII.GetBytes("SQLite format 3\0")), "encrypted database header");

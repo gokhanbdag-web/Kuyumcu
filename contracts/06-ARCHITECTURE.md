@@ -37,3 +37,9 @@ Aday sözleşmeler: 06-ERD.md, 06-FINANCE.md, 06-STOCK.md, 06-SECURITY-DR.md, 06
 
 ## EKOSİSTEM-02 — 06/60 v0.2.4 candidate / 13.12.2026
 Central taxonomy distribution/tariff snapshots via sole Hub; independent local catalog projection in Kuyumcu, same-target parent and immutable order-line snapshot in commerce. No second admin mapping or tariff source, no shared DB. Own target withdrawal and stock authority independent; other channels never affected automatically. Ortak master v1.2 §12 blob f8c96db97489ddc4803a58886624aa5b8fe52715 bağlayıcı. KodPazar merkezi taxonomy ve target+category tarife yönetim otoritesi; Kuyumcu kendi canonical ürün/varyant ve own-order komisyon/hakediş ledger otoritesi. Kategori seçimi many-to-many, satıcı satış yetkisi değil. Harici mapping korunur. Pazardayız %8 tavanı Kuyumcu'ya uygulanmaz, gerçek oran onaylanmadı. 60/95, Zümrüt, EKOSİSTEM-01, K/F/KI/UH/UX/G korunur. Core bitmeden Hub geliştirmesi yok; yalnız tasarım ve izole fixture.
+
+## 13.12.2026 — Master v1.6 kaynak/migration/donanım uyarlaması
+
+Üç kaynak yolu için tek stok yazarı ve özel ERP alanı ayrıdır: kendi ERP'ye tam geçişte Kuyumcu, harici ERP ile devamda kaynak ERP, web entegrasyonunda yetkili KodPazar stok yönetimi. Yukarıdaki Windows/ERP okları kendi ERP yolunun teknik örneğidir; diğer yolları yasaklamaz. Marketplace kendi online commerce ledger otoritesini korur; tek Hub/binding ve ayrı veritabanı sınırları aynen. Private staging, imzalı preview, checkpoint ve cutover izole 06 adayıdır; gerçek Hub veya ortak migration engine uygulaması değildir.
+
+Ayrıntı ve izlenebilirlik: [06 kaynak, veri geçişi ve donanım adayı](06-SOURCE-MIGRATION-HARDWARE.md).
