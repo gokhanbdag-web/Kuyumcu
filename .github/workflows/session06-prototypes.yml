@@ -48,3 +48,9 @@ jobs:
         env:
           PROBE_CONTAINER: ${{ job.services.mariadb.id }}
         run: python3 prototypes/session06/physical_schema_probe.py
+      - name: Validate semantic FK ledger and recovery role fixtures
+        env:
+          PROBE_CONTAINER: ${{ job.services.mariadb.id }}
+        run: python3 prototypes/session06/semantic_probe.py
+      - name: Verify consent and recovery state fixtures
+        run: python3 prototypes/session06/consent_recovery_probe.py

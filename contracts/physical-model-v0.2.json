@@ -1,5 +1,5 @@
 {
-  "version": "0.2-design-probe",
+  "version": "0.2.1-candidate",
   "domains": {
     "identity": "k06_identity",
     "catalog": "k06_catalog",
@@ -10,10 +10,10 @@
   "metrics": {
     "tables": 160,
     "columns": 1035,
-    "fks": 312,
-    "unique": 56,
-    "checks": 17,
-    "indexes": 399
+    "fks": 319,
+    "unique": 64,
+    "checks": 24,
+    "indexes": 406
   },
   "tables": {
     "tenant": {
@@ -214,7 +214,7 @@
         },
         {
           "n": "password_hash",
-          "t": "BINARY(32)",
+          "t": "VARCHAR(255)",
           "null": false
         },
         {
@@ -1025,7 +1025,7 @@
         },
         {
           "n": "password_hash",
-          "t": "BINARY(32)",
+          "t": "VARCHAR(255)",
           "null": false
         },
         {
@@ -1169,7 +1169,7 @@
         },
         {
           "n": "password_hash",
-          "t": "BINARY(32)",
+          "t": "VARCHAR(255)",
           "null": false
         },
         {
@@ -2618,7 +2618,9 @@
           "serial"
         ]
       ],
-      "checks": [],
+      "checks": [
+        "quantity > 0"
+      ],
       "idx": [
         [
           "tenant_id",
@@ -2832,7 +2834,8 @@
         ]
       ],
       "checks": [
-        "physical_qty >= 0 AND reserved_qty >= 0 AND offline_qty >= 0 AND external_qty >= 0 AND other_qty >= 0 AND reserved_qty + offline_qty + external_qty + other_qty <= physical_qty"
+        "physical_qty >= 0 AND reserved_qty >= 0 AND offline_qty >= 0 AND external_qty >= 0 AND other_qty >= 0 AND reserved_qty + offline_qty + external_qty + other_qty <= physical_qty",
+        "version > 0"
       ],
       "idx": [
         [
@@ -3025,7 +3028,7 @@
         {
           "n": "expires_at",
           "t": "DATETIME(6)",
-          "null": false
+          "null": true
         }
       ],
       "fk": [
@@ -3061,9 +3064,21 @@
           ]
         }
       ],
-      "u": [],
+      "u": [
+        [
+          "tenant_id",
+          "id",
+          "grantee_id"
+        ],
+        [
+          "tenant_id",
+          "id",
+          "unit_id"
+        ]
+      ],
       "checks": [
-        "qty_granted > 0 AND qty_consumed >= 0 AND qty_consumed <= qty_granted"
+        "qty_granted > 0 AND qty_consumed >= 0 AND qty_consumed <= qty_granted",
+        "kind IN ('online','offline','external','other')"
       ],
       "idx": [
         [
@@ -3143,6 +3158,19 @@
             "tenant_id",
             "id"
           ]
+        },
+        {
+          "l": [
+            "tenant_id",
+            "allocation_id",
+            "unit_id"
+          ],
+          "target": "stock_allocation",
+          "r": [
+            "tenant_id",
+            "id",
+            "unit_id"
+          ]
         }
       ],
       "u": [],
@@ -3154,6 +3182,11 @@
         [
           "tenant_id",
           "allocation_id"
+        ],
+        [
+          "tenant_id",
+          "allocation_id",
+          "unit_id"
         ]
       ]
     },
@@ -3228,7 +3261,9 @@
         }
       ],
       "u": [],
-      "checks": [],
+      "checks": [
+        "quantity > 0"
+      ],
       "idx": [
         [
           "tenant_id",
@@ -4100,7 +4135,13 @@
           ]
         }
       ],
-      "u": [],
+      "u": [
+        [
+          "tenant_id",
+          "id",
+          "unit_code"
+        ]
+      ],
       "checks": [],
       "idx": [
         [
@@ -4196,7 +4237,18 @@
           ]
         }
       ],
-      "u": [],
+      "u": [
+        [
+          "tenant_id",
+          "id",
+          "unit_code"
+        ],
+        [
+          "tenant_id",
+          "tx_id",
+          "unit_code"
+        ]
+      ],
       "checks": [],
       "idx": [
         [
@@ -4286,6 +4338,32 @@
             "tenant_id",
             "id"
           ]
+        },
+        {
+          "l": [
+            "tenant_id",
+            "journal_id",
+            "unit_code"
+          ],
+          "target": "journal",
+          "r": [
+            "tenant_id",
+            "id",
+            "unit_code"
+          ]
+        },
+        {
+          "l": [
+            "tenant_id",
+            "account_id",
+            "unit_code"
+          ],
+          "target": "ledger_account",
+          "r": [
+            "tenant_id",
+            "id",
+            "unit_code"
+          ]
         }
       ],
       "u": [],
@@ -4303,6 +4381,16 @@
         [
           "tenant_id",
           "account_id"
+        ],
+        [
+          "tenant_id",
+          "journal_id",
+          "unit_code"
+        ],
+        [
+          "tenant_id",
+          "account_id",
+          "unit_code"
         ]
       ]
     },
@@ -6417,6 +6505,11 @@
         [
           "tenant_id",
           "app_id"
+        ],
+        [
+          "tenant_id",
+          "id",
+          "app_id"
         ]
       ],
       "checks": [],
@@ -6501,6 +6594,11 @@
           "binding_id",
           "provider_code",
           "hub_connection_ref"
+        ],
+        [
+          "tenant_id",
+          "binding_id",
+          "id"
         ]
       ],
       "checks": [],
@@ -7207,6 +7305,12 @@
           "tenant_id",
           "seller_id",
           "public_product_ref"
+        ],
+        [
+          "tenant_id",
+          "id",
+          "variant_id",
+          "currency"
         ]
       ],
       "checks": [
@@ -10294,7 +10398,7 @@
         {
           "n": "result_ref",
           "t": "BINARY(16)",
-          "null": false
+          "null": true
         },
         {
           "n": "state",
@@ -10304,7 +10408,7 @@
         {
           "n": "expires_at",
           "t": "DATETIME(6)",
-          "null": false
+          "null": true
         }
       ],
       "fk": [],
@@ -10588,7 +10692,7 @@
         },
         {
           "n": "schema_version",
-          "t": "VARCHAR(191)",
+          "t": "BIGINT UNSIGNED",
           "null": false
         },
         {
@@ -10809,7 +10913,7 @@
         },
         {
           "n": "checksum",
-          "t": "VARCHAR(191)",
+          "t": "BINARY(32)",
           "null": false
         },
         {
@@ -10953,7 +11057,7 @@
         },
         {
           "n": "time",
-          "t": "VARCHAR(191)",
+          "t": "DATETIME(6)",
           "null": false
         },
         {
@@ -11063,6 +11167,21 @@
           "r": [
             "id"
           ]
+        },
+        {
+          "l": [
+            "tenant_id",
+            "offer_id",
+            "variant_id",
+            "currency"
+          ],
+          "target": "offer",
+          "r": [
+            "tenant_id",
+            "id",
+            "variant_id",
+            "currency"
+          ]
         }
       ],
       "u": [
@@ -11073,7 +11192,8 @@
         ]
       ],
       "checks": [
-        "price >= 0"
+        "price >= 0",
+        "offer_version > 0"
       ],
       "idx": [
         [
@@ -11090,6 +11210,12 @@
           "tenant_id",
           "offer_id",
           "published_at"
+        ],
+        [
+          "tenant_id",
+          "offer_id",
+          "variant_id",
+          "currency"
         ]
       ]
     },
@@ -11183,7 +11309,8 @@
       ],
       "u": [],
       "checks": [
-        "target_price IS NULL OR target_price >= 0"
+        "target_price IS NULL OR target_price >= 0",
+        "(kind = 'stock' AND target_price IS NULL) OR (kind = 'price' AND target_price IS NOT NULL)"
       ],
       "idx": [
         [
@@ -12041,6 +12168,32 @@
             "tenant_id",
             "id"
           ]
+        },
+        {
+          "l": [
+            "tenant_id",
+            "binding_id",
+            "app_id"
+          ],
+          "target": "integration_binding",
+          "r": [
+            "tenant_id",
+            "id",
+            "app_id"
+          ]
+        },
+        {
+          "l": [
+            "tenant_id",
+            "binding_id",
+            "connection_id"
+          ],
+          "target": "integration_connection",
+          "r": [
+            "tenant_id",
+            "binding_id",
+            "id"
+          ]
         }
       ],
       "u": [
@@ -12068,6 +12221,16 @@
         ],
         [
           "tenant_id",
+          "connection_id"
+        ],
+        [
+          "tenant_id",
+          "binding_id",
+          "app_id"
+        ],
+        [
+          "tenant_id",
+          "binding_id",
           "connection_id"
         ]
       ]
@@ -12264,6 +12427,19 @@
             "tenant_id",
             "id"
           ]
+        },
+        {
+          "l": [
+            "tenant_id",
+            "allocation_id",
+            "device_id"
+          ],
+          "target": "stock_allocation",
+          "r": [
+            "tenant_id",
+            "id",
+            "grantee_id"
+          ]
         }
       ],
       "u": [
@@ -12273,7 +12449,8 @@
         ]
       ],
       "checks": [
-        "expires_at > valid_from"
+        "expires_at > valid_from",
+        "epoch > 0"
       ],
       "idx": [
         [
@@ -12292,6 +12469,11 @@
           "tenant_id",
           "device_id",
           "state"
+        ],
+        [
+          "tenant_id",
+          "allocation_id",
+          "device_id"
         ]
       ]
     },

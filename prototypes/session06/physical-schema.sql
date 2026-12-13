@@ -39,7 +39,7 @@ CREATE TABLE `k06_identity`.`staff` (
   `tenant_id` BINARY(16) NOT NULL,
   `id` BINARY(16) NOT NULL,
   `login_normalized` VARCHAR(191) NOT NULL,
-  `password_hash` BINARY(32) NOT NULL,
+  `password_hash` VARCHAR(255) NOT NULL,
   `status` VARCHAR(191) NOT NULL,
   `auth_epoch` BIGINT UNSIGNED NOT NULL,
   PRIMARY KEY (`tenant_id`,`id`),
@@ -163,7 +163,7 @@ CREATE TABLE `k06_identity`.`verification_document` (
 CREATE TABLE `k06_identity`.`customer` (
   `id` BINARY(16) NOT NULL,
   `login_normalized` VARCHAR(191) NOT NULL,
-  `password_hash` BINARY(32) NOT NULL,
+  `password_hash` VARCHAR(255) NOT NULL,
   `status` VARCHAR(191) NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `u0` (`login_normalized`),
@@ -191,7 +191,7 @@ CREATE TABLE `k06_identity`.`customer_mfa` (
 CREATE TABLE `k06_identity`.`platform_admin` (
   `id` BINARY(16) NOT NULL,
   `login_normalized` VARCHAR(191) NOT NULL,
-  `password_hash` BINARY(32) NOT NULL,
+  `password_hash` VARCHAR(255) NOT NULL,
   `status` VARCHAR(191) NOT NULL,
   `auth_epoch` BIGINT UNSIGNED NOT NULL,
   PRIMARY KEY (`id`),
@@ -440,7 +440,8 @@ CREATE TABLE `k06_erp`.`inventory_unit` (
   KEY `i1` (`tenant_id`),
   KEY `i2` (`tenant_id`,`product_id`),
   KEY `i3` (`tenant_id`,`warehouse_id`),
-  KEY `i4` (`tenant_id`,`lot_id`)
+  KEY `i4` (`tenant_id`,`lot_id`),
+  CONSTRAINT `ck_inventory_unit_0` CHECK (quantity > 0)
 ) ENGINE=InnoDB;
 CREATE TABLE `k06_erp`.`inventory_lot` (
   `tenant_id` BINARY(16) NOT NULL,
@@ -471,7 +472,8 @@ CREATE TABLE `k06_erp`.`stock_bucket` (
   KEY `i0` (`tenant_id`),
   KEY `i1` (`tenant_id`,`product_id`),
   KEY `i2` (`tenant_id`,`warehouse_id`),
-  CONSTRAINT `ck_stock_bucket_0` CHECK (physical_qty >= 0 AND reserved_qty >= 0 AND offline_qty >= 0 AND external_qty >= 0 AND other_qty >= 0 AND reserved_qty + offline_qty + external_qty + other_qty <= physical_qty)
+  CONSTRAINT `ck_stock_bucket_0` CHECK (physical_qty >= 0 AND reserved_qty >= 0 AND offline_qty >= 0 AND external_qty >= 0 AND other_qty >= 0 AND reserved_qty + offline_qty + external_qty + other_qty <= physical_qty),
+  CONSTRAINT `ck_stock_bucket_1` CHECK (version > 0)
 ) ENGINE=InnoDB;
 CREATE TABLE `k06_erp`.`stock_movement` (
   `tenant_id` BINARY(16) NOT NULL,
@@ -500,13 +502,16 @@ CREATE TABLE `k06_erp`.`stock_allocation` (
   `qty_consumed` DECIMAL(24,8) NOT NULL,
   `state` VARCHAR(191) NOT NULL,
   `version` BIGINT UNSIGNED NOT NULL,
-  `expires_at` DATETIME(6) NOT NULL,
+  `expires_at` DATETIME(6) NULL,
   PRIMARY KEY (`tenant_id`,`id`),
+  UNIQUE KEY `u0` (`tenant_id`,`id`,`grantee_id`),
+  UNIQUE KEY `u1` (`tenant_id`,`id`,`unit_id`),
   KEY `i0` (`tenant_id`,`state`,`expires_at`),
   KEY `i1` (`tenant_id`),
   KEY `i2` (`tenant_id`,`bucket_id`),
   KEY `i3` (`tenant_id`,`unit_id`),
-  CONSTRAINT `ck_stock_allocation_0` CHECK (qty_granted > 0 AND qty_consumed >= 0 AND qty_consumed <= qty_granted)
+  CONSTRAINT `ck_stock_allocation_0` CHECK (qty_granted > 0 AND qty_consumed >= 0 AND qty_consumed <= qty_granted),
+  CONSTRAINT `ck_stock_allocation_1` CHECK (kind IN ('online','offline','external','other'))
 ) ENGINE=InnoDB;
 CREATE TABLE `k06_erp`.`serial_claim` (
   `tenant_id` BINARY(16) NOT NULL,
@@ -515,7 +520,8 @@ CREATE TABLE `k06_erp`.`serial_claim` (
   `version` BIGINT UNSIGNED NOT NULL,
   PRIMARY KEY (`tenant_id`,`unit_id`),
   KEY `i0` (`tenant_id`),
-  KEY `i1` (`tenant_id`,`allocation_id`)
+  KEY `i1` (`tenant_id`,`allocation_id`),
+  KEY `i2` (`tenant_id`,`allocation_id`,`unit_id`)
 ) ENGINE=InnoDB;
 CREATE TABLE `k06_erp`.`reservation` (
   `tenant_id` BINARY(16) NOT NULL,
@@ -529,7 +535,8 @@ CREATE TABLE `k06_erp`.`reservation` (
   PRIMARY KEY (`tenant_id`,`id`),
   KEY `i0` (`tenant_id`,`state`,`expires_at`),
   KEY `i1` (`tenant_id`),
-  KEY `i2` (`tenant_id`,`allocation_id`)
+  KEY `i2` (`tenant_id`,`allocation_id`),
+  CONSTRAINT `ck_reservation_0` CHECK (quantity > 0)
 ) ENGINE=InnoDB;
 CREATE TABLE `k06_erp`.`transfer` (
   `tenant_id` BINARY(16) NOT NULL,
@@ -654,6 +661,7 @@ CREATE TABLE `k06_erp`.`ledger_account` (
   `unit_code` VARCHAR(191) NOT NULL,
   `status` VARCHAR(191) NOT NULL,
   PRIMARY KEY (`tenant_id`,`id`),
+  UNIQUE KEY `u0` (`tenant_id`,`id`,`unit_code`),
   KEY `i0` (`tenant_id`,`status`),
   KEY `i1` (`tenant_id`),
   KEY `i2` (`tenant_id`,`branch_id`),
@@ -668,6 +676,8 @@ CREATE TABLE `k06_erp`.`journal` (
   `reversal_of` BINARY(16) NULL,
   `rule_version` BIGINT UNSIGNED NOT NULL,
   PRIMARY KEY (`tenant_id`,`id`),
+  UNIQUE KEY `u0` (`tenant_id`,`id`,`unit_code`),
+  UNIQUE KEY `u1` (`tenant_id`,`tx_id`,`unit_code`),
   KEY `i0` (`tenant_id`),
   KEY `i1` (`tenant_id`,`tx_id`),
   KEY `i2` (`tenant_id`,`reversal_of`)
@@ -684,6 +694,8 @@ CREATE TABLE `k06_erp`.`journal_line` (
   KEY `i0` (`tenant_id`),
   KEY `i1` (`tenant_id`,`journal_id`),
   KEY `i2` (`tenant_id`,`account_id`),
+  KEY `i3` (`tenant_id`,`journal_id`,`unit_code`),
+  KEY `i4` (`tenant_id`,`account_id`,`unit_code`),
   CONSTRAINT `ck_journal_line_0` CHECK ((debit > 0 AND credit = 0) OR (credit > 0 AND debit = 0))
 ) ENGINE=InnoDB;
 CREATE TABLE `k06_erp`.`cash_shift` (
@@ -997,6 +1009,7 @@ CREATE TABLE `k06_erp`.`integration_binding` (
   `policy_version` BIGINT UNSIGNED NOT NULL,
   PRIMARY KEY (`tenant_id`,`id`),
   UNIQUE KEY `u0` (`tenant_id`,`app_id`),
+  UNIQUE KEY `u1` (`tenant_id`,`id`,`app_id`),
   KEY `i0` (`tenant_id`,`state`),
   KEY `i1` (`tenant_id`)
 ) ENGINE=InnoDB;
@@ -1010,6 +1023,7 @@ CREATE TABLE `k06_erp`.`integration_connection` (
   `capability_version` BIGINT UNSIGNED NOT NULL,
   PRIMARY KEY (`tenant_id`,`id`),
   UNIQUE KEY `u0` (`tenant_id`,`binding_id`,`provider_code`,`hub_connection_ref`),
+  UNIQUE KEY `u1` (`tenant_id`,`binding_id`,`id`),
   KEY `i0` (`tenant_id`,`status`),
   KEY `i1` (`tenant_id`),
   KEY `i2` (`tenant_id`,`binding_id`)
@@ -1118,6 +1132,7 @@ CREATE TABLE `k06_commerce`.`offer` (
   `state` VARCHAR(191) NOT NULL,
   PRIMARY KEY (`tenant_id`,`id`),
   UNIQUE KEY `u0` (`tenant_id`,`seller_id`,`public_product_ref`),
+  UNIQUE KEY `u1` (`tenant_id`,`id`,`variant_id`,`currency`),
   KEY `i0` (`tenant_id`,`state`),
   KEY `i1` (`tenant_id`),
   KEY `i2` (`tenant_id`,`seller_id`),
@@ -1611,9 +1626,9 @@ CREATE TABLE `k06_ops`.`idempotency_record` (
   `scope_hash` BINARY(32) NOT NULL,
   `key` VARCHAR(191) NOT NULL,
   `request_hash` BINARY(32) NOT NULL,
-  `result_ref` BINARY(16) NOT NULL,
+  `result_ref` BINARY(16) NULL,
   `state` VARCHAR(191) NOT NULL,
-  `expires_at` DATETIME(6) NOT NULL,
+  `expires_at` DATETIME(6) NULL,
   PRIMARY KEY (`scope_hash`,`key`),
   KEY `i0` (`state`,`expires_at`)
 ) ENGINE=InnoDB;
@@ -1666,7 +1681,7 @@ CREATE TABLE `k06_ops`.`sync_event` (
   `event_id` BINARY(16) NOT NULL,
   `hash` BINARY(32) NOT NULL,
   `prev_hash` BINARY(32) NOT NULL,
-  `schema_version` VARCHAR(191) NOT NULL,
+  `schema_version` BIGINT UNSIGNED NOT NULL,
   `state` VARCHAR(191) NOT NULL,
   PRIMARY KEY (`tenant_id`,`device_id`,`seq`),
   UNIQUE KEY `u0` (`tenant_id`,`device_id`,`event_id`),
@@ -1709,7 +1724,7 @@ CREATE TABLE `k06_ops`.`backup_manifest` (
   `scope_ref` BINARY(16) NOT NULL,
   `snapshot_ref` BINARY(16) NOT NULL,
   `binlog_pos` VARCHAR(191) NOT NULL,
-  `checksum` VARCHAR(191) NOT NULL,
+  `checksum` BINARY(32) NOT NULL,
   `key_version` VARCHAR(191) NOT NULL,
   `state` VARCHAR(191) NOT NULL,
   PRIMARY KEY (`id`),
@@ -1740,7 +1755,7 @@ CREATE TABLE `k06_ops`.`support_audit` (
   `id` BINARY(16) NOT NULL,
   `grant_id` BINARY(16) NOT NULL,
   `action` VARCHAR(191) NOT NULL,
-  `time` VARCHAR(191) NOT NULL,
+  `time` DATETIME(6) NOT NULL,
   `digest` BINARY(32) NOT NULL,
   PRIMARY KEY (`id`),
   KEY `i0` (`grant_id`)
@@ -1761,7 +1776,9 @@ CREATE TABLE `k06_commerce`.`public_offer_price_event` (
   KEY `i1` (`tenant_id`,`offer_id`),
   KEY `i2` (`variant_id`),
   KEY `i3` (`tenant_id`,`offer_id`,`published_at`),
-  CONSTRAINT `ck_public_offer_price_event_0` CHECK (price >= 0)
+  KEY `i4` (`tenant_id`,`offer_id`,`variant_id`,`currency`),
+  CONSTRAINT `ck_public_offer_price_event_0` CHECK (price >= 0),
+  CONSTRAINT `ck_public_offer_price_event_1` CHECK (offer_version > 0)
 ) ENGINE=InnoDB;
 CREATE TABLE `k06_commerce`.`price_alert` (
   `id` BINARY(16) NOT NULL,
@@ -1781,7 +1798,8 @@ CREATE TABLE `k06_commerce`.`price_alert` (
   KEY `i3` (`tenant_id`,`offer_id`),
   KEY `i4` (`customer_id`,`state`),
   KEY `i5` (`tenant_id`,`offer_id`,`state`),
-  CONSTRAINT `ck_price_alert_0` CHECK (target_price IS NULL OR target_price >= 0)
+  CONSTRAINT `ck_price_alert_0` CHECK (target_price IS NULL OR target_price >= 0),
+  CONSTRAINT `ck_price_alert_1` CHECK ((kind = 'stock' AND target_price IS NULL) OR (kind = 'price' AND target_price IS NOT NULL))
 ) ENGINE=InnoDB;
 CREATE TABLE `k06_commerce`.`alert_delivery` (
   `id` BINARY(16) NOT NULL,
@@ -1940,6 +1958,8 @@ CREATE TABLE `k06_erp`.`channel_route` (
   KEY `i1` (`tenant_id`),
   KEY `i2` (`tenant_id`,`binding_id`),
   KEY `i3` (`tenant_id`,`connection_id`),
+  KEY `i4` (`tenant_id`,`binding_id`,`app_id`),
+  KEY `i5` (`tenant_id`,`binding_id`,`connection_id`),
   CONSTRAINT `ck_channel_route_0` CHECK (kind IN ('first_party','external'))
 ) ENGINE=InnoDB;
 CREATE TABLE `k06_erp`.`channel_event_receipt` (
@@ -1976,7 +1996,9 @@ CREATE TABLE `k06_erp`.`offline_lease` (
   KEY `i1` (`tenant_id`),
   KEY `i2` (`tenant_id`,`device_id`),
   KEY `i3` (`tenant_id`,`device_id`,`state`),
-  CONSTRAINT `ck_offline_lease_0` CHECK (expires_at > valid_from)
+  KEY `i4` (`tenant_id`,`allocation_id`,`device_id`),
+  CONSTRAINT `ck_offline_lease_0` CHECK (expires_at > valid_from),
+  CONSTRAINT `ck_offline_lease_1` CHECK (epoch > 0)
 ) ENGINE=InnoDB;
 CREATE TABLE `k06_erp`.`lease_close_receipt` (
   `tenant_id` BINARY(16) NOT NULL,
@@ -2070,6 +2092,7 @@ ALTER TABLE `k06_erp`.`stock_allocation` ADD CONSTRAINT `fk_stock_allocation_2` 
 ALTER TABLE `k06_erp`.`serial_claim` ADD CONSTRAINT `fk_serial_claim_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_erp`.`serial_claim` ADD CONSTRAINT `fk_serial_claim_1` FOREIGN KEY (`tenant_id`,`unit_id`) REFERENCES `k06_erp`.`inventory_unit` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_erp`.`serial_claim` ADD CONSTRAINT `fk_serial_claim_2` FOREIGN KEY (`tenant_id`,`allocation_id`) REFERENCES `k06_erp`.`stock_allocation` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_erp`.`serial_claim` ADD CONSTRAINT `fk_serial_claim_3` FOREIGN KEY (`tenant_id`,`allocation_id`,`unit_id`) REFERENCES `k06_erp`.`stock_allocation` (`tenant_id`,`id`,`unit_id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_erp`.`reservation` ADD CONSTRAINT `fk_reservation_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_erp`.`reservation` ADD CONSTRAINT `fk_reservation_1` FOREIGN KEY (`tenant_id`,`allocation_id`) REFERENCES `k06_erp`.`stock_allocation` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_erp`.`transfer` ADD CONSTRAINT `fk_transfer_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
@@ -2105,6 +2128,8 @@ ALTER TABLE `k06_erp`.`journal` ADD CONSTRAINT `fk_journal_2` FOREIGN KEY (`tena
 ALTER TABLE `k06_erp`.`journal_line` ADD CONSTRAINT `fk_journal_line_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_erp`.`journal_line` ADD CONSTRAINT `fk_journal_line_1` FOREIGN KEY (`tenant_id`,`journal_id`) REFERENCES `k06_erp`.`journal` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_erp`.`journal_line` ADD CONSTRAINT `fk_journal_line_2` FOREIGN KEY (`tenant_id`,`account_id`) REFERENCES `k06_erp`.`ledger_account` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_erp`.`journal_line` ADD CONSTRAINT `fk_journal_line_3` FOREIGN KEY (`tenant_id`,`journal_id`,`unit_code`) REFERENCES `k06_erp`.`journal` (`tenant_id`,`id`,`unit_code`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_erp`.`journal_line` ADD CONSTRAINT `fk_journal_line_4` FOREIGN KEY (`tenant_id`,`account_id`,`unit_code`) REFERENCES `k06_erp`.`ledger_account` (`tenant_id`,`id`,`unit_code`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_erp`.`cash_shift` ADD CONSTRAINT `fk_cash_shift_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_erp`.`cash_shift` ADD CONSTRAINT `fk_cash_shift_1` FOREIGN KEY (`tenant_id`,`branch_id`) REFERENCES `k06_identity`.`branch` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_erp`.`cash_shift` ADD CONSTRAINT `fk_cash_shift_2` FOREIGN KEY (`tenant_id`,`staff_id`) REFERENCES `k06_identity`.`staff` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
@@ -2282,6 +2307,7 @@ ALTER TABLE `k06_ops`.`support_audit` ADD CONSTRAINT `fk_support_audit_0` FOREIG
 ALTER TABLE `k06_commerce`.`public_offer_price_event` ADD CONSTRAINT `fk_public_offer_price_event_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`public_offer_price_event` ADD CONSTRAINT `fk_public_offer_price_event_1` FOREIGN KEY (`tenant_id`,`offer_id`) REFERENCES `k06_commerce`.`offer` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`public_offer_price_event` ADD CONSTRAINT `fk_public_offer_price_event_2` FOREIGN KEY (`variant_id`) REFERENCES `k06_catalog`.`canonical_variant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_commerce`.`public_offer_price_event` ADD CONSTRAINT `fk_public_offer_price_event_3` FOREIGN KEY (`tenant_id`,`offer_id`,`variant_id`,`currency`) REFERENCES `k06_commerce`.`offer` (`tenant_id`,`id`,`variant_id`,`currency`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`price_alert` ADD CONSTRAINT `fk_price_alert_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`price_alert` ADD CONSTRAINT `fk_price_alert_1` FOREIGN KEY (`customer_id`) REFERENCES `k06_identity`.`customer` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`price_alert` ADD CONSTRAINT `fk_price_alert_2` FOREIGN KEY (`tenant_id`,`offer_id`) REFERENCES `k06_commerce`.`offer` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
@@ -2296,10 +2322,13 @@ ALTER TABLE `k06_commerce`.`analytics_event` ADD CONSTRAINT `fk_analytics_event_
 ALTER TABLE `k06_erp`.`channel_route` ADD CONSTRAINT `fk_channel_route_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_erp`.`channel_route` ADD CONSTRAINT `fk_channel_route_1` FOREIGN KEY (`tenant_id`,`binding_id`) REFERENCES `k06_erp`.`integration_binding` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_erp`.`channel_route` ADD CONSTRAINT `fk_channel_route_2` FOREIGN KEY (`tenant_id`,`connection_id`) REFERENCES `k06_erp`.`integration_connection` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_erp`.`channel_route` ADD CONSTRAINT `fk_channel_route_3` FOREIGN KEY (`tenant_id`,`binding_id`,`app_id`) REFERENCES `k06_erp`.`integration_binding` (`tenant_id`,`id`,`app_id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_erp`.`channel_route` ADD CONSTRAINT `fk_channel_route_4` FOREIGN KEY (`tenant_id`,`binding_id`,`connection_id`) REFERENCES `k06_erp`.`integration_connection` (`tenant_id`,`binding_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_erp`.`channel_event_receipt` ADD CONSTRAINT `fk_channel_event_receipt_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_erp`.`channel_event_receipt` ADD CONSTRAINT `fk_channel_event_receipt_1` FOREIGN KEY (`tenant_id`,`route_id`) REFERENCES `k06_erp`.`channel_route` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_erp`.`offline_lease` ADD CONSTRAINT `fk_offline_lease_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_erp`.`offline_lease` ADD CONSTRAINT `fk_offline_lease_1` FOREIGN KEY (`tenant_id`,`allocation_id`) REFERENCES `k06_erp`.`stock_allocation` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_erp`.`offline_lease` ADD CONSTRAINT `fk_offline_lease_2` FOREIGN KEY (`tenant_id`,`device_id`) REFERENCES `k06_identity`.`device` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_erp`.`offline_lease` ADD CONSTRAINT `fk_offline_lease_3` FOREIGN KEY (`tenant_id`,`allocation_id`,`device_id`) REFERENCES `k06_erp`.`stock_allocation` (`tenant_id`,`id`,`grantee_id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_erp`.`lease_close_receipt` ADD CONSTRAINT `fk_lease_close_receipt_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_erp`.`lease_close_receipt` ADD CONSTRAINT `fk_lease_close_receipt_1` FOREIGN KEY (`tenant_id`,`lease_id`) REFERENCES `k06_erp`.`offline_lease` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
