@@ -206,7 +206,7 @@ INSERT INTO {database}.authority VALUES('tenant-a','store-a','source-a','source_
 INSERT INTO {database}.source_grant VALUES('tenant-a','store-a','source-a','kuyumcu-client','kuyumcu','jewelry','own_erp','owner-a','v1',1,'consent-a','file_once',UTC_TIMESTAMP(6)+INTERVAL 1 HOUR,0),
 ('tenant-b','store-b','source-b','kuyumcu-client','kuyumcu','jewelry','own_erp','owner-b','v1',1,'consent-b','file_once',UTC_TIMESTAMP(6)+INTERVAL 1 HOUR,0);""", controller=True)
 
-    def stage(candidate: dict, batch_id: str, *, approved: bool = True, manifest: str | None = None, quantity_delta: int = 0, corrupt_material: bool = False) -> str:
+    def stage(candidate: dict, batch_id: str, *, approved: bool = True, manifest: str | None = None, quantity_delta: int = 0, corrupt_material: bool = False, quarantine_rows: int = 0) -> str:
         owner_receipt = approve(candidate, request["actor"], key)
         verify_approval(candidate, owner_receipt, request, grant, NOW, key)
         a = candidate["admission"]
@@ -224,7 +224,7 @@ INSERT INTO {database}.source_grant VALUES('tenant-a','store-a','source-a','kuyu
         currency, amount = next(iter(candidate["amount_totals"].items()))
         data = [a["tenant"], a["store"], batch_id, a["source_ref"], a["source_version"], a["grant_version"], a["consent_ref"],
                 a["app"], a["target"], a["sector"], a["source_kind"], a["actor"], a["capability"], candidate["source_digest"], candidate["mapping_version"],
-                owner_receipt["plan_digest"], None, manifest, "source_erp", 1, "preview", candidate["source_rows"], 0, 0, quantity + quantity_delta, amount, unit, currency, None]
+                owner_receipt["plan_digest"], None, manifest, "source_erp", 1, "preview", candidate["source_rows"], 0, quarantine_rows, quantity + quantity_delta, amount, unit, currency, None]
         sql(f"INSERT INTO {database}.batch VALUES(" + ",".join(map(encoded, data)) + ");", controller=True)
         for row in material:
             data = [a["tenant"], a["store"], batch_id, row["row_no"], row["source_id"], row["kind"], row["record_digest"], row["unit"], row["quantity_minor"], row["amount_minor"], row["currency"], canonical(row).decode()]
@@ -276,6 +276,34 @@ INSERT INTO {database}.source_grant VALUES('tenant-a','store-a','source-a','kuyu
     sql(call(1, batch="batch-repeat", token=repeat_preview))
     sql(call(2, batch="batch-repeat", token=repeat_preview))
     dbck(value(f"SELECT COUNT(*) FROM {database}.row_receipt WHERE batch_id='batch-repeat' AND action='replay'") == "2" and value(f"SELECT COUNT(*) FROM {database}.imported_identity") == "2", "same source identity across batches remains one historical copy")
+    # The new version changes admission and approval, never stable historical identity.
+    # Temporarily model a legitimate grant upgrade in the disposable controller.
+    old_request, old_grant = request, grant
+    request = changed(request, source_version="v2", grant_version=2)
+    grant = changed(grant, scope={k: request[k] for k in SCOPE_FIELDS})
+    try:
+        sql(f"UPDATE {database}.source_grant SET source_version='v2',grant_version=2 WHERE tenant='tenant-a' AND store='store-a' AND source_ref='source-a';", controller=True)
+        reject(call(1), "K06 version upgrade rejects old approved batch even on replay")
+        upgraded = make_plan(request, grant, NOW, [source_row(), source_row("stock-1", "stock", "2", "0")], MAPPING, 1)
+        upgraded_preview = stage(upgraded, "batch-upgrade")
+        dbck(upgraded_preview != preview and [r["record_digest"] for r in upgraded["rows"]] == [r["record_digest"] for r in plan["rows"]], "K06 new preview binds version without changing row identities")
+        reject(call(1, batch="batch-upgrade", token=preview), "K06 old preview cannot authorize new version")
+        sql(call(1, batch="batch-upgrade", token=upgraded_preview))
+        sql(call(2, batch="batch-upgrade", token=upgraded_preview))
+        dbck(value(f"SELECT COUNT(*) FROM {database}.row_receipt WHERE batch_id='batch-upgrade' AND action='replay'") == "2" and value(f"SELECT COUNT(*) FROM {database}.imported_identity") == "2", "K06 version upgrade replays history without new identity")
+        dbck(value(f"SELECT CONCAT(state,':',checkpoint) FROM {database}.batch WHERE batch_id='batch-upgrade'") == "complete:2", "K06 upgraded batch checkpoint completes without duplicate effects")
+    finally:
+        request, grant = old_request, old_grant
+        # Reset only the disposable fixture to preserve every pre-existing scenario.
+        sql(f"UPDATE {database}.source_grant SET source_version='v1',grant_version=1 WHERE tenant='tenant-a' AND store='store-a' AND source_ref='source-a';", controller=True)
+    reject(call(1, batch="batch-upgrade", token=upgraded_preview), "K06 noncurrent upgraded grant cannot replay after fixture reset")
+    # Fault injection at trusted staging: syntactically approved rows cannot bypass a
+    # nonzero unresolved quarantine count. Ordinary approve() still rejects quarantine.
+    quarantine_preview = stage(plan, "batch-quarantine-block", quarantine_rows=1)
+    reject(call(1, batch="batch-quarantine-block", token=quarantine_preview), "K06 approved state does not bypass unresolved quarantine")
+    reject(f"CALL {database}.reconcile('tenant-a','store-a','batch-quarantine-block',{lit(quarantine_preview)});", "K06 unresolved quarantine cannot reconcile")
+    reject(f"CALL {database}.cutover('tenant-a','store-a','batch-quarantine-block',{lit(quarantine_preview)},'kuyumcu-local');", "K06 unresolved quarantine cannot cut over")
+    dbck(value(f"SELECT checkpoint FROM {database}.batch WHERE batch_id='batch-quarantine-block'") == "0" and value(f"SELECT COUNT(*) FROM {database}.row_receipt WHERE batch_id='batch-quarantine-block'") == "0" and value(f"SELECT COUNT(*) FROM {database}.imported_identity") == "2", "K06 quarantine failure leaves history receipts and checkpoint unchanged")
     corrupt_preview = stage(plan, "batch-material", quantity_delta=1, corrupt_material=True)
     reject(call(1, batch="batch-material", token=corrupt_preview), "same record digest cannot hide changed immutable quantity")
     dbck(value(f"SELECT checkpoint FROM {database}.batch WHERE batch_id='batch-material'") == "0", "material conflict preserves original imported value and checkpoint")
