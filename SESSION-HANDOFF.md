@@ -6,7 +6,7 @@
 
 Mevcut fiziksel model **163 tablo/1081 kolon/338 FK/80 unique/426 index/43 check**, OpenAPI **115 operation/114 schema** korunur. Yeni fixture bu modelin migration/quarantine/device eksik alanlarını kapanmış göstermez. K01–K14/F01–F27/95/KI/UH/UX/G, 60 oturum, A/Zümrüt, 163 ana ve 867 tahmini toplam program değişmez.
 
-Başlangıç head `5d8b6ceb76550bfa1da3e38a2a751cb5768898ae`, main `8ef00fdd47d46a920fb432485ee8370636359144`. Eski 4/4 başarılı job kaydı yeni SHA kabulü değildir: önceki PR specification işi merge adayı `0927e4c48af819831f8a51e057baad29f566ee5f` checkout etmiştir. Yeni exact-head checkout ve sonuçlar commit sonrası loglardan doğrulanır. Aşağıdaki eski tarih/sayı/kapanış metinleri tarihsel kayıttır; bu güncel bölüm ve en son kanıt kaydı esas alınır.
+Başlangıç head `5d8b6ceb76550bfa1da3e38a2a751cb5768898ae`, main `8ef00fdd47d46a920fb432485ee8370636359144`. Eski 4/4 başarılı job kaydı yeni SHA kabulü değildir: önceki PR specification işi merge adayı `0927e4c48af819831f8a51e057baad29f566ee5f` checkout etmiştir. Bu dilimin kod SHA `0e405cd55a41d961becb6db47b6c5d3999df3939` için actual checkout ve gerçek CI 4/4 doğrulandı; ayrıntılı güncel kanıt bölümü aşağıdadır. Sonraki yalnız bellek commit'inin kendi SHA/CI kanıtı PR #1 son kanıt bölümünde ayrıca kaydedilip doğrulanır. Aşağıdaki eski tarih/sayı/kapanış metinleri tarihsel kayıttır; bu güncel bölüm ve en son kanıt kaydı esas alınır.
 
 Sıradaki proje **KodPazar Core 15/15**; Core nihai kabulü açıkken Hub 01/08 geliştirmesi yok. Yalnız Kuyumcu çalışma dalı; main merge, deploy, force push, diğer depo değişikliği, canlı sağlayıcı/cihaz aktivasyonu veya ücretli işlem yok.
 
@@ -73,8 +73,8 @@ Exact predecessor 4617e34daf424a4f0fa738a73ff7e5234ea21e36: Push spec 4909618525
 ## 06/60 — üçüncü tur: çok seviyeli tarife hiyerarşisi / 13.12.2026
 Exact predecessor ddb0f6ab5654be31fc563865caf7d553eeb6c4aa: Push spec 49096572034, PR spec 49096576611, teknik Push 49096572045 gerçek 4/4. MariaDB 151024851650 147 PASS/147 farklı; Windows 151024851863 111 PASS/45 farklı; 258/192. Önceki üst tarife çakışma negatifleri, signed test MSI, SQLCipher, PITR ve backup/stock/refund testleri başarılı. İzole category_tariff_probe artık bütün own-target aktif üst yolu doğrular (doğrudan tarife dahil), en yakın geçerli tek tarife ve açık devralma, eksik/çakışan/izin vermeyen yakın tarife güvenli ret; daha uzak oranla yetki atlanmaz. 64 node fixture güvenlik sınırı üretim kategori limiti değildir; döngü ret, pending ancestor ret, interval sonu ve restore için 7 yeni gerçek MariaDB regresyonu eklendi. Tam şema/evidence imzası, concurrent admission/quote/snapshot ve DB transaction, gerçek ledger reversal/stock withdrawal E2E, dinamik signed close, gerçek reboot/uzak destek/immutable offsite/KMS/ölçülen DR henüz açık. 163/1081/338/80/426/43 ve 115 API/114 schema değişmedi; üretim oranı/Hub yok. AC06 açık, 07 yok; 60/95/Zümrüt, EKOSİSTEM-01/02 ve diğer bağlayıcı gereksinimler korunur. Yeni exact-head CI beklenir. Sıradaki KodPazar Core 15/15; Pazardayız v1.3 yerel 384 kontrolü henüz GitHub'a aktarılmadı, kendi sonraki turunda giderilecek. Main merge/deploy/diğer çalışma dallarına yazma yok.
 
-<!-- KUY06-CURRENT-EVIDENCE-BEGIN -->
-## 13.12.2026 — 06 kaynak/migration/donanım dilimi: kanıt ve açık kabul
+<!-- KUY06-INITIAL-EVIDENCE-BEGIN -->
+## 13.12.2026 — başlangıç ve ara 43aff kayıtları (tarihsel)
 
 ### Değişiklik ve kapsam
 
@@ -97,7 +97,7 @@ Ayrı `contracts/06-source-migration.schema.json`, `source_migration_contract.py
 ### Açık kabul
 
 Tam domain ERD/API incelemesi; import source/preview/quarantine/checkpoint/cutover/equipment/fiscal alanlarının ana fiziksel modele eşlenmesi; gerçek source freeze/delta ve iki sistem cutover/rollback; dinamik signed close ve evidence trust lifecycle; gerçek cihaz reboot, driver/firmware/Windows/GİB/üretici/servis; bağımsız uzak destek, immutable offsite/KMS/key custody ve ölçülen RPO/RTO; gerçek Hub/Google/sağlayıcı, hukuk ve pilot açık. Fixture başarısı bunları kapatmaz. **06 açık; 07 başlamadı.**
-<!-- KUY06-CURRENT-EVIDENCE-END -->
+<!-- KUY06-INITIAL-EVIDENCE-END -->
 
 ## 13.12.2026 — üçlü durum paneli, bu dilimin başlangıç denetimi
 
@@ -111,6 +111,37 @@ Bu tablo belirtilen audit anına aittir; bir sonraki devamda head/main/run/check
 | Kuyumcu [#1](https://github.com/gokhanbdag-web/Kuyumcu/pull/1) | Başlangıç head `5d8b6ceb76550bfa1da3e38a2a751cb5768898ae`; main `8ef00fdd47d46a920fb432485ee8370636359144` | Başlangıç 4 başarılı job, teknik Push gerçek source head; PR merge checkout ayrımı yukarıda. Bu dilimin yeni commit/CI kanıtı ayrı kaydedilecek. 06 açık, 07 yok. |
 
 Pazardayız v1.4, korunmuş GitHub v1.2 üzerinden yeni izlenebilir geliştirmedir. Eski kişisel v1.3/384 dosyası erişilebilir repo/workspace içinde bulunmadı; kurtarıldığı veya aynen GitHub'a aktarıldığı iddia edilmez. Eski Kuyumcu notlarındaki “v1.3 henüz aktarılmadı” tarihi beklenti, bu güncel gerçek v1.4 kaydıyla birlikte okunur. Üç master içerik eşitliği v1.6 / blob `744d773df594cc4bf4267a53b4ebaeb5c97d5843` / SHA256 `b4cdde63513001457b3b4b59d8caec20e3e57bd7ed0b3743279c5c2599163d28` olarak doğrulandı. Sabit ana 163 / tahmini toplam 867.
+
+<!-- KUY06-CURRENT-EVIDENCE-BEGIN -->
+## 13.12.2026 — 06/60 doğrulanmış kod dilimi: 0e405cd
+
+**Kanıtın ait olduğu kod SHA:** [`0e405cd55a41d961becb6db47b6c5d3999df3939`](https://github.com/gokhanbdag-web/Kuyumcu/commit/0e405cd55a41d961becb6db47b6c5d3999df3939). Yalnız `preparation/master-specification`, PR #1. Main `8ef00fdd47d46a920fb432485ee8370636359144` değişmedi. Bu kod diliminin gerçek CI sonucu **4/4 job başarılıdır**; teknik işler Push-only, ayrıca bir Push ve bir PR specification işi vardır. 06 nihai teknik kabulü hâlâ açık; 07 başlamadı.
+
+### Exact-head CI kanıtı
+
+| İş | Run / job | Gerçek sonuç ve checkout |
+|---|---|---|
+| Push specification | [49113213080](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/49113213080) / [151077521299](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/49113213080/job/151077521299) | SUCCESS; 98/98 contract kontrolü ve mevcut specification/60-session/model/OpenAPI kapıları. Expected ve Actual head tam `0e405cd55a41d961becb6db47b6c5d3999df3939`. |
+| PR specification | [49113218223](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/49113218223) / [151077536875](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/49113218223/job/151077536875) | SUCCESS; 98/98 contract kontrolü ve mevcut kapılar. Expected ve Actual head aynı tam `0e405cd…`; merge adayı checkout edilmedi. |
+| MariaDB teknik proof | [49113213067](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/49113213067) / [151077521190](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/49113213067/job/151077521190) | SUCCESS; **321 farklı PASS = 154 baseline + 98 contract + 69 gerçek DB uzantısı**. Logdaki actual checkout aynı tam `0e405cd…`. |
+| Windows teknik proof | [49113213067](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/49113213067) / [151077520992](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/49113213067/job/151077520992) | SUCCESS; **405 PASS satırı /143 farklı kontrol**; logdaki Expected/Actual head aynı tam `0e405cd…`. Native WPF/SQLCipher/DPAPI ve geçici CI sertifikalı MSI install/run/uninstall/reinstall/run/final-uninstall adımları gerçek Windows runner'da geçti. |
+
+İki teknik iş **726 PASS çıktısı /464 farklı kontrol** içerir. Windows kurulu/yeniden kurulu çalıştırma tekrarları yeni özellik sayısı değildir. Push/PR specification içindeki 98 contract tekrarları teknik toplamın üzerine farklı kontrol diye eklenmez. İlk `43aff77dab0bf480ba673642a32a112bf7a91cd0` kodu da kendi CI'ında 4/4 geçti; onun 95 contract /318 MariaDB sonucu bu 0e405cd kanıtının yerine kullanılmadı.
+
+### Gerçek değişiklik ve korunan temel
+
+Kaynak yolu admission'ı ile private ERP import yetkisi ayrıldı: `make_plan` yalnız `own_erp` için geçerli; web/harici bağlantı admission'ı kendi yol sınırlarını korur. JSON Schema identifier/decimal desenlerinde sondaki yeni satır gerçek search semantiğiyle reddedilir. İmzalı manifest/önizleme, tenant/source/version/mapping bağlamı, exact birim/karantina, private staging, immutable kaynak kimliği, checkpoint/replay/transaction, tek-yazar fencing/cutover ve yerel mali unknown/query/retry kontrolleri eklendi. Önceki PR run metadata head'i ile gerçek merge checkout'un karıştırılması explicit source checkout ve expected/actual head eşitliğiyle giderildi; mevcut testler kaldırılmadı.
+
+`physical-model-v0.2.json` ve `openapi-v1.json` başlangıç `5d8b6c…` sürümüyle byte eşittir: **163 tablo/1081 kolon/338 FK/80 unique/426 explicit index/43 check; 115 operation/114 schema**. Windows Program baseline'ı yalnız yeni probe çağrısı dışında korundu; csproj ve installer dosyaları değişmedi. 56 Markdown, 60 oturum, K01–K14/F01–F27/95/KI/UH/UX/G ve A/Zümrüt korunur. Ayrı fixture şemaları ana modele eklenmiş production tabloları veya endpoint'ler değildir.
+
+### Kabul ve sonraki bellek commit'i
+
+Bu gerçek MariaDB/Windows çalıştırmaları **izole sentetik teknik prototip kanıtıdır**. Gerçek kaynak adaptörü veya tüm reader formatları, iki sistemin gerçek freeze/delta/cutover'ı, cross-runtime imzalı ortak SDK, gerçek cihaz/driver/firmware/Windows/GİB/üretici izni, üretim imzası, gerçek ödeme/fiş, hukuk veya pilot kabulü değildir. Mevcut import/quarantine/preview/checkpoint/cutover/device/fiscal alanlarının ana ERD/API eşlemesi, tam domain semantik review, **tam imzalı kategori admission/quote/snapshot ve bunların eşzamanlı transaction kabulü** (geçen migration/checkpoint/cutover yarış kontrollerinden ayrı), dinamik signed-close ve evidence trust lifecycle, bağımsız uzak destek/immutable offsite/KMS/key custody/ölçülen DR, gerçek Hub/Google/sağlayıcı ve pilot kapıları açıktır. **06 açık; 07 başlamadı.**
+
+Bu sonuçları kalıcı hafızaya yazmak yeni bir **yalnız bellek commit'i** oluşturur. Dosya kendi commit SHA'sını önceden bilemez. Sonraki bellek commit'inin gerçek SHA'sını, kendi Push/PR run ve job URL'lerini, actual checkout SHA'larını ve sonuçlarını **[PR #1'in son kanıt bölümünde](https://github.com/gokhanbdag-web/Kuyumcu/pull/1)** ayrıca kaydet ve oradan yeniden doğrula. Buradaki `0e405cd…` kanıtını sonraki SHA'ya kanıtsız taşıma; sonraki commit/test sonucu burada tahmin edilmedi.
+
+Son salt okunur yenilemede diğer repo/master referansları başlangıç paneliyle aynı kaldı: Core `008b7a00e7b86dc3d5d8e32f707cef1b13cb1307`, Hub `19d61eb35d3e5e9eea6a50d604cc24f65b973cc5`, Pazardayız `b46143c54e2297d7ee9e1d7970376beebe1a4232`; üç master v1.6 aynı blob `744d773df594cc4bf4267a53b4ebaeb5c97d5843`. Core/Hub eski PR merge checkout ayrımı başlangıç panelinde açıkça korunur; Pazardayız actual Push/PR head eşitliği ve yeni v1.4/544 kanıtı değişmedi. Eski kişisel v1.3/384 kurtarılmış sayılmaz. Sonraki tek yetkili proje **KodPazar Core 15/15**; Core nihai kabulü öncesi Hub 01/08 geliştirmesi yok. **163 ana /867 tahmini toplam program** korunur. Main merge/deploy/force/diğer depo/canlı/ücretli işlem yapılmadı.
+<!-- KUY06-CURRENT-EVIDENCE-END -->
 
 ## Geçerli tek devam talimatı — KodPazar Core 15/15
 
