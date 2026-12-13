@@ -34,27 +34,27 @@
       "properties": {
         "source_id": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}(?![\\s\\S])"
         },
         "kind": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}(?![\\s\\S])"
         },
         "quantity": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}(?![\\s\\S])"
         },
         "unit": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}(?![\\s\\S])"
         },
         "amount": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}(?![\\s\\S])"
         },
         "currency": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}(?![\\s\\S])"
         }
       }
     },
@@ -74,11 +74,11 @@
       "properties": {
         "tenant": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}(?![\\s\\S])"
         },
         "app": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}(?![\\s\\S])"
         },
         "sector": {
           "const": "jewelry"
@@ -88,11 +88,11 @@
         },
         "store": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}(?![\\s\\S])"
         },
         "actor": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}(?![\\s\\S])"
         },
         "source_kind": {
           "enum": [
@@ -103,15 +103,15 @@
         },
         "source_ref": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}(?![\\s\\S])"
         },
         "source_version": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}(?![\\s\\S])"
         },
         "consent_ref": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}(?![\\s\\S])"
         },
         "route": {
           "const": "kodpazar"
@@ -133,7 +133,7 @@
           "anyOf": [
             {
               "type": "string",
-              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}(?![\\s\\S])"
             },
             {
               "type": "null"
@@ -179,7 +179,7 @@
             "properties": {
               "device_id": {
                 "type": "string",
-                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}(?![\\s\\S])"
               },
               "device_epoch": {
                 "type": "integer",
@@ -214,7 +214,7 @@
       "properties": {
         "source_id": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}(?![\\s\\S])"
         },
         "kind": {
           "enum": [
@@ -224,7 +224,7 @@
         },
         "quantity": {
           "type": "string",
-          "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,8})?$"
+          "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,8})?(?![\\s\\S])"
         },
         "unit": {
           "enum": [
@@ -234,7 +234,7 @@
         },
         "amount": {
           "type": "string",
-          "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,4})?$"
+          "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,4})?(?![\\s\\S])"
         },
         "currency": {
           "enum": [

@@ -13,6 +13,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import secrets
 import subprocess
 
@@ -93,6 +94,7 @@ def run_contract() -> tuple[dict, dict, dict, bytes]:
     for kind in ("web_integration", "external_erp"):
         r, g = fixture(kind)
         denied(lambda r=r, g=g: admit(changed(r, device_id="device-a", device_epoch=1), g, NOW), "no inferred private device authority " + kind, "UNEXPECTED_DEVICE_AUTHORITY")
+        denied(lambda r=r, g=g: make_plan(r, g, NOW, [source_row()], MAPPING, 1), "private ERP import not granted by " + kind, "PRIVATE_IMPORT_REQUIRES_OWN_ERP")
     for raw in ("0.١", "1٢", "1e2", "NaN", "Infinity", "-1", "1,25", "01", "1.12345", 1.0, True):
         denied(lambda x=raw: exact_minor(x, 4), "exact ASCII decimal " + repr(raw), "EXACT_DECIMAL_REQUIRED")
     ck(exact_minor("999999999999.99999999", 8) == 99999999999999999999, "maximum bounded exact quantity")
@@ -160,6 +162,9 @@ def run_contract() -> tuple[dict, dict, dict, bytes]:
     ck(public_progress(plan, 2, "complete")["processed_rows"] == 2, "complete projection requires row reconciliation")
     schema = json.loads((ROOT / "contracts/06-source-migration.schema.json").read_text())
     ck(set(schema["$defs"]["Admission"]["required"]) == REQUEST_FIELDS and schema["$defs"]["Admission"]["additionalProperties"] is False, "candidate schema exact admission inventory")
+    identifier_patterns = [v["pattern"] for v in schema["$defs"]["Admission"]["properties"].values() if "pattern" in v]
+    identifier_patterns += [v["pattern"] for v in schema["properties"]["mapping"]["properties"].values()]
+    ck(identifier_patterns and all(re.search(pattern, "source-a") and not re.search(pattern, "source-a\n") for pattern in identifier_patterns), "schema identifiers reject final newline with search semantics")
     validate_plan(plan)
     return request, grant, plan, key
 

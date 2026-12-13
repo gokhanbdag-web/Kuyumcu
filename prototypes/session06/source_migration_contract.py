@@ -89,6 +89,8 @@ def exact_minor(raw: object, precision: int, *, integer: bool = False) -> int:
 
 def make_plan(request: dict, grant: dict, now: int, rows: list, mapping: dict, mapping_version: int) -> dict:
     admission = admit(request, grant, now)
+    if request["source_kind"] != "own_erp":
+        raise Rejected("PRIVATE_IMPORT_REQUIRES_OWN_ERP")
     if request["capability"] == "api_continuous":
         raise Rejected("CONTINUOUS_IS_NOT_ONE_OFF_IMPORT")
     if not positive_version(mapping_version) or not isinstance(mapping, dict) or set(mapping) != ROW_FIELDS:
@@ -150,7 +152,7 @@ def validate_plan(plan: dict) -> None:
     # This validates the shape, not source authorization. verify_approval separately
     # loads the actual current grant; callers must never treat this as a grant.
     shape_grant = {"active": True, "expires_at": 1, "scope": {k: request[k] for k in SCOPE_FIELDS}, "capabilities": CAPABILITIES, "consent_ref": request["consent_ref"]}
-    if admit(request, shape_grant, 0) != admission or request["capability"] == "api_continuous":
+    if admit(request, shape_grant, 0) != admission or request["capability"] == "api_continuous" or request["source_kind"] != "own_erp":
         raise Rejected("PLAN_ADMISSION")
     mapping = plan["mapping"]
     if not positive_version(plan["mapping_version"]) or not isinstance(mapping, dict) or set(mapping) != ROW_FIELDS or any(not isinstance(v, str) or not IDENTIFIER.fullmatch(v) or SECRET_FIELD.search(v) for v in mapping.values()) or len(set(mapping.values())) != len(ROW_FIELDS):

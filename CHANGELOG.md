@@ -52,3 +52,11 @@ Başlangıç 08a27b22fa1feb53fe0ea778a9000bc1660e398b gerçek 4/4, Windows 111 P
 - Eski PR run.head_sha ile fiili merge checkout'un karıştırılması tespit edildi; yeni workflow'larda source head checkout ve beklenen SHA eşitliği doğrulanacak. Yeni çalışma test/CI sayıları gerçek log gelmeden başarılı sayılmadı; TEST-RESULTS güncel kanıt kaydı esas alınır.
 - Pazardayız'ın gerçek yeni v1.4/544 kanıtı ve eski v1.3/384 bulunamadı durumu okuma denetimiyle kayda alındı; diğer depolara yazılmadı. Sonraki tek proje KodPazar Core 15/15; Hub 01/08 uygulaması Core nihai kabulünü bekler.
 - 01–05 kabulü, K/F/95/KI/UH/UX/G ve A/Zümrüt, 163 ana ve 867 tahmini toplam program korundu. 06 açık; 07, production/live/paid, main merge/deploy/force yok.
+
+İlk `43aff77dab0bf480ba673642a32a112bf7a91cd0` kod commit'inin yerel kanıtı: Python 95/95 contract kontrolü; aynı Windows uzantı kaynağının Linux/native SQLCipher yürütmesi 98/98 farklı kontrol; Windows hedefli cross-build 0 uyarı/0 hata. Yeni gerçek MariaDB runtime/Windows CI ve exact checkout sonuçları henüz bu commit öncesi kayda ait değildir. Mevcut specification/60-session/OpenAPI yapısal kapısı değişmeden geçti; bu runtime veya teknik kabul yerine geçmez.
+
+## 13.12.2026 — 06 kaynak adayı sınır düzeltmesi
+
+Python private ERP `make_plan` yalnız own_erp kaynağına daraltıldı; web/harici admission tek başına özel import açmaz. İki kaynak yolu negatifi eklendi. JSON Schema identifier/decimal pattern'leri search semantiğinde sondaki yeni satırı artık reddeder; bir gerçek regex regresyonu eklendi. Güncel Python yerel sonucu 98/98; ilk 43aff commit'inin 95 sonucu tarihsel kanıt olarak korundu. 43aff Push/PR specification geçti (49113001465 / 49113006606), teknik çalışma 49113001402 bu kayıt anında bekliyor; sonraki SHA veya nihai runtime kabulü değildir. Mevcut baseline testleri ve model/API sayıları değişmedi.
+
+İlk 43aff için ek kanıt: MariaDB job 151076859065, gerçek checkout 43aff, 318 farklı PASS = 154 baseline + 95 contract + 69 DB uzantısı. Push/PR specification actual checkout da 43aff (jobs 151076859004 / 151076875064); Windows 151076858921 bekliyor. Yalnız bu ilk SHA'nın kanıtıdır; 98 contract düzeltmesine taşınmaz.
