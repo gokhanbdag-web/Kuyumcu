@@ -1,0 +1,123 @@
+name: Specification checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  specification:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify exact source head
+        shell: bash
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          EVENT_SHA: ${{ github.sha }}
+        run: |
+          actual_head="$(git rev-parse HEAD)"
+          printf 'Expected head: %s\nActual head: %s\n' "$EXPECTED_HEAD" "$actual_head"
+          printf 'GitHub event SHA: %s\n' "$EVENT_SHA"
+          test "$actual_head" = "$EXPECTED_HEAD"
+      - name: Verify required specification and 60 session plan
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          required = '''README AGENTS PROJECT-CONSTITUTION BUSINESS-MODEL FEATURES ARCHITECTURE TECHNOLOGY-STACK DESIGN-SYSTEM DATABASE SECURITY THREAT-MODEL FINANCIAL-RULES PRICING-ENGINE ERP-SPECIFICATION DESKTOP-SPECIFICATION MARKETPLACE-SPECIFICATION SYNC-PROTOCOL DATA-ISOLATION ANTI-BYPASS API COMPETITOR-ANALYSIS DEVELOPMENT-PLAN ACCEPTANCE-CRITERIA TEST-PLAN TEST-RESULTS DECISIONS PROJECT-STATUS SESSION-HANDOFF DISASTER-RECOVERY RELEASE-CHECKLIST CHANGELOG PERFORMANCE REMOTE-SUPPORT SCREEN-INVENTORY SPECIFICATION-AUDIT JEWELRY-WORKFLOWS SECTOR-VALIDATION DOCUMENT-INDEX COMPETITIVE-PARITY SECTOR-EVIDENCE SECTOR-REVIEW-FORM KODPAZAR-INTEGRATION'''.split()
+          for name in required:
+              p = Path(name + '.md')
+              assert p.is_file() and p.read_text(encoding='utf-8').strip(), name
+          plan = Path('DEVELOPMENT-PLAN.md').read_text(encoding='utf-8')
+          sessions = re.findall(r'^\| (\d{2})/60 \|', plan, re.M)
+          assert sessions == [f'{i:02}' for i in range(1,61)], sessions
+          constitution = Path('PROJECT-CONSTITUTION.md').read_text(encoding='utf-8')
+          assert all(f'K{i:02}:' in constitution for i in range(1,15))
+          for filename, prefix, total in [('COMPETITOR-ANALYSIS.md','R',12),('COMPETITOR-ANALYSIS.md','B',26),('JEWELRY-WORKFLOWS.md','W',21),('SPECIFICATION-AUDIT.md','K',13)]:
+              content = Path(filename).read_text(encoding='utf-8')
+              ids = re.findall(r'^\| ('+prefix+r'\d{2})(?: \|| )', content, re.M)
+              assert ids == [f'{prefix}{i:02}' for i in range(1,total+1)], (filename, ids)
+          examples = Path('JEWELRY-WORKFLOWS.md').read_text(encoding='utf-8')
+          assert re.findall(r'^- (V\d{2}):', examples, re.M) == [f'V{i:02}' for i in range(1,9)]
+          feature = Path('FEATURES.md').read_text(encoding='utf-8')
+          assert re.findall(r'^\| (F\d{2}) \|', feature, re.M) == [f'F{i:02}' for i in range(1,27)]
+          assert 'F27' in feature
+          index = Path('DOCUMENT-INDEX.md').read_text(encoding='utf-8')
+          for name in required:
+              assert '(' + name + '.md)' in index, name
+          competitive = Path('COMPETITIVE-PARITY.md').read_text(encoding='utf-8')
+          for prefix, count in [('P',25),('C',30)]:
+              assert re.findall(r'^\| ('+prefix+r'\d{2}) \|', competitive, re.M) == [f'{prefix}{i:02}' for i in range(1,count+1)], prefix
+          evidence = Path('SECTOR-EVIDENCE.md').read_text(encoding='utf-8')
+          for prefix, count in [('E',12),('D',10)]:
+              assert re.findall(r'^\| ('+prefix+r'\d{2}) \|', evidence, re.M) == [f'{prefix}{i:02}' for i in range(1,count+1)], prefix
+          kp = Path('KODPAZAR-INTEGRATION.md').read_text(encoding='utf-8')
+          assert re.findall(r'^KI(\d{2}) ', kp, re.M) == [f'{i:02}' for i in range(1,11)]
+          import json
+          contract_docs = ['06-ARCHITECTURE.md','06-ERD.md','06-FINANCE.md','06-STOCK.md','06-SECURITY-DR.md','06-API.md']
+          for name in contract_docs:
+              assert (Path('contracts') / name).read_text(encoding='utf-8').strip(), name
+          spec = json.loads(Path('contracts/openapi-v1.json').read_text(encoding='utf-8'))
+          assert spec['openapi'] == '3.1.0'
+          methods = {'get','post','put','patch','delete','head','options','trace'}
+          ids = []
+          for path, item in spec['paths'].items():
+              for method, op in item.items():
+                  if method not in methods: continue
+                  ids.append(op['operationId'])
+                  assert 'security' in op and 'x-required-permission' in op and '200' in op['responses']
+                  assert set(re.findall(r'\{(\w+)\}',path)) == {p['name'] for p in op.get('parameters',[]) if p['in']=='path' and p.get('required')}, path
+                  if path.startswith('/admin/'):
+                      assert op['security'] == [{'admin':[]}], path
+                  if path.startswith('/staff/'):
+                      assert op['security'] == [{'staff':[]}], path
+          assert len(ids) == len(set(ids)) == 115
+          def walk(node):
+              if isinstance(node,dict):
+                  for k,v in node.items():
+                      if k=='$ref' and v.startswith('#/'):
+                          obj = spec
+                          for part in v[2:].split('/'): obj = obj[part.replace('~1','/').replace('~0','~')]
+                      else: walk(v)
+              elif isinstance(node,list):
+                  for value in node: walk(value)
+          walk(spec)
+          model = json.loads(Path('contracts/physical-model-v0.2.json').read_text(encoding='utf-8'))
+          assert len(model['tables']) == 174
+          assert all(name in model['tables'] for name in ["tenant","branch","warehouse","staff","staff_branch","role","permission","role_permission","staff_role","device","staff_session","mfa_factor","seller_application","verification_document","customer","customer_session","customer_mfa","platform_admin","admin_session","admin_mfa","admin_role","admin_role_member","admin_role_permission","category","attribute","attribute_value","category_attribute","metal","purity","canonical_product","canonical_variant","variant_attribute","sarrafiye_spec","media_asset","certificate_type","product","product_certificate","product_measurement","product_media","publication","inventory_unit","inventory_lot","stock_bucket","stock_movement","stock_allocation","serial_claim","reservation","transfer","transfer_line","count_session","count_line","private_party","business_tx","business_line","payment_leg","ledger_account","journal","journal_line","cash_shift","cash_shift_balance","bank_connection_ref","bank_entry","bank_match","fiscal_document","custody","custody_movement","refinery_batch","refinery_line","recipe","recipe_line","work_order","work_step","work_material","quality_case","staff_incentive","loyalty_event","deposit","rate_snapshot","price_rule","price_state","integration_binding","integration_connection","external_mapping","external_order_ref","import_batch","import_row","equipment","training_session","seller_public","offer","offer_stock","offer_media","cart","cart_line","checkout","customer_address","order_header","order_line","payment_intent","payment_event","payment_allocation","commerce_journal","commerce_journal_line","commission_rule","commission","settlement","settlement_line","shipment","delivery_token","return_case","return_line","refund","dispute","thread","message","moderation_case","special_offer","review","question","favorite","notification_preference","notification","campaign","cms_page","cms_menu_item","b2b_request","b2b_quote","b2b_award","warranty_case","support_ticket","idempotency_record","outbox_event","inbox_event","queue_job","sync_device_cursor","sync_event","audit_event","release_manifest","diagnostics_event","backup_manifest","recovery_case","support_grant","support_audit","public_offer_price_event","price_alert","alert_delivery","public_share_snapshot","seo_page_policy","url_redirect","sitemap_manifest","sitemap_segment","merchant_projection_status","organic_metric_daily","seo_health_issue","analytics_consent","analytics_event","channel_route","channel_event_receipt","offline_lease","lease_close_receipt","category_target_projection","category_tariff_version","order_line_tariff_snapshot"])
+          assert model['metrics']['tables'] == 174
+          assert all(name in model['tables'] for name in ["tenant","branch","warehouse","staff","staff_branch","role","permission","role_permission","staff_role","device","staff_session","mfa_factor","seller_application","verification_document","customer","customer_session","customer_mfa","platform_admin","admin_session","admin_mfa","admin_role","admin_role_member","admin_role_permission","category","attribute","attribute_value","category_attribute","metal","purity","canonical_product","canonical_variant","variant_attribute","sarrafiye_spec","media_asset","certificate_type","product","product_certificate","product_measurement","product_media","publication","inventory_unit","inventory_lot","stock_bucket","stock_movement","stock_allocation","serial_claim","reservation","transfer","transfer_line","count_session","count_line","private_party","business_tx","business_line","payment_leg","ledger_account","journal","journal_line","cash_shift","cash_shift_balance","bank_connection_ref","bank_entry","bank_match","fiscal_document","custody","custody_movement","refinery_batch","refinery_line","recipe","recipe_line","work_order","work_step","work_material","quality_case","staff_incentive","loyalty_event","deposit","rate_snapshot","price_rule","price_state","integration_binding","integration_connection","external_mapping","external_order_ref","import_batch","import_row","equipment","training_session","seller_public","offer","offer_stock","offer_media","cart","cart_line","checkout","customer_address","order_header","order_line","payment_intent","payment_event","payment_allocation","commerce_journal","commerce_journal_line","commission_rule","commission","settlement","settlement_line","shipment","delivery_token","return_case","return_line","refund","dispute","thread","message","moderation_case","special_offer","review","question","favorite","notification_preference","notification","campaign","cms_page","cms_menu_item","b2b_request","b2b_quote","b2b_award","warranty_case","support_ticket","idempotency_record","outbox_event","inbox_event","queue_job","sync_device_cursor","sync_event","audit_event","release_manifest","diagnostics_event","backup_manifest","recovery_case","support_grant","support_audit","public_offer_price_event","price_alert","alert_delivery","public_share_snapshot","seo_page_policy","url_redirect","sitemap_manifest","sitemap_segment","merchant_projection_status","organic_metric_daily","seo_health_issue","analytics_consent","analytics_event","channel_route","channel_event_receipt","offline_lease","lease_close_receipt","category_target_projection","category_tariff_version","order_line_tariff_snapshot","import_source_instance","import_source_grant","import_batch_context","import_source_identity","order_line_tariff_evidence"])
+          assert next(c for c in model['tables']['import_row']['cols'] if c['n']=='target_ref')['null'] is True
+          assert len(model['tables']['order_line_tariff_evidence']['fk']) == 4
+          assert sum(len(t['cols']) for t in model['tables'].values()) == model['metrics']['columns']
+          assert all(name in model['tables'] for name in ['channel_route','offline_lease','price_alert','public_offer_price_event','merchant_projection_status','organic_metric_daily'])
+          for name,t in model['tables'].items():
+              cols={c['n']:c for c in t['cols']}
+              assert all(k in cols and not cols[k]['null'] for k in t['keys'])
+              for f in t['fk']:
+                  target=model['tables'][f['target']]
+                  remote={c['n']:c for c in target['cols']}
+                  assert all(cols[x]['t']==remote[y]['t'] for x,y in zip(f['l'],f['r'])), (name,f)
+                  assert f['r'] in [target['keys'],*target['u']], (name,f)
+          assert sum(len(t['fk']) for t in model['tables'].values()) == model['metrics']['fks']
+          assert sum(len(t['u']) for t in model['tables'].values()) == model['metrics']['unique']
+          assert all(next(c for c in model['tables'][n]['cols'] if c['n']=='password_hash')['t']=='VARCHAR(255)' for n in ['staff','customer','platform_admin'])
+          assert Path('ECOSYSTEM-DECISION.md').is_file()
+          assert Path('SEO-GROWTH-SPECIFICATION.md').is_file()
+          assert re.findall(r'^\| (G\d{2}) \|', Path('SEO-GROWTH-SPECIFICATION.md').read_text(encoding='utf-8'), re.M) == [f'G{i:02}' for i in range(1,13)]
+          for name in ['MASTER-PROMPT.md','prototypes/session06/README.md','prototypes/session06/windows/WindowsProbe.csproj','prototypes/session06/windows/Program.cs','prototypes/session06/mariadb_probe.py','.github/workflows/session06-prototypes.yml']:
+              assert Path(name).read_text(encoding='utf-8').strip(), name
+          assert len(spec['components']['schemas']) == 114
+          assert spec['paths']['/internal/hub/catalog-projections']['post']['security'] == [{'service':[]}]
+          assert spec['paths']['/admin/commission-snapshots']['get']['security'] == [{'admin':[]}]
+          for name in ['category_target_projection','category_tariff_version','order_line_tariff_snapshot']:
+              assert name in model['tables']
+          for key in ('indexes','checks'):
+              assert sum(len(t['idx' if key=='indexes' else key]) for t in model['tables'].values()) == model['metrics'][key]
+          print('Specification, 60-session numbering and OpenAPI structural checks verified; no runtime or design acceptance implied.')
+          PY
+      - name: Verify source migration contract and negative fixtures
+        run: python3 prototypes/session06/source_migration_probe.py --contract-only

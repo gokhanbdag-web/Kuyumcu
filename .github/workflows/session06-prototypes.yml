@@ -1,0 +1,116 @@
+name: Session 06 architecture prototypes
+on:
+  push:
+    branches: [preparation/master-specification]
+permissions:
+  contents: read
+jobs:
+  windows-probe:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify exact source head on Windows
+        shell: pwsh
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          EVENT_SHA: ${{ github.sha }}
+        run: |
+          $actualHead = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Write-Host "Expected head: $env:EXPECTED_HEAD"
+          Write-Host "Actual head: $actualHead"
+          Write-Host "GitHub event SHA: $env:EVENT_SHA"
+          if ($actualHead -ne $env:EXPECTED_HEAD) { throw "Checkout does not match the exact source head" }
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Publish isolated self-contained WPF probe
+        shell: pwsh
+        run: dotnet publish prototypes/session06/windows/WindowsProbe.csproj -c Release -r win-x64 --self-contained true -o probe-output
+      - name: Execute native WPF and encrypted SQLite probe on Windows
+        shell: pwsh
+        run: |
+          & ./probe-output/WindowsProbe.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build sign install execute uninstall reinstall isolated MSI
+        timeout-minutes: 25
+        shell: pwsh
+        run: ./prototypes/session06/windows/installer_probe.ps1
+  mariadb-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mariadb:
+        image: mariadb:10.11.19
+        env:
+          MARIADB_ROOT_PASSWORD: 06-ci-only
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify exact source head for MariaDB proofs
+        shell: bash
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          EVENT_SHA: ${{ github.sha }}
+        run: |
+          actual_head="$(git rev-parse HEAD)"
+          printf 'Expected head: %s\nActual head: %s\n' "$EXPECTED_HEAD" "$actual_head"
+          printf 'GitHub event SHA: %s\n' "$EVENT_SHA"
+          test "$actual_head" = "$EXPECTED_HEAD"
+      - name: Validate exact-engine stock race and tenant constraint
+        env:
+          PROBE_CONTAINER: ${{ job.services.mariadb.id }}
+        run: python3 prototypes/session06/mariadb_probe.py
+      - name: Build and verify physical schema design fixture on exact engine
+        env:
+          PROBE_CONTAINER: ${{ job.services.mariadb.id }}
+        run: python3 prototypes/session06/physical_schema_probe.py
+      - name: Validate semantic FK ledger and recovery role fixtures
+        env:
+          PROBE_CONTAINER: ${{ job.services.mariadb.id }}
+        run: python3 prototypes/session06/semantic_probe.py
+      - name: Verify consent and recovery state fixtures
+        run: python3 prototypes/session06/consent_recovery_probe.py
+      - name: Verify real ledger reversal and atomic outbox
+        env:
+          PROBE_CONTAINER: ${{ job.services.mariadb.id }}
+        run: python3 prototypes/session06/ledger_reversal_probe.py
+      - name: Recover actual MariaDB binary log to selected commit boundary
+        run: python3 prototypes/session06/pitr_probe.py
+      - name: Verify isolated mutual TLS support trust and consent
+        run: python3 prototypes/session06/support_tls_probe.py
+      - name: Verify scoped partial refunds and atomic offline closure
+        env:
+          PROBE_CONTAINER: ${{ job.services.mariadb.id }}
+        run: python3 prototypes/session06/final_scope_probe.py
+      - name: Verify encrypted backup envelope independent signing and tamper rejection
+        run: python3 prototypes/session06/backup_envelope_probe.py
+      - name: Verify EKOSISTEM-02 scoped category and immutable tariff snapshots
+        env:
+          PROBE_CONTAINER: ${{ job.services.mariadb.id }}
+        run: python3 prototypes/session06/category_tariff_probe.py
+      - name: Verify isolated source migration and sole stock writer
+        env:
+          PROBE_CONTAINER: ${{ job.services.mariadb.id }}
+        run: python3 prototypes/session06/source_migration_probe.py
+      - name: Verify isolated signed category admission and quote binding
+        run: python3 prototypes/session06/signed_tariff_probe.py
+
+      - name: Verify K06 v0.2.5 physical candidate source and evidence relations
+        env:
+          PROBE_CONTAINER: ${{ job.services.mariadb.id }}
+        run: python3 prototypes/session06/model_v025_probe.py
+
+      - name: Verify K06 v0.2.6 device fiscal and source evidence relations
+        env:
+          PROBE_CONTAINER: ${{ job.services.mariadb.id }}
+        run: python3 prototypes/session06/model_v026_probe.py
