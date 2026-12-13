@@ -2555,3 +2555,128 @@ ALTER TABLE `k06_erp`.`import_source_identity` ADD CONSTRAINT `fk_import_source_
 ALTER TABLE `k06_commerce`.`order_line_tariff_evidence` ADD CONSTRAINT `fk_order_line_tariff_evidence_0` FOREIGN KEY (`tenant_id`,`order_line_id`) REFERENCES `k06_commerce`.`order_line_tariff_snapshot` (`tenant_id`,`order_line_id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`order_line_tariff_evidence` ADD CONSTRAINT `fk_order_line_tariff_evidence_1` FOREIGN KEY (`tenant_id`,`order_line_id`,`order_id`) REFERENCES `k06_commerce`.`order_line` (`tenant_id`,`id`,`order_id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`order_line_tariff_evidence` ADD CONSTRAINT `fk_order_line_tariff_evidence_2` FOREIGN KEY (`tenant_id`,`order_id`,`intent_id`,`currency`) REFERENCES `k06_commerce`.`payment_allocation` (`tenant_id`,`order_id`,`intent_id`,`currency`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+
+-- v0.2.6 candidate design fixture.
+ALTER TABLE `k06_identity`.`device` ADD UNIQUE KEY `u1` (`tenant_id`,`id`,`branch_id`);
+ALTER TABLE `k06_erp`.`equipment` ADD UNIQUE KEY `u0` (`tenant_id`,`id`,`branch_id`);
+ALTER TABLE `k06_erp`.`business_tx` ADD UNIQUE KEY `u1` (`tenant_id`,`id`,`branch_id`);
+ALTER TABLE `k06_erp`.`fiscal_document` ADD UNIQUE KEY `u0` (`tenant_id`,`id`,`tx_id`);
+ALTER TABLE `k06_erp`.`import_row` ADD UNIQUE KEY `u1` (`tenant_id`,`batch_id`,`id`);
+ALTER TABLE `k06_commerce`.`order_line_tariff_snapshot` ADD UNIQUE KEY `u0` (`tenant_id`,`order_line_id`,`currency`);
+CREATE TABLE `k06_erp`.`equipment_profile_evidence` (
+  `tenant_id` BINARY(16) NOT NULL,
+  `equipment_id` BINARY(16) NOT NULL,
+  `revision` BIGINT UNSIGNED NOT NULL,
+  `manufacturer` VARCHAR(191) NOT NULL,
+  `model` VARCHAR(191) NOT NULL,
+  `firmware` VARCHAR(191) NOT NULL,
+  `driver` VARCHAR(191) NOT NULL,
+  `os_version` VARCHAR(191) NOT NULL,
+  `transport` VARCHAR(191) NOT NULL,
+  `protocol_version` VARCHAR(191) NOT NULL,
+  `package_digest` BINARY(32) NOT NULL,
+  `permission_digest` BINARY(32) NOT NULL,
+  `test_digest` BINARY(32) NOT NULL,
+  `observed_at` DATETIME(6) NOT NULL,
+  `valid_until` DATETIME(6) NOT NULL,
+  `status` VARCHAR(191) NOT NULL,
+  PRIMARY KEY (`tenant_id`,`equipment_id`,`revision`),
+  KEY `i0` (`tenant_id`,`equipment_id`,`status`),
+  CONSTRAINT `ck_equipment_profile_evidence_0` CHECK (revision > 0),
+  CONSTRAINT `ck_equipment_profile_evidence_1` CHECK (valid_until > observed_at),
+  CONSTRAINT `ck_equipment_profile_evidence_2` CHECK (status IN ('candidate','verified','revoked'))
+) ENGINE=InnoDB;
+CREATE TABLE `k06_erp`.`fiscal_operation_context` (
+  `tenant_id` BINARY(16) NOT NULL,
+  `id` BINARY(16) NOT NULL,
+  `tx_id` BINARY(16) NOT NULL,
+  `branch_id` BINARY(16) NOT NULL,
+  `device_id` BINARY(16) NOT NULL,
+  `equipment_id` BINARY(16) NOT NULL,
+  `profile_revision` BIGINT UNSIGNED NOT NULL,
+  `document_id` BINARY(16) NOT NULL,
+  `provider_operation_ref` VARCHAR(191) NOT NULL,
+  `amount` DECIMAL(24,4) NOT NULL,
+  `currency` CHAR(3) NOT NULL,
+  `request_digest` BINARY(32) NOT NULL,
+  `state` VARCHAR(191) NOT NULL,
+  PRIMARY KEY (`tenant_id`,`id`),
+  UNIQUE KEY `u0` (`tenant_id`,`equipment_id`,`provider_operation_ref`),
+  UNIQUE KEY `u1` (`tenant_id`,`id`,`device_id`,`equipment_id`,`amount`,`currency`),
+  KEY `i0` (`tenant_id`,`tx_id`,`branch_id`),
+  KEY `i1` (`tenant_id`,`device_id`,`branch_id`),
+  KEY `i2` (`tenant_id`,`equipment_id`,`branch_id`),
+  KEY `i3` (`tenant_id`,`equipment_id`,`profile_revision`),
+  KEY `i4` (`tenant_id`,`document_id`,`tx_id`),
+  CONSTRAINT `ck_fiscal_operation_context_0` CHECK (amount > 0),
+  CONSTRAINT `ck_fiscal_operation_context_1` CHECK (profile_revision > 0),
+  CONSTRAINT `ck_fiscal_operation_context_2` CHECK (state IN ('pending','unknown','succeeded','definitive_failure','reconcile'))
+) ENGINE=InnoDB;
+CREATE TABLE `k06_erp`.`fiscal_inquiry_evidence` (
+  `tenant_id` BINARY(16) NOT NULL,
+  `id` BINARY(16) NOT NULL,
+  `operation_id` BINARY(16) NOT NULL,
+  `device_id` BINARY(16) NOT NULL,
+  `equipment_id` BINARY(16) NOT NULL,
+  `amount` DECIMAL(24,4) NOT NULL,
+  `currency` CHAR(3) NOT NULL,
+  `outcome` VARCHAR(191) NOT NULL,
+  `evidence_digest` BINARY(32) NOT NULL,
+  `observed_at` DATETIME(6) NOT NULL,
+  PRIMARY KEY (`tenant_id`,`id`),
+  UNIQUE KEY `u0` (`tenant_id`,`id`,`operation_id`,`outcome`),
+  UNIQUE KEY `u1` (`tenant_id`,`operation_id`,`evidence_digest`),
+  KEY `i0` (`tenant_id`,`operation_id`,`device_id`,`equipment_id`,`amount`,`currency`),
+  CONSTRAINT `ck_fiscal_inquiry_evidence_0` CHECK (outcome IN ('pending','unknown','succeeded','definitive_failure'))
+) ENGINE=InnoDB;
+CREATE TABLE `k06_erp`.`fiscal_retry_authorization` (
+  `tenant_id` BINARY(16) NOT NULL,
+  `inquiry_id` BINARY(16) NOT NULL,
+  `operation_id` BINARY(16) NOT NULL,
+  `outcome` VARCHAR(191) NOT NULL,
+  `actor_id` BINARY(16) NOT NULL,
+  `authorization_digest` BINARY(32) NOT NULL,
+  `expires_at` DATETIME(6) NOT NULL,
+  PRIMARY KEY (`tenant_id`,`inquiry_id`),
+  UNIQUE KEY `u0` (`tenant_id`,`authorization_digest`),
+  KEY `i0` (`tenant_id`,`inquiry_id`,`operation_id`,`outcome`),
+  KEY `i1` (`tenant_id`,`actor_id`),
+  CONSTRAINT `ck_fiscal_retry_authorization_0` CHECK (outcome = 'definitive_failure')
+) ENGINE=InnoDB;
+CREATE TABLE `k06_erp`.`import_grant_scope` (
+  `tenant_id` BINARY(16) NOT NULL,
+  `grant_id` BINARY(16) NOT NULL,
+  `revision` BIGINT UNSIGNED NOT NULL,
+  `data_group` VARCHAR(191) NOT NULL,
+  `right_name` VARCHAR(191) NOT NULL,
+  `scope_digest` BINARY(32) NOT NULL,
+  PRIMARY KEY (`tenant_id`,`grant_id`,`revision`,`data_group`,`right_name`),
+  KEY `i0` (`tenant_id`,`grant_id`,`revision`),
+  CONSTRAINT `ck_import_grant_scope_0` CHECK (right_name IN ('source_read','source_export','source_import','source_sync'))
+) ENGINE=InnoDB;
+CREATE TABLE `k06_erp`.`import_row_receipt` (
+  `tenant_id` BINARY(16) NOT NULL,
+  `batch_id` BINARY(16) NOT NULL,
+  `row_id` BINARY(16) NOT NULL,
+  `sequence` BIGINT UNSIGNED NOT NULL,
+  `row_digest` BINARY(32) NOT NULL,
+  `approval_digest` BINARY(32) NOT NULL,
+  `result_digest` BINARY(32) NOT NULL,
+  PRIMARY KEY (`tenant_id`,`batch_id`,`row_id`),
+  UNIQUE KEY `u0` (`tenant_id`,`batch_id`,`sequence`),
+  KEY `i0` (`tenant_id`,`batch_id`),
+  CONSTRAINT `ck_import_row_receipt_0` CHECK (sequence > 0)
+) ENGINE=InnoDB;
+ALTER TABLE `k06_erp`.`equipment_profile_evidence` ADD CONSTRAINT `fk_equipment_profile_evidence_0` FOREIGN KEY (`tenant_id`,`equipment_id`) REFERENCES `k06_erp`.`equipment` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_erp`.`fiscal_operation_context` ADD CONSTRAINT `fk_fiscal_operation_context_0` FOREIGN KEY (`tenant_id`,`tx_id`,`branch_id`) REFERENCES `k06_erp`.`business_tx` (`tenant_id`,`id`,`branch_id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_erp`.`fiscal_operation_context` ADD CONSTRAINT `fk_fiscal_operation_context_1` FOREIGN KEY (`tenant_id`,`device_id`,`branch_id`) REFERENCES `k06_identity`.`device` (`tenant_id`,`id`,`branch_id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_erp`.`fiscal_operation_context` ADD CONSTRAINT `fk_fiscal_operation_context_2` FOREIGN KEY (`tenant_id`,`equipment_id`,`branch_id`) REFERENCES `k06_erp`.`equipment` (`tenant_id`,`id`,`branch_id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_erp`.`fiscal_operation_context` ADD CONSTRAINT `fk_fiscal_operation_context_3` FOREIGN KEY (`tenant_id`,`equipment_id`,`profile_revision`) REFERENCES `k06_erp`.`equipment_profile_evidence` (`tenant_id`,`equipment_id`,`revision`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_erp`.`fiscal_operation_context` ADD CONSTRAINT `fk_fiscal_operation_context_4` FOREIGN KEY (`tenant_id`,`document_id`,`tx_id`) REFERENCES `k06_erp`.`fiscal_document` (`tenant_id`,`id`,`tx_id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_erp`.`fiscal_inquiry_evidence` ADD CONSTRAINT `fk_fiscal_inquiry_evidence_0` FOREIGN KEY (`tenant_id`,`operation_id`,`device_id`,`equipment_id`,`amount`,`currency`) REFERENCES `k06_erp`.`fiscal_operation_context` (`tenant_id`,`id`,`device_id`,`equipment_id`,`amount`,`currency`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_erp`.`fiscal_retry_authorization` ADD CONSTRAINT `fk_fiscal_retry_authorization_0` FOREIGN KEY (`tenant_id`,`inquiry_id`,`operation_id`,`outcome`) REFERENCES `k06_erp`.`fiscal_inquiry_evidence` (`tenant_id`,`id`,`operation_id`,`outcome`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_erp`.`fiscal_retry_authorization` ADD CONSTRAINT `fk_fiscal_retry_authorization_1` FOREIGN KEY (`tenant_id`,`actor_id`) REFERENCES `k06_identity`.`staff` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_erp`.`import_grant_scope` ADD CONSTRAINT `fk_import_grant_scope_0` FOREIGN KEY (`tenant_id`,`grant_id`,`revision`) REFERENCES `k06_erp`.`import_source_grant` (`tenant_id`,`id`,`revision`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_erp`.`import_row_receipt` ADD CONSTRAINT `fk_import_row_receipt_0` FOREIGN KEY (`tenant_id`,`batch_id`,`row_id`) REFERENCES `k06_erp`.`import_row` (`tenant_id`,`batch_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_erp`.`import_row_receipt` ADD CONSTRAINT `fk_import_row_receipt_1` FOREIGN KEY (`tenant_id`,`batch_id`) REFERENCES `k06_erp`.`import_batch_context` (`tenant_id`,`batch_id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_commerce`.`order_line_tariff_evidence` ADD KEY `i2` (`tenant_id`,`order_line_id`,`currency`), ADD CONSTRAINT `fk_order_line_tariff_evidence_3` FOREIGN KEY (`tenant_id`,`order_line_id`,`currency`) REFERENCES `k06_commerce`.`order_line_tariff_snapshot` (`tenant_id`,`order_line_id`,`currency`) ON DELETE RESTRICT ON UPDATE RESTRICT;

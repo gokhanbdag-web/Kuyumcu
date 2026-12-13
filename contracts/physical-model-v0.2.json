@@ -1,5 +1,5 @@
 {
-  "version": "0.2.5",
+  "version": "0.2.6",
   "domains": {
     "identity": "k06_identity",
     "catalog": "k06_catalog",
@@ -8,12 +8,12 @@
     "ops": "k06_ops"
   },
   "metrics": {
-    "tables": 168,
-    "columns": 1125,
-    "fks": 349,
-    "unique": 84,
-    "checks": 50,
-    "indexes": 435
+    "tables": 174,
+    "columns": 1184,
+    "fks": 362,
+    "unique": 96,
+    "checks": 60,
+    "indexes": 447
   },
   "tables": {
     "tenant": {
@@ -669,6 +669,11 @@
         [
           "tenant_id",
           "fingerprint_hash"
+        ],
+        [
+          "tenant_id",
+          "id",
+          "branch_id"
         ]
       ],
       "checks": [],
@@ -3822,6 +3827,11 @@
         [
           "tenant_id",
           "idempotency_ref"
+        ],
+        [
+          "tenant_id",
+          "id",
+          "branch_id"
         ]
       ],
       "checks": [],
@@ -4903,7 +4913,13 @@
           ]
         }
       ],
-      "u": [],
+      "u": [
+        [
+          "tenant_id",
+          "id",
+          "tx_id"
+        ]
+      ],
       "checks": [],
       "idx": [
         [
@@ -7024,6 +7040,11 @@
           "tenant_id",
           "batch_id",
           "row_no"
+        ],
+        [
+          "tenant_id",
+          "batch_id",
+          "id"
         ]
       ],
       "checks": [
@@ -7104,7 +7125,13 @@
           ]
         }
       ],
-      "u": [],
+      "u": [
+        [
+          "tenant_id",
+          "id",
+          "branch_id"
+        ]
+      ],
       "checks": [],
       "idx": [
         [
@@ -13271,7 +13298,13 @@
           ]
         }
       ],
-      "u": [],
+      "u": [
+        [
+          "tenant_id",
+          "order_line_id",
+          "currency"
+        ]
+      ],
       "checks": [
         "basis >= 0 AND rate >= 0 AND rate <= 1 AND commission_amount >= 0 AND commission_amount <= basis AND commission_tax >= 0",
         "tariff_version > 0 AND tax_rule_version > 0 AND rounding_version > 0"
@@ -13765,6 +13798,19 @@
             "intent_id",
             "currency"
           ]
+        },
+        {
+          "l": [
+            "tenant_id",
+            "order_line_id",
+            "currency"
+          ],
+          "target": "order_line_tariff_snapshot",
+          "r": [
+            "tenant_id",
+            "order_line_id",
+            "currency"
+          ]
         }
       ],
       "u": [
@@ -13787,6 +13833,669 @@
           "order_id",
           "intent_id",
           "currency"
+        ],
+        [
+          "tenant_id",
+          "order_line_id",
+          "currency"
+        ]
+      ]
+    },
+    "equipment_profile_evidence": {
+      "domain": "erp",
+      "keys": [
+        "tenant_id",
+        "equipment_id",
+        "revision"
+      ],
+      "cols": [
+        {
+          "n": "tenant_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "equipment_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "revision",
+          "t": "BIGINT UNSIGNED",
+          "null": false
+        },
+        {
+          "n": "manufacturer",
+          "t": "VARCHAR(191)",
+          "null": false
+        },
+        {
+          "n": "model",
+          "t": "VARCHAR(191)",
+          "null": false
+        },
+        {
+          "n": "firmware",
+          "t": "VARCHAR(191)",
+          "null": false
+        },
+        {
+          "n": "driver",
+          "t": "VARCHAR(191)",
+          "null": false
+        },
+        {
+          "n": "os_version",
+          "t": "VARCHAR(191)",
+          "null": false
+        },
+        {
+          "n": "transport",
+          "t": "VARCHAR(191)",
+          "null": false
+        },
+        {
+          "n": "protocol_version",
+          "t": "VARCHAR(191)",
+          "null": false
+        },
+        {
+          "n": "package_digest",
+          "t": "BINARY(32)",
+          "null": false
+        },
+        {
+          "n": "permission_digest",
+          "t": "BINARY(32)",
+          "null": false
+        },
+        {
+          "n": "test_digest",
+          "t": "BINARY(32)",
+          "null": false
+        },
+        {
+          "n": "observed_at",
+          "t": "DATETIME(6)",
+          "null": false
+        },
+        {
+          "n": "valid_until",
+          "t": "DATETIME(6)",
+          "null": false
+        },
+        {
+          "n": "status",
+          "t": "VARCHAR(191)",
+          "null": false
+        }
+      ],
+      "fk": [
+        {
+          "l": [
+            "tenant_id",
+            "equipment_id"
+          ],
+          "target": "equipment",
+          "r": [
+            "tenant_id",
+            "id"
+          ]
+        }
+      ],
+      "u": [],
+      "checks": [
+        "revision > 0",
+        "valid_until > observed_at",
+        "status IN ('candidate','verified','revoked')"
+      ],
+      "idx": [
+        [
+          "tenant_id",
+          "equipment_id",
+          "status"
+        ]
+      ]
+    },
+    "fiscal_operation_context": {
+      "domain": "erp",
+      "keys": [
+        "tenant_id",
+        "id"
+      ],
+      "cols": [
+        {
+          "n": "tenant_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "tx_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "branch_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "device_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "equipment_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "profile_revision",
+          "t": "BIGINT UNSIGNED",
+          "null": false
+        },
+        {
+          "n": "document_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "provider_operation_ref",
+          "t": "VARCHAR(191)",
+          "null": false
+        },
+        {
+          "n": "amount",
+          "t": "DECIMAL(24,4)",
+          "null": false
+        },
+        {
+          "n": "currency",
+          "t": "CHAR(3)",
+          "null": false
+        },
+        {
+          "n": "request_digest",
+          "t": "BINARY(32)",
+          "null": false
+        },
+        {
+          "n": "state",
+          "t": "VARCHAR(191)",
+          "null": false
+        }
+      ],
+      "fk": [
+        {
+          "l": [
+            "tenant_id",
+            "tx_id",
+            "branch_id"
+          ],
+          "target": "business_tx",
+          "r": [
+            "tenant_id",
+            "id",
+            "branch_id"
+          ]
+        },
+        {
+          "l": [
+            "tenant_id",
+            "device_id",
+            "branch_id"
+          ],
+          "target": "device",
+          "r": [
+            "tenant_id",
+            "id",
+            "branch_id"
+          ]
+        },
+        {
+          "l": [
+            "tenant_id",
+            "equipment_id",
+            "branch_id"
+          ],
+          "target": "equipment",
+          "r": [
+            "tenant_id",
+            "id",
+            "branch_id"
+          ]
+        },
+        {
+          "l": [
+            "tenant_id",
+            "equipment_id",
+            "profile_revision"
+          ],
+          "target": "equipment_profile_evidence",
+          "r": [
+            "tenant_id",
+            "equipment_id",
+            "revision"
+          ]
+        },
+        {
+          "l": [
+            "tenant_id",
+            "document_id",
+            "tx_id"
+          ],
+          "target": "fiscal_document",
+          "r": [
+            "tenant_id",
+            "id",
+            "tx_id"
+          ]
+        }
+      ],
+      "u": [
+        [
+          "tenant_id",
+          "equipment_id",
+          "provider_operation_ref"
+        ],
+        [
+          "tenant_id",
+          "id",
+          "device_id",
+          "equipment_id",
+          "amount",
+          "currency"
+        ]
+      ],
+      "checks": [
+        "amount > 0",
+        "profile_revision > 0",
+        "state IN ('pending','unknown','succeeded','definitive_failure','reconcile')"
+      ],
+      "idx": [
+        [
+          "tenant_id",
+          "tx_id",
+          "branch_id"
+        ],
+        [
+          "tenant_id",
+          "device_id",
+          "branch_id"
+        ],
+        [
+          "tenant_id",
+          "equipment_id",
+          "branch_id"
+        ],
+        [
+          "tenant_id",
+          "equipment_id",
+          "profile_revision"
+        ],
+        [
+          "tenant_id",
+          "document_id",
+          "tx_id"
+        ]
+      ]
+    },
+    "fiscal_inquiry_evidence": {
+      "domain": "erp",
+      "keys": [
+        "tenant_id",
+        "id"
+      ],
+      "cols": [
+        {
+          "n": "tenant_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "operation_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "device_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "equipment_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "amount",
+          "t": "DECIMAL(24,4)",
+          "null": false
+        },
+        {
+          "n": "currency",
+          "t": "CHAR(3)",
+          "null": false
+        },
+        {
+          "n": "outcome",
+          "t": "VARCHAR(191)",
+          "null": false
+        },
+        {
+          "n": "evidence_digest",
+          "t": "BINARY(32)",
+          "null": false
+        },
+        {
+          "n": "observed_at",
+          "t": "DATETIME(6)",
+          "null": false
+        }
+      ],
+      "fk": [
+        {
+          "l": [
+            "tenant_id",
+            "operation_id",
+            "device_id",
+            "equipment_id",
+            "amount",
+            "currency"
+          ],
+          "target": "fiscal_operation_context",
+          "r": [
+            "tenant_id",
+            "id",
+            "device_id",
+            "equipment_id",
+            "amount",
+            "currency"
+          ]
+        }
+      ],
+      "u": [
+        [
+          "tenant_id",
+          "id",
+          "operation_id",
+          "outcome"
+        ],
+        [
+          "tenant_id",
+          "operation_id",
+          "evidence_digest"
+        ]
+      ],
+      "checks": [
+        "outcome IN ('pending','unknown','succeeded','definitive_failure')"
+      ],
+      "idx": [
+        [
+          "tenant_id",
+          "operation_id",
+          "device_id",
+          "equipment_id",
+          "amount",
+          "currency"
+        ]
+      ]
+    },
+    "fiscal_retry_authorization": {
+      "domain": "erp",
+      "keys": [
+        "tenant_id",
+        "inquiry_id"
+      ],
+      "cols": [
+        {
+          "n": "tenant_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "inquiry_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "operation_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "outcome",
+          "t": "VARCHAR(191)",
+          "null": false
+        },
+        {
+          "n": "actor_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "authorization_digest",
+          "t": "BINARY(32)",
+          "null": false
+        },
+        {
+          "n": "expires_at",
+          "t": "DATETIME(6)",
+          "null": false
+        }
+      ],
+      "fk": [
+        {
+          "l": [
+            "tenant_id",
+            "inquiry_id",
+            "operation_id",
+            "outcome"
+          ],
+          "target": "fiscal_inquiry_evidence",
+          "r": [
+            "tenant_id",
+            "id",
+            "operation_id",
+            "outcome"
+          ]
+        },
+        {
+          "l": [
+            "tenant_id",
+            "actor_id"
+          ],
+          "target": "staff",
+          "r": [
+            "tenant_id",
+            "id"
+          ]
+        }
+      ],
+      "u": [
+        [
+          "tenant_id",
+          "authorization_digest"
+        ]
+      ],
+      "checks": [
+        "outcome = 'definitive_failure'"
+      ],
+      "idx": [
+        [
+          "tenant_id",
+          "inquiry_id",
+          "operation_id",
+          "outcome"
+        ],
+        [
+          "tenant_id",
+          "actor_id"
+        ]
+      ]
+    },
+    "import_grant_scope": {
+      "domain": "erp",
+      "keys": [
+        "tenant_id",
+        "grant_id",
+        "revision",
+        "data_group",
+        "right_name"
+      ],
+      "cols": [
+        {
+          "n": "tenant_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "grant_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "revision",
+          "t": "BIGINT UNSIGNED",
+          "null": false
+        },
+        {
+          "n": "data_group",
+          "t": "VARCHAR(191)",
+          "null": false
+        },
+        {
+          "n": "right_name",
+          "t": "VARCHAR(191)",
+          "null": false
+        },
+        {
+          "n": "scope_digest",
+          "t": "BINARY(32)",
+          "null": false
+        }
+      ],
+      "fk": [
+        {
+          "l": [
+            "tenant_id",
+            "grant_id",
+            "revision"
+          ],
+          "target": "import_source_grant",
+          "r": [
+            "tenant_id",
+            "id",
+            "revision"
+          ]
+        }
+      ],
+      "u": [],
+      "checks": [
+        "right_name IN ('source_read','source_export','source_import','source_sync')"
+      ],
+      "idx": [
+        [
+          "tenant_id",
+          "grant_id",
+          "revision"
+        ]
+      ]
+    },
+    "import_row_receipt": {
+      "domain": "erp",
+      "keys": [
+        "tenant_id",
+        "batch_id",
+        "row_id"
+      ],
+      "cols": [
+        {
+          "n": "tenant_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "batch_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "row_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "sequence",
+          "t": "BIGINT UNSIGNED",
+          "null": false
+        },
+        {
+          "n": "row_digest",
+          "t": "BINARY(32)",
+          "null": false
+        },
+        {
+          "n": "approval_digest",
+          "t": "BINARY(32)",
+          "null": false
+        },
+        {
+          "n": "result_digest",
+          "t": "BINARY(32)",
+          "null": false
+        }
+      ],
+      "fk": [
+        {
+          "l": [
+            "tenant_id",
+            "batch_id",
+            "row_id"
+          ],
+          "target": "import_row",
+          "r": [
+            "tenant_id",
+            "batch_id",
+            "id"
+          ]
+        },
+        {
+          "l": [
+            "tenant_id",
+            "batch_id"
+          ],
+          "target": "import_batch_context",
+          "r": [
+            "tenant_id",
+            "batch_id"
+          ]
+        }
+      ],
+      "u": [
+        [
+          "tenant_id",
+          "batch_id",
+          "sequence"
+        ]
+      ],
+      "checks": [
+        "sequence > 0"
+      ],
+      "idx": [
+        [
+          "tenant_id",
+          "batch_id"
         ]
       ]
     }

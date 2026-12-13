@@ -43,5 +43,5 @@ if line:
     deny(f"UPDATE k06_commerce.order_line_tariff_evidence SET intent_id={U(920999)} WHERE tenant_id={ids[0]} AND order_line_id={ids[1]}","evidence cannot reference absent order allocation",(1452,))
 else:
     print("NOTE tariff evidence row scenario unavailable in prior fixture graph; explicit constraint metadata checked below",flush=True)
-ck(sql("SELECT COUNT(*) FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA='k06_commerce' AND TABLE_NAME='order_line_tariff_evidence'").stdout.strip()=="3","tariff evidence has three scoped foreign keys")
+ck(sql("SELECT COUNT(*) FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA='k06_commerce' AND TABLE_NAME='order_line_tariff_evidence'").stdout.strip()=="4","tariff evidence has four scoped foreign keys including currency")
 print("K06 v0.2.5 relational design proof; current policy/atomic ledger/real trust remain OPEN.")

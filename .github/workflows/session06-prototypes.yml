@@ -105,3 +105,8 @@ jobs:
         env:
           PROBE_CONTAINER: ${{ job.services.mariadb.id }}
         run: python3 prototypes/session06/model_v025_probe.py
+
+      - name: Verify K06 v0.2.6 device fiscal and source evidence relations
+        env:
+          PROBE_CONTAINER: ${{ job.services.mariadb.id }}
+        run: python3 prototypes/session06/model_v026_probe.py
