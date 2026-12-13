@@ -1,5 +1,16 @@
 # Gerçek test kanıtları
 
+## 13.12.2026 — 06/60 imzalı kategori kabulü/teklif aday dilimi (güncel)
+
+Ortak Master v1.6 üç depoda aynı blob `744d773df594cc4bf4267a53b4ebaeb5c97d5843`. Son Pazardayız PR #1 head `18da02f3f15af68a47e1960287790610bc4c512e` AC06 tasarım/prototip ACCEPTED, Push 49121494740 ve PR 49121499824 4/4 kayıtlı ve koşumlar success; sonraki yetkili dilim Kuyumcu 06. Core PR #8 `6af392581b7a342765e5f8aa8b9e91c8d6ee8e2d` 14/15 kabul, 15 açık, 36/36 kayıtlı; Hub PR #9 `19d61eb35d3e5e9eea6a50d604cc24f65b973cc5` 0/8, Core'a bağımlı. Pazardayız 6/80, Kuyumcu 5/60; toplam 25/163, tahmini 867 korunur.
+
+Kuyumcu başlangıç head `4aabf86355d4f1aa19f07aff3365f9300bc0768d`, main `8ef00fdd47d46a920fb432485ee8370636359144`. Önceki Push spec 49113693995, PR spec 49113698108, teknik Push 49113693871 success; 4/4 iş ve 726 teknik çıktı/464 farklı kontrol önceki PR kanıtıdır. Bu dilimde `prototypes/session06/signed_tariff_probe.py` eklendi. Yerel Python 3.13.5 çalıştırmasında 44/44 farklı kontrol (42 negatif, 2 pozitif/kanıt; ayrıntılı liste betikte), py_compile başarılı. Kaynak SHA256 `9341b668e9cfb8992fe669a72e01ae41fffb795cb71fe81cab7fe0ccd2faa273`, Git blob `3a042f0ab33d6fe41da8b4b4de785b3492cccd88`, yerel stdout SHA256 `b4e29c21656e5d9efb82539ddc5e494169a5c50aefed42722cd5bb6c70c11cba`. Bu testler sentetik tek-process HMAC ve güvenilir fixture policy/order girdileri içindir; yerel MariaDB/Windows çalıştırılmadı. Kapsam: app/sector/tenant/actor/device/store/connection/target/capability, kategori/dağıtım/şema/authority epoch, expiry, imza ve issuer/purpose ayrımı, tarife/vergi/yuvarlama/sipariş bağlamı değişikliği, örnek exact decimal ve eski teklif kanıtının mutasyonsuz okunması. Gerçek oran veya key trust onayı değildir. Eski testler değiştirilmedi; mevcut MariaDB teknik workflow'una bağımsız Python proof adımı eklendi. Yeni head'in kendi Push/PR ve teknik CI sonuçları bu kayıt yazılırken BEKLENİYOR; eski başarı taşınmaz.
+
+Ana model/API/DDL aynı kalır: 163 tablo /1081 kolon/338 FK/80 unique/426 index/43 check; 115 operation/114 schema. Signed admission ve quote kanıtı kalıcı order_line_tariff_snapshot transaction/lock/replay, gerçek current-policy resolver, key lifecycle ve gerçek Hub admission yerine geçmez. Bu dilim 06'yı kapatmaz. 07 başlamadı. Üretim, cihaz/sağlayıcı, hukuk, pilot ve önceki açık teknik kapılar korunur. Main merge, deploy, force push, diğer depo/dal yazımı veya canlı aktivasyon yok. Yeni exact-head iş sonuçları PR #1 güncel kanıtına ayrıca yazılır. Sonraki yetkili proje bu çalışma dilimi sonunda KodPazar Core 15/15, sonra Pazardayız 07/80, sonra Kuyumcu açık 06; Hub uygulaması Core kabulünden önce yok.
+
+> Aşağıdaki önceki dilim kayıtları tarihsel referanstır; güncel başlık ve PR #1 son head kanıtı esas alınır.
+
+
 ## Güncel yetkili dilim — 13.12.2026, Kuyumcu 06/60
 
 01–05 kabulü korunur; **06 teknik kabul açık, 07 başlamadı**. Ortak Master v1.6 §§13–16, aynı blob `744d773df594cc4bf4267a53b4ebaeb5c97d5843`, üç katılım yolu ve migration/yerel donanım aday sözleşmesi bu dilimin güncel kapsamıdır. Eski yalnız kendi Windows ERP kaynağı kısıtı §14 ile güncellenmiştir; tam sektör web/mobil ERP yasağı ve tek Hub/özel veri sınırları korunur. [Güncel kaynak/migration/donanım sözleşmesi](contracts/06-SOURCE-MIGRATION-HARDWARE.md).

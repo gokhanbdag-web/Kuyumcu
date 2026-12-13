@@ -98,3 +98,5 @@ jobs:
         env:
           PROBE_CONTAINER: ${{ job.services.mariadb.id }}
         run: python3 prototypes/session06/source_migration_probe.py
+      - name: Verify isolated signed category admission and quote binding
+        run: python3 prototypes/session06/signed_tariff_probe.py
