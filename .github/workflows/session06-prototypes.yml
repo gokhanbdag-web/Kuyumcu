@@ -1,7 +1,7 @@
 name: Session 06 architecture prototypes
 on:
   push:
-    branches: [preparation/master-specification]
+    branches: [preparation/master-specification, feature/002-architecture-acceptance, main]
 permissions:
   contents: read
 jobs:

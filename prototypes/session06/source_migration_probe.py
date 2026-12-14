@@ -337,6 +337,12 @@ INSERT INTO {database}.source_grant VALUES('tenant-a','store-a','source-a','kuyu
     dbck(value(f"SELECT reconciled_digest FROM {database}.batch WHERE batch_id='batch-main'") == preview, "actual row receipts and dimensional totals reconcile")
     reject(cutover, "reconciliation alone cannot transfer unfrozen source")
     sql(f"CALL {database}.freeze_writer('tenant-a','store-a',1);")
+    # Isolate quarantine as the only failing gate on the already complete,
+    # reconciled and frozen batch. Restore trusted fault-injection state.
+    sql(f"UPDATE {database}.batch SET quarantine_rows=1 WHERE batch_id='batch-main';", controller=True)
+    reject(cutover, "K06 frozen reconciled complete batch with unresolved quarantine cannot cut over")
+    dbck(value(f"SELECT CONCAT(writer,':',revision,':',frozen) FROM {database}.authority WHERE tenant='tenant-a'") == "source_erp:1:1" and value(f"SELECT COUNT(*) FROM {database}.cutover_receipt") == "0", "K06 frozen quarantine failure preserves writer and receipt")
+    sql(f"UPDATE {database}.batch SET quarantine_rows=0 WHERE batch_id='batch-main';", controller=True)
     reject(f"CALL {database}.live_write('tenant-a','store-a','source-a','source_erp',1);", "frozen source cannot issue live mutation")
     sql(f"UPDATE {database}.authority SET outstanding=1 WHERE tenant='tenant-a';", controller=True)
     reject(cutover, "outstanding remote effect blocks cutover")

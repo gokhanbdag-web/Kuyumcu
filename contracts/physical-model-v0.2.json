@@ -1,5 +1,5 @@
 {
-  "version": "0.2.6",
+  "version": "0.2.8",
   "domains": {
     "identity": "k06_identity",
     "catalog": "k06_catalog",
@@ -8,12 +8,12 @@
     "ops": "k06_ops"
   },
   "metrics": {
-    "tables": 174,
-    "columns": 1184,
-    "fks": 362,
-    "unique": 96,
-    "checks": 60,
-    "indexes": 447
+    "tables": 176,
+    "columns": 1204,
+    "fks": 372,
+    "unique": 107,
+    "checks": 63,
+    "indexes": 456
   },
   "tables": {
     "tenant": {
@@ -7045,10 +7045,17 @@
           "tenant_id",
           "batch_id",
           "id"
+        ],
+        [
+          "tenant_id",
+          "batch_id",
+          "id",
+          "source_key",
+          "target_ref"
         ]
       ],
       "checks": [
-        "target_ref IS NOT NULL OR result IN ('quarantine','conflict','missing','unavailable')"
+        "(BINARY result IN ('accepted','applied','duplicate') AND target_ref IS NOT NULL) OR (BINARY result IN ('quarantine','conflict','missing','unavailable') AND target_ref IS NULL)"
       ],
       "idx": [
         [
@@ -8471,7 +8478,13 @@
           ]
         }
       ],
-      "u": [],
+      "u": [
+        [
+          "tenant_id",
+          "id",
+          "order_id"
+        ]
+      ],
       "checks": [],
       "idx": [
         [
@@ -13303,6 +13316,11 @@
           "tenant_id",
           "order_line_id",
           "currency"
+        ],
+        [
+          "tenant_id",
+          "order_line_id",
+          "order_id"
         ]
       ],
       "checks": [
@@ -13452,6 +13470,21 @@
           "n": "revoked",
           "t": "TINYINT UNSIGNED",
           "null": false
+        },
+        {
+          "n": "store_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "source_version",
+          "t": "VARCHAR(191)",
+          "null": false
+        },
+        {
+          "n": "connection_id",
+          "t": "BINARY(16)",
+          "null": true
         }
       ],
       "fk": [
@@ -13485,6 +13518,28 @@
             "tenant_id",
             "id"
           ]
+        },
+        {
+          "l": [
+            "tenant_id",
+            "store_id"
+          ],
+          "target": "branch",
+          "r": [
+            "tenant_id",
+            "id"
+          ]
+        },
+        {
+          "l": [
+            "tenant_id",
+            "connection_id"
+          ],
+          "target": "integration_connection",
+          "r": [
+            "tenant_id",
+            "id"
+          ]
         }
       ],
       "u": [
@@ -13493,12 +13548,22 @@
           "id",
           "revision",
           "source_instance_id"
+        ],
+        [
+          "tenant_id",
+          "id",
+          "revision",
+          "source_instance_id",
+          "store_id",
+          "source_version"
         ]
       ],
       "checks": [
         "revision > 0",
         "capability IN ('file_once','api_once','db_once','api_continuous')",
-        "revoked IN (0,1)"
+        "revoked IN (0,1)",
+        "CHAR_LENGTH(source_version) > 0",
+        "capability NOT IN ('api_once','api_continuous') OR connection_id IS NOT NULL"
       ],
       "idx": [
         [
@@ -13511,6 +13576,14 @@
         [
           "tenant_id",
           "actor_id"
+        ],
+        [
+          "tenant_id",
+          "store_id"
+        ],
+        [
+          "tenant_id",
+          "connection_id"
         ]
       ]
     },
@@ -13575,6 +13648,16 @@
           "n": "checkpoint",
           "t": "BIGINT UNSIGNED",
           "null": false
+        },
+        {
+          "n": "store_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "source_version",
+          "t": "VARCHAR(191)",
+          "null": false
         }
       ],
       "fk": [
@@ -13594,18 +13677,41 @@
             "tenant_id",
             "grant_id",
             "grant_revision",
-            "source_instance_id"
+            "source_instance_id",
+            "store_id",
+            "source_version"
           ],
           "target": "import_source_grant",
           "r": [
             "tenant_id",
             "id",
             "revision",
-            "source_instance_id"
+            "source_instance_id",
+            "store_id",
+            "source_version"
+          ]
+        },
+        {
+          "l": [
+            "tenant_id",
+            "store_id"
+          ],
+          "target": "branch",
+          "r": [
+            "tenant_id",
+            "id"
           ]
         }
       ],
-      "u": [],
+      "u": [
+        [
+          "tenant_id",
+          "batch_id",
+          "store_id",
+          "source_instance_id",
+          "data_group"
+        ]
+      ],
       "checks": [
         "grant_revision > 0 AND expected_authority_epoch > 0"
       ],
@@ -13615,6 +13721,18 @@
           "grant_id",
           "grant_revision",
           "source_instance_id"
+        ],
+        [
+          "tenant_id",
+          "grant_id",
+          "grant_revision",
+          "source_instance_id",
+          "store_id",
+          "source_version"
+        ],
+        [
+          "tenant_id",
+          "store_id"
         ]
       ]
     },
@@ -13622,6 +13740,7 @@
       "domain": "erp",
       "keys": [
         "tenant_id",
+        "store_id",
         "source_instance_id",
         "data_group",
         "source_key"
@@ -13661,6 +13780,16 @@
           "n": "target_ref",
           "t": "BINARY(16)",
           "null": false
+        },
+        {
+          "n": "store_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "first_batch_id",
+          "t": "BINARY(16)",
+          "null": false
         }
       ],
       "fk": [
@@ -13678,12 +13807,46 @@
         {
           "l": [
             "tenant_id",
-            "first_row_id"
+            "first_batch_id",
+            "first_row_id",
+            "source_key",
+            "target_ref"
           ],
           "target": "import_row",
           "r": [
             "tenant_id",
+            "batch_id",
+            "id",
+            "source_key",
+            "target_ref"
+          ]
+        },
+        {
+          "l": [
+            "tenant_id",
+            "store_id"
+          ],
+          "target": "branch",
+          "r": [
+            "tenant_id",
             "id"
+          ]
+        },
+        {
+          "l": [
+            "tenant_id",
+            "first_batch_id",
+            "store_id",
+            "source_instance_id",
+            "data_group"
+          ],
+          "target": "import_batch_context",
+          "r": [
+            "tenant_id",
+            "batch_id",
+            "store_id",
+            "source_instance_id",
+            "data_group"
           ]
         }
       ],
@@ -13698,6 +13861,20 @@
         [
           "tenant_id",
           "first_row_id"
+        ],
+        [
+          "tenant_id",
+          "first_batch_id",
+          "first_row_id",
+          "source_key",
+          "target_ref"
+        ],
+        [
+          "tenant_id",
+          "first_batch_id",
+          "store_id",
+          "source_instance_id",
+          "data_group"
         ]
       ]
     },
@@ -14326,6 +14503,12 @@
         [
           "tenant_id",
           "authorization_digest"
+        ],
+        [
+          "tenant_id",
+          "inquiry_id",
+          "operation_id",
+          "authorization_digest"
         ]
       ],
       "checks": [
@@ -14496,6 +14679,202 @@
         [
           "tenant_id",
           "batch_id"
+        ]
+      ]
+    },
+    "fiscal_retry_consumption": {
+      "domain": "erp",
+      "keys": [
+        "tenant_id",
+        "operation_id",
+        "attempt_no"
+      ],
+      "cols": [
+        {
+          "n": "tenant_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "operation_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "attempt_no",
+          "t": "BIGINT UNSIGNED",
+          "null": false
+        },
+        {
+          "n": "inquiry_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "authorization_digest",
+          "t": "BINARY(32)",
+          "null": false
+        },
+        {
+          "n": "request_digest",
+          "t": "BINARY(32)",
+          "null": false
+        },
+        {
+          "n": "consumed_at",
+          "t": "DATETIME(6)",
+          "null": false
+        }
+      ],
+      "fk": [
+        {
+          "l": [
+            "tenant_id",
+            "inquiry_id",
+            "operation_id",
+            "authorization_digest"
+          ],
+          "target": "fiscal_retry_authorization",
+          "r": [
+            "tenant_id",
+            "inquiry_id",
+            "operation_id",
+            "authorization_digest"
+          ]
+        },
+        {
+          "l": [
+            "tenant_id",
+            "operation_id"
+          ],
+          "target": "fiscal_operation_context",
+          "r": [
+            "tenant_id",
+            "id"
+          ]
+        }
+      ],
+      "u": [
+        [
+          "tenant_id",
+          "inquiry_id"
+        ],
+        [
+          "tenant_id",
+          "request_digest"
+        ]
+      ],
+      "checks": [
+        "attempt_no > 0"
+      ],
+      "idx": [
+        [
+          "tenant_id",
+          "inquiry_id",
+          "operation_id",
+          "authorization_digest"
+        ]
+      ]
+    },
+    "order_line_tariff_posting": {
+      "domain": "commerce",
+      "keys": [
+        "tenant_id",
+        "order_line_id"
+      ],
+      "cols": [
+        {
+          "n": "tenant_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "order_line_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "order_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "journal_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "outbox_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "request_digest",
+          "t": "BINARY(32)",
+          "null": false
+        }
+      ],
+      "fk": [
+        {
+          "l": [
+            "tenant_id",
+            "order_line_id",
+            "order_id"
+          ],
+          "target": "order_line_tariff_snapshot",
+          "r": [
+            "tenant_id",
+            "order_line_id",
+            "order_id"
+          ]
+        },
+        {
+          "l": [
+            "tenant_id",
+            "journal_id",
+            "order_id"
+          ],
+          "target": "commerce_journal",
+          "r": [
+            "tenant_id",
+            "id",
+            "order_id"
+          ]
+        },
+        {
+          "l": [
+            "outbox_id"
+          ],
+          "target": "outbox_event",
+          "r": [
+            "id"
+          ]
+        }
+      ],
+      "u": [
+        [
+          "tenant_id",
+          "journal_id"
+        ],
+        [
+          "outbox_id"
+        ],
+        [
+          "tenant_id",
+          "request_digest"
+        ]
+      ],
+      "checks": [],
+      "idx": [
+        [
+          "tenant_id",
+          "journal_id",
+          "order_id"
+        ],
+        [
+          "tenant_id",
+          "order_line_id",
+          "order_id"
         ]
       ]
     }
