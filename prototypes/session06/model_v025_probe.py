@@ -7,9 +7,10 @@ def sql(q, ok=True):
     return p
 def U(i): return "UNHEX(LPAD(HEX(%d),32,'0'))"%i
 def H(s): return "UNHEX(REPEAT('%s',32))"%s
-def deny(q,label,codes):
+def deny(q,label,codes,constraint=None):
     p=sql(q,False)
     if not p.returncode or not any("ERROR "+str(c) in p.stderr for c in codes): raise AssertionError(label+" "+p.stderr[-500:])
+    if constraint is not None and ("CONSTRAINT `"+constraint+"`") not in p.stderr: raise AssertionError(label+" "+p.stderr[-1000:])
     print("PASS K06 v0.2.5",label,flush=True)
 def ck(ok,label):
     if not ok: raise AssertionError(label)
@@ -24,14 +25,15 @@ INSERT INTO k06_erp.import_batch VALUES({a},{batch},{H('c1')},1,'preview',NULL);
 INSERT INTO k06_erp.import_batch_context VALUES({a},{batch},{src},{grant},1,'stock',{H('d1')},{H('e1')},NULL,1,0,{store_a},'v1');
 INSERT INTO k06_erp.import_row VALUES({a},{row1},{batch},1,'item-1','quarantine',NULL);
 INSERT INTO k06_erp.import_row VALUES({a},{row2},{batch},2,'item-2','accepted',{U(920099)});
-INSERT INTO k06_erp.import_source_identity VALUES({a},{src},'stock','item-2',{H('f1')},{row2},{U(920099)},{store_a},{batch});
 """)
 ck(sql(f"SELECT COUNT(*) FROM k06_erp.import_row WHERE tenant_id={a} AND id={row1} AND target_ref IS NULL").stdout.strip()=="1","quarantine does not invent a target")
 deny(f"INSERT INTO k06_erp.import_row VALUES({a},{row3},{batch},3,'item-3','accepted',NULL)","accepted row cannot have absent target",(4025,))
 deny(f"INSERT INTO k06_erp.import_source_grant VALUES({a},{U(920010)},1,{src_b},{actor},'file_once',{H('a1')},{H('b1')},'2099-01-01',0,{store_a},'v1',NULL)","cross-tenant source denied",(1452,))
 deny(f"INSERT INTO k06_erp.import_source_grant VALUES({a},{U(920011)},1,{src},{actor_b},'file_once',{H('a1')},{H('b1')},'2099-01-01',0,{store_a},'v1',NULL)","cross-tenant actor denied",(1452,))
 deny(f"UPDATE k06_erp.import_batch_context SET grant_revision=2 WHERE tenant_id={a} AND batch_id={batch}","batch cannot reference absent grant revision",(1452,))
-deny(f"UPDATE k06_erp.import_batch_context SET source_instance_id={src_b} WHERE tenant_id={a} AND batch_id={batch}","batch grant/source mismatch denied",(1452,))
+deny(f"UPDATE k06_erp.import_batch_context SET source_instance_id={src_b} WHERE tenant_id={a} AND batch_id={batch}","batch grant/source mismatch denied",(1452,),"fk_import_batch_context_1")
+sql(f"INSERT INTO k06_erp.import_source_identity VALUES({a},{src},'stock','item-2',{H('f1')},{row2},{U(920099)},{store_a},{batch});")
+deny(f"UPDATE k06_erp.import_batch_context SET source_instance_id={src_b} WHERE tenant_id={a} AND batch_id={batch}","persisted identity protects batch scope",(1451,),"fk_import_source_identity_3")
 deny(f"INSERT INTO k06_erp.import_source_identity VALUES({a},{src},'stock','item-2',{H('f2')},{row2},{U(920099)},{store_a},{batch})","duplicate source identity rejected even with changed digest",(1062,))
 deny(f"INSERT INTO k06_erp.import_source_grant VALUES({a},{U(920012)},1,{src},{actor},'unknown',{H('a1')},{H('b1')},'2099-01-01',0,{store_a},'v1',NULL)","unknown source capability rejected",(4025,))
 # Validate real same-order allocation FK by using existing final_scope fixture records.

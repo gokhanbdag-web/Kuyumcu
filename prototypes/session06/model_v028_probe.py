@@ -23,7 +23,7 @@ def ck(c, label):
     print("PASS K06 v0.2.8", label, flush=True)
 def deny(q, label, codes=(1644,)):
     p=sql(q,False)
-    ck(p.returncode!=0 and any("ERROR "+str(c)+" " in p.stderr for c in codes),label+" "+(p.stderr[-350:] if p.returncode==0 else ""))
+    ck(p.returncode!=0 and any("ERROR "+str(c)+" " in p.stderr for c in codes),label+" "+(p.stderr[-1000:] if p.returncode!=0 else "unexpected success"))
 def canon(v): return json.dumps(v,sort_keys=True,separators=(",",":"),allow_nan=False).encode()
 def signed(v,key): return hmac.new(key,canon(v),hashlib.sha256).hexdigest()
 def verify(v,signature,key):
@@ -203,7 +203,7 @@ UPDATE k06_catalog.category_target_projection SET state='active' WHERE target_ap
 DELIMITER //
 CREATE PROCEDURE k06_v028_probe.post_tariff(IN dv BIGINT,IN sv BIGINT,IN tv BIGINT,IN policy BINARY(32),IN request_hash BINARY(32),IN fail BOOLEAN)
 proc: BEGIN
-DECLARE pay_state VARCHAR(191); DECLARE pay_currency CHAR(3); DECLARE cap DECIMAL(24,4); DECLARE basis DECIMAL(24,4); DECLARE current_rate DECIMAL(24,8); DECLARE amount DECIMAL(24,4); DECLARE tax DECIMAL(24,4);
+DECLARE pay_state VARCHAR(191); DECLARE pay_currency CHAR(3); DECLARE cap DECIMAL(24,4); DECLARE basis DECIMAL(24,4); DECLARE current_rate DECIMAL(24,8); DECLARE commission_value DECIMAL(24,4); DECLARE tax DECIMAL(24,4);
 DECLARE parent_state VARCHAR(191); DECLARE cat_state VARCHAR(191); DECLARE cat_parent BINARY(16); DECLARE dist BIGINT; DECLARE schema_v BIGINT; DECLARE policy_digest BINARY(32); DECLARE n INT; DECLARE prior BINARY(32); DECLARE locked_line BINARY(16); DECLARE order_currency CHAR(3);
 DECLARE EXIT HANDLER FOR SQLEXCEPTION BEGIN ROLLBACK; RESIGNAL; END;
 START TRANSACTION;
@@ -223,11 +223,11 @@ IF parent_state IS NULL OR parent_state<>'active' OR cat_state IS NULL OR cat_st
 SELECT COUNT(*) INTO n FROM k06_commerce.category_tariff_version WHERE target_app_id={own} AND central_category_id={cat} AND effective_from<='2026-12-14' AND (effective_to IS NULL OR effective_to>'2026-12-14');
 SELECT rate,evidence_digest INTO current_rate,policy_digest FROM k06_commerce.category_tariff_version WHERE target_app_id={own} AND central_category_id={cat} AND tariff_version=tv AND effective_from<='2026-12-14' AND (effective_to IS NULL OR effective_to>'2026-12-14') AND tax_rule_version=1 AND rounding_version=1 FOR UPDATE;
 IF n<>1 OR current_rate IS NULL OR NOT(policy_digest<=>policy) OR current_rate<>0.03 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='current policy'; END IF;
-SET amount=ROUND(basis*current_rate,2); SET tax=ROUND(amount*0.20,2);
-INSERT INTO k06_commerce.order_line_tariff_snapshot VALUES({a},{line},{order},{own},{cat},{cat},tv,basis,current_rate,amount,tax,'TRY',1,1,'2026-12-14');
+SET commission_value=ROUND(basis*current_rate,2); SET tax=ROUND(commission_value*0.20,2);
+INSERT INTO k06_commerce.order_line_tariff_snapshot VALUES({a},{line},{order},{own},{cat},{cat},tv,basis,current_rate,commission_value,tax,'TRY',1,1,'2026-12-14');
 INSERT INTO k06_commerce.order_line_tariff_evidence VALUES({a},{line},{order},{intent},'TRY',request_hash,{H('ab')},policy,'fixture-v028-event',1);
 INSERT INTO k06_commerce.commerce_journal VALUES({a},{journal},{order},'TRY',NULL,NOW(6));
-INSERT INTO k06_commerce.commerce_journal_line VALUES({a},{U(940108)},{journal},'seller_receivable',amount+tax,0,'TRY'),({a},{U(940109)},{journal},'commission_revenue',0,amount,'TRY'),({a},{U(940110)},{journal},'commission_tax',0,tax,'TRY');
+INSERT INTO k06_commerce.commerce_journal_line VALUES({a},{U(940108)},{journal},'seller_receivable',commission_value+tax,0,'TRY'),({a},{U(940109)},{journal},'commission_revenue',0,commission_value,'TRY'),({a},{U(940110)},{journal},'commission_tax',0,tax,'TRY');
 INSERT INTO k06_ops.outbox_event VALUES({out},'tenant-A',{line},1,'tariff_posted',{journal},NOW(6));
 INSERT INTO k06_commerce.order_line_tariff_posting VALUES({a},{line},{order},{journal},{out},request_hash);
 IF fail THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='before commit'; END IF;
