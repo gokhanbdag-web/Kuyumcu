@@ -4,11 +4,11 @@
 
 ## Güncel kayıt
 
-**002 · Kuyumcular Çarşısı teknik tasarımı · Kabul bekliyor**
+**002 · Kuyumcular Çarşısı teknik tasarımı · Güncel aday / teknik CI ve mimari kabul açık**
 
-14 Aralık 2026 UTC · Projenin 06/60 çalışması. 01–05 önceki plana aittir. Son ortak kayıtta [KodPazar 006](https://github.com/gokhanbdag-web/Kodpazar/blob/main/SESSION-HANDOFF.md) ve [Pazardayız 001](https://github.com/gokhanbdag-web/Pazardayiz/blob/main/SESSION-HANDOFF.md) bu çalışmadan önce gelir.
+14 Aralık 2026 UTC · Main tabanı `607de81807a3004821c2855818b514037d873c7c`, dal `feature/002-architecture-acceptance`. KodPazar 006 ve Pazardayız 001 kabul kayıtları doğrulandı. [002 tasarım uzlaştırması](contracts/06-DESIGN-FINAL.md), fiziksel şema/store-grant-batch-row kapsamı, tipli API kanıtları, tek kullanımlık mali retry ve tarife posting bağlantıları eklendi. Önceki model varlıkları/115 API ve tüm eski testler korunur. Eski 36 dosyanın byte'ları erişilemedi; yeniden tasarlanan şartlar kurtarılmış dosya değildir. Yeni gerçek MariaDB testleri: scoped kimlik, signed close, tek kullanımlık fiscal retry ve atomik tarife/ledger/outbox; ilk adayın immutable karantina test hatası test verisiyle düzeltildi, trigger korunuyor. de650ac8 3/4: yeni child FK nedeniyle eski scope negatifinin 1451/1452 sırası düzeltildi; iki ayrı named constraint testi, kısıtlar değişmedi. Güncel 4/4 CI ve sonlu A01–A13 incelemesi tamamlanmadan kabul verilmez; ayrı kullanıcı mimari kabulü de açık. K07 başlamadı. I02 ve gerçek cihaz/sağlayıcı/Hub/DR/hukuk/pilot kendi kapsamlarında kalır. Sonraki proje 009 Core nihai kabul.
 
-Sıra bu projeye geldiğinde [teknik incelemeyi](contracts/06-FINITE-DESIGN-REVIEW-V027.md) ve [eksik kaynakların karşılaştırmasını](contracts/06-RECONCILIATION-HANDOFF.md) tamamla. Erişilemeyen dosyaları kurtarılmış sayma. Mimari onay ve teknik kanıtlar tamamlanmadan üretim koduna geçme. Kabul sonrası kullanıcı geçişiyle KodPazar 009 gelir.
+Tamamlanan / Toplam / Kalan: **3 / 852 / 849**.
 
 ## Bu depoda kabul edilen plan oturumları
 

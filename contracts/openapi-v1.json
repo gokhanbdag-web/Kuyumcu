@@ -4298,7 +4298,15 @@
             }
           }
         },
-        "description": "Offline close only: verified device identity/signature over tenant, device, lease, allocation, epoch, expected version, last_seq and final_hash. Close evidence and authenticated binding checked server-side; lock bucket/allocation/lease/cursor and return stored receipt on same command digest, conflict on altered command. Uncertain or revoked device requires supervised reconciliation. Release and outbox atomically. External channel closure remains Hub-only."
+        "description": "Offline close only: verified device identity/signature over tenant, device, lease, allocation, epoch, expected version, last_seq and final_hash. Close evidence and authenticated binding checked server-side; lock bucket/allocation/lease/cursor and return stored receipt on same command digest, conflict on altered command. Uncertain or revoked device requires supervised reconciliation. Release and outbox atomically. External channel closure remains Hub-only.",
+        "x-k06-design-evidence": [
+          {
+            "$ref": "#/components/schemas/K06SignedClose"
+          },
+          {
+            "$ref": "#/components/schemas/K06DesignError"
+          }
+        ]
       }
     },
     "/staff/stock/transfers": {
@@ -10589,7 +10597,18 @@
               }
             }
           }
-        }
+        },
+        "x-k06-design-evidence": [
+          {
+            "$ref": "#/components/schemas/K06ImportReceipt"
+          },
+          {
+            "$ref": "#/components/schemas/K06CutoverEvidence"
+          },
+          {
+            "$ref": "#/components/schemas/K06DesignError"
+          }
+        ]
       }
     },
     "/staff/sync/cursor": {
@@ -10877,7 +10896,18 @@
               }
             }
           }
-        }
+        },
+        "x-k06-design-evidence": [
+          {
+            "$ref": "#/components/schemas/K06SourceScope"
+          },
+          {
+            "$ref": "#/components/schemas/K06ImportPreview"
+          },
+          {
+            "$ref": "#/components/schemas/K06DesignError"
+          }
+        ]
       }
     },
     "/staff/imports/approve": {
@@ -11031,7 +11061,21 @@
               }
             }
           }
-        }
+        },
+        "x-k06-design-evidence": [
+          {
+            "$ref": "#/components/schemas/K06ImportApproval"
+          },
+          {
+            "$ref": "#/components/schemas/K06ImportReceipt"
+          },
+          {
+            "$ref": "#/components/schemas/K06CutoverEvidence"
+          },
+          {
+            "$ref": "#/components/schemas/K06DesignError"
+          }
+        ]
       }
     },
     "/staff/exports": {
@@ -13834,7 +13878,18 @@
               }
             }
           }
-        }
+        },
+        "x-k06-design-evidence": [
+          {
+            "$ref": "#/components/schemas/K06FiscalEvidence"
+          },
+          {
+            "$ref": "#/components/schemas/K06FiscalRetry"
+          },
+          {
+            "$ref": "#/components/schemas/K06DesignError"
+          }
+        ]
       }
     },
     "/admin/audit": {
@@ -17401,7 +17456,15 @@
               }
             }
           }
-        }
+        },
+        "x-k06-design-evidence": [
+          {
+            "$ref": "#/components/schemas/K06TariffEvidence"
+          },
+          {
+            "$ref": "#/components/schemas/K06DesignError"
+          }
+        ]
       }
     },
     "/admin/commission-snapshots": {
@@ -17564,7 +17627,12 @@
               }
             }
           }
-        }
+        },
+        "x-k06-design-evidence": [
+          {
+            "$ref": "#/components/schemas/K06TariffEvidence"
+          }
+        ]
       }
     }
   },
@@ -21906,7 +21974,685 @@
           "selected_at"
         ],
         "additionalProperties": false
+      },
+      "K06SourceScope": {
+        "type": "object",
+        "properties": {
+          "app_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sector": {
+            "const": "jewelry"
+          },
+          "tenant_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "actor_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "store_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "device_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "connection_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "target_app_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "source_instance_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "source_version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 191
+          },
+          "source_kind": {
+            "enum": [
+              "own_erp",
+              "web_integration",
+              "external_erp"
+            ]
+          },
+          "method": {
+            "enum": [
+              "file_once",
+              "api_once",
+              "db_once",
+              "api_continuous"
+            ]
+          },
+          "rights": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "source_read",
+                "source_export",
+                "source_import",
+                "source_sync"
+              ]
+            },
+            "minItems": 1,
+            "uniqueItems": true,
+            "maxItems": 4
+          },
+          "data_group": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 191
+          },
+          "grant_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "grant_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "authority_epoch": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "scope_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "app_id",
+          "sector",
+          "tenant_id",
+          "actor_id",
+          "store_id",
+          "device_id",
+          "connection_id",
+          "target_app_id",
+          "source_instance_id",
+          "source_version",
+          "source_kind",
+          "method",
+          "rights",
+          "data_group",
+          "grant_id",
+          "grant_revision",
+          "authority_epoch",
+          "expires_at",
+          "scope_digest"
+        ],
+        "additionalProperties": false
+      },
+      "K06ImportPreview": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "$ref": "#/components/schemas/K06SourceScope"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "source_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "manifest_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "preview_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "mapping_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "quarantine_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "scope",
+          "batch_id",
+          "source_digest",
+          "manifest_digest",
+          "preview_digest",
+          "mapping_version",
+          "quarantine_count"
+        ],
+        "additionalProperties": false
+      },
+      "K06ImportApproval": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "$ref": "#/components/schemas/K06SourceScope"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "preview_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "manifest_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "approval_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "scope",
+          "batch_id",
+          "preview_digest",
+          "manifest_digest",
+          "approval_digest"
+        ],
+        "additionalProperties": false
+      },
+      "K06ImportReceipt": {
+        "type": "object",
+        "properties": {
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "source_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 191
+          },
+          "record_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "approval_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "result": {
+            "enum": [
+              "accepted",
+              "applied",
+              "duplicate",
+              "quarantine",
+              "conflict",
+              "missing",
+              "unavailable"
+            ]
+          },
+          "target_ref": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "result_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "batch_id",
+          "sequence",
+          "source_key",
+          "record_digest",
+          "approval_digest",
+          "result",
+          "target_ref",
+          "result_digest"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "result": {
+                  "enum": [
+                    "accepted",
+                    "applied",
+                    "duplicate"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "target_ref": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "target_ref": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "K06CutoverEvidence": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "$ref": "#/components/schemas/K06SourceScope"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "approval_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "freeze_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "delta_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "reconciliation_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "last_seq": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "old_epoch": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "new_epoch": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "scope",
+          "batch_id",
+          "approval_digest",
+          "freeze_digest",
+          "delta_digest",
+          "reconciliation_digest",
+          "last_seq",
+          "old_epoch",
+          "new_epoch"
+        ],
+        "additionalProperties": false
+      },
+      "K06SignedClose": {
+        "type": "object",
+        "properties": {
+          "tenant_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "store_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "device_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "allocation_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lease_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "epoch": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "last_seq": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "final_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "key_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "evidence_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "signature": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "tenant_id",
+          "store_id",
+          "device_id",
+          "allocation_id",
+          "lease_id",
+          "epoch",
+          "last_seq",
+          "final_hash",
+          "key_revision",
+          "expires_at",
+          "evidence_digest",
+          "signature"
+        ],
+        "additionalProperties": false
+      },
+      "K06TariffEvidence": {
+        "type": "object",
+        "properties": {
+          "tenant_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "order_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "order_line_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "offer_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "payment_intent_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "target_app_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "central_category_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "source_category_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tariff_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "distribution_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "schema_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "authority_epoch": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "quote_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "admission_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "policy_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "price_basis": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,19})(\\.[0-9]{1,4})?$"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "order_id",
+          "order_line_id",
+          "offer_id",
+          "payment_intent_id",
+          "target_app_id",
+          "central_category_id",
+          "source_category_id",
+          "tariff_version",
+          "distribution_version",
+          "schema_version",
+          "authority_epoch",
+          "quote_digest",
+          "admission_digest",
+          "policy_digest",
+          "price_basis",
+          "currency",
+          "expires_at"
+        ],
+        "additionalProperties": false
+      },
+      "K06FiscalEvidence": {
+        "type": "object",
+        "properties": {
+          "tenant_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "store_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "operation_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "attempt_no": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "inquiry_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "device_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "equipment_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "profile_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "key_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,19})(\\.[0-9]{1,4})?$"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "outcome": {
+            "enum": [
+              "pending",
+              "unknown",
+              "succeeded",
+              "definitive_failure"
+            ]
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "evidence_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "store_id",
+          "operation_id",
+          "attempt_no",
+          "inquiry_id",
+          "device_id",
+          "equipment_id",
+          "profile_revision",
+          "key_revision",
+          "amount",
+          "currency",
+          "outcome",
+          "observed_at",
+          "expires_at",
+          "evidence_digest"
+        ],
+        "additionalProperties": false
+      },
+      "K06FiscalRetry": {
+        "type": "object",
+        "properties": {
+          "evidence": {
+            "$ref": "#/components/schemas/K06FiscalEvidence"
+          },
+          "authorization_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "actor_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "request_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "evidence",
+          "authorization_digest",
+          "actor_id",
+          "request_digest"
+        ],
+        "additionalProperties": false
+      },
+      "K06DesignError": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "enum": [
+              "INVALID_INPUT",
+              "SCOPE_DENIED",
+              "STALE_AUTHORITY",
+              "IDENTITY_CONFLICT",
+              "PREVIEW_STALE",
+              "QUARANTINE_UNRESOLVED",
+              "OUTCOME_UNKNOWN",
+              "RECONCILIATION_REQUIRED"
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "retryable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "correlation_id",
+          "retryable"
+        ],
+        "additionalProperties": false
       }
+    }
+  },
+  "x-k06-design-contract": {
+    "status": "Typed candidate evidence only; existing request/response routes unchanged until corresponding implementation. Local fiscal inquiry/retry are not remote admin device operations.",
+    "source_version": "0.2.8",
+    "errors": {
+      "$ref": "#/components/schemas/K06DesignError"
     }
   }
 }

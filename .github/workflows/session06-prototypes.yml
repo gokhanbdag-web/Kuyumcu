@@ -1,7 +1,7 @@
 name: Session 06 architecture prototypes
 on:
   push:
-    branches: [preparation/master-specification]
+    branches: [preparation/master-specification, feature/002-architecture-acceptance, main]
 permissions:
   contents: read
 jobs:
@@ -114,3 +114,8 @@ jobs:
         env:
           PROBE_CONTAINER: ${{ job.services.mariadb.id }}
         run: python3 prototypes/session06/model_v026_probe.py
+
+      - name: Verify K06 v0.2.8 scoped identity signed close fiscal retry and atomic tariff posting
+        env:
+          PROBE_CONTAINER: ${{ job.services.mariadb.id }}
+        run: python3 prototypes/session06/model_v028_probe.py
