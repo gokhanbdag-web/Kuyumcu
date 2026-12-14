@@ -121,3 +121,6 @@ jobs:
           PY
       - name: Verify source migration contract and negative fixtures
         run: python3 prototypes/session06/source_migration_probe.py --contract-only
+
+      - name: Compile new physical transaction fixture
+        run: python3 -m py_compile prototypes/session06/model_v028_probe.py

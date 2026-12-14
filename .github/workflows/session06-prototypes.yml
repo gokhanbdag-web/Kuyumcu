@@ -114,3 +114,8 @@ jobs:
         env:
           PROBE_CONTAINER: ${{ job.services.mariadb.id }}
         run: python3 prototypes/session06/model_v026_probe.py
+
+      - name: Verify K06 v0.2.8 scoped identity signed close fiscal retry and atomic tariff posting
+        env:
+          PROBE_CONTAINER: ${{ job.services.mariadb.id }}
+        run: python3 prototypes/session06/model_v028_probe.py
