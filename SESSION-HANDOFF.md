@@ -4,15 +4,19 @@
 
 ## Güncel kayıt
 
-**002 · Kuyumcular Çarşısı teknik tasarımı · PR #5 birleştirildi / son bağımsız native kanıt ve mimari kabul açık**
+**002 · Kuyumcular Çarşısı teknik tasarımı · TAMAMLANDI / KABUL EDİLDİ**
 
-14 Aralık 2026 UTC · Main tabanı `607de81807a3004821c2855818b514037d873c7c`, dal `feature/002-architecture-acceptance`. KodPazar 006 ve Pazardayız 001 kabul kayıtları doğrulandı. [002 tasarım uzlaştırması](contracts/06-DESIGN-FINAL.md), fiziksel şema/store-grant-batch-row kapsamı, tipli API kanıtları, tek kullanımlık mali retry ve tarife posting bağlantıları eklendi. Önceki model varlıkları/115 API ve tüm eski testler korunur. Eski 36 dosyanın byte'ları erişilemedi; yeniden tasarlanan şartlar kurtarılmış dosya değildir. Yeni gerçek MariaDB testleri: scoped kimlik, signed close, tek kullanımlık fiscal retry ve atomik tarife/ledger/outbox; ilk adayın immutable karantina test hatası test verisiyle düzeltildi, trigger korunuyor. de650ac8 3/4: yeni child FK nedeniyle eski scope negatifinin 1451/1452 sırası düzeltildi; iki ayrı named constraint testi, kısıtlar değişmedi. PR #5 exact 4/4 (MariaDB 452, Windows 143 farklı, spec98) geçti ve main 92903c04 ile aynı tree birleştirildi. Eski 36 dosya tekrar 404. Sonlu kayıtlı kalan native dinamik kapanış/P-256 kanıtı bağımsız yeni testlerle tamamlanıyor; yeni exact-head 4/4 ve A01–A13 incelemesi olmadan kabul verilmez; ayrı kullanıcı mimari kabulü de açık. K07 başlamadı. I02 ve gerçek cihaz/sağlayıcı/Hub/DR/hukuk/pilot kendi kapsamlarında kalır. Sonraki proje 009 Core nihai kabul.
+14 Aralık 2026 UTC · [Kesin kullanıcı mimari ve teknik kabul kaydı](https://github.com/gokhanbdag-web/Kuyumcu/pull/6#issuecomment-7705259854). Kaynak `31f980a8e52d41ab6582fdf78d6f85455ef9249c`, birleşmiş main `974968ff0328148c8f5ee751bb036dd0f190a08a`, aynı tree `e5cd5efa272f52b5606febe99866a4a47734d422`. Exact-head [Push spec](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/49316702430), [PR spec](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/49316719882), [MariaDB ve Windows](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/49316702467) 4/4; 455+165=620 farklı teknik kontrol, iki spec 98/98. Main [spec](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/49317249868), [teknik CI](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/49317249923) 3/3; tüm yedi ham log exact ve sıfır Actions error. [A01–A13 eşlemesi](https://github.com/gokhanbdag-web/Kuyumcu/pull/6#issuecomment-7703528584); kullanıcı “Evet,devam et” ile mimari kabul verdi. 176 tablo, 115 işlem, 124 şema; eski kaynak ağaç 404, 36 dosyanın birebir kurtarımı iddia edilmez. Belgelenen sonlu gereksinimler bağımsız karşılandı. Gerçek Hub/cihaz/provider/DR/hukuk/pilot ve I02 tam semantik envanter kendi oturumlarında. K07 başlamadı.
 
-Tamamlanan / Toplam / Kalan: **3 / 852 / 849**.
+**Sıradaki yetkili eylem:** Kullanıcı geçişiyle [KodPazar Core 009](https://github.com/gokhanbdag-web/Kodpazar/blob/main/SESSION-HANDOFF.md). Salt kabul kaydı yeni oturum değildir.
+
+Tamamlanan / Toplam / Kalan: **4 / 852 / 848**.
 
 ## Bu depoda kabul edilen plan oturumları
 
-Henüz yok. Yeni kabulde bu bölüme yalnız oturum numarasını, tarihi ve kanıt bağlantısını ekle. Güncel kaydı yerinde güncelle.
+| Oturum | Tarih | Kanıt |
+|---|---|---|
+| 002 | 14 Aralık 2026 | [Teknik ve kullanıcı mimari kabulü](https://github.com/gokhanbdag-web/Kuyumcu/pull/6#issuecomment-7705259854) |
 
 ## Tarihsel kayıtlar
 
