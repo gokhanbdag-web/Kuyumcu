@@ -1,4 +1,11 @@
 # Kuyumcular Çarşısı
+
+**[852 oturumluk plan](ECOSYSTEM-COMPLETION-PLAN.md) · [Kaldığımız yer](SESSION-HANDOFF.md) · [Ortak anayasa](ECOSYSTEM-MASTER-PROMPT.md)**
+
+Kuyumcular Çarşısı teknik tasarımının kabulü açık.
+
+## Tarihsel proje notları
+
 KuyumcularCarsisi.com.tr: Türkiye için ücretsiz gerçek Windows kuyumcu ERP/POS ve bütünleşik çevrimiçi pazaryeri. Platform kendi malını satmaz; yalnız kendi pazaryeri satışından komisyon kazanır.
 Başlangıç: [AGENTS.md](AGENTS.md), [PROJECT-CONSTITUTION.md](PROJECT-CONSTITUTION.md), [DEVELOPMENT-PLAN.md](DEVELOPMENT-PLAN.md), [PROJECT-STATUS.md](PROJECT-STATUS.md), [SESSION-HANDOFF.md](SESSION-HANDOFF.md).
 Hazırlık fazı 01–06/60; üretim kodu, çalışan EXE, canlı site ve kabul edilmiş tasarım henüz yok. Plan sabit 60 oturum, sohbet sayısı değildir.

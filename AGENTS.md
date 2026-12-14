@@ -1,4 +1,13 @@
 # Zorunlu çalışma protokolü
+
+## Yeni pencerede ilk adım
+
+**[852 oturumluk plan](ECOSYSTEM-COMPLETION-PLAN.md) · [Kaldığımız yer](SESSION-HANDOFF.md) · [Ortak anayasa](ECOSYSTEM-MASTER-PROMPT.md)**
+
+Önce ortak anayasanın 21. bölümünü ve güncel devir kayıtlarını kontrol et. Eski bir çalışma dalındaysan bu belgelerin güncel ana daldaki sürümünü de oku. Aynı iş için yeni numara veya alt oturum açma. Bir sonraki adımı tarihli örneklerden çıkarma. Devir kaydı ile canlı PR, kaynak sürümü ve test kanıtını karşılaştır. Yalnız bu projenin yetkili kapsamını değiştir. İlerlemeyi tamamlanan, toplam ve kalan oturum sayılarıyla bildir.
+
+## Projeye özel kurallar ve önceki kararlar
+
 1. Kullanıcı “Kuyumcu projesine kaldığımız yerden devam edelim” dediğinde bu depoyu (gokhanbdag-web/Kuyumcu) aç. Ana dal ile açık PR'ları, güncel head SHA, CI (push ve PR) sonuçları ve gerçek dosyaları doğrula. Henüz birleştirilmemiş hazırlık PR'ını göz ardı etme.
 2. Önce PROJECT-CONSTITUTION, DECISIONS, PROJECT-STATUS, SESSION-HANDOFF, DEVELOPMENT-PLAN, FEATURES ve ilgili şartnameleri oku. Son kullanıcı onayları eski taslaklara üstün gelir; çelişki varsa durumu belgele, kapsamı kendiliğinden değiştirme.
 3. Sadece sıradaki numaralı oturumun açık kabul maddelerini tamamla. Eksikler aynı numarada düzeltilir; 61. oturum ekleme, kapsamı sessizce azaltma. 60 oturum zaman veya mesaj garantisi değildir. Harici doğrulama engeli varsa açık bırak.

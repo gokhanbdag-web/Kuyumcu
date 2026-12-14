@@ -1,4 +1,22 @@
-# Yeni sohbet geçişi
+# Oturum devri
+
+[852 oturumluk plan](ECOSYSTEM-COMPLETION-PLAN.md) · [Ortak anayasa](ECOSYSTEM-MASTER-PROMPT.md)
+
+## Güncel kayıt
+
+**002 · Kuyumcular Çarşısı teknik tasarımı · Kabul bekliyor**
+
+14 Aralık 2026 UTC · Projenin 06/60 çalışması. 01–05 önceki plana aittir. Son ortak kayıtta [KodPazar 006](https://github.com/gokhanbdag-web/Kodpazar/blob/main/SESSION-HANDOFF.md) ve [Pazardayız 001](https://github.com/gokhanbdag-web/Pazardayiz/blob/main/SESSION-HANDOFF.md) bu çalışmadan önce gelir.
+
+Sıra bu projeye geldiğinde [teknik incelemeyi](contracts/06-FINITE-DESIGN-REVIEW-V027.md) ve [eksik kaynakların karşılaştırmasını](contracts/06-RECONCILIATION-HANDOFF.md) tamamla. Erişilemeyen dosyaları kurtarılmış sayma. Mimari onay ve teknik kanıtlar tamamlanmadan üretim koduna geçme. Kabul sonrası kullanıcı geçişiyle KodPazar 009 gelir.
+
+## Bu depoda kabul edilen plan oturumları
+
+Henüz yok. Yeni kabulde bu bölüme yalnız oturum numarasını, tarihi ve kanıt bağlantısını ekle. Güncel kaydı yerinde güncelle.
+
+## Tarihsel kayıtlar
+
+Aşağıdaki eski yönlendirmelerin yerine üstteki güncel kaydı ve ortak planı kullan.
 
 ## 13.12.2026 — K06/60 devam, Master v1.8 / v0.2.7 remote-based proof
 Yetkili PR1 preparation/master-specification, başlangıç 28ed973a499f45577e4fc3b8038b1194d896108c; main 8ef00fdd47d46a920fb432485ee8370636359144 sabit. Üç ortak docs head af69cc34/7499c19a/bc2e0019, eşit Master 5e64c6f47b4c22ee9421e1a937b37620a8221287 ve plan a006f53dd510c330bc1173154c3f90a0e9b6cf5e. Önceki dört ham log exact-source 4/4: Push spec49158314503/151220983379, PR spec49158318355/151220996201 (event SHA 2d4747fa… actual 28ed973), teknik Push49158314489/151220983405 MariaDB389 ve /151220983724 Windows405 çıktı/143 farklı; 532 farklı, 794 teknik çıktı, iki spec98 tekrar. Önceki 01–05 kabul korunur.
