@@ -1,10 +1,10 @@
 """K06 v0.2.8 actual MariaDB design probes. Disposable fixture, not production or device I/O."""
 import concurrent.futures
 import hashlib
-import hmac
 import json
 import os
-import secrets
+import tempfile
+from pathlib import Path
 import subprocess
 from decimal import Decimal
 
@@ -25,9 +25,29 @@ def deny(q, label, codes=(1644,)):
     p=sql(q,False)
     ck(p.returncode!=0 and any("ERROR "+str(c)+" " in p.stderr for c in codes),label+" "+(p.stderr[-1000:] if p.returncode!=0 else "unexpected success"))
 def canon(v): return json.dumps(v,sort_keys=True,separators=(",",":"),allow_nan=False).encode()
-def signed(v,key): return hmac.new(key,canon(v),hashlib.sha256).hexdigest()
+# Public-key verification uses OpenSSL's real NIST P-256 implementation.
+# Keys are temporary fixture keys; no production trust root or provider.
+class FixtureKey:
+    def __init__(self):
+        self.directory=tempfile.TemporaryDirectory(prefix="k06-p256-")
+        self.private=Path(self.directory.name)/"private.pem"
+        self.public=Path(self.directory.name)/"public.pem"
+        subprocess.run(["openssl","genpkey","-algorithm","EC","-pkeyopt","ec_paramgen_curve:P-256","-out",str(self.private)],check=True,capture_output=True)
+        subprocess.run(["openssl","pkey","-in",str(self.private),"-pubout","-out",str(self.public)],check=True,capture_output=True)
+        self.der=subprocess.run(["openssl","pkey","-pubin","-in",str(self.public),"-outform","DER"],check=True,capture_output=True).stdout
+def signed(v,key):
+    return subprocess.run(["openssl","dgst","-sha256","-sign",str(key.private)],input=canon(v),capture_output=True,check=True).stdout.hex()
 def verify(v,signature,key):
-    if not hmac.compare_digest(signed(v,key),signature): raise ValueError("invalid signature")
+    try:
+        data=bytes.fromhex(signature)
+    except (ValueError,TypeError) as e:
+        raise ValueError("invalid signature format") from e
+    # Separate signature files per invocation avoid racing concurrent requests.
+    with tempfile.NamedTemporaryFile() as sig:
+        sig.write(data)
+        sig.flush()
+        result=subprocess.run(["openssl","dgst","-sha256","-verify",str(key.public),"-signature",sig.name],input=canon(v),capture_output=True)
+    if result.returncode != 0: raise ValueError("invalid signature")
     return hashlib.sha256(canon(v)).hexdigest()
 
 a,b,src,grant,batch,row1,row2,actor,store,foreign_store,store2=map(U,[1,2,920003,920005,920006,920007,920008,920001,11,920020,940010])
@@ -118,10 +138,10 @@ deny(retry(1,inq_next,"c2","d2",now="2026-01-07"),"fresh inquiry still cannot re
 sql(retry(2,inq_next,"c2","d2",now="2026-01-07"))
 ck(val(f"SELECT COUNT(*) FROM k06_erp.fiscal_retry_consumption WHERE operation_id={op}")=="2","new definitive inquiry after prior intent allows next bounded attempt")
 
-# Dynamic close: use independent disposable HMAC key, not a production trust format.
+# Dynamic close: use independent disposable P-256 key, not a production trust format.
 # Verify signature before invoking transaction; the transaction rechecks current
 # device fingerprint/epoch, cursor and actual contiguous journal.
-key=secrets.token_bytes(32); fingerprint=hashlib.sha256(key).hexdigest()
+key=FixtureKey(); fingerprint=hashlib.sha256(key.der).hexdigest()
 d,allocation,lease,bucket=map(U,[940060,940061,940062,207])
 zero="0"*64
 hash1=hashlib.sha256(bytes.fromhex(zero)+b"fixture-event-one").hexdigest()
@@ -174,6 +194,11 @@ try:
     close_command(claims,"0"*64)
     raise AssertionError("tampered signature accepted")
 except ValueError: ck(True,"changed signature rejected before database")
+foreign=FixtureKey()
+try:
+    close_command(claims,signed(claims,foreign))
+    raise AssertionError("foreign close signer accepted")
+except ValueError: ck(True,"P-256 foreign close key denied")
 changed=dict(claims,epoch=2)
 deny(close_command(changed,signed(changed,key)),"signed stale/wrong epoch denied")
 changed=dict(claims,seq=1)
@@ -234,12 +259,20 @@ IF fail THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='before commit'; END IF;
 COMMIT;
 END//
 DELIMITER ;""")
-qkey=secrets.token_bytes(32)
+qkey=FixtureKey()
 qclaims=dict(tenant=1,order=940101,line=940102,offer=508,intent=940103,target=901,category=904,distribution=2,schema=1,tariff=1,policy="b4"*32,basis="100.00",currency="TRY")
 def post(q,signature,fail=False):
     digest=verify(q,signature,qkey)
     if set(q)!=set(qclaims) or any(q[k]!=qclaims[k] for k in ("tenant","order","line","offer","intent","target","category","basis","currency")): raise ValueError("quote scope")
     return f"CALL k06_v028_probe.post_tariff({int(q['distribution'])},{int(q['schema'])},{int(q['tariff'])},{hx(q['policy'])},{hx(digest)},{int(fail)})"
+try:
+    post(qclaims,signed(qclaims,foreign))
+    raise AssertionError("foreign tariff signer accepted")
+except ValueError: ck(True,"P-256 foreign quote key denied")
+try:
+    post(dict(qclaims,tariff=2),signed(qclaims,qkey))
+    raise AssertionError("mutated quote accepted")
+except ValueError: ck(True,"P-256 mutated quote signature denied")
 stale=dict(qclaims,distribution=1)
 deny(post(stale,signed(stale,qkey)),"signed old distribution cannot post current order")
 stale=dict(qclaims,tariff=2)
