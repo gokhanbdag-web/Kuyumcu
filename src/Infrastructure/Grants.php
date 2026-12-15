@@ -24,10 +24,109 @@ final class Grants
         $schema = '`' . str_replace('_', '\\_', $this->prefix . '_' . $domain->value) . '`';
         $this->admin->exec("CREATE USER $account IDENTIFIED BY " . $this->admin->quote($password));
         try {
-            $this->admin->exec("GRANT SELECT, INSERT, UPDATE, DELETE ON $schema.* TO $account");
+            if (in_array($domain,[Domain::Identity,Domain::Ops],true)) {
+                $plain=$this->prefix.'_'.$domain->value;
+                $q=$this->admin->prepare("SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA=? AND TABLE_TYPE='BASE TABLE'");
+                $q->execute([$plain]);
+                foreach($q->fetchAll(PDO::FETCH_COLUMN) as $table) {
+                    if ($domain===Domain::Ops && str_starts_with($table,'support_')) continue;
+                    if ($domain===Domain::Identity && $table==='admin_webauthn_grant') continue;
+                    $target=chr(96).$plain.chr(96).'.'.chr(96).str_replace(chr(96),chr(96).chr(96),$table).chr(96);
+                    $privileges=match($table){'factor_enrollment_grant'=>'SELECT, UPDATE (used_at)','admin_mfa'=>'SELECT, UPDATE (last_counter)',default=>'SELECT, INSERT, UPDATE, DELETE'};
+                    $this->admin->exec("GRANT $privileges ON $target TO $account");
+                }
+            } else {
+                $this->admin->exec("GRANT SELECT, INSERT, UPDATE, DELETE ON $schema.* TO $account");
+            }
         } catch (\Throwable $error) {
             $this->admin->exec("DROP USER $account");
             throw $error;
         }
+    }
+
+    // Dedicated support runtime: never grant schema-wide privileges or expert enrollment.
+    public function provisionSupport(string $user, #[\SensitiveParameter] string $password, string $host='localhost'): void
+    {
+        if (!preg_match('/\A[a-z][a-z0-9_]{0,31}\z/D',$user) ||
+            !preg_match('/\A(?:localhost|[0-9.]+|%)\z/D',$host) || strlen($password)<24) {
+            throw new RuntimeException('Invalid support account configuration');
+        }
+        $account=$this->admin->quote($user).'@'.$this->admin->quote($host);
+        $schema=chr(96).$this->prefix.'_ops'.chr(96);
+        $this->admin->exec("CREATE USER $account IDENTIFIED BY ".$this->admin->quote($password));
+        try {
+            $this->admin->exec("GRANT SELECT, UPDATE (webauthn_counter) ON $schema.support_expert TO $account");
+            $this->admin->exec("GRANT SELECT ON $schema.support_control TO $account");
+            $this->admin->exec("GRANT SELECT, INSERT, UPDATE (approved_at, revoked_at, proof_used_at) ON $schema.support_request TO $account");
+            $this->admin->exec("GRANT SELECT, INSERT ON $schema.support_session TO $account");
+            $this->admin->exec("GRANT SELECT, INSERT ON $schema.support_request_audit TO $account");
+        } catch (\Throwable $error) {
+            $this->admin->exec("DROP USER $account");
+            throw $error;
+        }
+    }
+
+    // Provision separate non-web credentials for enrollment issuance and support consent reads.
+    public function provisionSecurityReader(string $purpose,string $user,#[\SensitiveParameter] string $password,string $host='localhost'): void
+    {
+        if (!in_array($purpose,['enrollment','support_consent'],true) ||
+            !preg_match('/\A[a-z][a-z0-9_]{0,31}\z/D',$user) ||
+            !preg_match('/\A(?:localhost|[0-9.]+|%)\z/D',$host) || strlen($password)<24) {
+            throw new RuntimeException('Invalid security account configuration');
+        }
+        $account=$this->admin->quote($user).'@'.$this->admin->quote($host);
+        $schema=chr(96).$this->prefix.'_identity'.chr(96);
+        $this->admin->exec("CREATE USER $account IDENTIFIED BY ".$this->admin->quote($password));
+        try {
+            $tables=$purpose==='enrollment'?['staff','tenant','customer','mfa_factor','customer_mfa']:['staff','tenant','device','branch','staff_branch','verified_session'];
+            foreach($tables as $table) {
+                // Never expose password hashes or protected MFA secrets to auxiliary services.
+                $columns=match($table){
+                    'staff'=>'id,tenant_id,status,auth_epoch',
+                    'tenant'=>'id,status',
+                    'customer'=>'id,status,auth_epoch',
+                    'mfa_factor'=>'id,tenant_id,staff_id',
+                    'customer_mfa'=>'id,customer_id',
+                    default=>null
+                };
+                $priv=$columns===null?'SELECT':"SELECT ($columns)";
+                $this->admin->exec("GRANT $priv ON $schema.$table TO $account");
+            }
+            if($purpose==='enrollment') $this->admin->exec("GRANT INSERT ON $schema.factor_enrollment_grant TO $account");
+        } catch (\Throwable $error) {$this->admin->exec("DROP USER $account");throw $error;}
+    }
+
+    public function provisionSupportAuthority(string $user,#[\SensitiveParameter] string $password,string $host='localhost'): void
+    {
+        if (!preg_match('/\A[a-z][a-z0-9_]{0,31}\z/D',$user) ||
+            !preg_match('/\A(?:localhost|[0-9.]+|%)\z/D',$host) || strlen($password)<24) {
+            throw new RuntimeException('Invalid independent support authority');
+        }
+        $account=$this->admin->quote($user).'@'.$this->admin->quote($host);
+        $schema=chr(96).$this->prefix.'_ops'.chr(96);
+        $this->admin->exec("CREATE USER $account IDENTIFIED BY ".$this->admin->quote($password));
+        try {
+            $this->admin->exec("GRANT SELECT, INSERT, UPDATE (enabled,epoch) ON $schema.support_control TO $account");
+            $this->admin->exec("GRANT SELECT, UPDATE (status,epoch) ON $schema.support_expert TO $account");
+        } catch (\Throwable $error) {$this->admin->exec("DROP USER $account");throw $error;}
+    }
+
+    public function provisionRegistration(bool $support,string $user,#[\SensitiveParameter] string $password,string $host='localhost'): void
+    {
+        if(!preg_match('/\A[a-z][a-z0-9_]{0,31}\z/D',$user)||!preg_match('/\A(?:localhost|[0-9.]+|%)\z/D',$host)||strlen($password)<24)throw new RuntimeException('Invalid registration account');
+        $account=$this->admin->quote($user).'@'.$this->admin->quote($host);
+        $schema=chr(96).$this->prefix.($support?'_ops':'_identity').chr(96);
+        $this->admin->exec("CREATE USER $account IDENTIFIED BY ".$this->admin->quote($password));
+        try {
+            if($support){
+                $this->admin->exec("GRANT SELECT, INSERT ON $schema.support_expert TO $account");
+                $this->admin->exec("GRANT SELECT, INSERT, UPDATE (used_at) ON $schema.support_webauthn_grant TO $account");
+            }else{
+                $this->admin->exec("GRANT SELECT (id,status,auth_epoch), UPDATE (auth_epoch) ON $schema.platform_admin TO $account");
+                $this->admin->exec("GRANT SELECT (id,admin_id,type), INSERT ON $schema.admin_mfa TO $account");
+                $this->admin->exec("GRANT SELECT (token_hash,realm,account_id,account_epoch,consumed_at,expires_at,attempts), UPDATE (consumed_at,attempts) ON $schema.login_challenge TO $account");
+                $this->admin->exec("GRANT SELECT, INSERT, UPDATE (used_at) ON $schema.admin_webauthn_grant TO $account");
+            }
+        }catch(\Throwable $e){$this->admin->exec("DROP USER $account");throw $e;}
     }
 }

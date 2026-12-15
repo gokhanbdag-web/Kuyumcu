@@ -4,6 +4,10 @@
 
 ## Güncel kayıt
 
+**011 K09 IN_PROGRESS — accepted=false.** Sayaç 10/852/842. K08 kabulü aşağıda korunur. Yeni 0002 migration, 182 tablo hedefi, TOTP secretbox ve transaction replay, Ed25519 cihaz challenge, 5 dakika hash token, epoch/revoke, ayrı ops expert ve açık consent/scope destek servisi eklendi. Baseline 176 tablo migration testleri izole ilk migration ile korunur. Yeni güvenlik CI henüz doğrulanmadı. Açık: gerçek eşzamanlı replay testi, admin/customer pozitif ve negatif akışları, destek audit/bağımsız trust ve phishing-resistant admin/support kabulü, güvenli enrollment/rotation. Üretim giriş rotası ve uzaktan erişim yok. 012 başlamaz.
+
+### Önceki kabul (008)
+
 **008 · Kimlik yönetimi mimarisi (K08) · TAMAMLANDI / KABUL EDİLDİ**
 
 15 Aralık 2026 UTC. [PR #9](https://github.com/gokhanbdag-web/Kuyumcu/pull/9); başlangıç main `859f91e320bc871196909708c4eb0457e6d23a8a`, kabul edilen kaynak `f7a06af30a11272f5680fa51842a2011afbe1eb4`, birleşmiş main `9194da71e271b8dd09d30ecc8ce1d7ac0cbec706`. Kaynak/main dosya farkı sıfır; 19 geliştirme commit'i, 12 değişen dosya. Realm, Principal, Credentials, PasswordFactor, IdentityServices, StaffPolicy, AdminPolicy, AuthorizationGate; Argon2id parola faktörü, ayrı personel/müşteri/admin kimlikleri, tenant/şube/rol kapsamı ve auth_epoch kontrolü. Parola faktörü, sahte veya eksik oturum ve doğrudan oluşturulan Principal yetkilendirme sağlamaz. AuthorizationGate tam doğrulanmış oturum altyapısı tamamlanana kadar fail-closed; MFA, cihaz ve destek kimlikleri 011 kapsamında. Dış giriş rotası açılmadı. 176 tablolu şema ve 002/005 önceki regresyonlar korunur.

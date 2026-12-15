@@ -1,17 +1,21 @@
 <?php
 declare(strict_types=1);
 namespace Kuyumcu\Identity;
+use PDO;
 
-// K08 deliberately has no authenticated session issuer. K09 must install a
-// verified session resolver before any permission can authorize an operation.
 final class AuthorizationGate
 {
-    public function allowsStaff(mixed $identity, string $tenant, string $branch, string $permission): bool
+    public function __construct(private readonly ?PDO $db=null) {}
+    public function allowsStaff(mixed $identity,string $tenant,string $branch,string $permission): bool
     {
-        return false;
+        if (!$this->db) { return false; }
+        $p=(new SessionStore($this->db))->resolve($identity,Realm::Staff,$branch);
+        return $p!==null && (new StaffPolicy($this->db))->hasEntitlement($p,$tenant,$branch,$permission);
     }
-    public function allowsAdmin(mixed $identity, string $permission): bool
+    public function allowsAdmin(mixed $identity,string $permission): bool
     {
-        return false;
+        if (!$this->db) { return false; }
+        $p=(new SessionStore($this->db))->resolve($identity,Realm::Admin);
+        return $p!==null && (new AdminPolicy($this->db))->hasEntitlement($p,$permission);
     }
 }

@@ -9,14 +9,15 @@ function identityCheck(bool $ok,string $label):void {
     if (!$ok) { throw new RuntimeException($label); }
     echo "PASS $label\n";
 }
+$prefix=defined('K09_SECURITY_FIXTURE')?'scope011':'scope008';
 $root=new PDO(getenv('KUYUMCU_MIGRATION_DSN'),getenv('KUYUMCU_MIGRATION_USER'),getenv('KUYUMCU_MIGRATION_PASSWORD'),[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
-(new Migrator($root,'scope008'))->migrate(dirname(__DIR__,2).'/database/migrations');
+(new Migrator($root,$prefix))->migrate(dirname(__DIR__,2).'/database/migrations');
 $pass=bin2hex(random_bytes(24));
-(new Grants($root,'scope008'))->provision(Domain::Identity,'scope008_identity',$pass,'%');
+(new Grants($root,$prefix))->provision(Domain::Identity,$prefix.'_identity',$pass,'%');
 putenv('KUYUMCU_DB_HOST=127.0.0.1');
-putenv('KUYUMCU_IDENTITY_USER=scope008_identity');
+putenv('KUYUMCU_IDENTITY_USER='.$prefix.'_identity');
 putenv('KUYUMCU_IDENTITY_PASSWORD='.$pass);
-$con=new Connections('scope008');
+$con=new Connections($prefix);
 $db=$con->open(Domain::Identity);
 function sql(PDO $db,string $sql,array $args):void {$db->prepare($sql)->execute($args);}
 $t=random_bytes(16);$other=random_bytes(16);$b=random_bytes(16);$b2=random_bytes(16);$id=random_bytes(16);$role=random_bytes(16);$perm=random_bytes(16);

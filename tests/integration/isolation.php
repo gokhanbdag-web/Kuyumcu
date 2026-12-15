@@ -22,11 +22,11 @@ function denied(PDO $db, string $sql): void {
 foreach (Domain::cases() as $domain) {
     $user = 'scope005_' . $domain->value;
     $pass = bin2hex(random_bytes(24));
+    $schema = 'scope005_' . $domain->value;
+    $db->exec("CREATE TABLE $schema.permission_probe (id INT PRIMARY KEY)");
     $grants->provision($domain, $user, $pass, '%');
     putenv('KUYUMCU_' . strtoupper($domain->value) . '_USER=' . $user);
     putenv('KUYUMCU_' . strtoupper($domain->value) . '_PASSWORD=' . $pass);
-    $schema = 'scope005_' . $domain->value;
-    $db->exec("CREATE TABLE $schema.permission_probe (id INT PRIMARY KEY)");
     $conn = $connections->open($domain);
     $conn->exec('INSERT INTO permission_probe VALUES (1)');
     if ((int)$conn->query('SELECT COUNT(*) FROM permission_probe')->fetchColumn() !== 1 || !$runtime->probe($domain)) {

@@ -10,7 +10,9 @@ function verify(bool $ok, string $message): void {
 $prefix = 'restore005';
 $m = new Migrator($db, $prefix);
 $dir = dirname(__DIR__, 2) . '/database/migrations';
-$m->migrate($dir);
+$baseline = sys_get_temp_dir().'/kuyumcu-baseline-'.bin2hex(random_bytes(8));
+mkdir($baseline,0700);copy($dir.'/0001_initial.sql',$baseline.'/0001_initial.sql');
+$m->migrate($baseline);unlink($baseline.'/0001_initial.sql');rmdir($baseline);
 $db->exec("INSERT INTO restore005_identity.tenant (id,legal_name,status,policy_version) VALUES (UNHEX('00112233445566778899AABBCCDDEEFF'),'CI tenant','active',1)");
 $tmp = sys_get_temp_dir() . '/kuyumcu-' . bin2hex(random_bytes(8));
 mkdir($tmp, 0700);
