@@ -30,6 +30,7 @@ final class Grants
                 $q->execute([$plain]);
                 foreach($q->fetchAll(PDO::FETCH_COLUMN) as $table) {
                     if ($domain===Domain::Ops && str_starts_with($table,'support_')) continue;
+                    if ($domain===Domain::Identity && $table==='admin_webauthn_grant') continue;
                     $target=chr(96).$plain.chr(96).'.'.chr(96).str_replace(chr(96),chr(96).chr(96),$table).chr(96);
                     $privileges=$table==='factor_enrollment_grant'?'SELECT, UPDATE (used_at)':'SELECT, INSERT, UPDATE, DELETE';
                     $this->admin->exec("GRANT $privileges ON $target TO $account");
@@ -106,7 +107,26 @@ final class Grants
         $this->admin->exec("CREATE USER $account IDENTIFIED BY ".$this->admin->quote($password));
         try {
             $this->admin->exec("GRANT SELECT, INSERT, UPDATE (enabled,epoch) ON $schema.support_control TO $account");
-            $this->admin->exec("GRANT SELECT, INSERT, UPDATE (status,epoch,public_key,webauthn_credential,webauthn_counter) ON $schema.support_expert TO $account");
+            $this->admin->exec("GRANT SELECT, UPDATE (status,epoch) ON $schema.support_expert TO $account");
         } catch (\Throwable $error) {$this->admin->exec("DROP USER $account");throw $error;}
+    }
+
+    public function provisionRegistration(bool $support,string $user,#[\SensitiveParameter] string $password,string $host='localhost'): void
+    {
+        if(!preg_match('/\A[a-z][a-z0-9_]{0,31}\z/D',$user)||!preg_match('/\A(?:localhost|[0-9.]+|%)\z/D',$host)||strlen($password)<24)throw new RuntimeException('Invalid registration account');
+        $account=$this->admin->quote($user).'@'.$this->admin->quote($host);
+        $schema=chr(96).$this->prefix.($support?'_ops':'_identity').chr(96);
+        $this->admin->exec("CREATE USER $account IDENTIFIED BY ".$this->admin->quote($password));
+        try {
+            if($support){
+                $this->admin->exec("GRANT SELECT, INSERT ON $schema.support_expert TO $account");
+                $this->admin->exec("GRANT SELECT, INSERT, UPDATE (used_at) ON $schema.support_webauthn_grant TO $account");
+            }else{
+                $this->admin->exec("GRANT SELECT (id,status,auth_epoch), UPDATE (auth_epoch) ON $schema.platform_admin TO $account");
+                $this->admin->exec("GRANT SELECT (id,admin_id,type), INSERT ON $schema.admin_mfa TO $account");
+                $this->admin->exec("GRANT SELECT (token_hash,realm,account_id,account_epoch,consumed_at,expires_at,attempts), UPDATE (consumed_at) ON $schema.login_challenge TO $account");
+                $this->admin->exec("GRANT SELECT, INSERT, UPDATE (used_at) ON $schema.admin_webauthn_grant TO $account");
+            }
+        }catch(\Throwable $e){$this->admin->exec("DROP USER $account");throw $e;}
     }
 }
