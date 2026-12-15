@@ -4,6 +4,13 @@ declare(strict_types=1);
 require_once __DIR__ . '/src/Infrastructure/Connections.php';
 require_once __DIR__ . '/src/Application/Runtime.php';
 
+require_once __DIR__ . '/src/Identity/Realm.php';
+require_once __DIR__ . '/src/Identity/Principal.php';
+require_once __DIR__ . '/src/Identity/Credentials.php';
+require_once __DIR__ . '/src/Identity/StaffPolicy.php';
+require_once __DIR__ . '/src/Identity/AdminPolicy.php';
+require_once __DIR__ . '/src/Identity/IdentityServices.php';
+
 use Kuyumcu\Application\Runtime;
 use Kuyumcu\Infrastructure\Connections;
 
