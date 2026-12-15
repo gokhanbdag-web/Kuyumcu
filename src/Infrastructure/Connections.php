@@ -41,6 +41,10 @@ final class Connections
     {
         return $this->connect(Domain::Ops,'KUYUMCU_SUPPORT_AUTHORITY_');
     }
+    public function registration(bool $support): PDO
+    {
+        return $this->connect($support?Domain::Ops:Domain::Identity,$support?'KUYUMCU_SUPPORT_REGISTRATION_':'KUYUMCU_ADMIN_REGISTRATION_');
+    }
     private function connect(Domain $domain,string $key): PDO
     {
         $host = getenv('KUYUMCU_DB_HOST');
