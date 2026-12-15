@@ -30,7 +30,7 @@ final class Credentials
         }
         $sql = match ($realm) {
             Realm::Staff => "SELECT s.id,s.password_hash,s.status,s.auth_epoch FROM staff s JOIN tenant t ON t.id=s.tenant_id AND t.status='active' WHERE s.tenant_id=? AND s.login_normalized=?",
-            Realm::Customer => 'SELECT id,password_hash,status,NULL AS auth_epoch FROM customer WHERE login_normalized=?',
+            Realm::Customer => 'SELECT id,password_hash,status,auth_epoch FROM customer WHERE login_normalized=?',
             Realm::Admin => 'SELECT id,password_hash,status,auth_epoch FROM platform_admin WHERE login_normalized=?',
         };
         $q = $this->db->prepare($sql);
