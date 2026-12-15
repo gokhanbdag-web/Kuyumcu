@@ -4,9 +4,13 @@
 
 ## Güncel kayıt
 
-**005 · PHP 8.5 / MariaDB geçiş temeli · IN_PROGRESS / CI_PENDING**
+**005 · PHP 8.5 / MariaDB geçiş temeli · TAMAMLANDI / KABUL EDİLDİ**
 
-15 Aralık 2026 UTC. Başlangıç main `763cadaec63001cf61b49ebe6911c68f838d7036`; yetkili dal `feature/005-php-mariadb-foundation`. Ortak Master blob `535f212f7255f8151ef0c5d74eea05848709da9d`, plan `be3e9f7a7fc815c282c14c769bc862dfa27d7a89`, üç kopyanın içeriği eşit. 002 kabulü korunur. Kaynak: 176 tablo ve beş domain şeması için sürümlü DDL, PHP CLI migrator, lock/checksum/dirty fail-closed, Connections/Grants ve domain Runtime, gerçek MariaDB izolasyon (beş kullanıcı, çapraz okuma/yazma reddi, DDL ve migrasyon geçmişi reddi), mevcut veriyle ileri migrasyon/replay ve disposable dump/restore testleri. Önceki 88f3c9c6 ve dcb8aed2 CI 4/4; yeni genişletilmiş head için sonuçlar henüz doğrulanmadı. Eski testler korunur. Kalan: güncel exact-head Push/PR ham logları, hata varsa düzeltme, kabul ve main bütünlüğü/CI. 005 bölünmez; sonraki oturum başlatılmaz. 6/852/846. Ayrı deploy yok.
+15 Aralık 2026 UTC. [PR #8](https://github.com/gokhanbdag-web/Kuyumcu/pull/8), kabul edilen kaynak `339b0826441c847babb5fa4f573e120ef0082972`, birleşmiş main `f9f0a271fdf84409b96a2d18f9916f26f0ee3500`. Kaynak/main karşılaştırmasında dosya farkı sıfır. 17 geliştirme commit'i, 12 değişen dosya. 002 kabulü korunur. PHP 8.5 bootstrap, beş domain bağlantısı ve GRANT izolasyonu, transaction commit/rollback, 176 tablo, sürümlü DDL, lock/checksum/dirty fail-closed, veri koruyan upgrade/replay ve gerçek disposable MariaDB dump/restore doğrulandı.
+
+Exact-head Push [Specification 99](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/49495595993), [PHP/MariaDB 82](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/49495595939); PR [Specification 99](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/49495603662), [PHP/MariaDB 82](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/49495603645). Main [Specification 99](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/49496055610), [PHP/MariaDB 82](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/49496055606), [MariaDB regresyon 455](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/49496055583/job/152374250019), [Windows regresyon 471](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/49496055583/job/152374250055). Sekiz ham logda exact-head doğrulandı; 8/8 CI, toplam 1469 PASS çıktısı (tekrarlanan koşumlar dahil), sıfır CI hatası. Windows WPF/şifreli SQLite ve MSI imzalama/kurulum/çalıştırma/kaldırma/yeniden kurulum regresyonu başarılı. Canlı dağıtım yapılmadı.
+
+**Ekosistem: tamamlanan 7 / toplam 852 / kalan 845. Sıradaki: Pazardayız 007.** 005 bölünmedi; nihai kabul kaydı yalnız dokümantasyon değişikliğidir. Ortak Master blob `535f212f7255f8151ef0c5d74eea05848709da9d`, plan `be3e9f7a7fc815c282c14c769bc862dfa27d7a89` önceki doğrulama kanıtı korunur.
 
 ### Önceki kabul (002)
 
