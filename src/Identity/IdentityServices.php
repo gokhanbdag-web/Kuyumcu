@@ -10,12 +10,8 @@ final class IdentityServices
     {
         return new Credentials($this->connections->open(Domain::Identity),$this->dummyHash);
     }
-    public function staffPolicy(): StaffPolicy
+    public function authorization(): AuthorizationGate
     {
-        return new StaffPolicy($this->connections->open(Domain::Identity));
-    }
-    public function adminPolicy(): AdminPolicy
-    {
-        return new AdminPolicy($this->connections->open(Domain::Identity));
+        return new AuthorizationGate();
     }
 }
