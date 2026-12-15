@@ -4,9 +4,13 @@
 
 ## Güncel kayıt
 
-**008 · Kimlik yönetimi mimarisi (K08) · IN_PROGRESS / CI_PENDING**
+**008 · Kimlik yönetimi mimarisi (K08) · TAMAMLANDI / KABUL EDİLDİ**
 
-15 Aralık 2026 UTC. Taban `859f91e320bc871196909708c4eb0457e6d23a8a`; dal `feature/008-identity-architecture`. 002, 005 ve Pazardayız 007 kabulü korunur. Sayaç 8/852/844. Ortak master ve plan blobları üç depoda eşit doğrulandı. Ayrı personel/müşteri/admin parola faktörü doğrulaması, Argon2id, tenant/şube/rol izin kontrolü, admin policy, auth_epoch reddi ve gerçek MariaDB testleri eklendi; 176 tablo ve eski testler korunur. Parola faktörü tam oturum yetkisi değildir; session issuance, MFA ve cihaz/destek kimliği 011 kapsamına bırakılır, dış giriş rotası açılmaz. Yeni exact-head CI ve nihai kabul açık. Canlı dağıtım yok.
+15 Aralık 2026 UTC. [PR #9](https://github.com/gokhanbdag-web/Kuyumcu/pull/9); başlangıç main `859f91e320bc871196909708c4eb0457e6d23a8a`, kabul edilen kaynak `f7a06af30a11272f5680fa51842a2011afbe1eb4`, birleşmiş main `9194da71e271b8dd09d30ecc8ce1d7ac0cbec706`. Kaynak/main dosya farkı sıfır; 19 geliştirme commit'i, 12 değişen dosya. Realm, Principal, Credentials, PasswordFactor, IdentityServices, StaffPolicy, AdminPolicy, AuthorizationGate; Argon2id parola faktörü, ayrı personel/müşteri/admin kimlikleri, tenant/şube/rol kapsamı ve auth_epoch kontrolü. Parola faktörü, sahte veya eksik oturum ve doğrudan oluşturulan Principal yetkilendirme sağlamaz. AuthorizationGate tam doğrulanmış oturum altyapısı tamamlanana kadar fail-closed; MFA, cihaz ve destek kimlikleri 011 kapsamında. Dış giriş rotası açılmadı. 176 tablolu şema ve 002/005 önceki regresyonlar korunur.
+
+Exact-head [Push Specification 98](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/49504835566), [Push PHP/MariaDB 111](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/49504836182), [PR Specification 98](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/49504840507), [PR PHP/MariaDB 111](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/49504840503), [Main Specification 98](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/49506100734/job/152408556210), [Main PHP/MariaDB 111](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/49506100740/job/152408556429), [Main MariaDB regresyon 455](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/49506100729/job/152408556537), [Main Windows regresyon 471](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/49506100729/job/152408557013). 8/8 CI, toplam 1553 PASS çıktısı (tekrarlanan koşumlar dahil), sıfır CI hatası, sekiz ham log exact-head. Canlı dağıtım yapılmadı.
+
+**Ekosistem: tamamlanan 9 / toplam 852 / kalan 843. Sıradaki: Pazardayız 010 — kurulum, veri geçişi, güncelleme ve bakım (P10).** Ardından Kuyumcu 011 ve Universal Hub 012. 008 bölünmedi. Ortak Master blob `535f212f7255f8151ef0c5d74eea05848709da9d`, plan `be3e9f7a7fc815c282c14c769bc862dfa27d7a89` önceki doğrulama kanıtı korunur. Nihai kabul commit'i yalnız dokümantasyon kaydıdır.
 
 ### Önceki kabul (005)
 
@@ -33,6 +37,8 @@ Tamamlanan / Toplam / Kalan: **4 / 852 / 848**.
 | Oturum | Tarih | Kanıt |
 |---|---|---|
 | 002 | 14 Aralık 2026 | [Teknik ve kullanıcı mimari kabulü](https://github.com/gokhanbdag-web/Kuyumcu/pull/6#issuecomment-7705259854) |
+| 005 | 15 Aralık 2026 | [PR #8](https://github.com/gokhanbdag-web/Kuyumcu/pull/8) — PHP/MariaDB temeli, 8/8 CI |
+| 008 | 15 Aralık 2026 | [PR #9](https://github.com/gokhanbdag-web/Kuyumcu/pull/9) — kimlik mimarisi, 8/8 CI |
 
 ## Tarihsel kayıtlar
 
