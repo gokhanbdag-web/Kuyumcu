@@ -19,4 +19,8 @@ final class IdentityServices
         $db=$this->connections->open(Domain::Identity);
         return new LoginService($db,new Credentials($db,$this->dummyHash),new Totp($mfaKey));
     }
+    public function rotation(#[\SensitiveParameter] string $mfaKey): FactorRotation
+    {
+        return new FactorRotation($this->connections->open(Domain::Identity),new Totp($mfaKey));
+    }
 }
