@@ -9,7 +9,7 @@ final class SupportService
     public function __construct(private readonly PDO $ops,private readonly PDO $identity) {}
     private function audit(string $id,string $action): void
     {
-        $this->ops->prepare('INSERT INTO support_audit(id,grant_id,action,time,digest) VALUES (?,?,?,UTC_TIMESTAMP(6),?)')->execute([random_bytes(16),$id,$action,hash('sha256',"kuyumcu/support/audit/v1\0".$id.$action,true)]);
+        $this->ops->prepare('INSERT INTO support_request_audit(id,request_id,action,time,digest) VALUES (?,?,?,UTC_TIMESTAMP(6),?)')->execute([random_bytes(16),$id,$action,hash('sha256',"kuyumcu/support/audit/v1\0".$id.$action,true)]);
     }
     private function atomic(callable $work): mixed
     {
