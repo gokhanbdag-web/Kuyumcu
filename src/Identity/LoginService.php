@@ -29,6 +29,10 @@ final class LoginService
             $this->db->commit();return $token;
         } catch (\Throwable $e) { if ($this->db->inTransaction()) {$this->db->rollBack();} throw $e; }
     }
+    public static function adminMessage(string $challenge,string $account): string
+    {
+        return "kuyumcu/k09/admin-login/v1\0".$challenge.$account;
+    }
     public function complete(string $challenge,Realm $realm,string $factorId,string $code,?string $deviceSignature=null): ?string
     {
         if (($hash=SessionStore::digest($challenge))===null || strlen($factorId)!==16) { return null; }
@@ -49,9 +53,9 @@ final class LoginService
                 Realm::Customer=>['customer_mfa',"customer_id=? AND status='active'",[$c['account_id']]],
                 Realm::Admin=>['admin_mfa',"admin_id=? AND status='active'",[$c['account_id']]]
             };
-            $q=$this->db->prepare("SELECT protected_secret_or_pubkey,last_counter FROM $table WHERE id=? AND $where AND type='totp' FOR UPDATE");
-            $q->execute([$factorId,...$args]);$f=$q->fetch(PDO::FETCH_ASSOC);
-            $counter=$f?$this->totp->counter($f['protected_secret_or_pubkey'],$code,(int)$c['now'],(int)$f['last_counter']):null;
+            $q=$this->db->prepare("SELECT protected_secret_or_pubkey,last_counter FROM $table WHERE id=? AND $where AND type=? FOR UPDATE");
+            $q->execute([$factorId,...$args,$realm===Realm::Admin?'ed25519':'totp']);$f=$q->fetch(PDO::FETCH_ASSOC);
+            $counter=$f?($realm===Realm::Admin?(DeviceProof::verify($f['protected_secret_or_pubkey'],self::adminMessage($challenge,$c['account_id']),$code)?0:null):$this->totp->counter($f['protected_secret_or_pubkey'],$code,(int)$c['now'],(int)$f['last_counter'])):null;
             if ($counter===null) { $this->db->commit();return null; }
             $this->db->prepare("UPDATE $table SET last_counter=? WHERE id=? AND $where")->execute([$counter,$factorId,...$args]);
             $this->db->prepare('UPDATE login_challenge SET consumed_at=? WHERE token_hash=?')->execute([$c['now'],$hash]);
