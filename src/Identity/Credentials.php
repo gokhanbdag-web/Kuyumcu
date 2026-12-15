@@ -21,7 +21,7 @@ final class Credentials
         return password_hash($password, PASSWORD_ARGON2ID);
     }
 
-    public function verify(Realm $realm, string $login, string $password, ?string $tenant = null): ?Principal
+    public function verify(Realm $realm, string $login, string $password, ?string $tenant = null): ?PasswordFactor
     {
         if (($realm === Realm::Staff) !== ($tenant !== null) || ($tenant !== null && strlen($tenant) !== 16) ||
             !preg_match('/\A[a-z0-9][a-z0-9._@+\-]{0,190}\z/D', $login = strtolower(trim($login))) ||
@@ -39,6 +39,6 @@ final class Credentials
         $hash = $row === false ? $this->dummyHash : $row['password_hash'];
         $valid = password_verify($password, $hash);
         if (!$valid || $row === false || $row['status'] !== 'active') { return null; }
-        return new Principal($realm,$row['id'],$tenant,$row['auth_epoch'] === null ? null : (string)$row['auth_epoch']);
+        return new PasswordFactor($realm,$row['id'],$tenant,$row['auth_epoch'] === null ? null : (string)$row['auth_epoch']);
     }
 }
