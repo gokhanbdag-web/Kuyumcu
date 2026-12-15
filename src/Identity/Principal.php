@@ -2,6 +2,7 @@
 declare(strict_types=1);
 namespace Kuyumcu\Identity;
 
+// Internal account reference for entitlement calculation, NOT authenticated session evidence.
 final readonly class Principal
 {
     public function __construct(
