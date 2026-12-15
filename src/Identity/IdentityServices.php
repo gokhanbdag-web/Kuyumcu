@@ -14,10 +14,10 @@ final class IdentityServices
     {
         return new AuthorizationGate($this->connections->open(Domain::Identity));
     }
-    public function login(#[\SensitiveParameter] string $mfaKey): LoginService
+    public function login(#[\SensitiveParameter] string $mfaKey,?WebAuthnAssertion $adminWebAuthn=null): LoginService
     {
         $db=$this->connections->open(Domain::Identity);
-        return new LoginService($db,new Credentials($db,$this->dummyHash),new Totp($mfaKey));
+        return new LoginService($db,new Credentials($db,$this->dummyHash),new Totp($mfaKey),$adminWebAuthn);
     }
     public function rotation(#[\SensitiveParameter] string $mfaKey): FactorRotation
     {
