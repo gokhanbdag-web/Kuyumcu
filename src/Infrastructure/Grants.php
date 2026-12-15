@@ -24,7 +24,19 @@ final class Grants
         $schema = '`' . str_replace('_', '\\_', $this->prefix . '_' . $domain->value) . '`';
         $this->admin->exec("CREATE USER $account IDENTIFIED BY " . $this->admin->quote($password));
         try {
-            $this->admin->exec("GRANT SELECT, INSERT, UPDATE, DELETE ON $schema.* TO $account");
+            if (in_array($domain,[Domain::Identity,Domain::Ops],true)) {
+                $plain=$this->prefix.'_'.$domain->value;
+                $q=$this->admin->prepare("SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA=? AND TABLE_TYPE='BASE TABLE'");
+                $q->execute([$plain]);
+                foreach($q->fetchAll(PDO::FETCH_COLUMN) as $table) {
+                    if ($domain===Domain::Ops && in_array($table,['support_expert','support_request','support_session','support_request_audit'],true)) continue;
+                    $target=chr(96).$plain.chr(96).'.'.chr(96).str_replace(chr(96),chr(96).chr(96),$table).chr(96);
+                    $privileges=$table==='factor_enrollment_grant'?'SELECT, UPDATE (used_at)':'SELECT, INSERT, UPDATE, DELETE';
+                    $this->admin->exec("GRANT $privileges ON $target TO $account");
+                }
+            } else {
+                $this->admin->exec("GRANT SELECT, INSERT, UPDATE, DELETE ON $schema.* TO $account");
+            }
         } catch (\Throwable $error) {
             $this->admin->exec("DROP USER $account");
             throw $error;
