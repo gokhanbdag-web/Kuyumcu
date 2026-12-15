@@ -5,10 +5,28 @@ require __DIR__.'/identity.php';
 use Kuyumcu\Identity\{Totp,DeviceProof,SessionStore,SupportService,Realm};
 use Kuyumcu\Infrastructure\{Domain,Grants};
 
-identityCheck((int)$root->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA IN ('scope011_identity','scope011_catalog','scope011_erp','scope011_commerce','scope011_ops') AND ENGINE='InnoDB'")->fetchColumn()===182,'expanded 182 InnoDB tables');
-identityCheck((int)$root->query("SELECT COUNT(*) FROM scope011_migration.history WHERE state='applied'")->fetchColumn()===2,'both immutable migrations applied');
+identityCheck((int)$root->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA IN ('scope011_identity','scope011_catalog','scope011_erp','scope011_commerce','scope011_ops') AND ENGINE='InnoDB'")->fetchColumn()===183,'expanded 183 InnoDB tables');
+identityCheck((int)$root->query("SELECT COUNT(*) FROM scope011_migration.history WHERE state='applied'")->fetchColumn()===3,'three immutable migrations applied');
 (new \Kuyumcu\Infrastructure\Migrator($root,'scope011'))->migrate(dirname(__DIR__,2).'/database/migrations');
-identityCheck((int)$root->query('SELECT COUNT(*) FROM scope011_migration.history')->fetchColumn()===2,'security migration replay');
+identityCheck((int)$root->query('SELECT COUNT(*) FROM scope011_migration.history')->fetchColumn()===3,'security migration replay');
+$stage=sys_get_temp_dir().'/k09-stage-'.bin2hex(random_bytes(8));
+mkdir($stage,0700);
+try {
+    $migrationDir=dirname(__DIR__,2).'/database/migrations';
+    copy($migrationDir.'/0001_initial.sql',$stage.'/0001_initial.sql');
+    $stageMigrator=new \Kuyumcu\Infrastructure\Migrator($root,'stage011');
+    $stageMigrator->migrate($stage);
+    $countStage=fn()=>(int)$root->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA IN ('stage011_identity','stage011_catalog','stage011_erp','stage011_commerce','stage011_ops') AND ENGINE='InnoDB'")->fetchColumn();
+    identityCheck($countStage()===176,'K09 baseline 176 tables');
+    copy($migrationDir.'/0002_identity_security.sql',$stage.'/0002_identity_security.sql');
+    $stageMigrator->migrate($stage);
+    identityCheck($countStage()===182,'K09 second migration preserves 176 and adds six tables');
+    copy($migrationDir.'/0003_support_audit.sql',$stage.'/0003_support_audit.sql');
+    $stageMigrator->migrate($stage);
+    identityCheck($countStage()===183,'K09 third migration preserves 182 and adds audit table');
+    $stageMigrator->migrate($stage);
+    identityCheck((int)$root->query("SELECT COUNT(*) FROM stage011_migration.history WHERE state='applied'")->fetchColumn()===3,'all three staged migrations replay');
+} finally {foreach(glob($stage.'/*')?:[] as $file)unlink($file);rmdir($stage);}
 sql($db,"UPDATE tenant SET status='active' WHERE id=?",[$t]);
 sql($db,"UPDATE customer SET status='active' WHERE id=?",[$id]);
 $key=random_bytes(32);$secret=random_bytes(20);$totp=new Totp($key);
@@ -55,6 +73,11 @@ identityCheck(!$support->allows($st,$token,$t,$device,'redacted_diagnostics')&&!
 identityCheck(!$gate->allowsAdmin($st,'fixture.read'),'support cannot become admin');
 identityCheck($support->connect($r['id'],$proof)===null,'support proof replay denied');
 identityCheck($support->revoke($token,$r['id'])&&!$support->allows($st,$token,$t,$device,'view_only'),'local stop immediately denies subsequent access');
+$aq=$ops->prepare('SELECT action FROM support_request_audit WHERE request_id=? ORDER BY time,id');
+$aq->execute([$r['id']]);
+identityCheck($aq->fetchAll(PDO::FETCH_COLUMN)===['requested','approved','connected','revoked'],'support audit exact lifecycle without replay duplicates');
+try {sql($ops,'INSERT INTO support_request_audit(id,request_id,action,time,digest) VALUES (?,?,?,UTC_TIMESTAMP(6),?)',[random_bytes(16),random_bytes(16),'requested',random_bytes(32)]);throw new RuntimeException('orphan audit accepted');}
+catch(PDOException $e){identityCheck((int)$e->errorInfo[1]===1452,'orphan audit foreign key denied');}
 sql($db,'UPDATE device SET epoch=2 WHERE tenant_id=? AND id=?',[$t,$device]);
 identityCheck(!$gate->allowsStaff($token,$t,$b,'fixture.read'),'device epoch invalidates session');
 $store->revoke($token,Realm::Staff);
