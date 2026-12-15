@@ -184,3 +184,33 @@ $q=$db->prepare('SELECT status FROM customer_mfa WHERE id=?');$q->execute([$oldI
 identityCheck($q->fetchColumn()==='disabled','rotation disables old factor');
 $q->execute([$replacement]);identityCheck($q->fetchColumn()==='active','rotation activates new factor');
 identityCheck($rotation->rotate($rt,Realm::Customer,$oldId,$oldCode,$newSecret,$newCode)===null,'rotation replay denied');
+
+
+// Cryptographic WebAuthn assertion tests with real P-256 signatures.
+$rp='admin.example.test';$origin='https://'.$rp;
+$wa=new \Kuyumcu\Identity\WebAuthnAssertion($rp,$origin);
+$wk=openssl_pkey_new(['private_key_type'=>OPENSSL_KEYTYPE_EC,'curve_name'=>'prime256v1']);
+identityCheck($wk!==false,'WebAuthn P256 key generated');
+$wp=openssl_pkey_get_details($wk)['key'];$wi=random_bytes(32);$wn=random_bytes(32);
+$assertion=function(string $origin,string $rp,string $nonce,int $flags,int $counter,array $extra=[]) use($wk):array {
+    $client=json_encode(array_merge(['type'=>'webauthn.get','challenge'=>\Kuyumcu\Identity\WebAuthnAssertion::b64($nonce),'origin'=>$origin,'crossOrigin'=>false],$extra),JSON_THROW_ON_ERROR);
+    $auth=hash('sha256',$rp,true).chr($flags).pack('N',$counter);
+    if(!openssl_sign($auth.hash('sha256',$client,true),$signature,$wk,OPENSSL_ALGO_SHA256))throw new RuntimeException('assertion signing failed');
+    return [$client,$auth,$signature];
+};
+$valid=$assertion($origin,$rp,$wn,5,2);
+identityCheck($wa->verify($wn,$wi,$wi,$wp,...[...$valid,1])===2,'WebAuthn real ES256 signature accepted');
+foreach([
+    'foreign origin'=>$assertion('https://phishing.example.test',$rp,$wn,5,2),
+    'foreign RP'=>$assertion($origin,'support.example.test',$wn,5,2),
+    'wrong challenge'=>$assertion($origin,$rp,random_bytes(32),5,2),
+    'missing UV'=>$assertion($origin,$rp,$wn,1,2),
+    'missing UP'=>$assertion($origin,$rp,$wn,4,2),
+    'cross origin'=>$assertion($origin,$rp,$wn,5,2,['crossOrigin'=>true]),
+    'wrong ceremony'=>$assertion($origin,$rp,$wn,5,2,['type'=>'webauthn.create']),
+    'counter replay'=>$assertion($origin,$rp,$wn,5,1),
+    'modified signature'=>[$valid[0],$valid[1],random_bytes(strlen($valid[2]))]
+] as $reason=>$bad) {
+    identityCheck($wa->verify($wn,$wi,$wi,$wp,...[...$bad,1])===null,'WebAuthn rejects '.$reason);
+}
+identityCheck($wa->verify($wn,random_bytes(32),$wi,$wp,...[...$valid,1])===null,'WebAuthn rejects foreign credential');
