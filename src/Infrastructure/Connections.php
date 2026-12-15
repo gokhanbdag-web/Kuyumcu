@@ -23,7 +23,14 @@ final class Connections
     }
     public function open(Domain $domain): PDO
     {
-        $key = 'KUYUMCU_' . strtoupper($domain->value) . '_';
+        return $this->connect($domain,'KUYUMCU_' . strtoupper($domain->value) . '_');
+    }
+    public function support(): PDO
+    {
+        return $this->connect(Domain::Ops,'KUYUMCU_SUPPORT_');
+    }
+    private function connect(Domain $domain,string $key): PDO
+    {
         $host = getenv('KUYUMCU_DB_HOST');
         $port = getenv('KUYUMCU_DB_PORT') ?: '3306';
         $user = getenv($key . 'USER');
