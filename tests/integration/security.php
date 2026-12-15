@@ -6,9 +6,9 @@ use Kuyumcu\Identity\{Totp,DeviceProof,SessionStore,SupportService,Realm};
 use Kuyumcu\Infrastructure\{Domain,Grants};
 
 identityCheck((int)$root->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA IN ('scope011_identity','scope011_catalog','scope011_erp','scope011_commerce','scope011_ops') AND ENGINE='InnoDB'")->fetchColumn()===183,'expanded 183 InnoDB tables');
-identityCheck((int)$root->query("SELECT COUNT(*) FROM scope011_migration.history WHERE state='applied'")->fetchColumn()===3,'three immutable migrations applied');
+identityCheck((int)$root->query("SELECT COUNT(*) FROM scope011_migration.history WHERE state='applied'")->fetchColumn()===4,'four immutable migrations applied');
 (new \Kuyumcu\Infrastructure\Migrator($root,'scope011'))->migrate(dirname(__DIR__,2).'/database/migrations');
-identityCheck((int)$root->query('SELECT COUNT(*) FROM scope011_migration.history')->fetchColumn()===3,'security migration replay');
+identityCheck((int)$root->query('SELECT COUNT(*) FROM scope011_migration.history')->fetchColumn()===4,'security migration replay');
 $stage=sys_get_temp_dir().'/k09-stage-'.bin2hex(random_bytes(8));
 mkdir($stage,0700);
 try {
@@ -24,8 +24,12 @@ try {
     copy($migrationDir.'/0003_support_audit.sql',$stage.'/0003_support_audit.sql');
     $stageMigrator->migrate($stage);
     identityCheck($countStage()===183,'K09 third migration preserves 182 and adds audit table');
+    copy($migrationDir.'/0004_support_webauthn.sql',$stage.'/0004_support_webauthn.sql');
     $stageMigrator->migrate($stage);
-    identityCheck((int)$root->query("SELECT COUNT(*) FROM stage011_migration.history WHERE state='applied'")->fetchColumn()===3,'all three staged migrations replay');
+    identityCheck($countStage()===183,'K09 fourth migration preserves all 183 tables');
+    identityCheck((int)$root->query("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA='stage011_ops' AND TABLE_NAME='support_expert' AND COLUMN_NAME IN ('webauthn_credential','webauthn_counter')")->fetchColumn()===2,'support credential columns present');
+    $stageMigrator->migrate($stage);
+    identityCheck((int)$root->query("SELECT COUNT(*) FROM stage011_migration.history WHERE state='applied'")->fetchColumn()===4,'all four staged migrations replay');
 } finally {foreach(glob($stage.'/*')?:[] as $file)unlink($file);rmdir($stage);}
 sql($db,"UPDATE tenant SET status='active' WHERE id=?",[$t]);
 sql($db,"UPDATE customer SET status='active' WHERE id=?",[$id]);
@@ -59,23 +63,37 @@ $ops=$con->open(Domain::Ops);
 $supportPass=bin2hex(random_bytes(24));
 (new Grants($root,'scope011'))->provisionSupport('scope011_support',$supportPass,'%');
 putenv('KUYUMCU_SUPPORT_USER=scope011_support');putenv('KUYUMCU_SUPPORT_PASSWORD='.$supportPass);
-$limited=$con->support();$support=new SupportService($limited,$db);
+$limited=$con->support();$supportRp='support.example.test';$supportOrigin='https://'.$supportRp;
+$support=new SupportService($limited,$db,new \Kuyumcu\Identity\WebAuthnAssertion($supportRp,$supportOrigin));
 $expert=random_bytes(16);$ek=sodium_crypto_sign_keypair();$ep=sodium_crypto_sign_publickey($ek);$es=sodium_crypto_sign_secretkey($ek);
-sql($ops,'INSERT INTO support_expert VALUES (?,?,1,?)',[$expert,$ep,'active']);
+$supportKey=openssl_pkey_new(['private_key_type'=>OPENSSL_KEYTYPE_EC,'curve_name'=>'prime256v1']);
+$supportPem=openssl_pkey_get_details($supportKey)['key'];$supportId=random_bytes(32);
+sql($ops,'INSERT INTO support_expert(id,public_key,epoch,status,webauthn_credential) VALUES (?,?,1,?,?)',[$expert,$ep,'active',json_encode(['id'=>base64_encode($supportId),'pem'=>$supportPem],JSON_THROW_ON_ERROR)]);
+$makeSupport=function(array $row,string $origin,int $counter) use($supportKey,$supportRp,$supportId):array {
+    $client=json_encode(['type'=>'webauthn.get','challenge'=>\Kuyumcu\Identity\WebAuthnAssertion::b64(hash('sha256',SupportService::proof($row),true)),'origin'=>$origin,'crossOrigin'=>false],JSON_THROW_ON_ERROR);
+    $auth=hash('sha256',$supportRp,true).chr(5).pack('N',$counter);
+    if(!openssl_sign($auth.hash('sha256',$client,true),$sig,$supportKey,OPENSSL_ALGO_SHA256))throw new RuntimeException('support assertion sign');
+    return ['id'=>$supportId,'clientData'=>$client,'authData'=>$auth,'signature'=>$sig];
+};
 identityCheck($support->request($token,$t,$device,$expert,'shell')===null,'support shell forbidden');
 $r=$support->request($token,$t,$device,$expert,'view_only');identityCheck(is_array($r),'local user starts support request');
 $q=$ops->prepare('SELECT * FROM support_request WHERE id=?');$q->execute([$r['id']]);$row=$q->fetch(PDO::FETCH_ASSOC);
 $proof=base64_encode(sodium_crypto_sign_detached(SupportService::proof($row),$es));
-identityCheck($support->connect($r['id'],$proof)===null,'no support before local consent');
+$supportProof=$makeSupport($row,$supportOrigin,1);
+identityCheck($support->connect($r['id'],$proof,$supportProof)===null,'no support before local consent');
 identityCheck(!$support->approve($token,$r['id'],random_bytes(32)),'wrong consent nonce rejected');
 identityCheck($support->approve($token,$r['id'],$r['nonce']),'explicit consent accepted');
 identityCheck(!$support->approve($token,$r['id'],$r['nonce']),'consent replay rejected');
-identityCheck($support->connect($r['id'],base64_encode(random_bytes(64)))===null,'foreign support proof denied');
-$st=$support->connect($r['id'],$proof);
+identityCheck($support->connect($r['id'],base64_encode(random_bytes(64)),$supportProof)===null,'foreign support proof denied');
+identityCheck($support->connect($r['id'],$proof)===null,'support Ed25519 fallback denied');
+identityCheck($support->connect($r['id'],$proof,$makeSupport($row,'https://admin.example.test',1))===null,'support foreign origin denied');
+$badSupport=$supportProof;$badSupport['signature']=random_bytes(64);
+identityCheck($support->connect($r['id'],$proof,$badSupport)===null,'support invalid WebAuthn signature denied');
+$st=$support->connect($r['id'],$proof,$supportProof);
 identityCheck(is_string($st)&&$support->allows($st,$token,$t,$device,'view_only'),'consented expert scoped session');
 identityCheck(!$support->allows($st,$token,$t,$device,'redacted_diagnostics')&&!$support->allows($st,$token,$other,$device,'view_only'),'support scope tenant isolation');
 identityCheck(!$gate->allowsAdmin($st,'fixture.read'),'support cannot become admin');
-identityCheck($support->connect($r['id'],$proof)===null,'support proof replay denied');
+identityCheck($support->connect($r['id'],$proof,$supportProof)===null,'support proof replay denied');
 identityCheck($support->revoke($token,$r['id'])&&!$support->allows($st,$token,$t,$device,'view_only'),'local stop immediately denies subsequent access');
 $aq=$ops->prepare('SELECT action FROM support_request_audit WHERE request_id=? ORDER BY time,id');
 $aq->execute([$r['id']]);
@@ -85,7 +103,7 @@ catch(PDOException $e){identityCheck((int)$e->errorInfo[1]===1452,'orphan audit 
 foreach ([
     'UPDATE support_request_audit SET digest=UNHEX(REPEAT(\'00\',32))',
     'DELETE FROM support_request_audit',
-    'INSERT INTO support_expert VALUES (UNHEX(REPEAT(\'00\',16)),UNHEX(REPEAT(\'00\',32)),1,\'active\')',
+    'INSERT INTO support_expert(id,public_key,epoch,status) VALUES (UNHEX(REPEAT(\'00\',16)),UNHEX(REPEAT(\'00\',32)),1,\'active\')',
     'UPDATE support_expert SET epoch=99',
     'UPDATE support_request SET scope=\'redacted_diagnostics\'',
     'DELETE FROM support_request',
