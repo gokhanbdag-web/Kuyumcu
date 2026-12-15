@@ -9,8 +9,8 @@ final class SupportAuthority
     public function __construct(private readonly PDO $db) {}
     public function setEnabled(bool $enabled): void
     {
-        $q=$this->db->prepare('UPDATE support_control SET enabled=?,epoch=epoch+1 WHERE id=1 AND enabled<>?');
-        $v=(int)$enabled;$q->execute([$v,$v]);
+        $q=$this->db->prepare('INSERT INTO support_control (id,enabled,epoch) VALUES (1,?,1) ON DUPLICATE KEY UPDATE epoch=epoch+IF(enabled<>VALUES(enabled),1,0),enabled=VALUES(enabled)');
+        $q->execute([(int)$enabled]);
     }
     public function revokeExpert(string $id): bool
     {
