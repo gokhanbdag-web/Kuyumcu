@@ -4,7 +4,7 @@ require dirname(__DIR__,2).'/bootstrap.php';
 require dirname(__DIR__,2).'/src/Infrastructure/Grants.php';
 require dirname(__DIR__,2).'/src/Infrastructure/Migrator.php';
 use Kuyumcu\Infrastructure\{Connections,Domain,Grants,Migrator};
-use Kuyumcu\Identity\{Realm,Credentials,IdentityServices};
+use Kuyumcu\Identity\{Realm,Credentials,IdentityServices,Principal,PasswordFactor,StaffPolicy,AdminPolicy};
 function identityCheck(bool $ok,string $label):void {
     if (!$ok) { throw new RuntimeException($label); }
     echo "PASS $label\n";
@@ -53,23 +53,33 @@ identityCheck($cred->verify(Realm::Staff,'same@example.test',$password)===null,'
 identityCheck($cred->verify(Realm::Customer,'same@example.test',$customerPassword,$t)===null,'unexpected tenant denied');
 identityCheck($cred->verify(Realm::Staff,'missing',$password,$t)===null,'unknown account denied');
 identityCheck($cred->verify(Realm::Staff,"same' OR 1=1",$password,$t)===null,'malformed login denied');
-$policy=$svc->staffPolicy();$ap=$svc->adminPolicy();
-identityCheck($policy->allows($staff,$t,$b,'fixture.read'),'branch permission granted');
-identityCheck(!$policy->allows($staff,$other,$b,'fixture.read'),'cross tenant denied');
-identityCheck(!$policy->allows($staff,$t,$b2,'fixture.read'),'cross branch denied');
-identityCheck(!$policy->allows($staff,$t,$b,'fixture.write'),'unknown permission denied');
-identityCheck(!$policy->allows($customer,$t,$b,'fixture.read')&&!$policy->allows($admin,$t,$b,'fixture.read'),'non staff principals denied');
-identityCheck($ap->allows($admin,'fixture.read')&&!$ap->allows($staff,'fixture.read')&&!$ap->allows($customer,'fixture.read'),'admin permissions isolated');
+$gate=$svc->authorization();
+identityCheck($staff instanceof PasswordFactor && $admin instanceof PasswordFactor && $customer instanceof PasswordFactor,'password factor distinct type');
+identityCheck(!$gate->allowsStaff($staff,$t,$b,'fixture.read')&&!$gate->allowsAdmin($admin,'fixture.read'),'password factor cannot authorize');
+$policy=new StaffPolicy($db);$ap=new AdminPolicy($db);
+try {$policy->hasEntitlement($staff,$t,$b,'fixture.read');throw new RuntimeException('factor accepted');} catch (TypeError) {echo "PASS staff entitlement rejects password factor\n";}
+try {$ap->hasEntitlement($admin,'fixture.read');throw new RuntimeException('factor accepted');} catch (TypeError) {echo "PASS admin entitlement rejects password factor\n";}
+$staff=new Principal($staff->realm,$staff->id,$staff->tenant,$staff->epoch);
+$admin=new Principal($admin->realm,$admin->id,$admin->tenant,$admin->epoch);
+$customer=new Principal($customer->realm,$customer->id,$customer->tenant,$customer->epoch);
+identityCheck(!$gate->allowsStaff($staff,$t,$b,'fixture.read')&&!$gate->allowsAdmin($admin,'fixture.read'),'untrusted account reference cannot authorize');
+identityCheck(!$gate->allowsStaff(null,$t,$b,'fixture.read')&&!$gate->allowsAdmin(['realm'=>'admin'],'fixture.read'),'missing and forged session denied');
+identityCheck($policy->hasEntitlement($staff,$t,$b,'fixture.read'),'branch permission granted');
+identityCheck(!$policy->hasEntitlement($staff,$other,$b,'fixture.read'),'cross tenant denied');
+identityCheck(!$policy->hasEntitlement($staff,$t,$b2,'fixture.read'),'cross branch denied');
+identityCheck(!$policy->hasEntitlement($staff,$t,$b,'fixture.write'),'unknown permission denied');
+identityCheck(!$policy->hasEntitlement($customer,$t,$b,'fixture.read')&&!$policy->hasEntitlement($admin,$t,$b,'fixture.read'),'non staff principals denied');
+identityCheck($ap->hasEntitlement($admin,'fixture.read')&&!$ap->hasEntitlement($staff,'fixture.read')&&!$ap->hasEntitlement($customer,'fixture.read'),'admin permissions isolated');
 sql($db,"UPDATE staff_role SET valid_until=UTC_TIMESTAMP(6)-INTERVAL 1 SECOND WHERE tenant_id=? AND staff_id=?",[$t,$id]);
-identityCheck(!$policy->allows($staff,$t,$b,'fixture.read'),'expired role denied');
+identityCheck(!$policy->hasEntitlement($staff,$t,$b,'fixture.read'),'expired role denied');
 sql($db,"UPDATE staff_role SET valid_until=UTC_TIMESTAMP(6)+INTERVAL 1 DAY WHERE tenant_id=? AND staff_id=?",[$t,$id]);
 sql($db,"UPDATE staff_branch SET status='disabled' WHERE tenant_id=? AND staff_id=?",[$t,$id]);
-identityCheck(!$policy->allows($staff,$t,$b,'fixture.read'),'disabled membership denied');
+identityCheck(!$policy->hasEntitlement($staff,$t,$b,'fixture.read'),'disabled membership denied');
 sql($db,"UPDATE staff_branch SET status='active' WHERE tenant_id=? AND staff_id=?",[$t,$id]);
 sql($db,'UPDATE staff SET auth_epoch=2 WHERE tenant_id=? AND id=?',[$t,$id]);
-identityCheck(!$policy->allows($staff,$t,$b,'fixture.read'),'stale staff epoch denied');
+identityCheck(!$policy->hasEntitlement($staff,$t,$b,'fixture.read'),'stale staff epoch denied');
 sql($db,'UPDATE platform_admin SET auth_epoch=2 WHERE id=?',[$id]);
-identityCheck(!$ap->allows($admin,'fixture.read'),'stale admin epoch denied');
+identityCheck(!$ap->hasEntitlement($admin,'fixture.read'),'stale admin epoch denied');
 sql($db,"UPDATE tenant SET status='disabled' WHERE id=?",[$t]);
 identityCheck($cred->verify(Realm::Staff,'same@example.test',$password,$t)===null,'disabled tenant credential denied');
 identityCheck($cred->verify(Realm::Staff,'same@example.test',$password,$other)!==null,'independent tenant unaffected');
