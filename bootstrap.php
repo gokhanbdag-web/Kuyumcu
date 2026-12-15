@@ -1,0 +1,20 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/src/Infrastructure/Connections.php';
+require_once __DIR__ . '/src/Application/Runtime.php';
+
+use Kuyumcu\Application\Runtime;
+use Kuyumcu\Infrastructure\Connections;
+
+function kuyumcu_runtime(): Runtime
+{
+    if (PHP_VERSION_ID < 80500 || PHP_VERSION_ID >= 80600 || !extension_loaded('pdo_mysql')) {
+        throw new RuntimeException('PHP 8.5 with PDO MySQL required');
+    }
+    $prefix = getenv('KUYUMCU_DB_PREFIX');
+    if ($prefix === false || $prefix === '') {
+        throw new RuntimeException('Database namespace required');
+    }
+    return new Runtime(new Connections($prefix));
+}

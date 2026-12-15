@@ -4,6 +4,12 @@
 
 ## Güncel kayıt
 
+**005 · PHP 8.5 / MariaDB geçiş temeli · IN_PROGRESS / CI_PENDING**
+
+15 Aralık 2026 UTC. Başlangıç main `763cadaec63001cf61b49ebe6911c68f838d7036`; yetkili dal `feature/005-php-mariadb-foundation`. Ortak Master blob `535f212f7255f8151ef0c5d74eea05848709da9d`, plan `be3e9f7a7fc815c282c14c769bc862dfa27d7a89`, üç kopyanın içeriği eşit. 002 kabulü korunur. Kaynak: 176 tablo ve beş domain şeması için sürümlü DDL, PHP CLI migrator, lock/checksum/dirty fail-closed, Connections/Grants ve domain Runtime, gerçek MariaDB izolasyon (beş kullanıcı, çapraz okuma/yazma reddi, DDL ve migrasyon geçmişi reddi), mevcut veriyle ileri migrasyon/replay ve disposable dump/restore testleri. Önceki 88f3c9c6 ve dcb8aed2 CI 4/4; yeni genişletilmiş head için sonuçlar henüz doğrulanmadı. Eski testler korunur. Kalan: güncel exact-head Push/PR ham logları, hata varsa düzeltme, kabul ve main bütünlüğü/CI. 005 bölünmez; sonraki oturum başlatılmaz. 6/852/846. Ayrı deploy yok.
+
+### Önceki kabul (002)
+
 **002 · Kuyumcular Çarşısı teknik tasarımı · TAMAMLANDI / KABUL EDİLDİ**
 
 14 Aralık 2026 UTC · [Kesin kullanıcı mimari ve teknik kabul kaydı](https://github.com/gokhanbdag-web/Kuyumcu/pull/6#issuecomment-7705259854). Kaynak `31f980a8e52d41ab6582fdf78d6f85455ef9249c`, birleşmiş main `974968ff0328148c8f5ee751bb036dd0f190a08a`, aynı tree `e5cd5efa272f52b5606febe99866a4a47734d422`. Exact-head [Push spec](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/49316702430), [PR spec](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/49316719882), [MariaDB ve Windows](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/49316702467) 4/4; 455+165=620 farklı teknik kontrol, iki spec 98/98. Main [spec](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/49317249868), [teknik CI](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/49317249923) 3/3; tüm yedi ham log exact ve sıfır Actions error. [A01–A13 eşlemesi](https://github.com/gokhanbdag-web/Kuyumcu/pull/6#issuecomment-7703528584); kullanıcı “Evet,devam et” ile mimari kabul verdi. 176 tablo, 115 işlem, 124 şema; eski kaynak ağaç 404, 36 dosyanın birebir kurtarımı iddia edilmez. Belgelenen sonlu gereksinimler bağımsız karşılandı. Gerçek Hub/cihaz/provider/DR/hukuk/pilot ve I02 tam semantik envanter kendi oturumlarında. K07 başlamadı.

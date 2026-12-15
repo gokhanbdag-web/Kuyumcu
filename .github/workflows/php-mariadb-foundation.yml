@@ -1,0 +1,50 @@
+name: PHP MariaDB foundation
+on:
+  push:
+  pull_request:
+jobs:
+  migration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: ci-only-password
+          MARIADB_ROOT_HOST: '%'
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+    env:
+      KUYUMCU_MIGRATION_DSN: mysql:host=127.0.0.1;port=3306;charset=utf8mb4
+      KUYUMCU_MIGRATION_USER: root
+      KUYUMCU_MIGRATION_PASSWORD: ci-only-password
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Exact source
+        run: git rev-parse HEAD
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: pdo_mysql
+          coverage: none
+      - name: Install MariaDB client
+        run: sudo apt-get update && sudo apt-get install -y mariadb-client
+      - name: Lint and integration
+        run: |
+          php -v
+          php -l src/Infrastructure/Migrator.php
+          php -l bin/migrate.php
+          php -l tests/integration/migrations.php
+          php tests/integration/migrations.php
+          php -l src/Infrastructure/Connections.php
+          php -l src/Infrastructure/Grants.php
+          php -l src/Application/Runtime.php
+          php -l tests/integration/isolation.php
+          php -l tests/integration/upgrade_restore.php
+          php tests/integration/isolation.php
+          php tests/integration/upgrade_restore.php
