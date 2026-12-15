@@ -6,7 +6,7 @@
 
 **005 · PHP 8.5 / MariaDB geçiş temeli · IN_PROGRESS / CI_PENDING**
 
-15 Aralık 2026 UTC. Başlangıç main `763cadaec63001cf61b49ebe6911c68f838d7036`; yetkili dal `feature/005-php-mariadb-foundation`. Ortak Master blob `535f212f7255f8151ef0c5d74eea05848709da9d`, plan `be3e9f7a7fc815c282c14c769bc862dfa27d7a89`, üç kopyanın içeriği eşit. 002 kabulü korunur. İlk kaynak: 176 tablo ve beş şema için sürümlü DDL, PHP CLI migrator, kilit/checksum/dirty fail-closed ve MariaDB integration workflow. Test sonucu henüz kabul değildir. Kalan: rol/şema yetkileri, restore ve güncelleme kanıtı, modüler runtime temeli, bütün exact-head Push/PR CI ham logları ve main kabulü. 005 bölünmez; sonraki oturum başlatılmaz. 6/852/846. Ayrı deploy yok.
+15 Aralık 2026 UTC. Başlangıç main `763cadaec63001cf61b49ebe6911c68f838d7036`; yetkili dal `feature/005-php-mariadb-foundation`. Ortak Master blob `535f212f7255f8151ef0c5d74eea05848709da9d`, plan `be3e9f7a7fc815c282c14c769bc862dfa27d7a89`, üç kopyanın içeriği eşit. 002 kabulü korunur. Kaynak: 176 tablo ve beş domain şeması için sürümlü DDL, PHP CLI migrator, lock/checksum/dirty fail-closed, Connections/Grants ve domain Runtime, gerçek MariaDB izolasyon (beş kullanıcı, çapraz okuma/yazma reddi, DDL ve migrasyon geçmişi reddi), mevcut veriyle ileri migrasyon/replay ve disposable dump/restore testleri. Önceki 88f3c9c6 ve dcb8aed2 CI 4/4; yeni genişletilmiş head için sonuçlar henüz doğrulanmadı. Eski testler korunur. Kalan: güncel exact-head Push/PR ham logları, hata varsa düzeltme, kabul ve main bütünlüğü/CI. 005 bölünmez; sonraki oturum başlatılmaz. 6/852/846. Ayrı deploy yok.
 
 ### Önceki kabul (002)
 
