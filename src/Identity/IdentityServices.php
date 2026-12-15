@@ -23,4 +23,8 @@ final class IdentityServices
     {
         return new FactorRotation($this->connections->open(Domain::Identity),new Totp($mfaKey));
     }
+    public function enrollment(#[\SensitiveParameter] string $key): FactorEnrollment
+    {
+        return new FactorEnrollment($this->connections->open(Domain::Identity),new Totp($key));
+    }
 }
