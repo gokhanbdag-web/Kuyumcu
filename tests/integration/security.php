@@ -219,7 +219,7 @@ try {
 
 $ak=sodium_crypto_sign_keypair();$apub=sodium_crypto_sign_publickey($ak);$asec=sodium_crypto_sign_secretkey($ak);
 $af=random_bytes(16);
-sql($db,'INSERT INTO admin_mfa(id,admin_id,type,protected_secret_or_pubkey,status) VALUES (?,?,?,?,?)',[$af,$id,'ed25519',base64_encode($apub),'active']);
+sql($root,'INSERT INTO scope011_identity.admin_mfa(id,admin_id,type,protected_secret_or_pubkey,status) VALUES (?,?,?,?,?)',[$af,$id,'ed25519',base64_encode($apub),'active']);
 $adminRp='admin.example.test';$adminOrigin='https://'.$adminRp;
 $adminLogin=$svc->login($key,new \Kuyumcu\Identity\WebAuthnAssertion($adminRp,$adminOrigin));
 $ac=$adminLogin->begin(Realm::Admin,'same@example.test',$adminPassword);
@@ -230,7 +230,7 @@ identityCheck($adminLogin->complete($ac,Realm::Admin,$af,$asig)===null,'administ
 $adminKey=openssl_pkey_new(['private_key_type'=>OPENSSL_KEYTYPE_EC,'curve_name'=>'prime256v1']);
 $adminPem=openssl_pkey_get_details($adminKey)['key'];
 $adminCredential=random_bytes(32);$adminFactor=random_bytes(16);
-sql($db,'INSERT INTO admin_mfa(id,admin_id,type,protected_secret_or_pubkey,status,last_counter) VALUES (?,?,?,?,?,0)',[$adminFactor,$id,'webauthn',json_encode(['id'=>base64_encode($adminCredential),'pem'=>$adminPem],JSON_THROW_ON_ERROR),'active']);
+sql($root,'INSERT INTO scope011_identity.admin_mfa(id,admin_id,type,protected_secret_or_pubkey,status,last_counter) VALUES (?,?,?,?,?,0)',[$adminFactor,$id,'webauthn',json_encode(['id'=>base64_encode($adminCredential),'pem'=>$adminPem],JSON_THROW_ON_ERROR),'active']);
 $makeAdmin=function(string $challenge,string $origin,int $counter) use($adminKey,$adminRp,$adminCredential):array {
     $client=json_encode(['type'=>'webauthn.get','challenge'=>\Kuyumcu\Identity\WebAuthnAssertion::b64(hex2bin($challenge)),'origin'=>$origin,'crossOrigin'=>false],JSON_THROW_ON_ERROR);
     $auth=hash('sha256',$adminRp,true).chr(5).pack('N',$counter);
@@ -263,6 +263,7 @@ $newSecret=random_bytes(20);$oldCode=Totp::code($oldSecret,$step);$newCode=Totp:
 identityCheck($rotation->rotate(str_repeat('0',64),Realm::Customer,$oldId,$oldCode,$newSecret,$newCode)===null,'rotation forged session denied');
 identityCheck($rotation->rotate($rt,Realm::Customer,random_bytes(16),$oldCode,$newSecret,$newCode)===null,'rotation foreign factor denied');
 identityCheck($rotation->rotate($rt,Realm::Customer,$oldId,$oldCode,$newSecret,'invalid')===null,'rotation new possession proof required');
+identityCheck($rotation->rotate($rt,Realm::Customer,$oldId,$oldCode,$oldSecret,Totp::code($oldSecret,$step+1))===null,'rotation rejects identical secret even with different codes');
 $replacement=$rotation->rotate($rt,Realm::Customer,$oldId,$oldCode,$newSecret,$newCode);
 identityCheck(is_string($replacement)&&strlen($replacement)===16,'rotation atomic replacement');
 identityCheck($store->resolve($rt,Realm::Customer)===null,'rotation invalidates old session');
