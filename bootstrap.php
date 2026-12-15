@@ -15,6 +15,8 @@ require_once __DIR__ . '/src/Identity/IdentityServices.php';
 
 require_once __DIR__ . '/src/Identity/Totp.php';
 require_once __DIR__ . '/src/Identity/WebAuthnAssertion.php';
+require_once __DIR__ . '/src/Identity/WebAuthnRegistration.php';
+require_once __DIR__ . '/src/Identity/PrivilegedRegistration.php';
 require_once __DIR__ . '/src/Identity/FactorRotation.php';
 require_once __DIR__ . '/src/Identity/FactorEnrollment.php';
 require_once __DIR__ . '/src/Identity/DeviceProof.php';
