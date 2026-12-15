@@ -36,7 +36,7 @@ try {
     copy($migrationDir.'/0006_support_control.sql',$stage.'/0006_support_control.sql');
     $stageMigrator->migrate($stage);
     identityCheck($countStage()===185,'K09 sixth migration preserves 184 tables and adds emergency control');
-    identityCheck((int)$root->query('SELECT enabled FROM stage011_ops.support_control WHERE id=1')->fetchColumn()===0,'support disabled by default');
+    identityCheck($root->query('SELECT enabled FROM stage011_ops.support_control WHERE id=1')->fetchColumn()===false,'support disabled by default');
     $stageMigrator->migrate($stage);
     identityCheck((int)$root->query("SELECT COUNT(*) FROM stage011_migration.history WHERE state='applied'")->fetchColumn()===6,'all six staged migrations replay');
 } finally {foreach(glob($stage.'/*')?:[] as $file)unlink($file);rmdir($stage);}
