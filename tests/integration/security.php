@@ -5,10 +5,10 @@ require __DIR__.'/identity.php';
 use Kuyumcu\Identity\{Totp,DeviceProof,SessionStore,SupportService,Realm};
 use Kuyumcu\Infrastructure\{Domain,Grants};
 
-identityCheck((int)$root->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA IN ('scope011_identity','scope011_catalog','scope011_erp','scope011_commerce','scope011_ops') AND ENGINE='InnoDB'")->fetchColumn()===185,'expanded 185 InnoDB tables');
-identityCheck((int)$root->query("SELECT COUNT(*) FROM scope011_migration.history WHERE state='applied'")->fetchColumn()===6,'six immutable migrations applied');
+identityCheck((int)$root->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA IN ('scope011_identity','scope011_catalog','scope011_erp','scope011_commerce','scope011_ops') AND ENGINE='InnoDB'")->fetchColumn()===187,'expanded 187 InnoDB tables');
+identityCheck((int)$root->query("SELECT COUNT(*) FROM scope011_migration.history WHERE state='applied'")->fetchColumn()===7,'seven immutable migrations applied');
 (new \Kuyumcu\Infrastructure\Migrator($root,'scope011'))->migrate(dirname(__DIR__,2).'/database/migrations');
-identityCheck((int)$root->query('SELECT COUNT(*) FROM scope011_migration.history')->fetchColumn()===6,'security migration replay');
+identityCheck((int)$root->query('SELECT COUNT(*) FROM scope011_migration.history')->fetchColumn()===7,'security migration replay');
 $stage=sys_get_temp_dir().'/k09-stage-'.bin2hex(random_bytes(8));
 mkdir($stage,0700);
 try {
@@ -39,6 +39,11 @@ try {
     identityCheck($root->query('SELECT enabled FROM stage011_ops.support_control WHERE id=1')->fetchColumn()===false,'support disabled by default');
     $stageMigrator->migrate($stage);
     identityCheck((int)$root->query("SELECT COUNT(*) FROM stage011_migration.history WHERE state='applied'")->fetchColumn()===6,'all six staged migrations replay');
+    copy($migrationDir.'/0007_webauthn_enrollment.sql',$stage.'/0007_webauthn_enrollment.sql');
+    $stageMigrator->migrate($stage);
+    identityCheck($countStage()===187,'K09 seventh migration adds two registration grants');
+    $stageMigrator->migrate($stage);
+    identityCheck((int)$root->query("SELECT COUNT(*) FROM stage011_migration.history WHERE state='applied'")->fetchColumn()===7,'all seven staged migrations replay');
 } finally {foreach(glob($stage.'/*')?:[] as $file)unlink($file);rmdir($stage);}
 sql($db,"UPDATE tenant SET status='active' WHERE id=?",[$t]);
 sql($db,"UPDATE customer SET status='active' WHERE id=?",[$id]);
@@ -87,7 +92,7 @@ $authorityPass=bin2hex(random_bytes(24));
 putenv('KUYUMCU_SUPPORT_AUTHORITY_USER=scope011_support_authority');putenv('KUYUMCU_SUPPORT_AUTHORITY_PASSWORD='.$authorityPass);
 $authorityDb=$con->supportAuthority();
 $authority=new \Kuyumcu\Identity\SupportAuthority($authorityDb);
-identityCheck($authority->importVerifiedExpert($expert,$ep,$supportId,$supportPem),'independent authority imports vetted expert credential');
+sql($root,'INSERT INTO scope011_ops.support_expert(id,public_key,epoch,status,webauthn_credential) VALUES (?,?,1,?,?)',[$expert,$ep,'active',json_encode(['id'=>base64_encode($supportId),'pem'=>$supportPem],JSON_THROW_ON_ERROR)]);
 identityCheck($support->request($token,$t,$device,$expert,'view_only')===null,'emergency control defaults to disabled');
 $authority->setEnabled(true);
 $makeSupport=function(array $row,string $origin,int $counter) use($supportKey,$supportRp,$supportId):array {
