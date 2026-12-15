@@ -1,0 +1,27 @@
+<?php
+declare(strict_types=1);
+namespace Kuyumcu\Identity;
+use PDO;
+
+final class StaffPolicy
+{
+    public function __construct(private readonly PDO $db) {}
+
+    // Scope is explicit; unknown scopes and missing memberships deny.
+    // Invoke only after a trusted authenticated session has been resolved.
+    public function allows(Principal $actor, string $tenant, string $branch, string $permission): bool
+    {
+        if ($actor->realm !== Realm::Staff || $actor->tenant !== $tenant || $actor->epoch === null ||
+            strlen($tenant)!==16 || strlen($branch)!==16 || $permission==='') { return false; }
+        $q=$this->db->prepare("SELECT 1 FROM staff s
+          JOIN tenant t ON t.id=s.tenant_id AND t.status='active'
+          JOIN staff_branch sb ON sb.tenant_id=s.tenant_id AND sb.staff_id=s.id AND sb.status='active'
+          JOIN branch b ON b.tenant_id=sb.tenant_id AND b.id=sb.branch_id AND b.status='active'
+          JOIN staff_role sr ON sr.tenant_id=s.tenant_id AND sr.staff_id=s.id AND sr.branch_id=b.id AND sr.valid_until>UTC_TIMESTAMP(6)
+          JOIN role_permission rp ON rp.tenant_id=sr.tenant_id AND rp.role_id=sr.role_id AND rp.scope_kind='branch'
+          JOIN permission p ON p.id=rp.permission_id
+          WHERE s.tenant_id=? AND s.id=? AND s.auth_epoch=? AND s.status='active' AND b.id=? AND p.code=? LIMIT 1");
+        $q->execute([$tenant,$actor->id,$actor->epoch,$branch,$permission]);
+        return $q->fetchColumn() !== false;
+    }
+}
