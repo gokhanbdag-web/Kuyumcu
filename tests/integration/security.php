@@ -1,13 +1,14 @@
 <?php
 declare(strict_types=1);
+define('K09_SECURITY_FIXTURE',true);
 require __DIR__.'/identity.php';
 use Kuyumcu\Identity\{Totp,DeviceProof,SessionStore,SupportService,Realm};
 use Kuyumcu\Infrastructure\{Domain,Grants};
 
-identityCheck((int)$root->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA IN ('scope008_identity','scope008_catalog','scope008_erp','scope008_commerce','scope008_ops') AND ENGINE='InnoDB'")->fetchColumn()===182,'expanded 182 InnoDB tables');
-identityCheck((int)$root->query("SELECT COUNT(*) FROM scope008_migration.history WHERE state='applied'")->fetchColumn()===2,'both immutable migrations applied');
-(new \Kuyumcu\Infrastructure\Migrator($root,'scope008'))->migrate(dirname(__DIR__,2).'/database/migrations');
-identityCheck((int)$root->query('SELECT COUNT(*) FROM scope008_migration.history')->fetchColumn()===2,'security migration replay');
+identityCheck((int)$root->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA IN ('scope011_identity','scope011_catalog','scope011_erp','scope011_commerce','scope011_ops') AND ENGINE='InnoDB'")->fetchColumn()===182,'expanded 182 InnoDB tables');
+identityCheck((int)$root->query("SELECT COUNT(*) FROM scope011_migration.history WHERE state='applied'")->fetchColumn()===2,'both immutable migrations applied');
+(new \Kuyumcu\Infrastructure\Migrator($root,'scope011'))->migrate(dirname(__DIR__,2).'/database/migrations');
+identityCheck((int)$root->query('SELECT COUNT(*) FROM scope011_migration.history')->fetchColumn()===2,'security migration replay');
 sql($db,"UPDATE tenant SET status='active' WHERE id=?",[$t]);
 sql($db,"UPDATE customer SET status='active' WHERE id=?",[$id]);
 $key=random_bytes(32);$secret=random_bytes(20);$totp=new Totp($key);
@@ -34,8 +35,8 @@ identityCheck($login->complete($challenge,Realm::Staff,$factor,$code,$signature)
 $c2=$login->begin(Realm::Staff,'same@example.test',$password,$t,$device);
 $s2=base64_encode(sodium_crypto_sign_detached(DeviceProof::loginMessage($c2,$t,$id,$device),$sk));
 identityCheck($login->complete($c2,Realm::Staff,$factor,$code,$s2)===null,'TOTP counter replay across challenges denied');
-$opsPass=bin2hex(random_bytes(24));(new Grants($root,'scope008'))->provision(Domain::Ops,'scope008_ops',$opsPass,'%');
-putenv('KUYUMCU_OPS_USER=scope008_ops');putenv('KUYUMCU_OPS_PASSWORD='.$opsPass);
+$opsPass=bin2hex(random_bytes(24));(new Grants($root,'scope011'))->provision(Domain::Ops,'scope011_ops',$opsPass,'%');
+putenv('KUYUMCU_OPS_USER=scope011_ops');putenv('KUYUMCU_OPS_PASSWORD='.$opsPass);
 $ops=$con->open(Domain::Ops);$support=new SupportService($ops,$db);
 $expert=random_bytes(16);$ek=sodium_crypto_sign_keypair();$ep=sodium_crypto_sign_publickey($ek);$es=sodium_crypto_sign_secretkey($ek);
 sql($ops,'INSERT INTO support_expert VALUES (?,?,1,?)',[$expert,$ep,'active']);
