@@ -385,3 +385,5 @@ foreach ([
     try{$conn->query($forbidden);throw new RuntimeException('security boundary unexpectedly permitted');}
     catch(PDOException $e){identityCheck(in_array((int)$e->errorInfo[1],[1044,1142,1143],true),'independent security boundary: '.$forbidden);}
 }
+
+require __DIR__.'/webauthn_registration.php';
