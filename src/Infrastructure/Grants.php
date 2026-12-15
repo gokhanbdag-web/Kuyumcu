@@ -63,4 +63,34 @@ final class Grants
             throw $error;
         }
     }
+
+    // Provision separate non-web credentials for enrollment issuance and support consent reads.
+    public function provisionSecurityReader(string $purpose,string $user,#[\SensitiveParameter] string $password,string $host='localhost'): void
+    {
+        if (!in_array($purpose,['enrollment','support_consent'],true) ||
+            !preg_match('/\A[a-z][a-z0-9_]{0,31}\z/D',$user) ||
+            !preg_match('/\A(?:localhost|[0-9.]+|%)\z/D',$host) || strlen($password)<24) {
+            throw new RuntimeException('Invalid security account configuration');
+        }
+        $account=$this->admin->quote($user).'@'.$this->admin->quote($host);
+        $schema=chr(96).$this->prefix.'_identity'.chr(96);
+        $this->admin->exec("CREATE USER $account IDENTIFIED BY ".$this->admin->quote($password));
+        try {
+            $tables=$purpose==='enrollment'?['staff','tenant','customer','mfa_factor','customer_mfa']:['staff','tenant','device','branch','staff_branch','verified_session'];
+            foreach($tables as $table) {
+                // Never expose password hashes or protected MFA secrets to auxiliary services.
+                $columns=match($table){
+                    'staff'=>'id,tenant_id,status,auth_epoch',
+                    'tenant'=>'id,status',
+                    'customer'=>'id,status,auth_epoch',
+                    'mfa_factor'=>'id,tenant_id,staff_id',
+                    'customer_mfa'=>'id,customer_id',
+                    default=>null
+                };
+                $priv=$columns===null?'SELECT':"SELECT ($columns)";
+                $this->admin->exec("GRANT $priv ON $schema.$table TO $account");
+            }
+            if($purpose==='enrollment') $this->admin->exec("GRANT INSERT ON $schema.factor_enrollment_grant TO $account");
+        } catch (\Throwable $error) {$this->admin->exec("DROP USER $account");throw $error;}
+    }
 }
