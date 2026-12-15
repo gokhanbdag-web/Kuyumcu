@@ -13,6 +13,12 @@ require_once __DIR__ . '/src/Identity/StaffPolicy.php';
 require_once __DIR__ . '/src/Identity/AdminPolicy.php';
 require_once __DIR__ . '/src/Identity/IdentityServices.php';
 
+require_once __DIR__ . '/src/Identity/Totp.php';
+require_once __DIR__ . '/src/Identity/DeviceProof.php';
+require_once __DIR__ . '/src/Identity/SessionStore.php';
+require_once __DIR__ . '/src/Identity/LoginService.php';
+require_once __DIR__ . '/src/Identity/SupportService.php';
+
 use Kuyumcu\Application\Runtime;
 use Kuyumcu\Infrastructure\Connections;
 
