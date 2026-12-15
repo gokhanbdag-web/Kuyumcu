@@ -8,8 +8,8 @@ final class StaffPolicy
     public function __construct(private readonly PDO $db) {}
 
     // Scope is explicit; unknown scopes and missing memberships deny.
-    // Invoke only after a trusted authenticated session has been resolved.
-    public function allows(Principal $actor, string $tenant, string $branch, string $permission): bool
+    // Internal entitlement lookup; never a request authorization decision.
+    public function hasEntitlement(Principal $actor, string $tenant, string $branch, string $permission): bool
     {
         if ($actor->realm !== Realm::Staff || $actor->tenant !== $tenant || $actor->epoch === null ||
             strlen($tenant)!==16 || strlen($branch)!==16 || $permission==='') { return false; }
