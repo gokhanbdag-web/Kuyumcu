@@ -32,7 +32,7 @@ final class Grants
                     if ($domain===Domain::Ops && str_starts_with($table,'support_')) continue;
                     if ($domain===Domain::Identity && $table==='admin_webauthn_grant') continue;
                     $target=chr(96).$plain.chr(96).'.'.chr(96).str_replace(chr(96),chr(96).chr(96),$table).chr(96);
-                    $privileges=$table==='factor_enrollment_grant'?'SELECT, UPDATE (used_at)':'SELECT, INSERT, UPDATE, DELETE';
+                    $privileges=match($table){'factor_enrollment_grant'=>'SELECT, UPDATE (used_at)','admin_mfa'=>'SELECT, UPDATE (last_counter)',default=>'SELECT, INSERT, UPDATE, DELETE'};
                     $this->admin->exec("GRANT $privileges ON $target TO $account");
                 }
             } else {
@@ -124,7 +124,7 @@ final class Grants
             }else{
                 $this->admin->exec("GRANT SELECT (id,status,auth_epoch), UPDATE (auth_epoch) ON $schema.platform_admin TO $account");
                 $this->admin->exec("GRANT SELECT (id,admin_id,type), INSERT ON $schema.admin_mfa TO $account");
-                $this->admin->exec("GRANT SELECT (token_hash,realm,account_id,account_epoch,consumed_at,expires_at,attempts), UPDATE (consumed_at) ON $schema.login_challenge TO $account");
+                $this->admin->exec("GRANT SELECT (token_hash,realm,account_id,account_epoch,consumed_at,expires_at,attempts), UPDATE (consumed_at,attempts) ON $schema.login_challenge TO $account");
                 $this->admin->exec("GRANT SELECT, INSERT, UPDATE (used_at) ON $schema.admin_webauthn_grant TO $account");
             }
         }catch(\Throwable $e){$this->admin->exec("DROP USER $account");throw $e;}
