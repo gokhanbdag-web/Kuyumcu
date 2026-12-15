@@ -50,6 +50,7 @@ final class PrivilegedRegistration
                 $q=$this->db->prepare("SELECT token_hash FROM login_challenge WHERE token_hash=? AND realm='admin' AND account_id=? AND account_epoch=? AND consumed_at IS NULL AND expires_at>UNIX_TIMESTAMP() AND attempts<5 FOR UPDATE");
                 $q->execute([$ph,$g['account_id'],$g['account_epoch']]);
                 if($q->fetchColumn()===false){$this->db->commit();return null;}
+                $this->db->prepare('UPDATE login_challenge SET attempts=attempts+1 WHERE token_hash=?')->execute([$ph]);
                 $q=$this->db->prepare("SELECT auth_epoch FROM platform_admin WHERE id=? AND status='active' FOR UPDATE");$q->execute([$g['account_id']]);
                 if((string)$q->fetchColumn()!==(string)$g['account_epoch']){$this->db->commit();return null;}
                 $q=$this->db->prepare("SELECT id FROM admin_mfa WHERE admin_id=? AND type='webauthn' FOR UPDATE");$q->execute([$g['account_id']]);
