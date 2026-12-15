@@ -55,7 +55,11 @@ $s2=base64_encode(sodium_crypto_sign_detached(DeviceProof::loginMessage($c2,$t,$
 identityCheck($login->complete($c2,Realm::Staff,$factor,$code,$s2)===null,'TOTP counter replay across challenges denied');
 $opsPass=bin2hex(random_bytes(24));(new Grants($root,'scope011'))->provision(Domain::Ops,'scope011_ops',$opsPass,'%');
 putenv('KUYUMCU_OPS_USER=scope011_ops');putenv('KUYUMCU_OPS_PASSWORD='.$opsPass);
-$ops=$con->open(Domain::Ops);$support=new SupportService($ops,$db);
+$ops=$con->open(Domain::Ops);
+$supportPass=bin2hex(random_bytes(24));
+(new Grants($root,'scope011'))->provisionSupport('scope011_support',$supportPass,'%');
+putenv('KUYUMCU_SUPPORT_USER=scope011_support');putenv('KUYUMCU_SUPPORT_PASSWORD='.$supportPass);
+$limited=$con->support();$support=new SupportService($limited,$db);
 $expert=random_bytes(16);$ek=sodium_crypto_sign_keypair();$ep=sodium_crypto_sign_publickey($ek);$es=sodium_crypto_sign_secretkey($ek);
 sql($ops,'INSERT INTO support_expert VALUES (?,?,1,?)',[$expert,$ep,'active']);
 identityCheck($support->request($token,$t,$device,$expert,'shell')===null,'support shell forbidden');
@@ -76,8 +80,22 @@ identityCheck($support->revoke($token,$r['id'])&&!$support->allows($st,$token,$t
 $aq=$ops->prepare('SELECT action FROM support_request_audit WHERE request_id=? ORDER BY time,id');
 $aq->execute([$r['id']]);
 identityCheck($aq->fetchAll(PDO::FETCH_COLUMN)===['requested','approved','connected','revoked'],'support audit exact lifecycle without replay duplicates');
-try {sql($ops,'INSERT INTO support_request_audit(id,request_id,action,time,digest) VALUES (?,?,?,UTC_TIMESTAMP(6),?)',[random_bytes(16),random_bytes(16),'requested',random_bytes(32)]);throw new RuntimeException('orphan audit accepted');}
+try {sql($limited,'INSERT INTO support_request_audit(id,request_id,action,time,digest) VALUES (?,?,?,UTC_TIMESTAMP(6),?)',[random_bytes(16),random_bytes(16),'requested',random_bytes(32)]);throw new RuntimeException('orphan audit accepted');}
 catch(PDOException $e){identityCheck((int)$e->errorInfo[1]===1452,'orphan audit foreign key denied');}
+foreach ([
+    'UPDATE support_request_audit SET digest=UNHEX(REPEAT(\'00\',32))',
+    'DELETE FROM support_request_audit',
+    'INSERT INTO support_expert VALUES (UNHEX(REPEAT(\'00\',16)),UNHEX(REPEAT(\'00\',32)),1,\'active\')',
+    'UPDATE support_expert SET epoch=99',
+    'UPDATE support_request SET scope=\'redacted_diagnostics\'',
+    'DELETE FROM support_request',
+    'SELECT * FROM scope011_identity.staff',
+    'SELECT * FROM scope011_erp.count_session',
+    'SELECT * FROM scope011_ops.sync_device_cursor'
+] as $forbidden) {
+    try {$limited->query($forbidden);throw new RuntimeException('support privilege unexpectedly granted');}
+    catch(PDOException $e){identityCheck(in_array((int)$e->errorInfo[1],[1044,1142,1143],true),'support restricted: '.$forbidden);}
+}
 sql($db,'UPDATE device SET epoch=2 WHERE tenant_id=? AND id=?',[$t,$device]);
 identityCheck(!$gate->allowsStaff($token,$t,$b,'fixture.read'),'device epoch invalidates session');
 $store->revoke($token,Realm::Staff);
