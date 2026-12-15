@@ -6,6 +6,8 @@ require_once __DIR__ . '/src/Application/Runtime.php';
 
 require_once __DIR__ . '/src/Identity/Realm.php';
 require_once __DIR__ . '/src/Identity/Principal.php';
+require_once __DIR__ . '/src/Identity/PasswordFactor.php';
+require_once __DIR__ . '/src/Identity/AuthorizationGate.php';
 require_once __DIR__ . '/src/Identity/Credentials.php';
 require_once __DIR__ . '/src/Identity/StaffPolicy.php';
 require_once __DIR__ . '/src/Identity/AdminPolicy.php';
