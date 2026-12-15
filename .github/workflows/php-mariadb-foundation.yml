@@ -32,6 +32,8 @@ jobs:
           php-version: '8.5'
           extensions: pdo_mysql
           coverage: none
+      - name: Install MariaDB client
+        run: sudo apt-get update && sudo apt-get install -y mariadb-client
       - name: Lint and integration
         run: |
           php -v
@@ -39,3 +41,10 @@ jobs:
           php -l bin/migrate.php
           php -l tests/integration/migrations.php
           php tests/integration/migrations.php
+          php -l src/Infrastructure/Connections.php
+          php -l src/Infrastructure/Grants.php
+          php -l src/Application/Runtime.php
+          php -l tests/integration/isolation.php
+          php -l tests/integration/upgrade_restore.php
+          php tests/integration/isolation.php
+          php tests/integration/upgrade_restore.php
