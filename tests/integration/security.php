@@ -165,3 +165,22 @@ identityCheck(!$gate->allowsStaff($at,$t,$b,'fixture.read'),'administrator canno
 identityCheck($login->complete($ac,Realm::Admin,$af,$asig)===null,'administrator challenge replay denied');
 sql($db,'UPDATE platform_admin SET auth_epoch=auth_epoch+1 WHERE id=?',[$id]);
 identityCheck(!$gate->allowsAdmin($at,'fixture.read'),'administrator epoch revocation');
+
+$rotation=$svc->rotation($key);
+$rc=$login->begin(Realm::Customer,'same@example.test',$customerPassword);
+$step=intdiv((int)$db->query('SELECT UNIX_TIMESTAMP()')->fetchColumn(),30);
+$oldSecret=random_bytes(20);$oldId=random_bytes(16);
+sql($db,'INSERT INTO customer_mfa(id,customer_id,type,protected_secret_or_pubkey,status) VALUES (?,?,?,?,?)',[$oldId,$id,'totp',$totp->protect($oldSecret),'active']);
+$rt=$login->complete($rc,Realm::Customer,$oldId,Totp::code($oldSecret,$step-1));
+identityCheck(is_string($rt),'rotation fixture authenticated');
+$newSecret=random_bytes(20);$oldCode=Totp::code($oldSecret,$step);$newCode=Totp::code($newSecret,$step);
+identityCheck($rotation->rotate(str_repeat('0',64),Realm::Customer,$oldId,$oldCode,$newSecret,$newCode)===null,'rotation forged session denied');
+identityCheck($rotation->rotate($rt,Realm::Customer,random_bytes(16),$oldCode,$newSecret,$newCode)===null,'rotation foreign factor denied');
+identityCheck($rotation->rotate($rt,Realm::Customer,$oldId,$oldCode,$newSecret,'invalid')===null,'rotation new possession proof required');
+$replacement=$rotation->rotate($rt,Realm::Customer,$oldId,$oldCode,$newSecret,$newCode);
+identityCheck(is_string($replacement)&&strlen($replacement)===16,'rotation atomic replacement');
+identityCheck($store->resolve($rt,Realm::Customer)===null,'rotation invalidates old session');
+$q=$db->prepare('SELECT status FROM customer_mfa WHERE id=?');$q->execute([$oldId]);
+identityCheck($q->fetchColumn()==='disabled','rotation disables old factor');
+$q->execute([$replacement]);identityCheck($q->fetchColumn()==='active','rotation activates new factor');
+identityCheck($rotation->rotate($rt,Realm::Customer,$oldId,$oldCode,$newSecret,$newCode)===null,'rotation replay denied');
