@@ -252,3 +252,43 @@ foreach([
     identityCheck($wa->verify($wn,$wi,$wi,$wp,...[...$bad,1])===null,'WebAuthn rejects '.$reason);
 }
 identityCheck($wa->verify($wn,random_bytes(32),$wi,$wp,...[...$valid,1])===null,'WebAuthn rejects foreign credential');
+
+
+// Two independent connections contend for one verified session and old factor.
+$raceOld=random_bytes(20);$raceOldId=random_bytes(16);
+sql($db,'INSERT INTO customer_mfa(id,customer_id,type,protected_secret_or_pubkey,status) VALUES (?,?,?,?,?)',[$raceOldId,$id,'totp',$totp->protect($raceOld),'active']);
+sql($db,'DELETE FROM auth_attempt',[]);
+$raceChallenge=$login->begin(Realm::Customer,'same@example.test',$customerPassword);
+$step=intdiv((int)$db->query('SELECT UNIX_TIMESTAMP()')->fetchColumn(),30);
+$rotationToken=$login->complete($raceChallenge,Realm::Customer,$raceOldId,Totp::code($raceOld,$step-1));
+identityCheck(is_string($rotationToken),'rotation race verified session');
+$oldCode=Totp::code($raceOld,$step);
+$barrier=sys_get_temp_dir().'/k09-rotation-'.bin2hex(random_bytes(12));mkdir($barrier,0700);
+$workers=[];
+try {
+    for($i=0;$i<2;$i++) {
+        do {$newSecret=random_bytes(20);$newCode=Totp::code($newSecret,$step);} while($newCode===$oldCode);
+        $env=array_merge(getenv(),['K09_RACE_KEY'=>bin2hex($key),'K09_RACE_FACTOR'=>bin2hex($raceOldId),'K09_RACE_CODE'=>$oldCode,'K09_RACE_BARRIER'=>$barrier,'K09_RACE_INDEX'=>(string)$i,'K09_ROTATION_TOKEN'=>$rotationToken,'K09_ROTATION_SECRET'=>bin2hex($newSecret),'K09_ROTATION_CODE'=>$newCode]);
+        $proc=proc_open([PHP_BINARY,__DIR__.'/security_race_worker.php'],[0=>['pipe','r'],1=>['pipe','w'],2=>['pipe','w']],$pipes,null,$env);
+        if(!is_resource($proc))throw new RuntimeException('rotation worker start');
+        fclose($pipes[0]);$workers[]=[$proc,$pipes];
+    }
+    $deadline=microtime(true)+10;
+    while(!is_file($barrier.'/ready0')||!is_file($barrier.'/ready1')) {
+        if(microtime(true)>$deadline)throw new RuntimeException('rotation barrier timeout');
+        usleep(10000);
+    }
+    touch($barrier.'/go');$results=[];
+    foreach($workers as [$proc,$pipes]){
+        $out=stream_get_contents($pipes[1]);$err=stream_get_contents($pipes[2]);fclose($pipes[1]);fclose($pipes[2]);
+        identityCheck(proc_close($proc)===0&&$err==='','rotation worker completed');
+        $results[]=trim($out);
+    }
+    $workers=[];
+    identityCheck(count(array_filter($results,fn($v)=>preg_match('/\A[0-9a-f]{32}\z/D',$v)))===1 && count(array_filter($results,fn($v)=>$v==='DENIED'))===1,'concurrent rotation exactly one winner');
+    identityCheck($store->resolve($rotationToken,Realm::Customer)===null,'rotation race revokes session');
+} finally {
+    foreach($workers as [$proc,$pipes]){if(is_resource($proc)){proc_terminate($proc);foreach($pipes as $pipe){if(is_resource($pipe))fclose($pipe);}proc_close($proc);}}
+    foreach(glob($barrier.'/*')?:[] as $file)unlink($file);
+    rmdir($barrier);
+}
