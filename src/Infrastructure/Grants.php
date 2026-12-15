@@ -42,7 +42,7 @@ final class Grants
         $schema=chr(96).$this->prefix.'_ops'.chr(96);
         $this->admin->exec("CREATE USER $account IDENTIFIED BY ".$this->admin->quote($password));
         try {
-            $this->admin->exec("GRANT SELECT ON $schema.support_expert TO $account");
+            $this->admin->exec("GRANT SELECT, UPDATE (webauthn_counter) ON $schema.support_expert TO $account");
             $this->admin->exec("GRANT SELECT, INSERT, UPDATE (approved_at, revoked_at, proof_used_at) ON $schema.support_request TO $account");
             $this->admin->exec("GRANT SELECT, INSERT ON $schema.support_session TO $account");
             $this->admin->exec("GRANT SELECT, INSERT ON $schema.support_request_audit TO $account");
