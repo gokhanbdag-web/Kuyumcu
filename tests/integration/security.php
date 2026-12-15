@@ -61,3 +61,51 @@ $store->revoke($token,Realm::Staff);
 identityCheck($store->resolve($token,Realm::Staff)===null,'session revocation');
 for($i=0;$i<5;$i++) { identityCheck($login->begin(Realm::Customer,'same@example.test','wrong-password')===null,'invalid password attempt '.($i+1)); }
 identityCheck($login->begin(Realm::Customer,'same@example.test',$customerPassword)===null,'account rate limit enforced');
+
+
+// Independent PHP processes and database connections contend for the same TOTP counter.
+$raceSecret=random_bytes(20);$raceFactor=random_bytes(16);
+sql($db,'INSERT INTO customer_mfa(id,customer_id,type,protected_secret_or_pubkey,status) VALUES (?,?,?,?,?)',[$raceFactor,$id,'totp',$totp->protect($raceSecret),'active']);
+sql($db,'DELETE FROM auth_attempt',[]);
+$challenges=[];
+for($i=0;$i<2;$i++) {
+    $challenges[]=$login->begin(Realm::Customer,'same@example.test',$customerPassword);
+}
+identityCheck(is_string($challenges[0])&&is_string($challenges[1]),'two independent customer MFA challenges');
+$raceCode=Totp::code($raceSecret,intdiv((int)$db->query('SELECT UNIX_TIMESTAMP()')->fetchColumn(),30));
+$barrier=sys_get_temp_dir().'/k09-race-'.bin2hex(random_bytes(12));
+mkdir($barrier,0700);
+$workers=[];
+try {
+    foreach($challenges as $i=>$challenge) {
+        $env=array_merge(getenv(),['K09_RACE_KEY'=>bin2hex($key),'K09_RACE_FACTOR'=>bin2hex($raceFactor),'K09_RACE_CHALLENGE'=>$challenge,'K09_RACE_CODE'=>$raceCode,'K09_RACE_BARRIER'=>$barrier,'K09_RACE_INDEX'=>(string)$i]);
+        $proc=proc_open([PHP_BINARY,__DIR__.'/security_race_worker.php'],[0=>['pipe','r'],1=>['pipe','w'],2=>['pipe','w']],$pipes,null,$env);
+        if(!is_resource($proc)) {throw new RuntimeException('race worker start failed');}
+        fclose($pipes[0]);$workers[]=[$proc,$pipes];
+    }
+    $deadline=microtime(true)+10;
+    while(!is_file($barrier.'/ready0')||!is_file($barrier.'/ready1')) {
+        if(microtime(true)>$deadline) {throw new RuntimeException('race readiness timeout');}
+        usleep(10000);
+    }
+    touch($barrier.'/go');
+    $results=[];
+    foreach($workers as [$proc,$pipes]) {
+        $out=stream_get_contents($pipes[1]);$err=stream_get_contents($pipes[2]);
+        fclose($pipes[1]);fclose($pipes[2]);
+        identityCheck(proc_close($proc)===0 && $err==='','race worker completed');
+        $results[]=trim($out);
+    }
+    $workers=[];
+    $wins=array_values(array_filter($results,fn($v)=>preg_match('/\A[0-9a-f]{64}\z/D',$v)));
+    identityCheck(count($wins)===1 && count(array_filter($results,fn($v)=>$v==='DENIED'))===1,'concurrent TOTP replay exactly one winner');
+    $ct=$wins[0];
+    identityCheck($store->resolve($ct,Realm::Customer)!==null,'customer MFA session resolves');
+    identityCheck(!$gate->allowsAdmin($ct,'fixture.read')&&!$gate->allowsStaff($ct,$t,$b,'fixture.read'),'customer session cannot cross realms');
+    sql($db,'UPDATE customer SET auth_epoch=auth_epoch+1 WHERE id=?',[$id]);
+    identityCheck($store->resolve($ct,Realm::Customer)===null,'customer epoch invalidates verified session');
+} finally {
+    foreach($workers as [$proc,$pipes]) {if(is_resource($proc)){proc_terminate($proc);foreach($pipes as $pipe){if(is_resource($pipe))fclose($pipe);}proc_close($proc);}}
+    foreach(glob($barrier.'/*')?:[] as $file)unlink($file);
+    rmdir($barrier);
+}
