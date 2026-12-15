@@ -5,10 +5,10 @@ require __DIR__.'/identity.php';
 use Kuyumcu\Identity\{Totp,DeviceProof,SessionStore,SupportService,Realm};
 use Kuyumcu\Infrastructure\{Domain,Grants};
 
-identityCheck((int)$root->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA IN ('scope011_identity','scope011_catalog','scope011_erp','scope011_commerce','scope011_ops') AND ENGINE='InnoDB'")->fetchColumn()===184,'expanded 184 InnoDB tables');
-identityCheck((int)$root->query("SELECT COUNT(*) FROM scope011_migration.history WHERE state='applied'")->fetchColumn()===5,'five immutable migrations applied');
+identityCheck((int)$root->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA IN ('scope011_identity','scope011_catalog','scope011_erp','scope011_commerce','scope011_ops') AND ENGINE='InnoDB'")->fetchColumn()===185,'expanded 185 InnoDB tables');
+identityCheck((int)$root->query("SELECT COUNT(*) FROM scope011_migration.history WHERE state='applied'")->fetchColumn()===6,'six immutable migrations applied');
 (new \Kuyumcu\Infrastructure\Migrator($root,'scope011'))->migrate(dirname(__DIR__,2).'/database/migrations');
-identityCheck((int)$root->query('SELECT COUNT(*) FROM scope011_migration.history')->fetchColumn()===5,'security migration replay');
+identityCheck((int)$root->query('SELECT COUNT(*) FROM scope011_migration.history')->fetchColumn()===6,'security migration replay');
 $stage=sys_get_temp_dir().'/k09-stage-'.bin2hex(random_bytes(8));
 mkdir($stage,0700);
 try {
@@ -33,6 +33,12 @@ try {
     identityCheck($countStage()===184,'K09 fifth migration preserves 183 tables and adds grant');
     $stageMigrator->migrate($stage);
     identityCheck((int)$root->query("SELECT COUNT(*) FROM stage011_migration.history WHERE state='applied'")->fetchColumn()===5,'all five staged migrations replay');
+    copy($migrationDir.'/0006_support_control.sql',$stage.'/0006_support_control.sql');
+    $stageMigrator->migrate($stage);
+    identityCheck($countStage()===185,'K09 sixth migration preserves 184 tables and adds emergency control');
+    identityCheck((int)$root->query('SELECT enabled FROM stage011_ops.support_control WHERE id=1')->fetchColumn()===0,'support disabled by default');
+    $stageMigrator->migrate($stage);
+    identityCheck((int)$root->query("SELECT COUNT(*) FROM stage011_migration.history WHERE state='applied'")->fetchColumn()===6,'all six staged migrations replay');
 } finally {foreach(glob($stage.'/*')?:[] as $file)unlink($file);rmdir($stage);}
 sql($db,"UPDATE tenant SET status='active' WHERE id=?",[$t]);
 sql($db,"UPDATE customer SET status='active' WHERE id=?",[$id]);
@@ -75,7 +81,15 @@ $support=new SupportService($limited,$consent,new \Kuyumcu\Identity\WebAuthnAsse
 $expert=random_bytes(16);$ek=sodium_crypto_sign_keypair();$ep=sodium_crypto_sign_publickey($ek);$es=sodium_crypto_sign_secretkey($ek);
 $supportKey=openssl_pkey_new(['private_key_type'=>OPENSSL_KEYTYPE_EC,'curve_name'=>'prime256v1']);
 $supportPem=openssl_pkey_get_details($supportKey)['key'];$supportId=random_bytes(32);
-sql($root,'INSERT INTO scope011_ops.support_expert(id,public_key,epoch,status,webauthn_credential) VALUES (?,?,1,?,?)',[$expert,$ep,'active',json_encode(['id'=>base64_encode($supportId),'pem'=>$supportPem],JSON_THROW_ON_ERROR)]);
+require_once dirname(__DIR__,2).'/src/Identity/SupportAuthority.php';
+$authorityPass=bin2hex(random_bytes(24));
+(new Grants($root,'scope011'))->provisionSupportAuthority('scope011_support_authority',$authorityPass,'%');
+putenv('KUYUMCU_SUPPORT_AUTHORITY_USER=scope011_support_authority');putenv('KUYUMCU_SUPPORT_AUTHORITY_PASSWORD='.$authorityPass);
+$authorityDb=$con->supportAuthority();
+$authority=new \Kuyumcu\Identity\SupportAuthority($authorityDb);
+identityCheck($authority->importVerifiedExpert($expert,$ep,$supportId,$supportPem),'independent authority imports vetted expert credential');
+identityCheck($support->request($token,$t,$device,$expert,'view_only')===null,'emergency control defaults to disabled');
+$authority->setEnabled(true);
 $makeSupport=function(array $row,string $origin,int $counter) use($supportKey,$supportRp,$supportId):array {
     $client=json_encode(['type'=>'webauthn.get','challenge'=>\Kuyumcu\Identity\WebAuthnAssertion::b64(hash('sha256',SupportService::proof($row),true)),'origin'=>$origin,'crossOrigin'=>false],JSON_THROW_ON_ERROR);
     $auth=hash('sha256',$supportRp,true).chr(5).pack('N',$counter);
@@ -120,6 +134,28 @@ foreach ([
 ] as $forbidden) {
     try {$limited->query($forbidden);throw new RuntimeException('support privilege unexpectedly granted');}
     catch(PDOException $e){identityCheck(in_array((int)$e->errorInfo[1],[1044,1142,1143],true),'support restricted: '.$forbidden);}
+}
+$r2=$support->request($token,$t,$device,$expert,'view_only');
+identityCheck(is_array($r2)&&$support->approve($token,$r2['id'],$r2['nonce']),'second consent before emergency stop');
+$q->execute([$r2['id']]);$row2=$q->fetch(PDO::FETCH_ASSOC);
+$proof2=base64_encode(sodium_crypto_sign_detached(SupportService::proof($row2),$es));
+identityCheck($support->connect($r2['id'],$proof2,$makeSupport($row2,$supportOrigin,1))===null,'support counter replay across requests denied');
+$st2=$support->connect($r2['id'],$proof2,$makeSupport($row2,$supportOrigin,2));
+identityCheck(is_string($st2)&&$support->allows($st2,$token,$t,$device,'view_only'),'second support session established');
+$authority->setEnabled(false);
+identityCheck(!$support->allows($st2,$token,$t,$device,'view_only')&&$support->request($token,$t,$device,$expert,'view_only')===null,'independent emergency stop denies active and new sessions');
+$authority->setEnabled(true);
+identityCheck(!$support->allows($st2,$token,$t,$device,'view_only'),'reenabling cannot resurrect invalidated session');
+$r3=$support->request($token,$t,$device,$expert,'view_only');
+identityCheck(is_array($r3)&&$support->approve($token,$r3['id'],$r3['nonce']),'new support request after restart');
+$q->execute([$r3['id']]);$row3=$q->fetch(PDO::FETCH_ASSOC);
+$proof3=base64_encode(sodium_crypto_sign_detached(SupportService::proof($row3),$es));
+$st3=$support->connect($r3['id'],$proof3,$makeSupport($row3,$supportOrigin,3));
+identityCheck(is_string($st3),'new support session after restart');
+identityCheck($authority->revokeExpert($expert)&&!$support->allows($st3,$token,$t,$device,'view_only'),'independent expert epoch revocation');
+foreach([[$limited,'UPDATE support_control SET enabled=1'],[$ops,'SELECT * FROM support_control'],[$authorityDb,'DELETE FROM support_request_audit'],[$authorityDb,'SELECT * FROM scope011_identity.staff']] as [$boundary,$forbidden]){
+    try{$boundary->query($forbidden);throw new RuntimeException('emergency authority boundary unexpectedly permitted');}
+    catch(PDOException $e){identityCheck(in_array((int)$e->errorInfo[1],[1044,1142,1143],true),'emergency authority boundary: '.$forbidden);}
 }
 sql($db,'UPDATE device SET epoch=2 WHERE tenant_id=? AND id=?',[$t,$device]);
 identityCheck(!$gate->allowsStaff($token,$t,$b,'fixture.read'),'device epoch invalidates session');
