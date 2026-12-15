@@ -5,13 +5,18 @@ use Kuyumcu\Infrastructure\{Connections,Domain};
 
 final class IdentityServices
 {
-    public function __construct(private readonly Connections $connections, private readonly string $dummyHash) {}
+    public function __construct(private readonly Connections $connections,private readonly string $dummyHash) {}
     public function credentials(): Credentials
     {
         return new Credentials($this->connections->open(Domain::Identity),$this->dummyHash);
     }
     public function authorization(): AuthorizationGate
     {
-        return new AuthorizationGate();
+        return new AuthorizationGate($this->connections->open(Domain::Identity));
+    }
+    public function login(#[\SensitiveParameter] string $mfaKey): LoginService
+    {
+        $db=$this->connections->open(Domain::Identity);
+        return new LoginService($db,new Credentials($db,$this->dummyHash),new Totp($mfaKey));
     }
 }
