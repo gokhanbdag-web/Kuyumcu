@@ -4,6 +4,12 @@
 
 ## Güncel kayıt
 
+**008 · Kimlik yönetimi mimarisi (K08) · IN_PROGRESS / CI_PENDING**
+
+15 Aralık 2026 UTC. Taban `859f91e320bc871196909708c4eb0457e6d23a8a`; dal `feature/008-identity-architecture`. 002, 005 ve Pazardayız 007 kabulü korunur. Sayaç 8/852/844. Ortak master ve plan blobları üç depoda eşit doğrulandı. Ayrı personel/müşteri/admin parola faktörü doğrulaması, Argon2id, tenant/şube/rol izin kontrolü, admin policy, auth_epoch reddi ve gerçek MariaDB testleri eklendi; 176 tablo ve eski testler korunur. Parola faktörü tam oturum yetkisi değildir; session issuance, MFA ve cihaz/destek kimliği 011 kapsamına bırakılır, dış giriş rotası açılmaz. Yeni exact-head CI ve nihai kabul açık. Canlı dağıtım yok.
+
+### Önceki kabul (005)
+
 **005 · PHP 8.5 / MariaDB geçiş temeli · TAMAMLANDI / KABUL EDİLDİ**
 
 15 Aralık 2026 UTC. [PR #8](https://github.com/gokhanbdag-web/Kuyumcu/pull/8), kabul edilen kaynak `339b0826441c847babb5fa4f573e120ef0082972`, birleşmiş main `f9f0a271fdf84409b96a2d18f9916f26f0ee3500`. Kaynak/main karşılaştırmasında dosya farkı sıfır. 17 geliştirme commit'i, 12 değişen dosya. 002 kabulü korunur. PHP 8.5 bootstrap, beş domain bağlantısı ve GRANT izolasyonu, transaction commit/rollback, 176 tablo, sürümlü DDL, lock/checksum/dirty fail-closed, veri koruyan upgrade/replay ve gerçek disposable MariaDB dump/restore doğrulandı.
