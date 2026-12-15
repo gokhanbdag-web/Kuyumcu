@@ -11,7 +11,10 @@ function rejects(callable $f, string $label): void {
     try { $f(); } catch (Throwable $e) { check(true, $label); return; }
     throw new RuntimeException("Expected failure: $label");
 }
-$dir = dirname(__DIR__, 2) . '/database/migrations';
+$source = dirname(__DIR__, 2) . '/database/migrations';
+$dir = sys_get_temp_dir().'/kuyumcu-baseline-'.bin2hex(random_bytes(8));
+mkdir($dir,0700);
+copy($source.'/0001_initial.sql',$dir.'/0001_initial.sql');
 $m = new Migrator($db, 'ci005');
 $m->migrate($dir);
 check((int)$db->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA IN ('ci005_identity','ci005_catalog','ci005_erp','ci005_commerce','ci005_ops') AND ENGINE='InnoDB'")->fetchColumn() === 176, 'all 176 InnoDB tables');
@@ -32,3 +35,4 @@ rejects(fn() => $m->migrate($tmp), 'dirty retry refused');
 unlink($tmp . '/0001_initial.sql');
 unlink($tmp . '/0002_failure.sql');
 rmdir($tmp);
+unlink($dir.'/0001_initial.sql');rmdir($dir);
