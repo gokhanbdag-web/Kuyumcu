@@ -37,6 +37,10 @@ final class Connections
     {
         return $this->connect(Domain::Identity,'KUYUMCU_SUPPORT_CONSENT_');
     }
+    public function supportAuthority(): PDO
+    {
+        return $this->connect(Domain::Ops,'KUYUMCU_SUPPORT_AUTHORITY_');
+    }
     private function connect(Domain $domain,string $key): PDO
     {
         $host = getenv('KUYUMCU_DB_HOST');
