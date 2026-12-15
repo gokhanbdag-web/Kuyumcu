@@ -23,7 +23,7 @@ try {
     verify((int)$db->query('SELECT COUNT(*) FROM restore005_migration.history WHERE state="applied"')->fetchColumn() === 2, 'upgrade replay');
     // Disposable CI only; never drop production databases.
     $schemas = array_map(fn($s) => $prefix . '_' . $s, ['identity','catalog','erp','commerce','ops','migration']);
-    $dump = $tmp . '/backup.sql';
+    $dump = $tmp . '/backup.dump';
     $cmd = ['mariadb-dump','--host=127.0.0.1','--port=3306','--user=root','--single-transaction','--skip-lock-tables','--databases',...$schemas];
     $env = array_merge(getenv(), ['MYSQL_PWD' => getenv('KUYUMCU_MIGRATION_PASSWORD')]);
     $process = proc_open($cmd, [0=>['pipe','r'],1=>['file',$dump,'w'],2=>['pipe','w']], $pipes, null, $env);
