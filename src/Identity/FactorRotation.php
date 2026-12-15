@@ -23,13 +23,21 @@ final class FactorRotation
             $q=$this->db->prepare("SELECT auth_epoch FROM $account WHERE $aw AND status='active' FOR UPDATE");
             $q->execute($aa);$epoch=$q->fetchColumn();
             if ($epoch===false || (string)$epoch!==$p->epoch) {$this->db->rollBack();return null;}
+            // Bound failed old/new factor proofs per account, across sessions.
+            $scope=hash('sha256',"kuyumcu/rotation/v1\0".$realm->value."\0".$p->tenant.$p->id,true);
+            $this->db->prepare('INSERT IGNORE INTO auth_attempt VALUES (?,0,UNIX_TIMESTAMP())')->execute([$scope]);
+            $q=$this->db->prepare('SELECT attempts,window_start,UNIX_TIMESTAMP() AS now FROM auth_attempt WHERE scope_hash=? FOR UPDATE');
+            $q->execute([$scope]);$attempt=$q->fetch(PDO::FETCH_ASSOC);
+            $now=(int)$attempt['now'];$reset=$now-(int)$attempt['window_start']>=300;
+            if(!$reset && (int)$attempt['attempts']>=5){$this->db->commit();return null;}
+            $this->db->prepare('UPDATE auth_attempt SET attempts=?,window_start=? WHERE scope_hash=?')->execute([$reset?1:(int)$attempt['attempts']+1,$reset?$now:$attempt['window_start'],$scope]);
             $q=$this->db->prepare("SELECT protected_secret_or_pubkey,last_counter FROM $factor WHERE id=? AND $fw AND $state='active' AND type='totp' FOR UPDATE");
             $q->execute([$oldId,...$fa]);$old=$q->fetch(PDO::FETCH_ASSOC);
             $now=(int)$this->db->query('SELECT UNIX_TIMESTAMP()')->fetchColumn();
             $protected=$this->totp->protect($newSecret);
             $oldCounter=$old?$this->totp->counter($old['protected_secret_or_pubkey'],$oldCode,$now,(int)$old['last_counter']):null;
             $newCounter=$this->totp->counter($protected,$newCode,$now,-1);
-            if ($oldCounter===null || $newCounter===null || hash_equals($oldCode,$newCode)) {$this->db->rollBack();return null;}
+            if ($oldCounter===null || $newCounter===null || $this->totp->matchesSecret($old['protected_secret_or_pubkey'],$newSecret)) {$this->db->commit();return null;}
             $newId=random_bytes(16);
             $this->db->prepare("UPDATE $factor SET $state='disabled',last_counter=? WHERE id=? AND $fw")->execute([$oldCounter,$oldId,...$fa]);
             if ($realm===Realm::Staff) {
