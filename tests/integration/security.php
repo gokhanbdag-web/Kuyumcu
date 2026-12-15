@@ -109,3 +109,18 @@ try {
     foreach(glob($barrier.'/*')?:[] as $file)unlink($file);
     rmdir($barrier);
 }
+
+$ak=sodium_crypto_sign_keypair();$apub=sodium_crypto_sign_publickey($ak);$asec=sodium_crypto_sign_secretkey($ak);
+$af=random_bytes(16);
+sql($db,'INSERT INTO admin_mfa(id,admin_id,type,protected_secret_or_pubkey,status) VALUES (?,?,?,?,?)',[$af,$id,'ed25519',base64_encode($apub),'active']);
+$ac=$login->begin(Realm::Admin,'same@example.test',$adminPassword);
+identityCheck(is_string($ac),'administrator password challenge');
+identityCheck($login->complete($ac,Realm::Admin,$af,'123456')===null,'administrator TOTP fallback denied');
+$asig=base64_encode(sodium_crypto_sign_detached(\Kuyumcu\Identity\LoginService::adminMessage($ac,$id),$asec));
+identityCheck($login->complete($ac,Realm::Admin,$af,base64_encode(random_bytes(64)))===null,'administrator foreign signature denied');
+$at=$login->complete($ac,Realm::Admin,$af,$asig);
+identityCheck(is_string($at)&&$gate->allowsAdmin($at,'fixture.read'),'administrator signed challenge authorizes scoped role');
+identityCheck(!$gate->allowsStaff($at,$t,$b,'fixture.read'),'administrator cannot cross staff realm');
+identityCheck($login->complete($ac,Realm::Admin,$af,$asig)===null,'administrator challenge replay denied');
+sql($db,'UPDATE platform_admin SET auth_epoch=auth_epoch+1 WHERE id=?',[$id]);
+identityCheck(!$gate->allowsAdmin($at,'fixture.read'),'administrator epoch revocation');
