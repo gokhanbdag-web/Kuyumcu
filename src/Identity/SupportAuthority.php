@@ -9,8 +9,14 @@ final class SupportAuthority
     public function __construct(private readonly PDO $db) {}
     public function setEnabled(bool $enabled): void
     {
-        $q=$this->db->prepare('INSERT INTO support_control (id,enabled,epoch) VALUES (1,?,1) ON DUPLICATE KEY UPDATE epoch=epoch+IF(enabled<>VALUES(enabled),1,0),enabled=VALUES(enabled)');
-        $q->execute([(int)$enabled]);
+        // Do not grant UPDATE on the immutable singleton primary key.
+        try {
+            $this->db->prepare('INSERT INTO support_control (id,enabled,epoch) VALUES (1,?,1)')->execute([(int)$enabled]);
+        } catch (\PDOException $e) {
+            if ((int)($e->errorInfo[1]??0)!==1062) throw $e;
+            $v=(int)$enabled;
+            $this->db->prepare('UPDATE support_control SET epoch=epoch+1,enabled=? WHERE id=1 AND enabled<>?')->execute([$v,$v]);
+        }
     }
     public function revokeExpert(string $id): bool
     {
