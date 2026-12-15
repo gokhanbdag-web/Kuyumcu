@@ -5,7 +5,7 @@ use PDO;
 
 final class LoginService
 {
-    public function __construct(private readonly PDO $db,private readonly Credentials $credentials,private readonly Totp $totp) {}
+    public function __construct(private readonly PDO $db,private readonly Credentials $credentials,private readonly Totp $totp,private readonly ?WebAuthnAssertion $webAuthn=null) {}
     public function begin(Realm $realm,string $login,#[\SensitiveParameter] string $password,?string $tenant=null,?string $device=null): ?string
     {
         if (($realm===Realm::Staff)!==($device!==null) || ($device!==null && strlen($device)!==16)) { return null; }
@@ -33,8 +33,9 @@ final class LoginService
     {
         return "kuyumcu/k09/admin-login/v1\0".$challenge.$account;
     }
-    public function complete(string $challenge,Realm $realm,string $factorId,string $code,?string $deviceSignature=null): ?string
+    public function complete(string $challenge,Realm $realm,string $factorId,string $code,?string $deviceSignature=null,?array $assertion=null): ?string
     {
+        if ($realm===Realm::Admin && ($this->webAuthn===null || $assertion===null)) return null;
         if (($hash=SessionStore::digest($challenge))===null || strlen($factorId)!==16) { return null; }
         $this->db->beginTransaction();
         try {
@@ -54,8 +55,19 @@ final class LoginService
                 Realm::Admin=>['admin_mfa',"admin_id=? AND status='active'",[$c['account_id']]]
             };
             $q=$this->db->prepare("SELECT protected_secret_or_pubkey,last_counter FROM $table WHERE id=? AND $where AND type=? FOR UPDATE");
-            $q->execute([$factorId,...$args,$realm===Realm::Admin?'ed25519':'totp']);$f=$q->fetch(PDO::FETCH_ASSOC);
-            $counter=$f?($realm===Realm::Admin?(DeviceProof::verify($f['protected_secret_or_pubkey'],self::adminMessage($challenge,$c['account_id']),$code)?0:null):$this->totp->counter($f['protected_secret_or_pubkey'],$code,(int)$c['now'],(int)$f['last_counter'])):null;
+            $q->execute([$factorId,...$args,$realm===Realm::Admin?'webauthn':'totp']);$f=$q->fetch(PDO::FETCH_ASSOC);
+            $counter=null;
+            if ($f && $realm===Realm::Admin) {
+                $registered=json_decode($f['protected_secret_or_pubkey'],true);
+                if (is_array($registered) && is_string($registered['id']??null) && is_string($registered['pem']??null) &&
+                    is_string($assertion['id']??null) && is_string($assertion['clientData']??null) &&
+                    is_string($assertion['authData']??null) && is_string($assertion['signature']??null)) {
+                    $registeredId=base64_decode($registered['id'],true);
+                    if ($registeredId!==false) $counter=$this->webAuthn->verify(hex2bin($challenge),$assertion['id'],$registeredId,$registered['pem'],$assertion['clientData'],$assertion['authData'],$assertion['signature'],max(0,(int)$f['last_counter']));
+                }
+            } elseif ($f) {
+                $counter=$this->totp->counter($f['protected_secret_or_pubkey'],$code,(int)$c['now'],(int)$f['last_counter']);
+            }
             if ($counter===null) { $this->db->commit();return null; }
             $this->db->prepare("UPDATE $table SET last_counter=? WHERE id=? AND $where")->execute([$counter,$factorId,...$args]);
             $this->db->prepare('UPDATE login_challenge SET consumed_at=? WHERE token_hash=?')->execute([$c['now'],$hash]);
