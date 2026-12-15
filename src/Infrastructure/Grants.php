@@ -29,7 +29,7 @@ final class Grants
                 $q=$this->admin->prepare("SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA=? AND TABLE_TYPE='BASE TABLE'");
                 $q->execute([$plain]);
                 foreach($q->fetchAll(PDO::FETCH_COLUMN) as $table) {
-                    if ($domain===Domain::Ops && in_array($table,['support_expert','support_request','support_session','support_request_audit'],true)) continue;
+                    if ($domain===Domain::Ops && str_starts_with($table,'support_')) continue;
                     $target=chr(96).$plain.chr(96).'.'.chr(96).str_replace(chr(96),chr(96).chr(96),$table).chr(96);
                     $privileges=$table==='factor_enrollment_grant'?'SELECT, UPDATE (used_at)':'SELECT, INSERT, UPDATE, DELETE';
                     $this->admin->exec("GRANT $privileges ON $target TO $account");
@@ -55,6 +55,7 @@ final class Grants
         $this->admin->exec("CREATE USER $account IDENTIFIED BY ".$this->admin->quote($password));
         try {
             $this->admin->exec("GRANT SELECT, UPDATE (webauthn_counter) ON $schema.support_expert TO $account");
+            $this->admin->exec("GRANT SELECT ON $schema.support_control TO $account");
             $this->admin->exec("GRANT SELECT, INSERT, UPDATE (approved_at, revoked_at, proof_used_at) ON $schema.support_request TO $account");
             $this->admin->exec("GRANT SELECT, INSERT ON $schema.support_session TO $account");
             $this->admin->exec("GRANT SELECT, INSERT ON $schema.support_request_audit TO $account");
@@ -91,6 +92,21 @@ final class Grants
                 $this->admin->exec("GRANT $priv ON $schema.$table TO $account");
             }
             if($purpose==='enrollment') $this->admin->exec("GRANT INSERT ON $schema.factor_enrollment_grant TO $account");
+        } catch (\Throwable $error) {$this->admin->exec("DROP USER $account");throw $error;}
+    }
+
+    public function provisionSupportAuthority(string $user,#[\SensitiveParameter] string $password,string $host='localhost'): void
+    {
+        if (!preg_match('/\A[a-z][a-z0-9_]{0,31}\z/D',$user) ||
+            !preg_match('/\A(?:localhost|[0-9.]+|%)\z/D',$host) || strlen($password)<24) {
+            throw new RuntimeException('Invalid independent support authority');
+        }
+        $account=$this->admin->quote($user).'@'.$this->admin->quote($host);
+        $schema=chr(96).$this->prefix.'_ops'.chr(96);
+        $this->admin->exec("CREATE USER $account IDENTIFIED BY ".$this->admin->quote($password));
+        try {
+            $this->admin->exec("GRANT SELECT, UPDATE (enabled,epoch) ON $schema.support_control TO $account");
+            $this->admin->exec("GRANT SELECT, INSERT, UPDATE (status,epoch,public_key,webauthn_credential,webauthn_counter) ON $schema.support_expert TO $account");
         } catch (\Throwable $error) {$this->admin->exec("DROP USER $account");throw $error;}
     }
 }
