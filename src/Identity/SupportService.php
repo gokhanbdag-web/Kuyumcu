@@ -7,6 +7,16 @@ use PDO;
 final class SupportService
 {
     public function __construct(private readonly PDO $ops,private readonly PDO $identity) {}
+    private function audit(string $id,string $action): void
+    {
+        $this->ops->prepare('INSERT INTO support_audit(id,grant_id,action,time,digest) VALUES (?,?,?,UTC_TIMESTAMP(6),?)')->execute([random_bytes(16),$id,$action,hash('sha256',"kuyumcu/support/audit/v1\0".$id.$action,true)]);
+    }
+    private function atomic(callable $work): mixed
+    {
+        $this->ops->beginTransaction();
+        try { $result=$work(); $this->ops->commit(); return $result; }
+        catch (\Throwable $e) { if ($this->ops->inTransaction()) $this->ops->rollBack(); throw $e; }
+    }
     private function requester(string $token,string $tenant,string $device): ?Principal
     {
         $p=(new SessionStore($this->identity))->resolve($token,Realm::Staff);
@@ -22,15 +32,21 @@ final class SupportService
         $q->execute([$expert]);$epoch=$q->fetchColumn();
         if ($epoch===false) { return null; }
         $id=random_bytes(16);$nonce=random_bytes(32);
+        return $this->atomic(function() use ($id,$tenant,$device,$p,$expert,$epoch,$scope,$nonce) {
         $this->ops->prepare('INSERT INTO support_request(id,tenant_id,device_id,requester_id,expert_id,expert_epoch,scope,consent_nonce,expires_at) VALUES (?,?,?,?,?,?,?,?,UNIX_TIMESTAMP()+900)')->execute([$id,$tenant,$device,$p->id,$expert,$epoch,$scope,$nonce]);
+        $this->audit($id,'requested');
         return ['id'=>$id,'nonce'=>$nonce,'expert'=>$expert,'scope'=>$scope];
+        });
     }
     public function approve(string $token,string $id,string $nonce): bool
     {
         $q=$this->ops->prepare('SELECT * FROM support_request WHERE id=?');$q->execute([$id]);$r=$q->fetch(PDO::FETCH_ASSOC);
         if (!$r || !hash_equals($r['consent_nonce'],$nonce) || !($p=$this->requester($token,$r['tenant_id'],$r['device_id'])) || $p->id!==$r['requester_id']) { return false; }
+        return $this->atomic(function() use ($id) {
         $q=$this->ops->prepare('UPDATE support_request SET approved_at=UNIX_TIMESTAMP() WHERE id=? AND approved_at IS NULL AND revoked_at IS NULL AND expires_at>UNIX_TIMESTAMP()');
-        $q->execute([$id]);return $q->rowCount()===1;
+        $q->execute([$id]); if ($q->rowCount()!==1) return false;
+        $this->audit($id,'approved'); return true;
+        });
     }
     public static function proof(array $r): string
     {
@@ -46,6 +62,7 @@ final class SupportService
             $token=SessionStore::token();
             $this->ops->prepare('UPDATE support_request SET proof_used_at=UNIX_TIMESTAMP() WHERE id=?')->execute([$id]);
             $this->ops->prepare('INSERT INTO support_session VALUES (?,?,?)')->execute([SessionStore::digest($token),$id,$r['expires_at']]);
+            $this->audit($id,'connected');
             $this->ops->commit();return $token;
         } catch (\Throwable $e) { if ($this->ops->inTransaction()) {$this->ops->rollBack();} throw $e; }
     }
@@ -59,6 +76,10 @@ final class SupportService
     {
         $q=$this->ops->prepare('SELECT * FROM support_request WHERE id=?');$q->execute([$id]);$r=$q->fetch(PDO::FETCH_ASSOC);
         if (!$r || !($p=$this->requester($token,$r['tenant_id'],$r['device_id'])) || $p->id!==$r['requester_id']) { return false; }
-        $q=$this->ops->prepare('UPDATE support_request SET revoked_at=UNIX_TIMESTAMP() WHERE id=? AND revoked_at IS NULL');$q->execute([$id]);return $q->rowCount()===1;
+        return $this->atomic(function() use ($id) {
+            $q=$this->ops->prepare('UPDATE support_request SET revoked_at=UNIX_TIMESTAMP() WHERE id=? AND revoked_at IS NULL');$q->execute([$id]);
+            if ($q->rowCount()!==1) return false;
+            $this->audit($id,'revoked'); return true;
+        });
     }
 }
