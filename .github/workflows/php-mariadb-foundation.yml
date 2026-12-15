@@ -48,3 +48,6 @@ jobs:
           php -l tests/integration/upgrade_restore.php
           php tests/integration/isolation.php
           php tests/integration/upgrade_restore.php
+          find src/Identity -name '*.php' -print0 | xargs -0 -n1 php -l
+          php -l tests/integration/identity.php
+          php tests/integration/identity.php
