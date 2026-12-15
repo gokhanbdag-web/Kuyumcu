@@ -6,7 +6,7 @@ use PDO;
 // Separate ops connection and expert key registry. No commerce/ERP command execution.
 final class SupportService
 {
-    public function __construct(private readonly PDO $ops,private readonly PDO $identity) {}
+    public function __construct(private readonly PDO $ops,private readonly PDO $identity,private readonly ?WebAuthnAssertion $webAuthn=null) {}
     private function audit(string $id,string $action): void
     {
         $this->ops->prepare('INSERT INTO support_request_audit(id,request_id,action,time,digest) VALUES (?,?,?,UTC_TIMESTAMP(6),?)')->execute([random_bytes(16),$id,$action,hash('sha256',"kuyumcu/support/audit/v1\0".$id.$action,true)]);
@@ -52,13 +52,24 @@ final class SupportService
     {
         return "kuyumcu/k09/support/v1\0".$r['id'].$r['tenant_id'].$r['device_id'].$r['expert_id'].$r['consent_nonce']."\0".$r['scope']."\0".$r['expires_at'];
     }
-    public function connect(string $id,string $signature): ?string
+    public function connect(string $id,string $signature,?array $assertion=null): ?string
     {
+        if ($this->webAuthn===null || $assertion===null) return null;
         $this->ops->beginTransaction();
         try {
-            $q=$this->ops->prepare("SELECT r.*,e.public_key FROM support_request r JOIN support_expert e ON e.id=r.expert_id AND e.epoch=r.expert_epoch AND e.status='active' WHERE r.id=? AND r.approved_at IS NOT NULL AND r.revoked_at IS NULL AND r.proof_used_at IS NULL AND r.expires_at>UNIX_TIMESTAMP() FOR UPDATE");
+            $q=$this->ops->prepare("SELECT r.*,e.public_key,e.webauthn_credential,e.webauthn_counter FROM support_request r JOIN support_expert e ON e.id=r.expert_id AND e.epoch=r.expert_epoch AND e.status='active' WHERE r.id=? AND r.approved_at IS NOT NULL AND r.revoked_at IS NULL AND r.proof_used_at IS NULL AND r.expires_at>UNIX_TIMESTAMP() FOR UPDATE");
             $q->execute([$id]);$r=$q->fetch(PDO::FETCH_ASSOC);
             if (!$r || !DeviceProof::verify(base64_encode($r['public_key']),self::proof($r),$signature)) { $this->ops->commit();return null; }
+            $registered=json_decode($r['webauthn_credential']??'',true);
+            if (!is_array($registered) || !is_string($registered['id']??null) || !is_string($registered['pem']??null) ||
+                !is_string($assertion['id']??null) || !is_string($assertion['clientData']??null) ||
+                !is_string($assertion['authData']??null) || !is_string($assertion['signature']??null)) {
+                $this->ops->commit();return null;
+            }
+            $rid=base64_decode($registered['id'],true);
+            $counter=$rid===false?null:$this->webAuthn->verify(hash('sha256',self::proof($r),true),$assertion['id'],$rid,$registered['pem'],$assertion['clientData'],$assertion['authData'],$assertion['signature'],(int)$r['webauthn_counter']);
+            if ($counter===null) {$this->ops->commit();return null;}
+            $this->ops->prepare('UPDATE support_expert SET webauthn_counter=? WHERE id=? AND epoch=?')->execute([$counter,$r['expert_id'],$r['expert_epoch']]);
             $token=SessionStore::token();
             $this->ops->prepare('UPDATE support_request SET proof_used_at=UNIX_TIMESTAMP() WHERE id=?')->execute([$id]);
             $this->ops->prepare('INSERT INTO support_session VALUES (?,?,?)')->execute([SessionStore::digest($token),$id,$r['expires_at']]);
