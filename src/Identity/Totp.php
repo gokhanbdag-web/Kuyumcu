@@ -20,6 +20,15 @@ final class Totp
         $offset=ord($mac[19])&15;
         return str_pad((string)((unpack('N',substr($mac,$offset,4))[1]&0x7fffffff)%1000000),6,'0',STR_PAD_LEFT);
     }
+    public function matchesSecret(string $protected,#[\SensitiveParameter] string $candidate): bool
+    {
+        if(strlen($protected)<60)return false;
+        $n=SODIUM_CRYPTO_SECRETBOX_NONCEBYTES;
+        $secret=sodium_crypto_secretbox_open(substr($protected,$n),substr($protected,0,$n),$this->key);
+        if($secret===false)return false;
+        try {return hash_equals($secret,$candidate);}
+        finally {sodium_memzero($secret);}
+    }
     public function counter(string $protected,string $code,int $now,int $last): ?int
     {
         if (!preg_match('/\A[0-9]{6}\z/D',$code) || strlen($protected)<60) { return null; }
