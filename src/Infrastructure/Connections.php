@@ -1,0 +1,44 @@
+<?php
+declare(strict_types=1);
+namespace Kuyumcu\Infrastructure;
+use PDO;
+use RuntimeException;
+
+enum Domain: string
+{
+    case Identity = 'identity';
+    case Catalog = 'catalog';
+    case Erp = 'erp';
+    case Commerce = 'commerce';
+    case Ops = 'ops';
+}
+
+final class Connections
+{
+    public function __construct(private readonly string $prefix)
+    {
+        if (!preg_match('/\A[a-z][a-z0-9_]{0,30}\z/D', $prefix)) {
+            throw new RuntimeException('Invalid namespace');
+        }
+    }
+    public function open(Domain $domain): PDO
+    {
+        $key = 'KUYUMCU_' . strtoupper($domain->value) . '_';
+        $host = getenv('KUYUMCU_DB_HOST');
+        $port = getenv('KUYUMCU_DB_PORT') ?: '3306';
+        $user = getenv($key . 'USER');
+        $pass = getenv($key . 'PASSWORD');
+        if (!$host || !preg_match('/\A[a-zA-Z0-9.:-]+\z/D', $host) || !ctype_digit($port) || (int)$port < 1 || (int)$port > 65535 || !$user || $pass === false || $pass === '') {
+            throw new RuntimeException('Domain configuration missing or invalid');
+        }
+        $db = new PDO("mysql:host=$host;port=$port;dbname={$this->prefix}_{$domain->value};charset=utf8mb4", $user, $pass, [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_EMULATE_PREPARES => false,
+            PDO::ATTR_PERSISTENT => false,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        ]);
+        $db->exec("SET time_zone = '+00:00'");
+        $db->exec("SET SESSION sql_mode = 'STRICT_ALL_TABLES,NO_ENGINE_SUBSTITUTION'");
+        return $db;
+    }
+}
