@@ -6,8 +6,8 @@ use PDO;
 final class AdminPolicy
 {
     public function __construct(private readonly PDO $db) {}
-    // Only for a trusted, fully authenticated administrative session.
-    public function allows(Principal $actor, string $permission): bool
+    // Internal entitlement lookup; never a request authorization decision.
+    public function hasEntitlement(Principal $actor, string $permission): bool
     {
         if ($actor->realm !== Realm::Admin || $actor->epoch === null || $permission === '') { return false; }
         $q = $this->db->prepare("SELECT 1 FROM platform_admin a
