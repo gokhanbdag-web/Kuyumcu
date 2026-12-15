@@ -5,10 +5,10 @@ require __DIR__.'/identity.php';
 use Kuyumcu\Identity\{Totp,DeviceProof,SessionStore,SupportService,Realm};
 use Kuyumcu\Infrastructure\{Domain,Grants};
 
-identityCheck((int)$root->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA IN ('scope011_identity','scope011_catalog','scope011_erp','scope011_commerce','scope011_ops') AND ENGINE='InnoDB'")->fetchColumn()===183,'expanded 183 InnoDB tables');
-identityCheck((int)$root->query("SELECT COUNT(*) FROM scope011_migration.history WHERE state='applied'")->fetchColumn()===4,'four immutable migrations applied');
+identityCheck((int)$root->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA IN ('scope011_identity','scope011_catalog','scope011_erp','scope011_commerce','scope011_ops') AND ENGINE='InnoDB'")->fetchColumn()===184,'expanded 184 InnoDB tables');
+identityCheck((int)$root->query("SELECT COUNT(*) FROM scope011_migration.history WHERE state='applied'")->fetchColumn()===5,'five immutable migrations applied');
 (new \Kuyumcu\Infrastructure\Migrator($root,'scope011'))->migrate(dirname(__DIR__,2).'/database/migrations');
-identityCheck((int)$root->query('SELECT COUNT(*) FROM scope011_migration.history')->fetchColumn()===4,'security migration replay');
+identityCheck((int)$root->query('SELECT COUNT(*) FROM scope011_migration.history')->fetchColumn()===5,'security migration replay');
 $stage=sys_get_temp_dir().'/k09-stage-'.bin2hex(random_bytes(8));
 mkdir($stage,0700);
 try {
@@ -28,8 +28,11 @@ try {
     $stageMigrator->migrate($stage);
     identityCheck($countStage()===183,'K09 fourth migration preserves all 183 tables');
     identityCheck((int)$root->query("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA='stage011_ops' AND TABLE_NAME='support_expert' AND COLUMN_NAME IN ('webauthn_credential','webauthn_counter')")->fetchColumn()===2,'support credential columns present');
+    copy($migrationDir.'/0005_factor_enrollment.sql',$stage.'/0005_factor_enrollment.sql');
     $stageMigrator->migrate($stage);
-    identityCheck((int)$root->query("SELECT COUNT(*) FROM stage011_migration.history WHERE state='applied'")->fetchColumn()===4,'all four staged migrations replay');
+    identityCheck($countStage()===184,'K09 fifth migration preserves 183 tables and adds grant');
+    $stageMigrator->migrate($stage);
+    identityCheck((int)$root->query("SELECT COUNT(*) FROM stage011_migration.history WHERE state='applied'")->fetchColumn()===5,'all five staged migrations replay');
 } finally {foreach(glob($stage.'/*')?:[] as $file)unlink($file);rmdir($stage);}
 sql($db,"UPDATE tenant SET status='active' WHERE id=?",[$t]);
 sql($db,"UPDATE customer SET status='active' WHERE id=?",[$id]);
@@ -64,11 +67,15 @@ $supportPass=bin2hex(random_bytes(24));
 (new Grants($root,'scope011'))->provisionSupport('scope011_support',$supportPass,'%');
 putenv('KUYUMCU_SUPPORT_USER=scope011_support');putenv('KUYUMCU_SUPPORT_PASSWORD='.$supportPass);
 $limited=$con->support();$supportRp='support.example.test';$supportOrigin='https://'.$supportRp;
-$support=new SupportService($limited,$db,new \Kuyumcu\Identity\WebAuthnAssertion($supportRp,$supportOrigin));
+$consentPass=bin2hex(random_bytes(24));
+(new Grants($root,'scope011'))->provisionSecurityReader('support_consent','scope011_consent',$consentPass,'%');
+putenv('KUYUMCU_SUPPORT_CONSENT_USER=scope011_consent');putenv('KUYUMCU_SUPPORT_CONSENT_PASSWORD='.$consentPass);
+$consent=$con->supportConsent();
+$support=new SupportService($limited,$consent,new \Kuyumcu\Identity\WebAuthnAssertion($supportRp,$supportOrigin));
 $expert=random_bytes(16);$ek=sodium_crypto_sign_keypair();$ep=sodium_crypto_sign_publickey($ek);$es=sodium_crypto_sign_secretkey($ek);
 $supportKey=openssl_pkey_new(['private_key_type'=>OPENSSL_KEYTYPE_EC,'curve_name'=>'prime256v1']);
 $supportPem=openssl_pkey_get_details($supportKey)['key'];$supportId=random_bytes(32);
-sql($ops,'INSERT INTO support_expert(id,public_key,epoch,status,webauthn_credential) VALUES (?,?,1,?,?)',[$expert,$ep,'active',json_encode(['id'=>base64_encode($supportId),'pem'=>$supportPem],JSON_THROW_ON_ERROR)]);
+sql($root,'INSERT INTO scope011_ops.support_expert(id,public_key,epoch,status,webauthn_credential) VALUES (?,?,1,?,?)',[$expert,$ep,'active',json_encode(['id'=>base64_encode($supportId),'pem'=>$supportPem],JSON_THROW_ON_ERROR)]);
 $makeSupport=function(array $row,string $origin,int $counter) use($supportKey,$supportRp,$supportId):array {
     $client=json_encode(['type'=>'webauthn.get','challenge'=>\Kuyumcu\Identity\WebAuthnAssertion::b64(hash('sha256',SupportService::proof($row),true)),'origin'=>$origin,'crossOrigin'=>false],JSON_THROW_ON_ERROR);
     $auth=hash('sha256',$supportRp,true).chr(5).pack('N',$counter);
@@ -77,7 +84,7 @@ $makeSupport=function(array $row,string $origin,int $counter) use($supportKey,$s
 };
 identityCheck($support->request($token,$t,$device,$expert,'shell')===null,'support shell forbidden');
 $r=$support->request($token,$t,$device,$expert,'view_only');identityCheck(is_array($r),'local user starts support request');
-$q=$ops->prepare('SELECT * FROM support_request WHERE id=?');$q->execute([$r['id']]);$row=$q->fetch(PDO::FETCH_ASSOC);
+$q=$limited->prepare('SELECT * FROM support_request WHERE id=?');$q->execute([$r['id']]);$row=$q->fetch(PDO::FETCH_ASSOC);
 $proof=base64_encode(sodium_crypto_sign_detached(SupportService::proof($row),$es));
 $supportProof=$makeSupport($row,$supportOrigin,1);
 identityCheck($support->connect($r['id'],$proof,$supportProof)===null,'no support before local consent');
@@ -95,7 +102,7 @@ identityCheck(!$support->allows($st,$token,$t,$device,'redacted_diagnostics')&&!
 identityCheck(!$gate->allowsAdmin($st,'fixture.read'),'support cannot become admin');
 identityCheck($support->connect($r['id'],$proof,$supportProof)===null,'support proof replay denied');
 identityCheck($support->revoke($token,$r['id'])&&!$support->allows($st,$token,$t,$device,'view_only'),'local stop immediately denies subsequent access');
-$aq=$ops->prepare('SELECT action FROM support_request_audit WHERE request_id=? ORDER BY time,id');
+$aq=$limited->prepare('SELECT action FROM support_request_audit WHERE request_id=? ORDER BY time,id');
 $aq->execute([$r['id']]);
 identityCheck($aq->fetchAll(PDO::FETCH_COLUMN)===['requested','approved','connected','revoked'],'support audit exact lifecycle without replay duplicates');
 try {sql($limited,'INSERT INTO support_request_audit(id,request_id,action,time,digest) VALUES (?,?,?,UTC_TIMESTAMP(6),?)',[random_bytes(16),random_bytes(16),'requested',random_bytes(32)]);throw new RuntimeException('orphan audit accepted');}
@@ -291,4 +298,49 @@ try {
     foreach($workers as [$proc,$pipes]){if(is_resource($proc)){proc_terminate($proc);foreach($pipes as $pipe){if(is_resource($pipe))fclose($pipe);}proc_close($proc);}}
     foreach(glob($barrier.'/*')?:[] as $file)unlink($file);
     rmdir($barrier);
+}
+
+
+// Enrollment authority is deliberately outside the ordinary identity account.
+require_once dirname(__DIR__,2).'/src/Identity/EnrollmentGrantIssuer.php';
+$issuerPass=bin2hex(random_bytes(24));
+(new Grants($root,'scope011'))->provisionSecurityReader('enrollment','scope011_enrollment',$issuerPass,'%');
+putenv('KUYUMCU_ENROLLMENT_USER=scope011_enrollment');putenv('KUYUMCU_ENROLLMENT_PASSWORD='.$issuerPass);
+$issuerDb=$con->enrollmentIssuer();
+$issuer=new \Kuyumcu\Identity\EnrollmentGrantIssuer($issuerDb);
+$enroll=$svc->enrollment($key);
+$eid=random_bytes(16);$epass=bin2hex(random_bytes(24));$email='enroll@example.test';
+sql($db,'INSERT INTO customer(id,login_normalized,password_hash,status) VALUES (?,?,?,?)',[$eid,$email,\Kuyumcu\Identity\Credentials::hash($epass),'active']);
+$grant=$issuer->issue(Realm::Customer,$eid);
+identityCheck(is_string($grant),'trusted enrollment grant issued');
+identityCheck($issuer->issue(Realm::Admin,$eid)===null,'TOTP admin enrollment denied');
+$ec=$login->begin(Realm::Customer,$email,$epass);
+$esecret=random_bytes(20);$ecode=Totp::code($esecret,intdiv((int)$db->query('SELECT UNIX_TIMESTAMP()')->fetchColumn(),30));
+identityCheck(is_string($ec),'enrollment password challenge');
+identityCheck($enroll->complete(SessionStore::token(),$ec,Realm::Customer,$esecret,$ecode)===null,'forged grant denied');
+identityCheck($enroll->complete($grant,$ec,Realm::Customer,$esecret,'invalid')===null,'enrollment possession required');
+$ef=$enroll->complete($grant,$ec,Realm::Customer,$esecret,$ecode);
+identityCheck(is_string($ef)&&strlen($ef)===16,'first enrollment with trusted grant');
+identityCheck($enroll->complete($grant,$ec,Realm::Customer,$esecret,$ecode)===null,'enrollment grant and challenge replay denied');
+identityCheck($issuer->issue(Realm::Customer,$eid)===null,'existing factor blocks first enrollment');
+$eq=$db->prepare('SELECT last_counter,protected_secret_or_pubkey FROM customer_mfa WHERE id=? AND customer_id=?');$eq->execute([$ef,$eid]);$er=$eq->fetch(PDO::FETCH_ASSOC);
+identityCheck($er!==false&&$er['protected_secret_or_pubkey']!==$esecret&&(int)$er['last_counter']>=0,'enrollment encrypted factor and consumed counter');
+$ec2=$login->begin(Realm::Customer,$email,$epass);
+identityCheck($login->complete($ec2,Realm::Customer,$ef,$ecode)===null,'enrollment code replay denied');
+foreach ([
+    [$db,'INSERT INTO factor_enrollment_grant(token_hash,realm,account_id,account_epoch,expires_at) VALUES (RANDOM_BYTES(32),\'customer\',RANDOM_BYTES(16),1,UNIX_TIMESTAMP()+300)'],
+    [$db,'DELETE FROM factor_enrollment_grant'],
+    [$db,'UPDATE factor_enrollment_grant SET account_epoch=99'],
+    [$issuerDb,'SELECT password_hash FROM customer'],
+    [$issuerDb,'SELECT protected_secret_or_pubkey FROM customer_mfa'],
+    [$issuerDb,'UPDATE customer SET auth_epoch=99'],
+    [$consent,'SELECT password_hash FROM staff'],
+    [$consent,'UPDATE verified_session SET revoked_at=0'],
+    [$ops,'SELECT * FROM support_expert'],
+    [$ops,'DELETE FROM support_request_audit'],
+    [$ops,'UPDATE support_request SET scope=\'redacted_diagnostics\''],
+    [$limited,'UPDATE support_expert SET webauthn_credential=NULL']
+] as [$conn,$forbidden]){
+    try{$conn->query($forbidden);throw new RuntimeException('security boundary unexpectedly permitted');}
+    catch(PDOException $e){identityCheck(in_array((int)$e->errorInfo[1],[1044,1142,1143],true),'independent security boundary: '.$forbidden);}
 }
