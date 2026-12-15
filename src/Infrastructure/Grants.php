@@ -105,7 +105,7 @@ final class Grants
         $schema=chr(96).$this->prefix.'_ops'.chr(96);
         $this->admin->exec("CREATE USER $account IDENTIFIED BY ".$this->admin->quote($password));
         try {
-            $this->admin->exec("GRANT SELECT, UPDATE (enabled,epoch) ON $schema.support_control TO $account");
+            $this->admin->exec("GRANT SELECT, INSERT, UPDATE (enabled,epoch) ON $schema.support_control TO $account");
             $this->admin->exec("GRANT SELECT, INSERT, UPDATE (status,epoch,public_key,webauthn_credential,webauthn_counter) ON $schema.support_expert TO $account");
         } catch (\Throwable $error) {$this->admin->exec("DROP USER $account");throw $error;}
     }
