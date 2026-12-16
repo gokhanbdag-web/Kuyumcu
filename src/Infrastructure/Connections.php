@@ -45,6 +45,10 @@ final class Connections
     {
         return $this->connect($support?Domain::Ops:Domain::Identity,$support?'KUYUMCU_SUPPORT_REGISTRATION_':'KUYUMCU_ADMIN_REGISTRATION_');
     }
+    public function warehouseReader(): PDO
+    {
+        return $this->connect(Domain::Identity,'KUYUMCU_WAREHOUSE_READER_');
+    }
     private function connect(Domain $domain,string $key): PDO
     {
         $host = getenv('KUYUMCU_DB_HOST');
