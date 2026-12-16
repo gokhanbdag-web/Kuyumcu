@@ -129,4 +129,38 @@ final class Grants
             }
         }catch(\Throwable $e){$this->admin->exec("DROP USER $account");throw $e;}
     }
+
+    // Dedicated private stock reader; no mutation, credential or unrelated domain access.
+    public function provisionWarehouseReader(string $user,#[\SensitiveParameter] string $password,string $host='localhost'): void
+    {
+        if(!preg_match('/\A[a-z][a-z0-9_]{0,31}\z/D',$user)||!preg_match('/\A(?:localhost|[0-9.]+|%)\z/D',$host)||strlen($password)<24) {
+            throw new RuntimeException('Invalid warehouse reader account');
+        }
+        $account=$this->admin->quote($user).'@'.$this->admin->quote($host);
+        $identity=chr(96).$this->prefix.'_identity'.chr(96);
+        $erp=chr(96).$this->prefix.'_erp'.chr(96);
+        $this->admin->exec("CREATE USER $account IDENTIFIED BY ".$this->admin->quote($password));
+        try {
+            $tables=[
+                'verified_session'=>'token_hash,realm,account_id,tenant_id,account_epoch,device_id,device_epoch,expires_at,revoked_at',
+                'staff'=>'tenant_id,id,auth_epoch,status',
+                'tenant'=>'id,status',
+                'device'=>'tenant_id,id,epoch,status,branch_id',
+                'branch'=>'tenant_id,id,status',
+                'staff_branch'=>'tenant_id,staff_id,branch_id,status',
+                'staff_warehouse'=>'tenant_id,staff_id,branch_id,warehouse_id,status',
+                'warehouse'=>'tenant_id,branch_id,id,status',
+                'staff_role'=>'tenant_id,staff_id,role_id,branch_id,valid_until',
+                'role_permission'=>'tenant_id,role_id,permission_id,scope_kind',
+                'permission'=>'id,code'
+            ];
+            foreach($tables as $table=>$columns) {
+                $this->admin->exec("GRANT SELECT ($columns) ON $identity.$table TO $account");
+            }
+            $this->admin->exec("GRANT SELECT (tenant_id,id,product_id,warehouse_id,physical_qty,reserved_qty,offline_qty,external_qty,other_qty,version) ON $erp.stock_bucket TO $account");
+        } catch (\Throwable $e) {
+            $this->admin->exec("DROP USER $account");
+            throw $e;
+        }
+    }
 }
