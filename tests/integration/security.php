@@ -72,6 +72,7 @@ identityCheck($login->complete($challenge,Realm::Staff,$factor,$code,base64_enco
 $token=$login->complete($challenge,Realm::Staff,$factor,$code,$signature);
 identityCheck(is_string($token)&&$gate->allowsStaff($token,$t,$b,'fixture.read'),'MFA and device proof unlock scoped permission');
 identityCheck(!$gate->allowsStaff($token,$other,$b,'fixture.read')&&!$gate->allowsStaff($token,$t,$b2,'fixture.read')&&!$gate->allowsAdmin($token,'fixture.read'),'verified token realm tenant branch isolation');
+require __DIR__.'/warehouse_scope.php';
 identityCheck($login->complete($challenge,Realm::Staff,$factor,$code,$signature)===null,'consumed challenge rejected');
 $c2=$login->begin(Realm::Staff,'same@example.test',$password,$t,$device);
 $s2=base64_encode(sodium_crypto_sign_detached(DeviceProof::loginMessage($c2,$t,$id,$device),$sk));
