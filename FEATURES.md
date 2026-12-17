@@ -1,5 +1,8 @@
 # Özellik kabul matrisi — başlangıç
 
+## 17.12.2026 — 020 K11 teknik özellik kabulü
+F01 K11 satıcı başvuru/doğrulama, D01 şube/faaliyet bazlı belge uygunluğu ve C09 teknik satıcı incelemesi kapsamında gerçek PHP/MariaDB kaynak, 0009 migration, ayrı MFA/WebAuthn yetkileri, korumalı belge, onay/ret/yenileme/iptal/expiry admission ve audit **DOĞRULANDI (K11 teknik kapsam)**. [8/8 exact-head kabul](https://github.com/gokhanbdag-web/Kuyumcu/pull/12#issuecomment-7799495450); [kaynak ve ileri sınırlar](docs/seller-verification.md). F01'in tüm 07–12 kapsamı veya C09'un tüm doğrulaması tamamlandı iddiası yok. Diğer F/K/KI/95/G ve K10 regresyonları aynen; dış hukuk/KTBS/pilot/üretim ve K12/K15 ileri şartları açık. Sayaç 20/852/832.
+
 ## Güncel K06/60 devam — Master v1.7 / v0.2.6
 Three master/plan copies exact. Core 285e3b0 and P07 efb9e00 observed job metadata 36/36 and 4/4 success (actual current logs to be checked before their own acceptance). Kuyumcu predecessor 20a8aa53d8a4566f7ce5b4741baaccaa253fe377 4/4, previous exact logs retained. Candidate 174 tables/1184 columns/362 FK/96 unique/447 indexes/60 checks; 168 baseline entities preserved, 115 operations/114 schemas unchanged. [Finite review](contracts/06-FINITE-DESIGN-REVIEW.md): A01–13, device/fiscal scope and definitive query, source rights/receipt, tariff currency FK. New exact-engine probe and strengthened old FK count; old tests retained. New CI pending; no local runtime or real device/provider/permission claimed. I02 full semantic review and final design acceptance open, K07 not started. Actual Hub E2E K51, no Hub prerequisite for design. Only Kuyumcu branch; no main merge/deploy/force/other repo write. No new package accepted in this turn until evidence.
 

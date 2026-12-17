@@ -4,6 +4,18 @@
 
 ## Güncel kayıt
 
+**020 · Kuyumcu K11 (11/60), satıcı başvuru/doğrulama — TAMAMLANDI / KABUL EDİLDİ · accepted=true**
+
+17 Aralık 2026. [PR #12 kesin teknik kabul ve 8 raw log kanıtı](https://github.com/gokhanbdag-web/Kuyumcu/pull/12#issuecomment-7799495450). K10 kabul temeli `48733a595f73260742d1a6c7617184a179659ce5`; exact kaynak `706d31c88b5fee3183b1278433ad1171abfbffa5`; merged Main uygulama `eadae08102c55f69bc2bdce25e6755cfbea356c2`, iki Git tree SHA `25ecc171de98a8f088fad99263138e418367dd99` eşit, compare files=[], ahead=1, behind=0. 2 geliştirme/düzeltme commit'i, 11 dosya. 019 Pazardayız P14 ve 018 KodPazar H03 kabulleri korunur. Ortak Master blob `71485bf0994695df0eab04f4cf1b1e66a87617ba`, plan `be3e9f7a7fc815c282c14c769bc862dfa27d7a89`, özgün Excel SHA256 `3c76d8f5985adf00dc5fc0a91c4938105f9b234d0fb03d954ce5b35c8e150f39`; Oturumlar A92:H92 K11/K10.
+
+0009 (188→192 tablo, dokuz migration, önceki aşamalı replay), ayrı başvuru ve admin doğrulama yetkileri, gerçek MFA/device ve WebAuthn, branch/activity/policy version/approval ref, encrypted private evidence + least-privilege, duplicate/concurrency, onay/ret/renew/supersede/iptal/expiry ve canlı publicationEligible denetimi; metadata-only audit. [K11 gerçek kaynak ve sınırları](docs/seller-verification.md). F01/C09 ve D01 teknik K11 kapsamı; K12 REST, K15 gerçek yayın bağlantısı, dış hukuk/KTBS/uzman/üretim/pilot, güvenli belge inceleme ve key custody açık. K10/K09/K06 korunur.
+
+Push [Spec 154142505964](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/50005683438/job/154142505964), [Foundation 154142505786](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/50005683434/job/154142505786); PR [Spec 154142550273](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/50005696533/job/154142550273), [Foundation 154142550289](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/50005696492/job/154142550289); Main [Spec 154143667477](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/50006043570/job/154143667477), [Foundation 154143667611](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/50006043573/job/154143667611), [MariaDB 154143668084](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/50006043540/job/154143668084), [Windows 154143667541](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/50006043540/job/154143667541). **8/8**, 8 exact-head ham log, 2.576 timestamp PASS (213 K11, 180 K10), ilk bootstrap hata kök nedeni düzeltildi, test gevşetilmedi. 455 MariaDB, 471 Windows gerçek WPF ve imzalı test MSI regresyonları korunur. Canlı dağıtım tetiklenmedi; harici webhook/hosting doğrulanmadı.
+
+**Ekosistem: 20/852/832.** Sıradaki 021 oturumu ortak Master 852 sırasından doğrulanır; bu oturumda başlanmadı. Nihai kabul uygulama merge SHA'sına aittir; yalnız belge commit'i ayrı SHA ve kendi CI sonucu otomatik kabul edilmez.
+
+### Önceki güncel kayıt (tarihsel)
+
 **014 · Firma/şube/depo/personel izolasyonu (K10, 10/60) · TAMAMLANDI / KABUL EDİLDİ · accepted=true**
 
 16 Aralık 2026 UTC. [PR #11](https://github.com/gokhanbdag-web/Kuyumcu/pull/11) merged; başlangıç main `058abe7fcd4c285544a7a06dd2c687f19f1684dc`, kabul edilen kaynak `0a02bc19b124b2e54676350df7bb97bfa9c65123`, birleşmiş ve test edilen main `7d830b280d9d4d261d77955bdba12dddf21d4489`. 12 geliştirme commit'i, 10 değişen dosya, kaynak→merge files=[], ahead=1, behind=0. Önceki yedi migration ve CI workflow değişmedi. K09 kabulü korunur.
