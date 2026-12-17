@@ -1,8 +1,12 @@
 # Özellik kabul matrisi — başlangıç
 
-## 023 · Kuyumcu K12 · DEVAM EDİYOR · accepted=false
+## 023 · Kuyumcu K12 · TAMAMLANDI / KABUL EDİLDİ · accepted=true
 
-17 Aralık 2026 UTC. [K12 işlemleri ve yetki matrisi](docs/k12.md) kök, sağlık, kapsamlı stok okuma, imzalı alındı ve dokuz kimlik işlemini kapsar. Personel cihaz kanıtı, yönetici WebAuthn, alıcı TOTP, tek kullanımlık yenileme, eski işlem görünümünde zincir iptali, güncel depo izni ve eksik sütun izinlerinde hazır durumunun kapatılması önceki adayda sınandı. Nihai bağımsız kaynak incelemesi kısmi auth sütun izinlerinde ek bir açık tespit etti; gerçek sorgu alanları readiness'e dahil edildi ve altı yeni gerçek TLS regresyonu eklendi, yeni CI bekleniyor. 06 tasarım envanteri ve sonraki alan oturumları korunur.
+[K12 kapsamı](docs/k12.md): kök index.php, PHP 8.5, gerçek MariaDB/Nginx/FPM TLS, 0010/0011 migration ile 196 InnoDB tablo, kurulmamış/yarım sürüm fail-closed, private-path ve doğrudan PHP deny, 13 çalışan REST/OpenAPI işlem ve önceki 115 tasarım operation korunur. Staff/buyer/admin MFA, cihaz şube/anahtar bağı, ayrı token/tek kullanımlık rotation, sabit süre, replay ve revoke; yetkili depo okuma, imzalı receipt ve atomik inbox/outbox, rate limit; izole gerçek imzalı Hub keşfi. Composer yok. [Bağımsız Codex kaynak ve güvenlik incelemesi](https://github.com/gokhanbdag-web/Kuyumcu/pull/13#issuecomment-7809107974) `77e4724...` P1 kısmi SELECT readiness açığını saptadı; son SHA'da gerçek sorgu sütunları ve altı TLS yetki kaybı/geri yükleme regresyonu ile giderildi, ayrı ajan tekrar inceleyerek kaynak blocker'ı olmadığını doğruladı. P2 outer REPEATABLE READ transaction deadlock halinde tam işlem retry gereksinimi belgelendi, engelleyici olmayan işletim riski.
+
+**11/11 CI, 11 exact-head ham log:** Push 3/3 + PR 3/3 + gerçek Main 5/5. 1174 Push/PR + 1513 Main = 2687 PASS sözcüğü içeren satır, benzersiz test sayısı değildir. Taranan Actions error/PHP Fatal/Uncaught Exception yok. Üç migration job'unda yeni partial auth readiness ve stale RR iptal PASS; K07–K11 regresyonları, imzalı Hub keşfi, Composer'sız PHP8.5/OpenAPI ve Main mimari MariaDB 455, Windows WPF/SQLite/MSI 471 PASS kayıtları korunur. [11 ham log bağlantısı ve ayrıntı](https://github.com/gokhanbdag-web/Kuyumcu/pull/13#issuecomment-7809234125).
+
+K12 kapsamı kabul edildi; ileri planlı işlevler ayrı kalır. [Kabul/devir](SESSION-HANDOFF.md).
 
 
 ## 17.12.2026 — 020 K11 teknik özellik kabulü

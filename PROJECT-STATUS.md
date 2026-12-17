@@ -1,8 +1,14 @@
 # Durum — 2026-12-12
 
-## 023 · Kuyumcu K12 · DEVAM EDİYOR · accepted=false
+## 023 · Kuyumcu K12 · TAMAMLANDI / KABUL EDİLDİ · accepted=true
 
-17 Aralık 2026 UTC · 22/852/830 · [PR #13](https://github.com/gokhanbdag-web/Kuyumcu/pull/13). [K12](docs/k12.md) için gerçek HTTP giriş, MFA, yenileme ve iptal davranışları yerel testten geçti. İlk yenileme adayının 6/6 CI kanıtı ve bağımsız inceleme bulgularına yönelik düzeltmeler kaydedildi. 77e4724 için altı CI işi ve ham log doğrulandı; bağımsız incelemede kısmi auth SELECT izinlerinde readiness açığı saptandı. Üretim sorguları ve altı gerçek TLS regresyonu ile düzeltildi, yeni CI bekleniyor. Son Push, PR, bağımsız düzeltme kontrolü, Main ve kalıcı kabul adımları [devirde](SESSION-HANDOFF.md) izlenir.
+17 Aralık 2026 UTC · **23/852/829** · [PR #13 kalıcı kesin teknik kanıt](https://github.com/gokhanbdag-web/Kuyumcu/pull/13#issuecomment-7809234125). Oturumlar Excel 93 K12 / K11 önkoşulu; ortak Master `12e4fecdc44be8bd7d1407187bbe06acd8b003f0`, plan `abdf241c8d3a379f0beaa8c9d280704036a896b1`, üç canlı docs dalına sabitlenerek içerik ve blob eşitliği doğrulandı. Özgün Excel bytes bu hesapta elde edilmedi; hash kayıtlı güncel plan eşleşmesi esas alındı. Önceki 22 kabul korunur. Dal `session/023-k12-http`, önceki Main `1dd2bd510905a6cd29e074d4d2f000cccce81847`, kaynak `d2b6a33ad52986265c9b67efd1db3a74a4e38ba9`, normal uygulama Main merge `258c1bdc186c46e282014b13d32daa563ee9f69b`; iki parent doğrulandı, tree `7c4b6b471b2833a8abc26419087c5c2606a4ed0d` birebir, source→merge files=0.
+
+**11/11 CI, 11 exact-head ham log:** Push 3/3 + PR 3/3 + gerçek Main 5/5. 1174 Push/PR + 1513 Main = 2687 PASS sözcüğü içeren satır, benzersiz test sayısı değildir. Taranan Actions error/PHP Fatal/Uncaught Exception yok. Üç migration job'unda yeni partial auth readiness ve stale RR iptal PASS; K07–K11 regresyonları, imzalı Hub keşfi, Composer'sız PHP8.5/OpenAPI ve Main mimari MariaDB 455, Windows WPF/SQLite/MSI 471 PASS kayıtları korunur. [11 ham log bağlantısı ve ayrıntı](https://github.com/gokhanbdag-web/Kuyumcu/pull/13#issuecomment-7809234125).
+
+Kabul yalnız K12 teknik kapsamdır; K16 kurulum, K29/K56 ileri cihaz/güvenlik, K51 gerçek kapsamlı Hub, K59/K60 pilot, hukuk/mali/üretim ve gerçek sağlayıcı kabulleri açıktır. Yerel PHP/MariaDB bulunmadı; yeni gerçek işlevler CI'da çalıştırıldı. Harici hosting webhook konfigürasyonu araçla görülemedi; ayrı deploy, canlı aktivasyon, secrets veya force push yapılmadı. Bu kabul kayıt commit'i yalnız dokümantasyon; uygulama CI ve sıfır ağaç farkı test edilen merge SHA'sına aittir, kayıt commit'i kendi CI kanıtını otomatik devralmaz.
+
+[Çalışan K12 kapsamı](docs/k12.md) · [Güncel devir](SESSION-HANDOFF.md).
 
 
 ## 17.12.2026 — Güncel 020 / K11 kesin teknik kabul
