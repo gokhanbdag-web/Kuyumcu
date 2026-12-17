@@ -1,0 +1,83 @@
+<?php
+declare(strict_types=1);
+use Kuyumcu\Infrastructure\Grants;
+
+(function() use ($root,$t,$other,$b,$w,$bucket,$token): void {
+    $work=sys_get_temp_dir().'/http-'.bin2hex(random_bytes(8));
+    if (!mkdir($work,0700)) throw new RuntimeException('temp directory');
+    $pass=bin2hex(random_bytes(24));
+    (new Grants($root,'scope011'))->provisionHttp('scope011_http',$pass,'%');
+    putenv('KUYUMCU_DB_PREFIX=scope011');
+    putenv('KUYUMCU_HTTP_USER=scope011_http');
+    putenv('KUYUMCU_HTTP_PASSWORD='.$pass);
+    $check=fn($ok,$label)=>identityCheck($ok,'K12 '.$label);
+    $hit=function(string $path,int $expected,array $headers=[],?string $body=null,bool $tls=true)use($work,$check){
+        $curl=curl_init(($tls?'https://127.0.0.1:18443':'http://127.0.0.1:18080').$path);
+        curl_setopt_array($curl,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_CAINFO=>$work.'/cert',
+            CURLOPT_HTTPHEADER=>$headers,CURLOPT_TIMEOUT=>6,CURLOPT_HEADER=>true]);
+        if ($body!==null) curl_setopt($curl,CURLOPT_POSTFIELDS,$body);
+        $reply=curl_exec($curl);
+        if ($reply===false) throw new RuntimeException(curl_error($curl));
+        $code=curl_getinfo($curl,CURLINFO_HTTP_CODE);
+        if ($code!==$expected) throw new RuntimeException("HTTP $code expected $expected for ".substr($path,0,20));
+        $size=curl_getinfo($curl,CURLINFO_HEADER_SIZE);
+        $data=json_decode(substr($reply,$size),true,8,JSON_THROW_ON_ERROR);
+        if (!preg_match('/^[0-9a-f]{32}$/D',$data['request_id']??'') ||
+            !str_contains(strtolower(substr($reply,0,$size)),'x-request-id: '.$data['request_id'])) throw new RuntimeException('correlation');
+        if ($expected===429) $check(str_contains(strtolower($reply),'retry-after:'),'Retry-After');
+        return $data;
+    };
+    try {
+        passthru('bash tests/integration/k12-server.sh '.escapeshellarg($work),$rc);
+        $check($rc===0,'nginx FPM TLS boot');
+        $hit('/',403,['X-Forwarded-Proto: https'],null,false);
+        $check($hit('/',200)['status']==='ready','root TLS ready and plaintext blocked');
+        $hit('/health',200);
+        $hit('/health',405,[],'x');
+        foreach(['/index.php','/bootstrap.php','/.git/config','/src/Http/Kernel.php','/database/migrations/0010_http.sql','/tests/integration/http.php','/missing'] as $path) $hit($path,404);
+        $check(true,'private files and unknown routes denied');
+        $root->exec("UPDATE scope011_migration.history SET state='running' WHERE name='0010_http.sql'");
+        try {$check($hit('/health',503)['error']==='unavailable','incomplete migration fail closed');}
+        finally {$root->exec("UPDATE scope011_migration.history SET state='applied' WHERE name='0010_http.sql'");}
+        $stock='/api/v1/staff/stock/'.implode('/',array_map('bin2hex',[$t,$b,$w,$bucket]));
+        $auth=['Authorization: Bearer '.$token];
+        $hit($stock,401);
+        $hit($stock,404,['Authorization: Bearer '.bin2hex(random_bytes(32))]);
+        $hit(str_replace(bin2hex($t),bin2hex($other),$stock),404,$auth);
+        $check($hit($stock,200,$auth)['physical_qty']==='5.00000000','live staff stock tenant and device scope');
+        $pair=sodium_crypto_sign_keypair();
+        $source=bin2hex(random_bytes(16));
+        sql($root,'INSERT INTO scope011_ops.http_source VALUES (?,?,?,1)',[hex2bin($source),$t,sodium_crypto_sign_publickey($pair)]);
+        $id=bin2hex(random_bytes(16));
+        $path='/api/v1/internal/hub/receipts';
+        $body=json_encode(['type'=>'receipt','reference'=>bin2hex(random_bytes(16))]);
+        $headers=function($raw,$time)use($source,$path,$id,$pair){
+            $msg="K12-V1\nPOST\n$path\n$source\n$time\n$id\n".hash('sha256',$raw);
+            return ['Content-Type: application/json','X-Source: '.$source,'X-Event-Timestamp: '.$time,
+                'Idempotency-Key: '.$id,'X-Signature: '.bin2hex(sodium_crypto_sign_detached($msg,sodium_crypto_sign_secretkey($pair)))];
+        };
+        $h=$headers($body,time());
+        $hit($path,401,$headers($body,time()-600),$body);
+        $hit($path,401,$h,$body.' ');
+        $hit($path,422,$headers('{}',time()),'{}');
+        $hit($path,202,$h,$body);
+        $hit($path,200,$h,$body);
+        $changed=json_encode(['type'=>'receipt','reference'=>bin2hex(random_bytes(16))]);
+        $hit($path,409,$headers($changed,time()),$changed);
+        $check((int)$root->query('SELECT COUNT(*) FROM scope011_ops.http_inbox i JOIN scope011_ops.http_outbox o USING(source_id,event_id)')->fetchColumn()===1,'signed webhook replay conflict inbox outbox');
+        $root->exec('UPDATE scope011_ops.http_source SET active=0');
+        $hit($path,401,$h,$body);
+        $check(true,'source revoked');
+        if (time()%60>=58) sleep(3);
+        $root->exec('UPDATE scope011_ops.http_limit SET slot=FLOOR(UNIX_TIMESTAMP()/60),hits=59');
+        $hit('/health',200);
+        $hit('/health',429,['X-Forwarded-For: 203.0.113.1']);
+    } finally {
+        foreach (['nginx','fpm'] as $name) {
+            $pid=$work.'/'.$name.'.pid';
+            if (is_file($pid) && ($number=(int)file_get_contents($pid))>1) posix_kill($number,15);
+        }
+        usleep(250000);
+        exec('rm -rf -- '.escapeshellarg($work));
+    }
+})();

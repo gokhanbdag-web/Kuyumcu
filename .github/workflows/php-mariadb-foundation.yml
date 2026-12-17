@@ -35,10 +35,24 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.5'
-          extensions: pdo_mysql, sodium
+          extensions: pdo_mysql, sodium, curl
+          tools: none
           coverage: none
       - name: Install MariaDB client
-        run: sudo apt-get update && sudo apt-get install -y mariadb-client
+        run: |
+          if ! apt-cache show php8.5-fpm >/dev/null 2>&1; then sudo add-apt-repository -y ppa:ondrej/php; fi
+          sudo apt-get update
+          sudo apt-get install -y mariadb-client nginx php8.5-fpm php8.5-mysql
+          while command -v composer >/dev/null; do sudo rm -f -- "$(command -v composer)"; hash -r; done
+          ! command -v composer
+          test ! -f composer.json && test ! -f vendor/autoload.php
+          python3 -m venv /tmp/k12check
+          /tmp/k12check/bin/pip install -q openapi-spec-validator==0.7.2
+          /tmp/k12check/bin/openapi-spec-validator contracts/k12.openapi.json
+          php -l index.php
+          php -l src/Http/Kernel.php
+          php -l tests/integration/http.php
+          echo 'PASS K12 Composer absent and OpenAPI validated'
       - name: Lint and integration
         run: |
           php -v

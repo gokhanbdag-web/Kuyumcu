@@ -41,6 +41,7 @@ use Kuyumcu\Infrastructure\{Connections,Grants};
     $reader=$svc->warehouseStock();$readerDb=$con->warehouseReader();
     $found=$reader->find($token,$t,$b,$w,$bucket);
     $check($found!==null&&$found['id']===$bucket&&(string)$found['physical_qty']==='5.00000000','real stock object scoped to correct tenant warehouse');
+    require __DIR__.'/http.php';
     $check($reader->find($token,$other,$b,$w,$bucket)===null,'overlapping object ID in foreign tenant denied');
     $check($reader->find($token,$t,$b,$w2,$blockedBucket)===null,'unassigned warehouse object denied');
     $check($reader->find($token,$t,$b,$w,$blockedBucket)===null,'bucket ID paired with wrong warehouse denied');

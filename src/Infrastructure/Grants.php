@@ -29,7 +29,7 @@ final class Grants
                 $q=$this->admin->prepare("SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA=? AND TABLE_TYPE='BASE TABLE'");
                 $q->execute([$plain]);
                 foreach($q->fetchAll(PDO::FETCH_COLUMN) as $table) {
-                    if ($domain===Domain::Ops && str_starts_with($table,'support_')) continue;
+                    if ($domain===Domain::Ops && (str_starts_with($table,'support_') || str_starts_with($table,'http_'))) continue;
                     if ($domain===Domain::Identity && ($table==='admin_webauthn_grant' || in_array($table,['seller_application','verification_document','seller_verification_policy','seller_branch_state','seller_protected_evidence','seller_verification_audit'],true))) continue;
                     $target=chr(96).$plain.chr(96).'.'.chr(96).str_replace(chr(96),chr(96).chr(96),$table).chr(96);
                     $privileges=match($table){'factor_enrollment_grant'=>'SELECT, UPDATE (used_at)','admin_mfa'=>'SELECT, UPDATE (last_counter)',default=>'SELECT, INSERT, UPDATE, DELETE'};
@@ -188,5 +188,24 @@ final class Grants
                 'seller_verification_audit'=>'SELECT, INSERT'
             ] as $table=>$priv)$this->admin->exec("GRANT $priv ON $schema.$table TO $account");
         } catch (\Throwable $e) {$this->admin->exec("DROP USER $account");throw $e;}
+    }
+
+    public function provisionHttp(string $user,string $password,string $host='localhost'): void
+    {
+        if (!preg_match('/^[a-z][a-z0-9_]{0,31}$/D',$user) || !preg_match('/^(localhost|[0-9.]+|%)$/D',$host) || strlen($password)<24) {
+            throw new RuntimeException('Invalid HTTP account');
+        }
+        $account=$this->admin->quote($user).'@'.$this->admin->quote($host);
+        $this->admin->exec("CREATE USER $account IDENTIFIED BY ".$this->admin->quote($password));
+        try {
+            foreach (['ops.http_source'=>'SELECT','ops.http_limit'=>'SELECT, INSERT, UPDATE',
+                'ops.http_inbox'=>'SELECT, INSERT','ops.http_outbox'=>'INSERT',
+                'identity.tenant'=>'SELECT (id,status)','migration.history'=>'SELECT'] as $table=>$priv) {
+                $this->admin->exec("GRANT $priv ON {$this->prefix}_$table TO $account");
+            }
+        } catch (\Throwable $e) {
+            $this->admin->exec("DROP USER $account");
+            throw $e;
+        }
     }
 }

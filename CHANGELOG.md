@@ -1,5 +1,9 @@
 # Değişiklik geçmişi
 
+## 023 · Kuyumcu K12 · DEVAM EDİYOR · accepted=false
+17 Aralık 2026 UTC. 22/852/830. K11 → K12 (Oturumlar satır 93), ortak Master 12e4fecdc44be8bd7d1407187bbe06acd8b003f0, plan abdf241c8d3a379f0beaa8c9d280704036a896b1. Dal session/023-k12-http, temel 1dd2bd510905a6cd29e074d4d2f000cccce81847. [Kök HTTP, REST/OpenAPI, webhook, rate limit ve test sınırları](docs/k12.md). 0010, gerçek TLS/FPM/MariaDB, izolasyon ve tekrar testleri. CI ve ham loglar PR'da doğrulanacak. Önceki kabul korunur. Canlı dağıtım yok.
+
+
 ## 2026-12-17 — 020 K11 (11/60)
 - 0009 checksum migration; 4 yeni verification tablosu, 192 InnoDB. Satıcı başvuru, belge AEAD, tenant/şube/faaliyet policy, ayrı permission, onay/ret/yenileme/iptal/expiry admission, audit ve bağımsız iki bağlantı yarış testi.
 - Bootstrap explicit registration düzeltildi; mevcut testler ve K10/K09/K06 korundu. PR #12 merged, source `706d31c88b5fee3183b1278433ad1171abfbffa5`, merge `eadae08102c55f69bc2bdce25e6755cfbea356c2`, sıfır kaynak farkı, [8/8 exact-head ve ham log kabulü](https://github.com/gokhanbdag-web/Kuyumcu/pull/12#issuecomment-7799495450). 20/852/832. Canlıya geçiş yok; dış kabul ve K12/K15 açık.

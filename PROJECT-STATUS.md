@@ -1,5 +1,9 @@
 # Durum — 2026-12-12
 
+## 023 · Kuyumcu K12 · DEVAM EDİYOR · accepted=false
+17 Aralık 2026 UTC. 22/852/830. K11 → K12 (Oturumlar satır 93), ortak Master 12e4fecdc44be8bd7d1407187bbe06acd8b003f0, plan abdf241c8d3a379f0beaa8c9d280704036a896b1. Dal session/023-k12-http, temel 1dd2bd510905a6cd29e074d4d2f000cccce81847. [Kök HTTP, REST/OpenAPI, webhook, rate limit ve test sınırları](docs/k12.md). 0010, gerçek TLS/FPM/MariaDB, izolasyon ve tekrar testleri. CI ve ham loglar PR'da doğrulanacak. Önceki kabul korunur. Canlı dağıtım yok.
+
+
 ## 17.12.2026 — Güncel 020 / K11 kesin teknik kabul
 **020 · Kuyumcu K11 (11/60), satıcı başvuru/doğrulama — TAMAMLANDI / KABUL EDİLDİ · accepted=true**
 
