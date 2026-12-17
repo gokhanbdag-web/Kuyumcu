@@ -41,6 +41,7 @@ final class SellerVerification
           JOIN staff s ON s.tenant_id=v.tenant_id AND s.id=v.account_id AND s.auth_epoch=v.account_epoch AND s.status='active'
           JOIN tenant t ON t.id=s.tenant_id AND t.status='active'
           JOIN device d ON d.tenant_id=s.tenant_id AND d.id=v.device_id AND d.epoch=v.device_epoch AND d.status='active'
+            AND d.branch_id=v.bound_branch AND UNHEX(SHA2(d.public_key,256))=v.device_key_hash
           JOIN branch b ON b.tenant_id=d.tenant_id AND b.id=d.branch_id AND b.status='active'
           JOIN staff_branch sb ON sb.tenant_id=s.tenant_id AND sb.staff_id=s.id AND sb.branch_id=b.id AND sb.status='active'
           JOIN staff_role sr ON sr.tenant_id=s.tenant_id AND sr.staff_id=s.id AND sr.branch_id=b.id AND sr.valid_until>UTC_TIMESTAMP(6)

@@ -23,6 +23,7 @@ require_once __DIR__ . '/src/Identity/FactorRotation.php';
 require_once __DIR__ . '/src/Identity/FactorEnrollment.php';
 require_once __DIR__ . '/src/Identity/DeviceProof.php';
 require_once __DIR__ . '/src/Identity/SessionStore.php';
+require_once __DIR__ . '/src/Identity/SessionRotation.php';
 require_once __DIR__ . '/src/Identity/LoginService.php';
 require_once __DIR__ . '/src/Identity/SupportService.php';
 

@@ -1,8 +1,17 @@
 # Oturum devri
 
+## 023 · Kuyumcu K12 · DEVAM EDİYOR · accepted=false
+
+17 Aralık 2026 UTC · **22/852/830** · [PR #13](https://github.com/gokhanbdag-web/Kuyumcu/pull/13) · `session/023-k12-http`. K11 tabanı `1dd2bd510905a6cd29e074d4d2f000cccce81847`. [Devir](https://github.com/gokhanbdag-web/Kuyumcu/pull/13#issuecomment-7807177349) ve [önceki CI](https://github.com/gokhanbdag-web/Kuyumcu/pull/13#issuecomment-7806727688) yalnız `ba10b8fb5e77e42b765e7c29c8dd02ce6ee784bc` için 3 Push ve 3 PR işini kapsar. Test merge Main kabulü değildir.
+
+Üç docs dalında eşit Master `12e4fecdc44be8bd7d1407187bbe06acd8b003f0` ve plan `abdf241c8d3a379f0beaa8c9d280704036a896b1`. Oturumlar 93, K11 → K12. Özgün Excel'in kayıtlı özeti ortak planda, ikili dosyası bu turda ayrıca doğrulanamadı. [020 K11](https://github.com/gokhanbdag-web/Kuyumcu/pull/12#issuecomment-7799495450), [021 H04](https://github.com/gokhanbdag-web/Kodpazar/pull/24), [022 P15](https://github.com/gokhanbdag-web/Pazardayiz/pull/14#issuecomment-7805835047) kabulleri korunur.
+
+[Çalışan K12 kapsamı](docs/k12.md) 0010 HTTP ve 0011 oturum yenileme, üç kimlik alanı, cihaz kanıtı, iptal, tekrar, yetki ve OpenAPI karşılaştırmasını içerir. Önceki hesap sonrası `77e4724b76de7b75550fcd7804baf8bfeb894446` kaynak head'i, Main tabanı ve üç ortak docs dalı tekrar doğrulandı. Bu SHA için [Push Spec 154367847709](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/50071481703/job/154367847709), [Push Migration 154367848102](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/50071481693/job/154367848102), [Push Hub 154367847493](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/50071481693/job/154367847493), [PR Spec 154367889412](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/50071494388/job/154367889412), [PR Migration 154367890271](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/50071494462/job/154367890271), [PR Hub 154367889986](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/50071494462/job/154367889986) 6/6; altı ham logda Actual head eşleşti; 1172 PASS sözcüklü satır, benzersiz test sayısı değil. Bağımsız Codex ajanı kısmi sütun SELECT yetkisinde readiness'in yanlış 200 dönebildiğini saptadı. Mevcut MFA, challenge, verified session ve attempt sorgularının zorunlu okuma sütunları denetleniyor; altı farklı kısmi izin ve geri yükleme için gerçek TLS regresyonu eklendi. Önceki testler ve dar SQL yetkileri değiştirilmedi. Stale RR dış işleminde eşzamanlı yenilemenin doğurabileceği deadlock durumunda tüm dış işlemin retry edilmesi gerektiği belgelendi. Yeni adayın SHA'sı Git'ten okunur. Yeni exact-head Push/PR CI, bağımsız düzeltme kontrolü, normal merge önkoşulları, gerçek Main tüm CI ve ham loglar, sıfır kaynak farkı ve kesin devir/kabul açık. Yerel ortamda PHP 8.5/MariaDB bulunmadığından yeni test CI'da çalıştırılacak. 023 kapanmadı; canlı dağıtım yok.
+
+
 [852 oturumluk plan](ECOSYSTEM-COMPLETION-PLAN.md) · [Ortak anayasa](ECOSYSTEM-MASTER-PROMPT.md)
 
-## Güncel kayıt
+## Önceki kabul kaydı
 
 **020 · Kuyumcu K11 (11/60), satıcı başvuru/doğrulama — TAMAMLANDI / KABUL EDİLDİ · accepted=true**
 

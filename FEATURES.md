@@ -1,5 +1,10 @@
 # Özellik kabul matrisi — başlangıç
 
+## 023 · Kuyumcu K12 · DEVAM EDİYOR · accepted=false
+
+17 Aralık 2026 UTC. [K12 işlemleri ve yetki matrisi](docs/k12.md) kök, sağlık, kapsamlı stok okuma, imzalı alındı ve dokuz kimlik işlemini kapsar. Personel cihaz kanıtı, yönetici WebAuthn, alıcı TOTP, tek kullanımlık yenileme, eski işlem görünümünde zincir iptali, güncel depo izni ve eksik sütun izinlerinde hazır durumunun kapatılması önceki adayda sınandı. Nihai bağımsız kaynak incelemesi kısmi auth sütun izinlerinde ek bir açık tespit etti; gerçek sorgu alanları readiness'e dahil edildi ve altı yeni gerçek TLS regresyonu eklendi, yeni CI bekleniyor. 06 tasarım envanteri ve sonraki alan oturumları korunur.
+
+
 ## 17.12.2026 — 020 K11 teknik özellik kabulü
 F01 K11 satıcı başvuru/doğrulama, D01 şube/faaliyet bazlı belge uygunluğu ve C09 teknik satıcı incelemesi kapsamında gerçek PHP/MariaDB kaynak, 0009 migration, ayrı MFA/WebAuthn yetkileri, korumalı belge, onay/ret/yenileme/iptal/expiry admission ve audit **DOĞRULANDI (K11 teknik kapsam)**. [8/8 exact-head kabul](https://github.com/gokhanbdag-web/Kuyumcu/pull/12#issuecomment-7799495450); [kaynak ve ileri sınırlar](docs/seller-verification.md). F01'in tüm 07–12 kapsamı veya C09'un tüm doğrulaması tamamlandı iddiası yok. Diğer F/K/KI/95/G ve K10 regresyonları aynen; dış hukuk/KTBS/pilot/üretim ve K12/K15 ileri şartları açık. Sayaç 20/852/832.
 

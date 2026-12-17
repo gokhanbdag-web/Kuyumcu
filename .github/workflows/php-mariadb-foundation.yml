@@ -35,10 +35,24 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.5'
-          extensions: pdo_mysql, sodium
+          extensions: pdo_mysql, sodium, curl
+          tools: none
           coverage: none
       - name: Install MariaDB client
-        run: sudo apt-get update && sudo apt-get install -y mariadb-client
+        run: |
+          if ! apt-cache show php8.5-fpm >/dev/null 2>&1; then sudo add-apt-repository -y ppa:ondrej/php; fi
+          sudo apt-get update
+          sudo apt-get install -y mariadb-client nginx php8.5-fpm php8.5-mysql
+          while command -v composer >/dev/null; do sudo rm -f -- "$(command -v composer)"; hash -r; done
+          ! command -v composer
+          test ! -f composer.json && test ! -f vendor/autoload.php
+          python3 -m venv /tmp/k12check
+          /tmp/k12check/bin/pip install -q openapi-spec-validator==0.7.2
+          /tmp/k12check/bin/openapi-spec-validator contracts/k12.openapi.json
+          php -l index.php
+          php -l src/Http/Kernel.php
+          php -l tests/integration/http.php
+          echo 'PASS K12 Composer absent and OpenAPI validated'
       - name: Lint and integration
         run: |
           php -v
@@ -60,3 +74,62 @@ jobs:
           php -l tests/integration/seller_verification.php
           php -l tests/integration/security.php
           php tests/integration/security.php
+
+  hub-contract:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 12
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: disposable-k12
+          MYSQL_DATABASE: k12hub
+          MYSQL_ROOT_HOST: '%'
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping -h localhost" --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: gokhanbdag-web/Kodpazar
+          ref: 6451aad1faac5c0d459338c7737cce0121b6c1e2
+          persist-credentials: false
+          path: pinned-hub
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: pdo_mysql, sodium, curl, zip, mbstring, intl
+          tools: none
+          coverage: none
+      - name: Signed K12 discovery with pinned Core and private disposable DB
+        env:
+          EXPECTED: ${{ github.event.pull_request.head.sha || github.sha }}
+          MYSQL_ROOT_PASSWORD: disposable-k12
+        run: |
+          set -euo pipefail
+          echo "Actual head: $(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(git -C pinned-hub rev-parse HEAD)" = "6451aad1faac5c0d459338c7737cce0121b6c1e2"
+          while command -v composer >/dev/null; do sudo rm -f -- "$(command -v composer)"; hash -r; done
+          ! command -v composer
+          tmp=$(mktemp -d)
+          export KODPAZAR_STORAGE="$tmp/storage" K12_CA="$tmp/cert"
+          mkdir -m 700 "$KODPAZAR_STORAGE"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=localhost -addext subjectAltName=IP:127.0.0.1 -keyout "$tmp/key" -out "$K12_CA" 2>/dev/null
+          cd pinned-hub
+          KP_H04_TLS=1 php -S 127.0.0.1:8142 -t . tests/root-http-router.php >"$tmp/backend" 2>&1 &
+          backend=$!
+          python3 tests/h04-tls-proxy.py "$K12_CA" "$tmp/key" >"$tmp/proxy" 2>&1 &
+          proxy=$!
+          trap 'kill "$backend" "$proxy" || true; rm -rf "$tmp"' EXIT
+          for i in {1..30}; do
+            if curl -s --cacert "$K12_CA" https://127.0.0.1:8143/ -o /dev/null; then break; fi
+            sleep 1
+          done
+          php ../tests/integration/hub.php

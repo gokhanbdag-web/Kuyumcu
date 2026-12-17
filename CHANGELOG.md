@@ -1,5 +1,10 @@
 # Değişiklik geçmişi
 
+## 023 · Kuyumcu K12 · DEVAM EDİYOR · accepted=false
+
+17 Aralık 2026 UTC. [K12](docs/k12.md) 0010 HTTP altyapısına 0011 ile cihaz ve oturum zinciri bağları eklendi. K09 MFA doğrulaması HTTP'ye bağlandı. Ayrı kimlik hesabı, eşzamanlı yenileme, geri alma, tekrar ve iptal testleri ile 13 işlemlik çalışma sözleşmesi eklendi. Sağlık sorguları eksik okuma izinlerini reddeder; kısmi auth SELECT yetkisinde MFA predicate, attempt ve tam challenge/session satır sorguları da denetlenir. Altı ayrı kısmi yetki ve geri yükleme regresyonu eklendi. Önceden açılmış işlemden yapılan iptal güncel oturum zincirini kilitler. Test FPM sürecine özel DB portu da aktarılır. Önceki migration dosyaları korunur.
+
+
 ## 2026-12-17 — 020 K11 (11/60)
 - 0009 checksum migration; 4 yeni verification tablosu, 192 InnoDB. Satıcı başvuru, belge AEAD, tenant/şube/faaliyet policy, ayrı permission, onay/ret/yenileme/iptal/expiry admission, audit ve bağımsız iki bağlantı yarış testi.
 - Bootstrap explicit registration düzeltildi; mevcut testler ve K10/K09/K06 korundu. PR #12 merged, source `706d31c88b5fee3183b1278433ad1171abfbffa5`, merge `eadae08102c55f69bc2bdce25e6755cfbea356c2`, sıfır kaynak farkı, [8/8 exact-head ve ham log kabulü](https://github.com/gokhanbdag-web/Kuyumcu/pull/12#issuecomment-7799495450). 20/852/832. Canlıya geçiş yok; dış kabul ve K12/K15 açık.

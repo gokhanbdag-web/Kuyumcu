@@ -1,0 +1,111 @@
+<?php
+declare(strict_types=1);
+namespace Kuyumcu\Http;
+use Kuyumcu\Infrastructure\Connections;
+use Kuyumcu\Identity\WarehouseStockReader;
+use PDO;
+
+final class Kernel
+{
+    private readonly PDO $db;
+    private readonly Connections $connections;
+    private const EVENT='/api/v1/internal/hub/receipts';
+
+    public function __construct(private readonly string $prefix)
+    {
+        $this->connections=new Connections($prefix);
+        $this->db=$this->connections->http();
+        $files=glob(dirname(__DIR__,2).'/database/migrations/*.sql');
+        $rows=$this->db->query("SELECT name,checksum,state FROM {$prefix}_migration.history ORDER BY name")->fetchAll();
+        if (count($files?:[])!==11 || count($files)!==count($rows) || basename(end($files))!=='0011_session_rotation.sql') {
+            throw new \RuntimeException('Incorrect schema');
+        }
+        foreach ($rows as $i=>$row) {
+            if ($row['state']!=='applied'||$row['name']!==basename($files[$i])||
+                $row['checksum']!==hash_file('sha256',$files[$i])) throw new \RuntimeException('Schema mismatch');
+        }
+    }
+
+    private function limit(string $peer): bool
+    {
+        // Bounded set of IP buckets. No forwarded client header or raw IP persisted.
+        $key=hash('sha256',substr(hash('sha256',$peer),0,5),true);
+        $slot=intdiv(time(),60);
+        $this->db->prepare('INSERT INTO http_limit(scope_hash,slot,hits) VALUES(?,?,1)
+            ON DUPLICATE KEY UPDATE hits=LAST_INSERT_ID(IF(slot=VALUES(slot),LEAST(hits+1,1000000),1)),slot=VALUES(slot)')
+            ->execute([$key,$slot]);
+        return (int)$this->db->query('SELECT LAST_INSERT_ID()')->fetchColumn()<=60;
+    }
+
+    public function handle(array $s): array
+    {
+        if (!$this->limit($s['REMOTE_ADDR'])) {
+            header('Retry-After: '.(60-time()%60));
+            return [429,['error'=>'rate_limited']];
+        }
+        $path=$s['REQUEST_URI'];
+        $stock=preg_match('~^/api/v1/staff/stock/([a-f0-9]{32})/([a-f0-9]{32})/([a-f0-9]{32})/([a-f0-9]{32})$~D',$path,$ids);
+        $auth=preg_match('~^/api/v1/auth/(buyer|staff|admin)/(login|mfa|refresh)$~D',$path,$route);
+        if (!$stock&&!$auth&&!in_array($path,['/','/health',self::EVENT],true)) return [404,['error'=>'not_found']];
+        $method=($auth||$path===self::EVENT)?'POST':'GET';
+        if ($s['REQUEST_METHOD']!==$method) {
+            header("Allow: $method");
+            return [405,['error'=>'method_not_allowed']];
+        }
+        if ($auth) return (new Authentication($this->connections))->handle($s,$route[1],$route[2]);
+        if ($path===self::EVENT) return $this->receipt($s);
+        if (!$stock) {
+            (new WarehouseStockReader($this->connections->warehouseReader()))->checkConfiguration();
+            $this->db->query("SELECT s.source_id,s.tenant_id,s.verify_key,s.active,t.id,t.status,i.source_id,i.event_id,i.tenant_id,i.digest
+                FROM http_source s, {$this->prefix}_identity.tenant t, http_inbox i LIMIT 0");
+            (new Authentication($this->connections))->checkConfiguration();
+            return [200,['status'=>'ready','version'=>'v1']];
+        }
+        if (!preg_match('/^Bearer ([0-9a-f]{64})$/D',$s['HTTP_AUTHORIZATION']??'',$m)) return [401,['error'=>'unauthorized']];
+        $reader=new WarehouseStockReader($this->connections->warehouseReader());
+        $row=$reader->find($m[1],hex2bin($ids[1]),hex2bin($ids[2]),hex2bin($ids[3]),hex2bin($ids[4]));
+        if (!$row) return [404,['error'=>'not_found']];
+        return [200,['id'=>bin2hex($row['id']),'physical_qty'=>(string)$row['physical_qty'],'version'=>(string)$row['version']]];
+    }
+
+    private function receipt(array $s): array
+    {
+        if (strtolower($s['CONTENT_TYPE']??'')!=='application/json') return [415,['error'=>'invalid_type']];
+        $raw=file_get_contents('php://input',false,null,0,4097);
+        if ($raw===false||strlen($raw)>4096) return [413,['error'=>'invalid_size']];
+        $source=$s['HTTP_X_SOURCE']??'';
+        $time=$s['HTTP_X_EVENT_TIMESTAMP']??'';
+        $sig=$s['HTTP_X_SIGNATURE']??'';
+        $id=$s['HTTP_IDEMPOTENCY_KEY']??'';
+        $deny=[401,['error'=>'unauthorized']];
+        if (!preg_match('/^[a-f0-9]{32}$/D',$source)||!preg_match('/^[0-9]{10}$/D',$time)||
+            abs(time()-(int)$time)>300||!preg_match('/^[a-f0-9]{128}$/D',$sig)||
+            !preg_match('/^[a-f0-9]{32}$/D',$id)) return $deny;
+        $this->db->beginTransaction();
+        try {
+            $q=$this->db->prepare("SELECT s.tenant_id,s.verify_key FROM http_source s
+                JOIN {$this->prefix}_identity.tenant t ON t.id=s.tenant_id
+                WHERE s.source_id=? AND s.active=1 AND t.status='active' FOR UPDATE");
+            $q->execute([hex2bin($source)]);
+            $binding=$q->fetch();
+            $msg="K12-V1\nPOST\n".self::EVENT."\n$source\n$time\n$id\n".hash('sha256',$raw);
+            if (!$binding||!sodium_crypto_sign_verify_detached(hex2bin($sig),$msg,$binding['verify_key'])) return $deny;
+            if (!preg_match('/^\{"type":"receipt","reference":"[0-9a-f]{32}"\}$/D',$raw)) return [422,['error'=>'invalid_event']];
+            $args=[hex2bin($source),hex2bin($id)];
+            $digest=hash('sha256',$raw,true);
+            $q=$this->db->prepare('SELECT digest,tenant_id FROM http_inbox WHERE source_id=? AND event_id=? FOR UPDATE');
+            $q->execute($args);
+            if ($old=$q->fetch()) {
+                return $old['digest']===$digest&&$old['tenant_id']===$binding['tenant_id']
+                    ?[200,['status'=>'duplicate']]:[409,['error'=>'conflict']];
+            }
+            $this->db->prepare('INSERT INTO http_inbox(source_id,event_id,tenant_id,digest) VALUES(?,?,?,?)')
+                ->execute([...$args,$binding['tenant_id'],$digest]);
+            $this->db->prepare('INSERT INTO http_outbox(source_id,event_id) VALUES(?,?)')->execute($args);
+            $this->db->commit();
+            return [202,['status'=>'accepted']];
+        } finally {
+            if ($this->db->inTransaction()) $this->db->rollBack();
+        }
+    }
+}

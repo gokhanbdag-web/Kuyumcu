@@ -5,6 +5,8 @@ use PDO;
 
 final class LoginService
 {
+    use SessionIssuer;
+
     public function __construct(private readonly PDO $db,private readonly Credentials $credentials,private readonly Totp $totp,private readonly ?WebAuthnAssertion $webAuthn=null) {}
     public function begin(Realm $realm,string $login,#[\SensitiveParameter] string $password,?string $tenant=null,?string $device=null): ?string
     {
@@ -25,7 +27,7 @@ final class LoginService
             $d=$device!==null?(new DeviceProof($this->db))->current($tenant,$p->id,$device):null;
             if (!$account || ($p->epoch!==null && (string)$account['auth_epoch']!==$p->epoch) || ($device!==null && !$d)) { $this->db->commit();return null; }
             $token=SessionStore::token();
-            $this->db->prepare('INSERT INTO login_challenge(token_hash,realm,account_id,tenant_id,account_epoch,device_id,device_epoch,expires_at) VALUES (?,?,?,?,?,?,?,?)')->execute([SessionStore::digest($token),$realm->value,$p->id,$tenant,$account['auth_epoch'],$device,$d['epoch']??null,$now+120]);
+            $this->db->prepare('INSERT INTO login_challenge(token_hash,realm,account_id,tenant_id,account_epoch,device_id,device_epoch,bound_branch,device_key_hash,expires_at) VALUES (?,?,?,?,?,?,?,?,?,?)')->execute([SessionStore::digest($token),$realm->value,$p->id,$tenant,$account['auth_epoch'],$device,$d['epoch']??null,$d['branch_id']??null,$d?hash('sha256',$d['public_key'],true):null,$now+120]);
             $this->db->commit();return $token;
         } catch (\Throwable $e) { if ($this->db->inTransaction()) {$this->db->rollBack();} throw $e; }
     }
@@ -35,6 +37,14 @@ final class LoginService
     }
     public function complete(string $challenge,Realm $realm,string $factorId,string $code,?string $deviceSignature=null,?array $assertion=null): ?string
     {
+        return $this->finish($challenge,$realm,$factorId,$code,$deviceSignature,$assertion,false);
+    }
+    public function completePair(string $challenge,Realm $realm,string $factorId,string $code,?string $deviceSignature=null,?array $assertion=null): ?array
+    {
+        return $this->finish($challenge,$realm,$factorId,$code,$deviceSignature,$assertion,true);
+    }
+    private function finish(string $challenge,Realm $realm,string $factorId,string $code,?string $deviceSignature,?array $assertion,bool $pair): string|array|null
+    {
         if ($realm===Realm::Admin && ($this->webAuthn===null || $assertion===null)) return null;
         if (($hash=SessionStore::digest($challenge))===null || strlen($factorId)!==16) { return null; }
         $this->db->beginTransaction();
@@ -43,11 +53,11 @@ final class LoginService
             $q->execute([$hash,$realm->value]);$c=$q->fetch(PDO::FETCH_ASSOC);
             if (!$c || $c['consumed_at']!==null || $c['expires_at']<=$c['now'] || $c['attempts']>=5) { $this->db->commit();return null; }
             $this->db->prepare('UPDATE login_challenge SET attempts=attempts+1 WHERE token_hash=?')->execute([$hash]);
-            $a=(new SessionStore($this->db))->account($realm,$c['account_id'],$c['tenant_id']);
+            $a=(new SessionStore($this->db))->account($realm,$c['account_id'],$c['tenant_id'],true);
             if (!$a || (string)$a['auth_epoch']!==(string)$c['account_epoch']) { $this->db->commit();return null; }
             if ($realm===Realm::Staff) {
-                $d=(new DeviceProof($this->db))->current($c['tenant_id'],$c['account_id'],$c['device_id']);
-                if (!$d || (string)$d['epoch']!==(string)$c['device_epoch'] || !DeviceProof::verify($d['public_key'],DeviceProof::loginMessage($challenge,$c['tenant_id'],$c['account_id'],$c['device_id']),$deviceSignature??'')) { $this->db->commit();return null; }
+                $d=(new DeviceProof($this->db))->current($c['tenant_id'],$c['account_id'],$c['device_id'],true);
+                if (!DeviceProof::matches($d,$c) || !DeviceProof::verify($d['public_key'],DeviceProof::loginMessage($challenge,$c['tenant_id'],$c['account_id'],$c['device_id']),$deviceSignature??'')) { $this->db->commit();return null; }
             }
             [$table,$where,$args]=match($realm) {
                 Realm::Staff=>['mfa_factor',"tenant_id=? AND staff_id=? AND state='active'",[$c['tenant_id'],$c['account_id']]],
@@ -56,6 +66,8 @@ final class LoginService
             };
             $q=$this->db->prepare("SELECT protected_secret_or_pubkey,last_counter FROM $table WHERE id=? AND $where AND type=? FOR UPDATE");
             $q->execute([$factorId,...$args,$realm===Realm::Admin?'webauthn':'totp']);$f=$q->fetch(PDO::FETCH_ASSOC);
+            $c['now']=(int)$this->db->query('SELECT UNIX_TIMESTAMP()')->fetchColumn();
+            if ($c['expires_at']<=$c['now']) { $this->db->commit();return null; }
             $counter=null;
             if ($f && $realm===Realm::Admin) {
                 $registered=json_decode($f['protected_secret_or_pubkey'],true);
@@ -71,9 +83,9 @@ final class LoginService
             if ($counter===null) { $this->db->commit();return null; }
             $this->db->prepare("UPDATE $table SET last_counter=? WHERE id=? AND $where")->execute([$counter,$factorId,...$args]);
             $this->db->prepare('UPDATE login_challenge SET consumed_at=? WHERE token_hash=?')->execute([$c['now'],$hash]);
-            $token=SessionStore::token();
-            $this->db->prepare('INSERT INTO verified_session(token_hash,realm,account_id,tenant_id,account_epoch,device_id,device_epoch,expires_at) VALUES (?,?,?,?,?,?,?,?)')->execute([SessionStore::digest($token),$realm->value,$c['account_id'],$c['tenant_id'],$c['account_epoch'],$c['device_id'],$c['device_epoch'],(int)$c['now']+300]);
-            $this->db->commit();return $token;
+            $result=$this->issue($realm,$c,(int)$c['now'],$pair);
+            $this->db->commit();
+            return $result;
         } catch (\Throwable $e) { if ($this->db->inTransaction()) {$this->db->rollBack();} throw $e; }
     }
 }

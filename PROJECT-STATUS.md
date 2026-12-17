@@ -1,5 +1,10 @@
 # Durum — 2026-12-12
 
+## 023 · Kuyumcu K12 · DEVAM EDİYOR · accepted=false
+
+17 Aralık 2026 UTC · 22/852/830 · [PR #13](https://github.com/gokhanbdag-web/Kuyumcu/pull/13). [K12](docs/k12.md) için gerçek HTTP giriş, MFA, yenileme ve iptal davranışları yerel testten geçti. İlk yenileme adayının 6/6 CI kanıtı ve bağımsız inceleme bulgularına yönelik düzeltmeler kaydedildi. 77e4724 için altı CI işi ve ham log doğrulandı; bağımsız incelemede kısmi auth SELECT izinlerinde readiness açığı saptandı. Üretim sorguları ve altı gerçek TLS regresyonu ile düzeltildi, yeni CI bekleniyor. Son Push, PR, bağımsız düzeltme kontrolü, Main ve kalıcı kabul adımları [devirde](SESSION-HANDOFF.md) izlenir.
+
+
 ## 17.12.2026 — Güncel 020 / K11 kesin teknik kabul
 **020 · Kuyumcu K11 (11/60), satıcı başvuru/doğrulama — TAMAMLANDI / KABUL EDİLDİ · accepted=true**
 
