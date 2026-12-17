@@ -30,7 +30,7 @@ final class Grants
                 $q->execute([$plain]);
                 foreach($q->fetchAll(PDO::FETCH_COLUMN) as $table) {
                     if ($domain===Domain::Ops && str_starts_with($table,'support_')) continue;
-                    if ($domain===Domain::Identity && $table==='admin_webauthn_grant') continue;
+                    if ($domain===Domain::Identity && ($table==='admin_webauthn_grant' || in_array($table,['seller_application','verification_document','seller_verification_policy','seller_branch_state','seller_protected_evidence','seller_verification_audit'],true))) continue;
                     $target=chr(96).$plain.chr(96).'.'.chr(96).str_replace(chr(96),chr(96).chr(96),$table).chr(96);
                     $privileges=match($table){'factor_enrollment_grant'=>'SELECT, UPDATE (used_at)','admin_mfa'=>'SELECT, UPDATE (last_counter)',default=>'SELECT, INSERT, UPDATE, DELETE'};
                     $this->admin->exec("GRANT $privileges ON $target TO $account");
@@ -162,5 +162,31 @@ final class Grants
             $this->admin->exec("DROP USER $account");
             throw $e;
         }
+    }
+    // Seller workflow is an independent server credential, never a browser or ERP SQL identity.
+    public function provisionSellerVerification(string $user,#[\SensitiveParameter] string $password,string $host='localhost'): void
+    {
+        if(!preg_match('/\A[a-z][a-z0-9_]{0,31}\z/D',$user)||!preg_match('/\A(?:localhost|[0-9.]+|%)\z/D',$host)||strlen($password)<24)throw new RuntimeException('Invalid seller verification account');
+        $account=$this->admin->quote($user).'@'.$this->admin->quote($host);
+        $schema=chr(96).$this->prefix.'_identity'.chr(96);
+        $this->admin->exec("CREATE USER $account IDENTIFIED BY ".$this->admin->quote($password));
+        try {
+            foreach([
+                'verified_session'=>'token_hash,realm,account_id,tenant_id,account_epoch,device_id,device_epoch,expires_at,revoked_at',
+                'staff'=>'tenant_id,id,auth_epoch,status','tenant'=>'id,status,policy_version',
+                'device'=>'tenant_id,id,epoch,status,branch_id','branch'=>'tenant_id,id,status,activity',
+                'staff_branch'=>'tenant_id,staff_id,branch_id,status','staff_role'=>'tenant_id,staff_id,role_id,branch_id,valid_until',
+                'role_permission'=>'tenant_id,role_id,permission_id,scope_kind','permission'=>'id,code',
+                'platform_admin'=>'id,auth_epoch,status','admin_role_member'=>'admin_id,role_id','admin_role_permission'=>'role_id,permission_id'
+            ] as $table=>$cols)$this->admin->exec("GRANT SELECT ($cols) ON $schema.$table TO $account");
+            foreach([
+                'seller_verification_policy'=>'SELECT',
+                'seller_application'=>'SELECT, INSERT, UPDATE (status,reviewed_by,reviewed_at)',
+                'verification_document'=>'SELECT, INSERT, UPDATE (decision)',
+                'seller_branch_state'=>'SELECT, INSERT, UPDATE (active_application,pending_application)',
+                'seller_protected_evidence'=>'SELECT, INSERT',
+                'seller_verification_audit'=>'SELECT, INSERT'
+            ] as $table=>$priv)$this->admin->exec("GRANT $priv ON $schema.$table TO $account");
+        } catch (\Throwable $e) {$this->admin->exec("DROP USER $account");throw $e;}
     }
 }

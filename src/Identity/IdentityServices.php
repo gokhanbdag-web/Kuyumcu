@@ -10,6 +10,10 @@ final class IdentityServices
     {
         return new WarehouseStockReader($this->connections->warehouseReader());
     }
+    public function sellerVerification(#[\SensitiveParameter] string $key): SellerVerification
+    {
+        return new SellerVerification($this->connections->sellerVerification(),$key);
+    }
     public function credentials(): Credentials
     {
         return new Credentials($this->connections->open(Domain::Identity),$this->dummyHash);

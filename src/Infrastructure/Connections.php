@@ -49,6 +49,10 @@ final class Connections
     {
         return $this->connect(Domain::Identity,'KUYUMCU_WAREHOUSE_READER_');
     }
+    public function sellerVerification(): PDO
+    {
+        return $this->connect(Domain::Identity,'KUYUMCU_SELLER_VERIFICATION_');
+    }
     private function connect(Domain $domain,string $key): PDO
     {
         $host = getenv('KUYUMCU_DB_HOST');

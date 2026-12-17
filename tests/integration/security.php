@@ -5,10 +5,10 @@ require __DIR__.'/identity.php';
 use Kuyumcu\Identity\{Totp,DeviceProof,SessionStore,SupportService,Realm};
 use Kuyumcu\Infrastructure\{Domain,Grants};
 
-identityCheck((int)$root->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA IN ('scope011_identity','scope011_catalog','scope011_erp','scope011_commerce','scope011_ops') AND ENGINE='InnoDB'")->fetchColumn()===188,'expanded 188 InnoDB tables');
-identityCheck((int)$root->query("SELECT COUNT(*) FROM scope011_migration.history WHERE state='applied'")->fetchColumn()===8,'eight immutable migrations applied');
+identityCheck((int)$root->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA IN ('scope011_identity','scope011_catalog','scope011_erp','scope011_commerce','scope011_ops') AND ENGINE='InnoDB'")->fetchColumn()===192,'expanded 192 InnoDB tables (188 K10 plus four K11)');
+identityCheck((int)$root->query("SELECT COUNT(*) FROM scope011_migration.history WHERE state='applied'")->fetchColumn()===9,'nine immutable migrations applied');
 (new \Kuyumcu\Infrastructure\Migrator($root,'scope011'))->migrate(dirname(__DIR__,2).'/database/migrations');
-identityCheck((int)$root->query('SELECT COUNT(*) FROM scope011_migration.history')->fetchColumn()===8,'security migration replay');
+identityCheck((int)$root->query('SELECT COUNT(*) FROM scope011_migration.history')->fetchColumn()===9,'security migration replay');
 $stage=sys_get_temp_dir().'/k09-stage-'.bin2hex(random_bytes(8));
 mkdir($stage,0700);
 try {
@@ -49,6 +49,11 @@ try {
     identityCheck($countStage()===188,'K10 eighth migration preserves 187 tables and adds warehouse membership');
     $stageMigrator->migrate($stage);
     identityCheck((int)$root->query("SELECT COUNT(*) FROM stage011_migration.history WHERE state='applied'")->fetchColumn()===8,'all eight staged migrations replay');
+    copy($migrationDir.'/0009_seller_verification.sql',$stage.'/0009_seller_verification.sql');
+    $stageMigrator->migrate($stage);
+    identityCheck($countStage()===192,'K11 ninth migration preserves 188 tables and adds four verification tables');
+    $stageMigrator->migrate($stage);
+    identityCheck((int)$root->query("SELECT COUNT(*) FROM stage011_migration.history WHERE state='applied'")->fetchColumn()===9,'all nine staged migrations replay');
 } finally {foreach(glob($stage.'/*')?:[] as $file)unlink($file);rmdir($stage);}
 sql($db,"UPDATE tenant SET status='active' WHERE id=?",[$t]);
 sql($db,"UPDATE customer SET status='active' WHERE id=?",[$id]);
@@ -252,6 +257,7 @@ identityCheck($adminLogin->complete($ac,Realm::Admin,$adminFactor,'',null,$badAd
 $at=$adminLogin->complete($ac,Realm::Admin,$adminFactor,'',null,$adminProof);
 identityCheck(is_string($at)&&$gate->allowsAdmin($at,'fixture.read'),'administrator WebAuthn challenge authorizes scoped role');
 identityCheck(!$gate->allowsStaff($at,$t,$b,'fixture.read'),'administrator cannot cross staff realm');
+require __DIR__.'/seller_verification.php';
 identityCheck($adminLogin->complete($ac,Realm::Admin,$adminFactor,'',null,$adminProof)===null,'administrator challenge replay denied');
 $ac2=$adminLogin->begin(Realm::Admin,'same@example.test',$adminPassword);
 identityCheck($adminLogin->complete($ac2,Realm::Admin,$adminFactor,'',null,$makeAdmin($ac2,$adminOrigin,1))===null,'administrator counter replay across challenges denied');

@@ -26,7 +26,12 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Exact source
-        run: git rev-parse HEAD
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          actual_head="$(git rev-parse HEAD)"
+          printf 'Expected head: %s\nActual head: %s\n' "$EXPECTED_HEAD" "$actual_head"
+          test "$actual_head" = "$EXPECTED_HEAD"
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.5'
@@ -51,5 +56,7 @@ jobs:
           find src/Identity -name '*.php' -print0 | xargs -0 -n1 php -l
           php -l tests/integration/identity.php
           php tests/integration/identity.php
+          php -l tests/integration/seller_race_worker.php
+          php -l tests/integration/seller_verification.php
           php -l tests/integration/security.php
           php tests/integration/security.php
