@@ -2,7 +2,7 @@
 
 ## 023 · Kuyumcu K12 · DEVAM EDİYOR · accepted=false
 
-17 Aralık 2026 UTC · 22/852/830 · [PR #13](https://github.com/gokhanbdag-web/Kuyumcu/pull/13). [K12](docs/k12.md) için gerçek HTTP giriş, MFA, yenileme ve iptal davranışları yerel testten geçti. Güncel Push, PR, bağımsız inceleme, Main ve kalıcı kabul adımları [devirde](SESSION-HANDOFF.md) izlenir.
+17 Aralık 2026 UTC · 22/852/830 · [PR #13](https://github.com/gokhanbdag-web/Kuyumcu/pull/13). [K12](docs/k12.md) için gerçek HTTP giriş, MFA, yenileme ve iptal davranışları yerel testten geçti. İlk yenileme adayının 6/6 CI kanıtı ve bağımsız inceleme bulgularına yönelik düzeltmeler kaydedildi. Son Push, PR, bağımsız inceleme, Main ve kalıcı kabul adımları [devirde](SESSION-HANDOFF.md) izlenir.
 
 
 ## 17.12.2026 — Güncel 020 / K11 kesin teknik kabul

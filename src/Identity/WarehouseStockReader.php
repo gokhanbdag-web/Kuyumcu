@@ -22,7 +22,22 @@ final class WarehouseStockReader
     {
         if(!is_string($token)||($hash=SessionStore::digest($token))===null||
             strlen($tenant)!==16||strlen($branch)!==16||strlen($warehouse)!==16||strlen($bucket)!==16) return null;
-        $q=$this->db->prepare("SELECT k.id,k.product_id,k.warehouse_id,k.physical_qty,k.reserved_qty,k.offline_qty,k.external_qty,k.other_qty,k.version
+        $q=$this->db->prepare($this->projection().' LIMIT 1');
+        $q->execute([$tenant,$warehouse,$bucket,$hash,$branch]);
+        return $q->fetch(PDO::FETCH_ASSOC)?:null;
+    }
+
+    public function checkConfiguration(): void
+    {
+        // Validate every referenced column with the real restricted reader,
+        // without reading stock or resolving any bearer.
+        $q=$this->db->prepare($this->projection().' LIMIT 0');
+        $q->execute([null,null,null,null,null]);
+    }
+
+    private function projection(): string
+    {
+        return "SELECT k.id,k.product_id,k.warehouse_id,k.physical_qty,k.reserved_qty,k.offline_qty,k.external_qty,k.other_qty,k.version
           FROM {$this->stockTable} k
           WHERE k.tenant_id=? AND k.warehouse_id=? AND k.id=?
           AND EXISTS (
@@ -40,8 +55,6 @@ final class WarehouseStockReader
             JOIN permission p ON p.id=rp.permission_id AND p.code='stock.read'
             WHERE v.token_hash=? AND v.realm='staff' AND v.revoked_at IS NULL AND v.expires_at>UNIX_TIMESTAMP()
               AND s.tenant_id=k.tenant_id AND b.id=? AND w.id=k.warehouse_id
-          ) LIMIT 1");
-        $q->execute([$tenant,$warehouse,$bucket,$hash,$branch]);
-        return $q->fetch(PDO::FETCH_ASSOC)?:null;
+          )";
     }
 }

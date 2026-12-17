@@ -55,7 +55,9 @@ final class Kernel
         if ($auth) return (new Authentication($this->connections))->handle($s,$route[1],$route[2]);
         if ($path===self::EVENT) return $this->receipt($s);
         if (!$stock) {
-            $this->connections->warehouseReader()->query('SELECT 1');
+            (new WarehouseStockReader($this->connections->warehouseReader()))->checkConfiguration();
+            $this->db->query("SELECT s.source_id,s.tenant_id,s.verify_key,s.active,t.id,t.status,i.source_id,i.event_id,i.tenant_id,i.digest
+                FROM http_source s, {$this->prefix}_identity.tenant t, http_inbox i LIMIT 0");
             (new Authentication($this->connections))->checkConfiguration();
             return [200,['status'=>'ready','version'=>'v1']];
         }

@@ -2,7 +2,7 @@
 
 ## 023 · Kuyumcu K12 · DEVAM EDİYOR · accepted=false
 
-17 Aralık 2026 UTC. [K12](docs/k12.md) 0010 HTTP altyapısına 0011 ile cihaz ve oturum zinciri bağları eklendi. K09 MFA doğrulaması HTTP'ye bağlandı. Ayrı kimlik hesabı, eşzamanlı yenileme, geri alma, tekrar ve iptal testleri ile 13 işlemlik çalışma sözleşmesi eklendi. Önceki migration dosyaları korunur.
+17 Aralık 2026 UTC. [K12](docs/k12.md) 0010 HTTP altyapısına 0011 ile cihaz ve oturum zinciri bağları eklendi. K09 MFA doğrulaması HTTP'ye bağlandı. Ayrı kimlik hesabı, eşzamanlı yenileme, geri alma, tekrar ve iptal testleri ile 13 işlemlik çalışma sözleşmesi eklendi. Sağlık sorguları eksik okuma izinlerini reddeder. Önceden açılmış işlemden yapılan iptal güncel oturum zincirini kilitler. Test FPM sürecine özel DB portu da aktarılır. Önceki migration dosyaları korunur.
 
 
 ## 2026-12-17 — 020 K11 (11/60)

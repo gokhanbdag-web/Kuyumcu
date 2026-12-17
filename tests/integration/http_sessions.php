@@ -193,6 +193,27 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
     $post('buyer/refresh',['refresh_token'=>$fresh['refresh_token']],401);
     $check(true,'absolute refresh expiry enforced');
 
+    // Caller already holds a snapshot that predates both generations.
+    $older=$con->httpAuth();
+    $older->exec('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+    $older->beginTransaction();
+    try {
+        $older->query('SELECT COUNT(*) FROM customer_session')->fetchColumn();
+        $initial=$buyerLogin();
+        $next=$post('buyer/refresh',['refresh_token'=>$initial['refresh_token']]);
+        $probe=$older->prepare('SELECT COUNT(*) FROM customer_session WHERE access_hash=?');
+        $probe->execute([SessionStore::digest($initial['access_token'])]);
+        if ((int)$probe->fetchColumn()!==0) throw new RuntimeException('Expected older snapshot');
+        (new SessionStore($older))->revoke($initial['access_token'],Realm::Customer);
+        if (!$older->inTransaction()) throw new RuntimeException('Caller transaction was committed');
+        $older->commit();
+    } finally {
+        if ($older->inTransaction()) $older->rollBack();
+    }
+    $check(!$store->resolve($next['access_token'],Realm::Customer),
+        'revoke sees the current family despite an older transaction snapshot');
+    $post('buyer/refresh',['refresh_token'=>$next['refresh_token']],401);
+
     // Two independent HTTPS requests to multiple FPM children, no shared PDO.
     $race=$buyerLogin();
     $multi=curl_multi_init();

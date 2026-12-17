@@ -44,6 +44,24 @@ require_once __DIR__.'/http_contract.php';
         $check($hit('/',200)['status']==='ready','root TLS ready and plaintext blocked');
         $hit('/health',200);
         $hit('/health',405,[],'x');
+        // A live PDO connection alone cannot detect a pre-upgrade column grant.
+        foreach ([
+            ['scope011_warehouse_reader','scope011_identity.device','SELECT (public_key)'],
+            ['scope011_warehouse_reader','scope011_identity.verified_session','SELECT (bound_branch,device_key_hash)'],
+            ['scope011_http_auth','scope011_identity.customer_session','SELECT'],
+            ['scope011_http_auth','scope011_identity.admin_mfa','SELECT'],
+            ['scope011_http','scope011_ops.http_source','SELECT']
+        ] as [$account,$table,$permission]) {
+            $root->exec("REVOKE $permission ON $table FROM '$account'@'%'");
+            try {
+                $hit('/',503,[],null,true,'127.0.0.7');
+                $hit('/health',503,[],null,true,'127.0.0.7');
+            } finally {
+                $root->exec("GRANT $permission ON $table TO '$account'@'%'");
+            }
+            $hit('/health',200,[],null,true,'127.0.0.7');
+        }
+        $check(true,'readiness detects missing warehouse, auth and receipt privileges and recovers');
         $root->exec('RENAME TABLE scope011_migration.history TO scope011_migration.unavailable_history');
         try {
             $hit('/',503);

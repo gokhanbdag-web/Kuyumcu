@@ -96,7 +96,13 @@ final class SessionRotation
         $own = !$this->db->inTransaction();
         if ($own) $this->db->beginTransaction();
         try {
-            $r = $this->row("SELECT family_hash FROM $table WHERE access_hash=?", [$accessHash]);
+            $lookup = "SELECT family_hash FROM $table WHERE access_hash=?";
+            $r = $this->row($lookup, [$accessHash]);
+            if (!$own && !$r) {
+                // An outer REPEATABLE READ snapshot may predate MFA and rotation.
+                // Perform a current read before taking the legacy access-only path.
+                $r = $this->row($lookup.' FOR UPDATE', [$accessHash]);
+            }
             if ($r) {
                 $this->lockFamily($realm, $r['family_hash']);
                 $this->invalidate($realm, $r['family_hash']);

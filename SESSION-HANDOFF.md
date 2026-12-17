@@ -6,12 +6,12 @@
 
 Üç docs dalında eşit Master `12e4fecdc44be8bd7d1407187bbe06acd8b003f0` ve plan `abdf241c8d3a379f0beaa8c9d280704036a896b1`. Oturumlar 93, K11 → K12. Özgün Excel'in kayıtlı özeti ortak planda, ikili dosyası bu turda ayrıca doğrulanamadı. [020 K11](https://github.com/gokhanbdag-web/Kuyumcu/pull/12#issuecomment-7799495450), [021 H04](https://github.com/gokhanbdag-web/Kodpazar/pull/24), [022 P15](https://github.com/gokhanbdag-web/Pazardayiz/pull/14#issuecomment-7805835047) kabulleri korunur.
 
-[Çalışan K12 kapsamı](docs/k12.md) 0010 HTTP ve 0011 oturum yenileme, üç kimlik alanı, cihaz kanıtı, iptal, tekrar, yetki ve OpenAPI karşılaştırmasını içerir. Yerel testler [TEST-RESULTS.md](TEST-RESULTS.md) içinde. Yeni adayın SHA'sını Git'ten oku. Sıradaki işlem bu adayın yalnız aynı dalda kayıtlı olduğunu doğrulamak ve yeni SHA'nın tüm Push/PR işlerini gerçek checkout loglarıyla incelemektir. Bağımsız kaynak ve güvenlik incelemesi, yetki ve merge önkoşulları, gerçek Main CI ve ham loglar, kaynak farkı sıfır ve kalıcı kabul açık. 023 kapanmadı. Canlı dağıtım yok.
+[Çalışan K12 kapsamı](docs/k12.md) 0010 HTTP ve 0011 oturum yenileme, üç kimlik alanı, cihaz kanıtı, iptal, tekrar, yetki ve OpenAPI karşılaştırmasını içerir. Yerel testler [TEST-RESULTS.md](TEST-RESULTS.md) içinde. İlk yenileme adayı `c440d08541e15efeb0db3f38153f9f7396ee9441` için 6/6 ham log doğrulandı. Bağımsız Codex incelemesinde saptanan yükseltme izinleri, eski işlem görünümünde iptal, test FPM portu ve cihaz bağı açıklaması bu düzeltmeye alındı. Yeni adayın SHA'sını Git'ten oku. Sıradaki işlem bu adayın yalnız aynı dalda kayıtlı olduğunu doğrulamak ve yeni SHA'nın tüm Push/PR işlerini gerçek checkout loglarıyla incelemektir. Düzeltmelerin bağımsız incelemesi, yetki ve merge önkoşulları, gerçek Main CI ve ham loglar, kaynak farkı sıfır ve kalıcı kabul açık. 023 kapanmadı. Canlı dağıtım yok.
 
 
 [852 oturumluk plan](ECOSYSTEM-COMPLETION-PLAN.md) · [Ortak anayasa](ECOSYSTEM-MASTER-PROMPT.md)
 
-## Güncel kayıt
+## Önceki kabul kaydı
 
 **020 · Kuyumcu K11 (11/60), satıcı başvuru/doğrulama — TAMAMLANDI / KABUL EDİLDİ · accepted=true**
 
