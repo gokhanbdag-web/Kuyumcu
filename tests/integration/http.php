@@ -62,6 +62,34 @@ require_once __DIR__.'/http_contract.php';
             $hit('/health',200,[],null,true,'127.0.0.7');
         }
         $check(true,'readiness detects missing warehouse, auth and receipt privileges and recovers');
+        // A partial column grant containing every original readiness field must
+        // still fail closed if columns used by actual auth queries are absent.
+        foreach ([
+            'mfa_factor'=>'last_counter,protected_secret_or_pubkey',
+            'customer_mfa'=>'last_counter,protected_secret_or_pubkey',
+            'admin_mfa'=>'last_counter,protected_secret_or_pubkey',
+            'auth_attempt'=>'attempts',
+            'login_challenge'=>'bound_branch,device_key_hash',
+            'verified_session'=>'bound_branch,device_key_hash',
+        ] as $table=>$columns) {
+            $table='scope011_identity.'.$table;
+            $account="'scope011_http_auth'@'%'";
+            $root->exec("REVOKE SELECT ON $table FROM $account");
+            try {
+                $root->exec("GRANT SELECT ($columns) ON $table TO $account");
+                try {
+                    $hit('/',503,[],null,true,'127.0.0.8');
+                    $hit('/health',503,[],null,true,'127.0.0.8');
+                } finally {
+                    $root->exec("REVOKE SELECT ($columns) ON $table FROM $account");
+                }
+            } finally {
+                $root->exec("GRANT SELECT ON $table TO $account");
+            }
+            $hit('/',200,[],null,true,'127.0.0.8');
+            $hit('/health',200,[],null,true,'127.0.0.8');
+        }
+        $check(true,'readiness rejects partial auth column grants and recovers');
         $root->exec('RENAME TABLE scope011_migration.history TO scope011_migration.unavailable_history');
         try {
             $hit('/',503);

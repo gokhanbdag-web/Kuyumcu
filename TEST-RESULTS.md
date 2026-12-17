@@ -9,6 +9,8 @@ Yeni [K12 adayının](docs/k12.md) yerel testi PHP 8.5.13, Nginx 1.26.3, loopbac
 Bağımsız Codex incelemesi sonrası iki yeni testle önce hata üretildi. Eski depo yetkilerinde kök beklenen 503 yerine 200 veriyordu. REPEATABLE READ altında MFA öncesinden kalan görünümle iptal, sonraki erişimi açık bırakıyordu. Düzeltmeden sonra gerçek TLS üzerinde beş ayrı yetki eksiltme ve geri yükleme, iki bağlantılı iptal ile erişim ve yenileme reddi geçti. Özel 13316 portu ve standart MariaDB portunda security 373, bunun içinde K12 31 PASS satırı. Son head için ayrı GitHub kanıtı [PR #13](https://github.com/gokhanbdag-web/Kuyumcu/pull/13) üzerinde izlenir.
 
 
+Bağımsız nihai kaynak incelemesi `77e4724b76de7b75550fcd7804baf8bfeb894446` üzerinde kısmi auth SELECT izinleriyle hazır olma açığını saptadı. Önceki kaynak için 6/6 CI ve altı ham logda exact SHA ile 1172 PASS sözcüğü içeren satır doğrulandı; yeni aday bu kanıtı devralmaz. MFA filtre alanları, auth_attempt kapsam/pencere, login_challenge ve verified_session tam satır sütunları readiness'e dahil edildi. Altı partial-column grant ve izin geri yükleme regresyonu gerçek HTTPS testine eklendi. Yeni CI sonucu beklenir; yerelde PHP 8.5/MariaDB bulunmadı.
+
 ## 020 / Kuyumcu K11 (11/60) — KESİN TEKNİK KABUL
 
 17.12.2026 Europe/Istanbul. **8/8 exact-head CI, 8 ham log, MERGED, kaynak farkı 0 — accepted=true.**

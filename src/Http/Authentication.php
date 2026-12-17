@@ -30,9 +30,16 @@ final class Authentication
             c.id,c.login_normalized,c.password_hash,c.status,c.auth_epoch,
             a.id,a.login_normalized,a.password_hash,a.status,a.auth_epoch
             FROM tenant t,branch b,staff_branch sb,device d,staff s,customer c,platform_admin a LIMIT 0');
-        $db->query('SELECT m.last_counter,m.protected_secret_or_pubkey,c.last_counter,c.protected_secret_or_pubkey,
-            a.last_counter,a.protected_secret_or_pubkey,g.attempts,l.bound_branch,l.device_key_hash,v.bound_branch,v.device_key_hash
-            FROM mfa_factor m,customer_mfa c,admin_mfa a,auth_attempt g,login_challenge l,verified_session v LIMIT 0');
+        // Include predicates as well as returned values: a column-only grant
+        // can otherwise pass readiness and fail a real login or MFA request.
+        $db->query('SELECT id,tenant_id,staff_id,state,type,last_counter,protected_secret_or_pubkey FROM mfa_factor LIMIT 0');
+        $db->query('SELECT id,customer_id,status,type,last_counter,protected_secret_or_pubkey FROM customer_mfa LIMIT 0');
+        $db->query('SELECT id,admin_id,status,type,last_counter,protected_secret_or_pubkey FROM admin_mfa LIMIT 0');
+        $db->query('SELECT scope_hash,attempts,window_start FROM auth_attempt LIMIT 0');
+        // LoginService and SessionRotation read the full row. LIMIT 0
+        // verifies column privileges without returning any private values.
+        $db->query('SELECT * FROM login_challenge LIMIT 0');
+        $db->query('SELECT * FROM verified_session LIMIT 0');
         foreach (['staff_session','customer_session','admin_session'] as $table) {
             $db->query("SELECT refresh_hash,access_hash,family_hash,revoked_at,expires_at FROM $table LIMIT 0");
         }

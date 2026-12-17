@@ -2,7 +2,7 @@
 
 ## 023 · Kuyumcu K12 · DEVAM EDİYOR · accepted=false
 
-17 Aralık 2026 UTC. [K12 işlemleri ve yetki matrisi](docs/k12.md) kök, sağlık, kapsamlı stok okuma, imzalı alındı ve dokuz kimlik işlemini kapsar. Personel cihaz kanıtı, yönetici WebAuthn, alıcı TOTP, tek kullanımlık yenileme, eski işlem görünümünde zincir iptali, güncel depo izni ve eksik sütun izinlerinde hazır durumunun kapatılması yerelde sınandı. 06 tasarım envanteri ve sonraki alan oturumları korunur.
+17 Aralık 2026 UTC. [K12 işlemleri ve yetki matrisi](docs/k12.md) kök, sağlık, kapsamlı stok okuma, imzalı alındı ve dokuz kimlik işlemini kapsar. Personel cihaz kanıtı, yönetici WebAuthn, alıcı TOTP, tek kullanımlık yenileme, eski işlem görünümünde zincir iptali, güncel depo izni ve eksik sütun izinlerinde hazır durumunun kapatılması önceki adayda sınandı. Nihai bağımsız kaynak incelemesi kısmi auth sütun izinlerinde ek bir açık tespit etti; gerçek sorgu alanları readiness'e dahil edildi ve altı yeni gerçek TLS regresyonu eklendi, yeni CI bekleniyor. 06 tasarım envanteri ve sonraki alan oturumları korunur.
 
 
 ## 17.12.2026 — 020 K11 teknik özellik kabulü
