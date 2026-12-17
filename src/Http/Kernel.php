@@ -17,7 +17,7 @@ final class Kernel
         $this->db=$this->connections->http();
         $files=glob(dirname(__DIR__,2).'/database/migrations/*.sql');
         $rows=$this->db->query("SELECT name,checksum,state FROM {$prefix}_migration.history ORDER BY name")->fetchAll();
-        if (count($files?:[])!==10 || count($files)!==count($rows) || basename(end($files))!=='0010_http.sql') {
+        if (count($files?:[])!==11 || count($files)!==count($rows) || basename(end($files))!=='0011_session_rotation.sql') {
             throw new \RuntimeException('Incorrect schema');
         }
         foreach ($rows as $i=>$row) {
@@ -45,15 +45,18 @@ final class Kernel
         }
         $path=$s['REQUEST_URI'];
         $stock=preg_match('~^/api/v1/staff/stock/([a-f0-9]{32})/([a-f0-9]{32})/([a-f0-9]{32})/([a-f0-9]{32})$~D',$path,$ids);
-        if (!$stock&&!in_array($path,['/','/health',self::EVENT],true)) return [404,['error'=>'not_found']];
-        $method=$path===self::EVENT?'POST':'GET';
+        $auth=preg_match('~^/api/v1/auth/(buyer|staff|admin)/(login|mfa|refresh)$~D',$path,$route);
+        if (!$stock&&!$auth&&!in_array($path,['/','/health',self::EVENT],true)) return [404,['error'=>'not_found']];
+        $method=($auth||$path===self::EVENT)?'POST':'GET';
         if ($s['REQUEST_METHOD']!==$method) {
             header("Allow: $method");
             return [405,['error'=>'method_not_allowed']];
         }
+        if ($auth) return (new Authentication($this->connections))->handle($s,$route[1],$route[2]);
         if ($path===self::EVENT) return $this->receipt($s);
         if (!$stock) {
             $this->connections->warehouseReader()->query('SELECT 1');
+            (new Authentication($this->connections))->checkConfiguration();
             return [200,['status'=>'ready','version'=>'v1']];
         }
         if (!preg_match('/^Bearer ([0-9a-f]{64})$/D',$s['HTTP_AUTHORIZATION']??'',$m)) return [401,['error'=>'unauthorized']];

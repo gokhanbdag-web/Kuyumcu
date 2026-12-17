@@ -3,7 +3,7 @@ declare(strict_types=1);
 use Kuyumcu\Identity\{AuthorizationGate,Principal,Realm,SessionStore,Credentials,Totp,DeviceProof,LoginService,IdentityServices};
 use Kuyumcu\Infrastructure\{Connections,Grants};
 
-(function(PDO $db, PDO $root, Connections $con, IdentityServices $svc, LoginService $login, string $key, string $sk, string $token, string $t, string $other, string $b, string $b2, string $id, string $role, string $device): void {
+(function(PDO $db, PDO $root, Connections $con, IdentityServices $svc, LoginService $login, string $key, string $sk, string $token, string $t, string $other, string $b, string $b2, string $id, string $role, string $device, string $password): void {
     $gate=new AuthorizationGate($db);
     $w=random_bytes(16);$w2=random_bytes(16);$w3=random_bytes(16);
     $perm=random_bytes(16);$branchPerm=random_bytes(16);
@@ -113,4 +113,4 @@ use Kuyumcu\Infrastructure\{Connections,Grants};
     sql($db,"DELETE FROM staff_warehouse WHERE tenant_id=? AND staff_id=? AND branch_id=? AND warehouse_id=?",[$t,$id,$b,$w]);
     $check(!$allow($t,$b,$w),'deleted membership denies live token');
     $check($reader->find($token,$t,$b,$w,$bucket)===null,'deleted membership denies stock object');
-})($db,$root,$con,$svc,$login,$key,$sk,$token,$t,$other,$b,$b2,$id,$role,$device);
+})($db,$root,$con,$svc,$login,$key,$sk,$token,$t,$other,$b,$b2,$id,$role,$device,$password);

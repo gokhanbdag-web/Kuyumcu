@@ -1,0 +1,246 @@
+<?php
+declare(strict_types=1);
+use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAssertion};
+
+(function()use($root,$db,$con,$hit,$check,$work,$stock,$t,$other,$b,$w,$id,$device,$sk,$key,$password,$token):void {
+    $json=['Content-Type: application/json'];
+    $base='/api/v1/auth/';
+    $post=fn(string $op,array $payload,int $status=200)=>$hit($base.$op,$status,$json,
+        json_encode($payload,JSON_THROW_ON_ERROR),true,match(explode('/',$op)[0]) {
+            'buyer'=>'127.0.0.4','admin'=>'127.0.0.5',default=>'127.0.0.2'
+        });
+    $read=fn(string $access,int $status)=>$hit($stock,$status,['Authorization: Bearer '.$access],null,true,'127.0.0.3');
+    $auth=$con->httpAuth();
+    $store=new SessionStore($auth);
+    foreach ([
+        [$con->http(),'SELECT password_hash FROM scope011_identity.staff'],
+        [$con->warehouseReader(),'SELECT refresh_hash FROM staff_session'],
+        [$auth,'SELECT physical_qty FROM scope011_erp.stock_bucket'],
+        [$auth,"UPDATE staff SET auth_epoch=99 WHERE 1=0"],
+        [$auth,"UPDATE device SET status='disabled' WHERE 1=0"],
+        [$auth,"UPDATE admin_mfa SET status='disabled' WHERE 1=0"],
+        [$auth,'DELETE FROM verified_session WHERE 1=0'],
+        [$auth,'SELECT * FROM admin_webauthn_grant']
+    ] as [$conn,$sql]) {
+        try { $conn->query($sql); throw new RuntimeException('Excessive access'); }
+        catch (PDOException $e) { if (!in_array($e->errorInfo[1],[1044,1142,1143],true)) throw $e; }
+    }
+    $check(true,'HTTP authentication, warehouse and receiver grants isolated');
+    $dir=dirname(__DIR__,2).'/contracts/';
+    $draft=json_decode(file_get_contents($dir.'openapi-v1.json'),true,64,JSON_THROW_ON_ERROR);
+    $runtime=json_decode(file_get_contents($dir.'k12.openapi.json'),true,64,JSON_THROW_ON_ERROR);
+    $expected=['/'=>'get','/health'=>'get','/api/v1/staff/stock/{tenant}/{branch}/{warehouse}/{bucket}'=>'get',
+        '/api/v1/internal/hub/receipts'=>'post'];
+    foreach (['staff','buyer','admin'] as $audience) {
+        foreach (['login','mfa','refresh'] as $step) {
+            $url=$base.$audience.'/'.$step;
+            $expected[$url]='post';
+            $op=$runtime['paths'][$url]['post'];
+            if ($op['operationId']!==$draft['paths']['/auth/'.$audience.'/'.$step]['post']['operationId'] ||
+                $op['requestBody']['content']['application/json']['schema']['$ref']!=='#/components/schemas/'.ucfirst($audience).ucfirst($step)) {
+                throw new RuntimeException('Auth route drift');
+            }
+            $hit($url,405,[],null,true,'127.0.0.6');
+        }
+    }
+    foreach ($expected as $url=>$method) {
+        if (array_keys($runtime['paths'][$url])!==[$method]) throw new RuntimeException('Unexpected method');
+    }
+    $check(count($expected)===count($runtime['paths']),'runtime contract covers exactly the live operations');
+    $login=['login'=>'same@example.test','password'=>$password,'tenant_id'=>bin2hex($t),'device_id'=>bin2hex($device)];
+    $hit($base.'staff/login',405);
+    $hit($base.'staff/login',415,[],'{}');
+    $hit($base.'staff/login',413,$json,str_repeat(' ',16385));
+    $hit($base.'buyer/refresh',422,$json,'{"refresh_token":"bad","refresh\u005ftoken":"'.str_repeat('a',64).'"}');
+    $post('staff/login',$login+['role'=>'admin'],422);
+    $post('staff/login',array_replace($login,['tenant_id'=>bin2hex($other)]),401);
+    $post('staff/login',array_replace($login,['password'=>'wrong']),401);
+    $post('buyer/login',$login,422);
+    $check(true,'method, size, media, duplicate, injected scope, tenant and password negatives');
+
+    $staffLogin=function()use($post,$login,$db,$t,$id,$device,$key,$sk,$check):array {
+        $secret=random_bytes(20);
+        $factor=random_bytes(16);
+        sql($db,"INSERT INTO mfa_factor(tenant_id,id,staff_id,type,protected_secret_or_pubkey,state)
+            VALUES (?,?,?,'totp',?,'active')",[$t,$factor,$id,(new Totp($key))->protect($secret)]);
+        $challenge=$post('staff/login',$login)['challenge_id'];
+        $message=DeviceProof::loginMessage($challenge,$t,$id,$device);
+        $mfa=['challenge_id'=>$challenge,'factor_id'=>bin2hex($factor),'proof'=>Totp::code($secret,intdiv(time(),30))];
+        $post('staff/mfa',$mfa,422);
+        $post('staff/mfa',$mfa+['device_signature'=>base64_encode(random_bytes(64))],401);
+        $signed=$mfa+['device_signature'=>base64_encode(sodium_crypto_sign_detached($message,$sk))];
+        $result=$post('staff/mfa',$signed);
+        $post('staff/mfa',$signed,401);
+        $check($result['device_id']===bin2hex($device),'MFA device ownership and one-use challenge');
+        return $result;
+    };
+    $proof=fn(string $refresh)=>['refresh_token'=>$refresh,'device_signature'=>base64_encode(
+        sodium_crypto_sign_detached(DeviceProof::refreshMessage($refresh,$t,$id,$device),$sk))];
+    $first=$staffLogin();
+    $a=$first['access_token'];
+    $r=$first['refresh_token'];
+    $read($r,404);
+    $read($a,200);
+    $post('staff/refresh',$proof($a),401);
+    $post('buyer/refresh',['refresh_token'=>$r],401);
+    $post('admin/refresh',['refresh_token'=>$r],401);
+    $post('staff/refresh',['refresh_token'=>$r],422);
+    $post('staff/refresh',array_replace($proof($r),['device_signature'=>base64_encode(random_bytes(64))]),401);
+    $post('staff/refresh',$proof($r)+['tenant_id'=>bin2hex($other)],422);
+    $read($a,200);
+    $check(true,'refresh and access separation, wrong realm, signature and supplied scope denied');
+    $q=$db->prepare('SELECT refresh_hash,UNIX_TIMESTAMP(expires_at) FROM staff_session WHERE access_hash=?');
+    $q->execute([SessionStore::digest($a)]);
+    [$stored,$deadline]=$q->fetch(PDO::FETCH_NUM);
+    $check($stored!==hex2bin($r) && $stored===hash('sha256',"kuyumcu/k12/refresh/v1\0staff\0".$r,true),'only domain-separated refresh digest persisted');
+    sql($db,'UPDATE verified_session SET expires_at=UNIX_TIMESTAMP()-1 WHERE token_hash=?',[SessionStore::digest($a)]);
+    $read($a,404);
+    $next=$post('staff/refresh',$proof($r));
+    $q->execute([SessionStore::digest($next['access_token'])]);
+    $check($next['access_token']!==$a && $next['refresh_token']!==$r && $q->fetchColumn(1)===$deadline,
+        'expired access renewed once with fixed family deadline');
+    $read($next['access_token'],200);
+    $post('staff/refresh',array_replace($proof($r),['device_signature'=>base64_encode(random_bytes(64))]),401);
+    $read($next['access_token'],200);
+    $post('staff/refresh',$proof($r),401);
+    $read($next['access_token'],404);
+    $post('staff/refresh',$proof($next['refresh_token']),401);
+    $read($token,200);
+    $check(true,'authenticated replay invalidates descendants only, forged replay cannot log out');
+
+    $two=$staffLogin();
+    $request=$proof($two['refresh_token']);
+    foreach ([
+        ['tenant','id=?',[$t]],['branch','tenant_id=? AND id=?',[$t,$b]],
+        ['staff_branch','tenant_id=? AND staff_id=? AND branch_id=?',[$t,$id,$b]],
+        ['device','tenant_id=? AND id=?',[$t,$device]],['staff','tenant_id=? AND id=?',[$t,$id]]
+    ] as [$table,$where,$params]) {
+        sql($db,"UPDATE $table SET status='disabled' WHERE $where",$params);
+        try { $post('staff/refresh',$request,401); }
+        finally { sql($db,"UPDATE $table SET status='active' WHERE $where",$params); }
+    }
+    foreach ([['device','epoch',$device],['staff','auth_epoch',$id]] as [$table,$field,$who]) {
+        sql($db,"UPDATE $table SET $field=$field+1 WHERE tenant_id=? AND id=?",[$t,$who]);
+        try { $post('staff/refresh',$request,401); $read($two['access_token'],404); }
+        finally { sql($db,"UPDATE $table SET $field=$field-1 WHERE tenant_id=? AND id=?",[$t,$who]); }
+    }
+    $newBranch=random_bytes(16);
+    sql($db,"INSERT INTO branch(tenant_id,id,name,activity,status) VALUES (?,?,'K12 Branch','retail','active')",[$t,$newBranch]);
+    sql($db,"INSERT INTO staff_branch(tenant_id,staff_id,branch_id,status) VALUES (?,?,?,'active')",[$t,$id,$newBranch]);
+    sql($db,'UPDATE device SET branch_id=? WHERE tenant_id=? AND id=?',[$newBranch,$t,$device]);
+    try {
+        $post('staff/refresh',$request,401);
+        $check(!$store->resolve($two['access_token'],Realm::Staff,$newBranch),'same device transferred to another active branch needs new login');
+    } finally {
+        sql($db,'UPDATE device SET branch_id=? WHERE tenant_id=? AND id=?',[$b,$t,$device]);
+        sql($db,'DELETE FROM staff_branch WHERE tenant_id=? AND staff_id=? AND branch_id=?',[$t,$id,$newBranch]);
+        sql($db,'DELETE FROM branch WHERE tenant_id=? AND id=?',[$t,$newBranch]);
+    }
+    $swap=sodium_crypto_sign_keypair();
+    sql($db,'UPDATE device SET public_key=? WHERE tenant_id=? AND id=?',[base64_encode(sodium_crypto_sign_publickey($swap)),$t,$device]);
+    try {
+        $message=DeviceProof::refreshMessage($two['refresh_token'],$t,$id,$device);
+        $changed=base64_encode(sodium_crypto_sign_detached($message,sodium_crypto_sign_secretkey($swap)));
+        $post('staff/refresh',array_replace($request,['device_signature'=>$changed]),401);
+        $read($two['access_token'],404);
+        $check($store->resolve($two['access_token'],Realm::Staff)===null,'device key substitution without epoch bump denied');
+    } finally {
+        sql($db,'UPDATE device SET public_key=? WHERE tenant_id=? AND id=?',[base64_encode(sodium_crypto_sign_publickey_from_secretkey($sk)),$t,$device]);
+    }
+    sql($db,"UPDATE staff_warehouse SET status='disabled' WHERE tenant_id=? AND staff_id=? AND warehouse_id=?",[$t,$id,$w]);
+    try {
+        $rotated=$post('staff/refresh',$request);
+        $read($rotated['access_token'],404);
+        $read($two['access_token'],404);
+    } finally {
+        sql($db,"UPDATE staff_warehouse SET status='active' WHERE tenant_id=? AND staff_id=? AND warehouse_id=?",[$t,$id,$w]);
+    }
+    $read($rotated['access_token'],200);
+    $store->revoke($two['access_token'],Realm::Staff);
+    $read($rotated['access_token'],404);
+    $post('staff/refresh',$proof($rotated['refresh_token']),401);
+    $check(true,'live membership and epochs checked, no warehouse escalation, stale access revoke reaches successor');
+
+    $buyer=random_bytes(16);
+    $pass=bin2hex(random_bytes(18)).'"test:ş';
+    $loginBuyer=['login'=>'buyer-k12@example.test','password'=>$pass];
+    sql($db,"INSERT INTO customer(id,login_normalized,password_hash,status) VALUES (?,?,?,'active')",
+        [$buyer,$loginBuyer['login'],Credentials::hash($pass)]);
+    $buyerLogin=function()use($post,$buyer,$loginBuyer,$db,$key) {
+        $secret=random_bytes(20);$factor=random_bytes(16);
+        sql($db,"INSERT INTO customer_mfa(id,customer_id,type,protected_secret_or_pubkey,status)
+            VALUES (?,?,'totp',?,'active')",[$factor,$buyer,(new Totp($key))->protect($secret)]);
+        $challenge=$post('buyer/login',$loginBuyer);
+        return $post('buyer/mfa',['challenge_id'=>$challenge['challenge_id'],'factor_id'=>bin2hex($factor),
+            'proof'=>Totp::code($secret,intdiv(time(),30))]);
+    };
+    $buyerPair=$buyerLogin();
+    $buyerRefresh=['refresh_token'=>$buyerPair['refresh_token']];
+    $post('admin/refresh',$buyerRefresh,401);
+    // Force failure after consumption but before the replacement can persist.
+    $root->exec("CREATE TRIGGER scope011_identity.k12_rollback BEFORE INSERT ON scope011_identity.customer_session
+        FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='test rollback'");
+    try { $post('buyer/refresh',$buyerRefresh,503); }
+    finally { $root->exec('DROP TRIGGER scope011_identity.k12_rollback'); }
+    $check($store->resolve($buyerPair['access_token'],Realm::Customer)?->id===$buyer,
+        'failed rotation rolls back both grants');
+    $fresh=$post('buyer/refresh',$buyerRefresh);
+    $read($fresh['access_token'],404);
+    $check(!$store->resolve($buyerPair['access_token'],Realm::Customer) &&
+        $store->resolve($fresh['access_token'],Realm::Customer)?->id===$buyer,'buyer rotation removes old access without staff authority');
+    sql($db,'UPDATE customer_session SET expires_at=UTC_TIMESTAMP()-INTERVAL 1 SECOND WHERE access_hash=?',
+        [SessionStore::digest($fresh['access_token'])]);
+    $post('buyer/refresh',['refresh_token'=>$fresh['refresh_token']],401);
+    $check(true,'absolute refresh expiry enforced');
+
+    // Two independent HTTPS requests to multiple FPM children, no shared PDO.
+    $race=$buyerLogin();
+    $multi=curl_multi_init();
+    $handles=[];
+    foreach ([1,2] as $i) {
+        $h=curl_init('https://127.0.0.1:18443'.$base.'buyer/refresh');
+        curl_setopt_array($h,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_CAINFO=>$work.'/cert',CURLOPT_TIMEOUT=>10,
+            CURLOPT_HTTPHEADER=>$json,CURLOPT_POSTFIELDS=>json_encode(['refresh_token'=>$race['refresh_token']])]);
+        curl_multi_add_handle($multi,$h);$handles[]=$h;
+    }
+    do {
+        if (curl_multi_exec($multi,$running)!==CURLM_OK) throw new RuntimeException('Refresh race transport');
+        if ($running) curl_multi_select($multi,1);
+    } while ($running);
+    $codes=[];
+    foreach ($handles as $h) {
+        $status=curl_getinfo($h,CURLINFO_HTTP_CODE);
+        $codes[]=$status;
+        $data=json_decode(curl_multi_getcontent($h),true,8,JSON_THROW_ON_ERROR);
+        if ($status===200) $winner=$data;
+        curl_multi_remove_handle($multi,$h);
+    }
+    sort($codes);
+    $check($codes===[200,401] && !$store->resolve($winner['access_token'],Realm::Customer),
+        'concurrent refresh one winner, replay revokes the family');
+    $post('buyer/refresh',['refresh_token'=>$winner['refresh_token']],401);
+
+    $admin=random_bytes(16);$factor=random_bytes(16);$cred=random_bytes(32);
+    $ec=openssl_pkey_new(['private_key_type'=>OPENSSL_KEYTYPE_EC,'curve_name'=>'prime256v1']);
+    $loginAdmin=['login'=>'admin-k12@example.test','password'=>bin2hex(random_bytes(16))];
+    sql($db,"INSERT INTO platform_admin(id,login_normalized,password_hash,status,auth_epoch) VALUES (?,?,?,'active',1)",
+        [$admin,$loginAdmin['login'],Credentials::hash($loginAdmin['password'])]);
+    sql($root,"INSERT INTO scope011_identity.admin_mfa(id,admin_id,type,protected_secret_or_pubkey,status,last_counter)
+        VALUES (?,?,'webauthn',?,'active',0)",[$factor,$admin,json_encode(['id'=>base64_encode($cred),'pem'=>openssl_pkey_get_details($ec)['key']])]);
+    $challenge=$post('admin/login',$loginAdmin)['challenge_id'];
+    $assertion=function($origin)use($ec,$challenge,$cred,$factor) {
+        $client=json_encode(['type'=>'webauthn.get','origin'=>$origin,'challenge'=>WebAuthnAssertion::b64(hex2bin($challenge))]);
+        $auth=hash('sha256','admin.example.test',true).chr(5).pack('N',1);
+        if (!openssl_sign($auth.hash('sha256',$client,true),$signature,$ec,OPENSSL_ALGO_SHA256)) throw new RuntimeException('test signing');
+        return ['challenge_id'=>$challenge,'factor_id'=>bin2hex($factor),'credential_id'=>base64_encode($cred),
+            'client_data'=>base64_encode($client),'auth_data'=>base64_encode($auth),'proof'=>base64_encode($signature)];
+    };
+    $post('admin/mfa',$assertion('https://other.example.test'),401);
+    $adminPair=$post('admin/mfa',$assertion('https://admin.example.test'));
+    $renewed=$post('admin/refresh',['refresh_token'=>$adminPair['refresh_token']]);
+    $read($renewed['access_token'],404);
+    $check($store->resolve($renewed['access_token'],Realm::Admin)?->id===$admin,'admin ES256 origin and separate refresh audience');
+    sql($db,'UPDATE platform_admin SET auth_epoch=auth_epoch+1 WHERE id=?',[$admin]);
+    $post('admin/refresh',['refresh_token'=>$renewed['refresh_token']],401);
+    $check(!$store->resolve($renewed['access_token'],Realm::Admin),'admin credential epoch revokes access and refresh');
+})();

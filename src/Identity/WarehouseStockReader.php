@@ -30,6 +30,7 @@ final class WarehouseStockReader
             JOIN staff s ON s.tenant_id=v.tenant_id AND s.id=v.account_id AND s.auth_epoch=v.account_epoch AND s.status='active'
             JOIN tenant t ON t.id=s.tenant_id AND t.status='active'
             JOIN device d ON d.tenant_id=s.tenant_id AND d.id=v.device_id AND d.epoch=v.device_epoch AND d.status='active'
+            AND d.branch_id=v.bound_branch AND UNHEX(SHA2(d.public_key,256))=v.device_key_hash
             JOIN branch b ON b.tenant_id=d.tenant_id AND b.id=d.branch_id AND b.status='active'
             JOIN staff_branch sb ON sb.tenant_id=s.tenant_id AND sb.staff_id=s.id AND sb.branch_id=b.id AND sb.status='active'
             JOIN staff_warehouse sw ON sw.tenant_id=sb.tenant_id AND sw.staff_id=sb.staff_id AND sw.branch_id=sb.branch_id AND sw.status='active'

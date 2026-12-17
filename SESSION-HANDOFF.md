@@ -1,7 +1,12 @@
 # Oturum devri
 
 ## 023 · Kuyumcu K12 · DEVAM EDİYOR · accepted=false
-17 Aralık 2026 UTC. 22/852/830. K11 → K12 (Oturumlar satır 93), ortak Master 12e4fecdc44be8bd7d1407187bbe06acd8b003f0, plan abdf241c8d3a379f0beaa8c9d280704036a896b1. Dal session/023-k12-http, temel 1dd2bd510905a6cd29e074d4d2f000cccce81847. [Kök HTTP, REST/OpenAPI, webhook, rate limit ve test sınırları](docs/k12.md). 0010, gerçek TLS/FPM/MariaDB, izolasyon ve tekrar testleri. CI ve ham loglar PR'da doğrulanacak. Önceki kabul korunur. Canlı dağıtım yok.
+
+17 Aralık 2026 UTC · **22/852/830** · [PR #13](https://github.com/gokhanbdag-web/Kuyumcu/pull/13) · `session/023-k12-http`. K11 tabanı `1dd2bd510905a6cd29e074d4d2f000cccce81847`. [Devir](https://github.com/gokhanbdag-web/Kuyumcu/pull/13#issuecomment-7807177349) ve [önceki CI](https://github.com/gokhanbdag-web/Kuyumcu/pull/13#issuecomment-7806727688) yalnız `ba10b8fb5e77e42b765e7c29c8dd02ce6ee784bc` için 3 Push ve 3 PR işini kapsar. Test merge Main kabulü değildir.
+
+Üç docs dalında eşit Master `12e4fecdc44be8bd7d1407187bbe06acd8b003f0` ve plan `abdf241c8d3a379f0beaa8c9d280704036a896b1`. Oturumlar 93, K11 → K12. Özgün Excel'in kayıtlı özeti ortak planda, ikili dosyası bu turda ayrıca doğrulanamadı. [020 K11](https://github.com/gokhanbdag-web/Kuyumcu/pull/12#issuecomment-7799495450), [021 H04](https://github.com/gokhanbdag-web/Kodpazar/pull/24), [022 P15](https://github.com/gokhanbdag-web/Pazardayiz/pull/14#issuecomment-7805835047) kabulleri korunur.
+
+[Çalışan K12 kapsamı](docs/k12.md) 0010 HTTP ve 0011 oturum yenileme, üç kimlik alanı, cihaz kanıtı, iptal, tekrar, yetki ve OpenAPI karşılaştırmasını içerir. Yerel testler [TEST-RESULTS.md](TEST-RESULTS.md) içinde. Yeni adayın SHA'sını Git'ten oku. Sıradaki işlem bu adayın yalnız aynı dalda kayıtlı olduğunu doğrulamak ve yeni SHA'nın tüm Push/PR işlerini gerçek checkout loglarıyla incelemektir. Bağımsız kaynak ve güvenlik incelemesi, yetki ve merge önkoşulları, gerçek Main CI ve ham loglar, kaynak farkı sıfır ve kalıcı kabul açık. 023 kapanmadı. Canlı dağıtım yok.
 
 
 [852 oturumluk plan](ECOSYSTEM-COMPLETION-PLAN.md) · [Ortak anayasa](ECOSYSTEM-MASTER-PROMPT.md)

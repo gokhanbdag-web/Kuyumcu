@@ -142,10 +142,10 @@ final class Grants
         $this->admin->exec("CREATE USER $account IDENTIFIED BY ".$this->admin->quote($password));
         try {
             $tables=[
-                'verified_session'=>'token_hash,realm,account_id,tenant_id,account_epoch,device_id,device_epoch,expires_at,revoked_at',
+                'verified_session'=>'token_hash,realm,account_id,tenant_id,account_epoch,device_id,device_epoch,bound_branch,device_key_hash,expires_at,revoked_at',
                 'staff'=>'tenant_id,id,auth_epoch,status',
                 'tenant'=>'id,status',
-                'device'=>'tenant_id,id,epoch,status,branch_id',
+                'device'=>'tenant_id,id,epoch,status,branch_id,public_key',
                 'branch'=>'tenant_id,id,status',
                 'staff_branch'=>'tenant_id,staff_id,branch_id,status',
                 'staff_warehouse'=>'tenant_id,staff_id,branch_id,warehouse_id,status',
@@ -172,9 +172,9 @@ final class Grants
         $this->admin->exec("CREATE USER $account IDENTIFIED BY ".$this->admin->quote($password));
         try {
             foreach([
-                'verified_session'=>'token_hash,realm,account_id,tenant_id,account_epoch,device_id,device_epoch,expires_at,revoked_at',
+                'verified_session'=>'token_hash,realm,account_id,tenant_id,account_epoch,device_id,device_epoch,bound_branch,device_key_hash,expires_at,revoked_at',
                 'staff'=>'tenant_id,id,auth_epoch,status','tenant'=>'id,status,policy_version',
-                'device'=>'tenant_id,id,epoch,status,branch_id','branch'=>'tenant_id,id,status,activity',
+                'device'=>'tenant_id,id,epoch,status,branch_id,public_key','branch'=>'tenant_id,id,status,activity',
                 'staff_branch'=>'tenant_id,staff_id,branch_id,status','staff_role'=>'tenant_id,staff_id,role_id,branch_id,valid_until',
                 'role_permission'=>'tenant_id,role_id,permission_id,scope_kind','permission'=>'id,code',
                 'platform_admin'=>'id,auth_epoch,status','admin_role_member'=>'admin_id,role_id','admin_role_permission'=>'role_id,permission_id'
@@ -188,6 +188,43 @@ final class Grants
                 'seller_verification_audit'=>'SELECT, INSERT'
             ] as $table=>$priv)$this->admin->exec("GRANT $priv ON $schema.$table TO $account");
         } catch (\Throwable $e) {$this->admin->exec("DROP USER $account");throw $e;}
+    }
+
+    // Authentication may consume challenges and rotate sessions. It cannot
+    // enroll factors, change passwords, administer roles or read ERP data.
+    public function provisionHttpAuth(string $user, #[\SensitiveParameter] string $password, string $host='localhost'): void
+    {
+        if (!preg_match('/\A[a-z][a-z0-9_]{0,31}\z/D',$user) ||
+            !preg_match('/\A(?:localhost|[0-9.]+|%)\z/D',$host) || strlen($password)<24) {
+            throw new RuntimeException('Invalid authentication account');
+        }
+        $account=$this->admin->quote($user).'@'.$this->admin->quote($host);
+        $this->admin->exec("CREATE USER $account IDENTIFIED BY ".$this->admin->quote($password));
+        try {
+            foreach ([
+                'tenant'=>'SELECT (id,status)',
+                'branch'=>'SELECT (tenant_id,id,status)',
+                'staff_branch'=>'SELECT (tenant_id,staff_id,branch_id,status)',
+                'device'=>'SELECT (tenant_id,id,branch_id,public_key,epoch,status)',
+                'staff'=>'SELECT (id,tenant_id,login_normalized,password_hash,status,auth_epoch)',
+                'customer'=>'SELECT (id,login_normalized,password_hash,status,auth_epoch)',
+                'platform_admin'=>'SELECT (id,login_normalized,password_hash,status,auth_epoch)',
+                'mfa_factor'=>'SELECT, UPDATE (last_counter)',
+                'customer_mfa'=>'SELECT, UPDATE (last_counter)',
+                'admin_mfa'=>'SELECT, UPDATE (last_counter)',
+                'auth_attempt'=>'SELECT, INSERT, UPDATE (attempts,window_start)',
+                'login_challenge'=>'SELECT, INSERT, UPDATE (attempts,consumed_at)',
+                'verified_session'=>'SELECT, INSERT, UPDATE (revoked_at)',
+                'staff_session'=>'SELECT, INSERT, UPDATE (revoked_at)',
+                'customer_session'=>'SELECT, INSERT, UPDATE (revoked_at)',
+                'admin_session'=>'SELECT, INSERT, UPDATE (revoked_at)',
+            ] as $table=>$priv) {
+                $this->admin->exec("GRANT $priv ON {$this->prefix}_identity.$table TO $account");
+            }
+        } catch (\Throwable $e) {
+            $this->admin->exec("DROP USER $account");
+            throw $e;
+        }
     }
 
     public function provisionHttp(string $user,string $password,string $host='localhost'): void

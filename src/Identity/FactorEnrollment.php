@@ -23,8 +23,8 @@ final class FactorEnrollment
             $q->execute([$gh,$realm->value,$c['account_id'],$c['tenant_id'],$c['account_epoch']]);
             if (!$q->fetch(PDO::FETCH_ASSOC)) {$this->db->commit();return null;}
             if ($realm===Realm::Staff) {
-                $d=(new DeviceProof($this->db))->current($c['tenant_id'],$c['account_id'],$c['device_id']);
-                if (!$d || (string)$d['epoch']!==(string)$c['device_epoch'] ||
+                $d=(new DeviceProof($this->db))->current($c['tenant_id'],$c['account_id'],$c['device_id'],true);
+                if (!DeviceProof::matches($d,$c) ||
                     !DeviceProof::verify($d['public_key'],DeviceProof::loginMessage($challenge,$c['tenant_id'],$c['account_id'],$c['device_id']),$deviceSignature??'')) {$this->db->commit();return null;}
                 $account='staff';$aw='tenant_id=? AND id=?';$aa=[$c['tenant_id'],$c['account_id']];
                 $factor='mfa_factor';$fw='tenant_id=? AND staff_id=?';$fa=$aa;$state='state';

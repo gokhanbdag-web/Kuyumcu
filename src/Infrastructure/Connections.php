@@ -53,6 +53,10 @@ final class Connections
     {
         return $this->connect(Domain::Identity,'KUYUMCU_SELLER_VERIFICATION_');
     }
+    public function httpAuth(): PDO
+    {
+        return $this->connect(Domain::Identity,'KUYUMCU_HTTP_AUTH_');
+    }
     public function http(): PDO
     {
         return $this->connect(Domain::Ops,'KUYUMCU_HTTP_');

@@ -1,7 +1,10 @@
 # Gerçek test kanıtları
 
 ## 023 · Kuyumcu K12 · DEVAM EDİYOR · accepted=false
-17 Aralık 2026 UTC. 22/852/830. K11 → K12 (Oturumlar satır 93), ortak Master 12e4fecdc44be8bd7d1407187bbe06acd8b003f0, plan abdf241c8d3a379f0beaa8c9d280704036a896b1. Dal session/023-k12-http, temel 1dd2bd510905a6cd29e074d4d2f000cccce81847. [Kök HTTP, REST/OpenAPI, webhook, rate limit ve test sınırları](docs/k12.md). 0010, gerçek TLS/FPM/MariaDB, izolasyon ve tekrar testleri. CI ve ham loglar PR'da doğrulanacak. Önceki kabul korunur. Canlı dağıtım yok.
+
+17 Aralık 2026 UTC · [PR #13 önceki kanıtı](https://github.com/gokhanbdag-web/Kuyumcu/pull/13#issuecomment-7806727688) yalnız `ba10b8fb5e77e42b765e7c29c8dd02ce6ee784bc` içindir. Push 3/3, PR 3/3. [Devir](https://github.com/gokhanbdag-web/Kuyumcu/pull/13#issuecomment-7807177349) geniş PASS sözcük eşleşmesini 1126, dar zaman damgalı assertion sayımını 1124 olarak ayrı tutar.
+
+Yeni [K12 adayının](docs/k12.md) yerel testi PHP 8.5.13, Nginx 1.26.3, loopback FPM, TLS ve MariaDB 10.11.18 üzerinde çalıştı. 0011 dahil 11 migration, 196 InnoDB tablo, aşamalı geçiş ve tekrar doğrulandı. Test betiklerindeki PASS ile başlayan satır sayıları migrations 8, isolation 66, upgrade_restore 8, identity 29, security 371. Security içinde K10 60, K11 71, K12 29. Specification sözleşme denetiminde 98 satır. OpenAPI 3.1 doğrulayıcısı 0.7.2 geçti. Ayrı MySQL 8.0.46 ve sabit KodPazar `6451aad1faac5c0d459338c7737cce0121b6c1e2` ile Hub TLS keşfi ve olumsuz eşleşme testi geçti. Yerel satır toplamları eşsiz test sayısı veya Actions kanıtı olarak kullanılmaz. Yeni Push, PR ve Main için gerçek ham log kanıtı ve bağımsız inceleme bekleniyor.
 
 
 ## 020 / Kuyumcu K11 (11/60) — KESİN TEKNİK KABUL

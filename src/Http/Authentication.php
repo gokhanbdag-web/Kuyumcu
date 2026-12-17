@@ -1,0 +1,92 @@
+<?php
+declare(strict_types=1);
+namespace Kuyumcu\Http;
+
+use Kuyumcu\Identity\{Credentials,LoginService,Realm,SessionRotation,SessionStore,Totp,WebAuthnAssertion};
+use Kuyumcu\Infrastructure\Connections;
+use PDO;
+
+final class Authentication
+{
+    public function __construct(private readonly Connections $connections) {}
+
+    private function login(PDO $db): LoginService
+    {
+        $rp = (string)getenv('KUYUMCU_ADMIN_RP');
+        $key = (string)getenv('KUYUMCU_MFA_KEY_HEX');
+        if (!preg_match('/\A[0-9a-f]{64}\z/D', $key)) throw new \RuntimeException('Missing MFA key');
+        return new LoginService($db, new Credentials($db, (string)getenv('KUYUMCU_DUMMY_HASH')),
+            new Totp(hex2bin($key)), new WebAuthnAssertion($rp, 'https://'.$rp));
+    }
+
+    public function checkConfiguration(): void
+    {
+        $db = $this->connections->httpAuth();
+        $this->login($db);
+        $db->query('SELECT family_hash FROM staff_session LIMIT 0');
+    }
+
+    // Auth requests are flat, closed objects of required strings. Use the
+    // published wire constraints directly. Missing contract data is fatal.
+    private function parse(#[\SensitiveParameter] string $raw, string $schemaName): ?array
+    {
+        try {
+            $data = json_decode($raw, true, 4, JSON_THROW_ON_ERROR);
+        } catch (\JsonException) {
+            return null;
+        }
+        // Count actual JSON member names, including escaped aliases. Never
+        // accept json_decode's last-value-wins behaviour on duplicate keys.
+        if (!is_array($data) || preg_match_all('/"(?:[^"\\\\]++|\\\\.)*+"\s*:/s', $raw)!==count($data)) return null;
+        $spec = json_decode(file_get_contents(dirname(__DIR__,2).'/contracts/k12.openapi.json'),true,64,JSON_THROW_ON_ERROR);
+        $schema = $spec['components']['schemas'][$schemaName] ?? null;
+        if (!$schema || $schema['additionalProperties']!==false ||
+            count($schema['required'])!==count($schema['properties'])) throw new \RuntimeException('Invalid contract');
+        if (count($data)!==count($schema['properties'])) return null;
+        foreach ($schema['properties'] as $key=>$rule) {
+            $v = $data[$key] ?? null;
+            if (!is_string($v) || strlen($v)<$rule['minLength'] || strlen($v)>$rule['maxLength'] ||
+                (isset($rule['pattern']) && !preg_match('~'.$rule['pattern'].'~D', $v))) return null;
+        }
+        return $data;
+    }
+
+    public function handle(array $server, string $audience, string $action): array
+    {
+        if (strtolower($server['CONTENT_TYPE']??'')!=='application/json') return [415,['error'=>'invalid_type']];
+        $raw = file_get_contents('php://input',false,null,0,16385);
+        if ($raw===false || strlen($raw)>16384) return [413,['error'=>'invalid_size']];
+        $input = $this->parse($raw, ucfirst($audience).ucfirst($action));
+        if ($input===null) return [422,['error'=>'invalid_request']];
+        $realm = $audience==='buyer' ? Realm::Customer : Realm::from($audience);
+        $db = $this->connections->httpAuth();
+        $denied = [401,['error'=>'unauthorized']];
+        if ($action==='refresh') {
+            $pair = (new SessionRotation($db))->rotate($realm,$input['refresh_token'],$input['device_signature']??null);
+            return $pair ? [200,$pair] : $denied;
+        }
+        $login = $this->login($db);
+        if ($action==='login') {
+            $challenge = $login->begin($realm,$input['login'],$input['password'],
+                isset($input['tenant_id']) ? hex2bin($input['tenant_id']) : null,
+                isset($input['device_id']) ? hex2bin($input['device_id']) : null);
+            if ($challenge===null) return $denied;
+            $q = $db->prepare('SELECT expires_at FROM login_challenge WHERE token_hash=? AND realm=?');
+            $q->execute([SessionStore::digest($challenge),$realm->value]);
+            return [200,['challenge_id'=>$challenge, 'expires_at'=>gmdate('Y-m-d\TH:i:s\Z',(int)$q->fetchColumn()),
+                'method'=>$realm===Realm::Admin?'webauthn':'totp', 'device_required'=>$realm===Realm::Staff]];
+        }
+        $assertion = null;
+        if ($realm===Realm::Admin) {
+            $assertion = [];
+            foreach (['id'=>'credential_id','clientData'=>'client_data','authData'=>'auth_data','signature'=>'proof'] as $key=>$field) {
+                $bytes = base64_decode($input[$field],true);
+                if ($bytes===false || base64_encode($bytes)!==$input[$field]) return $denied;
+                $assertion[$key] = $bytes;
+            }
+        }
+        $pair = $login->completePair($input['challenge_id'],$realm,hex2bin($input['factor_id']),
+            $input['proof'],$input['device_signature']??null,$assertion);
+        return $pair ? [200,$pair] : $denied;
+    }
+}

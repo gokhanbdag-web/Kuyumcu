@@ -3,22 +3,29 @@ set -euo pipefail
 umask 077
 work="$1"
 root="$(pwd)"
+listen="$work/php.sock"
+target="unix:$listen"
+if [[ "${K12_TEST_TCP:-0}" == 1 ]]; then
+  listen="127.0.0.1:19085"
+  target="$listen"
+fi
 openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=localhost -addext subjectAltName=IP:127.0.0.1 -keyout "$work/key" -out "$work/cert" 2>/dev/null
 cat > "$work/fpm.conf" <<EOF
 [global]
 error_log = $work/fpm.log
 pid = $work/fpm.pid
 [web]
-listen = $work/php.sock
+listen = $listen
 pm = static
 pm.max_children = 3
 clear_env = yes
 php_admin_flag[display_errors] = off
 EOF
-for key in KUYUMCU_DB_PREFIX KUYUMCU_DB_HOST KUYUMCU_WAREHOUSE_READER_USER KUYUMCU_WAREHOUSE_READER_PASSWORD KUYUMCU_HTTP_USER KUYUMCU_HTTP_PASSWORD; do
+for key in KUYUMCU_DB_PREFIX KUYUMCU_DB_HOST KUYUMCU_WAREHOUSE_READER_USER KUYUMCU_WAREHOUSE_READER_PASSWORD KUYUMCU_HTTP_USER KUYUMCU_HTTP_PASSWORD \
+  KUYUMCU_HTTP_AUTH_USER KUYUMCU_HTTP_AUTH_PASSWORD KUYUMCU_MFA_KEY_HEX KUYUMCU_DUMMY_HASH KUYUMCU_ADMIN_RP; do
   printf 'env[%s] = $%s\n' "$key" "$key" >> "$work/fpm.conf"
 done
-sed "s#/run/php/kuyumcu.sock#$work/php.sock#" deploy/nginx-k12.conf > "$work/routes"
+sed "s#unix:/run/php/kuyumcu.sock#$target#; s#/etc/nginx/fastcgi_params#${K12_FASTCGI_PARAMS:-/etc/nginx/fastcgi_params}#" deploy/nginx-k12.conf > "$work/routes"
 cat > "$work/nginx.conf" <<EOF
 error_log $work/error.log;
 pid $work/nginx.pid;
@@ -40,5 +47,5 @@ http {
     }
 }
 EOF
-/usr/sbin/php-fpm8.5 -y "$work/fpm.conf" -D
-/usr/sbin/nginx -p "$work/" -c "$work/nginx.conf" -e "$work/error.log"
+"${K12_FPM_BIN:-/usr/sbin/php-fpm8.5}" -y "$work/fpm.conf" -D
+"${K12_NGINX_BIN:-/usr/sbin/nginx}" -p "$work/" -c "$work/nginx.conf" -e "$work/error.log"

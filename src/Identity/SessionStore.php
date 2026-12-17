@@ -11,7 +11,7 @@ final class SessionStore
     {
         return preg_match('/\A[0-9a-f]{64}\z/D',$token) ? hash('sha256',$token,true) : null;
     }
-    public function account(Realm $realm,string $id,?string $tenant): ?array
+    public function account(Realm $realm,string $id,?string $tenant,bool $lock=false): ?array
     {
         $sql=match($realm) {
             Realm::Staff=>"SELECT s.auth_epoch FROM staff s JOIN tenant t ON t.id=s.tenant_id AND t.status='active' WHERE s.id=? AND s.tenant_id=? AND s.status='active'",
@@ -19,7 +19,7 @@ final class SessionStore
             Realm::Admin=>"SELECT auth_epoch FROM platform_admin WHERE id=? AND status='active'"
         };
         if (strlen($id)!==16 || ($realm===Realm::Staff)!==($tenant!==null)) { return null; }
-        $q=$this->db->prepare($sql);$q->execute($realm===Realm::Staff?[$id,$tenant]:[$id]);
+        $q=$this->db->prepare($sql.($lock?" LOCK IN SHARE MODE":""));$q->execute($realm===Realm::Staff?[$id,$tenant]:[$id]);
         return $q->fetch(PDO::FETCH_ASSOC) ?: null;
     }
     public function resolve(mixed $token,Realm $realm,?string $branch=null): ?Principal
@@ -33,13 +33,13 @@ final class SessionStore
         if ($realm===Realm::Staff) {
             if ($s['device_id']===null) { return null; }
             $d=(new DeviceProof($this->db))->current($s['tenant_id'],$s['account_id'],$s['device_id']);
-            if (!$d || (string)$d['epoch']!==(string)$s['device_epoch'] || ($branch!==null && $d['branch_id']!==$branch)) { return null; }
+            if (!DeviceProof::matches($d,$s) || ($branch!==null && $d['branch_id']!==$branch)) { return null; }
         }
         return new Principal($realm,$s['account_id'],$s['tenant_id'],(string)$s['account_epoch']);
     }
     public function revoke(string $token,Realm $realm): void
     {
         if (($hash=self::digest($token))===null) { return; }
-        $this->db->prepare('UPDATE verified_session SET revoked_at=UNIX_TIMESTAMP() WHERE token_hash=? AND realm=? AND revoked_at IS NULL')->execute([$hash,$realm->value]);
+        (new SessionRotation($this->db))->revoke($hash,$realm);
     }
 }

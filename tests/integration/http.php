@@ -1,8 +1,9 @@
 <?php
 declare(strict_types=1);
 use Kuyumcu\Infrastructure\Grants;
+require_once __DIR__.'/http_contract.php';
 
-(function() use ($root,$t,$other,$b,$w,$bucket,$token): void {
+(function() use ($root,$db,$con,$t,$other,$b,$w,$bucket,$token,$key,$sk,$device,$id,$role,$password): void {
     $work=sys_get_temp_dir().'/http-'.bin2hex(random_bytes(8));
     if (!mkdir($work,0700)) throw new RuntimeException('temp directory');
     $pass=bin2hex(random_bytes(24));
@@ -10,11 +11,19 @@ use Kuyumcu\Infrastructure\Grants;
     putenv('KUYUMCU_DB_PREFIX=scope011');
     putenv('KUYUMCU_HTTP_USER=scope011_http');
     putenv('KUYUMCU_HTTP_PASSWORD='.$pass);
+    $authPass=bin2hex(random_bytes(24));
+    (new Grants($root,'scope011'))->provisionHttpAuth('scope011_http_auth',$authPass,'%');
+    putenv('KUYUMCU_HTTP_AUTH_USER=scope011_http_auth');
+    putenv('KUYUMCU_HTTP_AUTH_PASSWORD='.$authPass);
+    putenv('KUYUMCU_MFA_KEY_HEX='.bin2hex($key));
+    putenv('KUYUMCU_DUMMY_HASH='.\Kuyumcu\Identity\Credentials::hash(bin2hex(random_bytes(24))));
+    putenv('KUYUMCU_ADMIN_RP=admin.example.test');
     $check=fn($ok,$label)=>identityCheck($ok,'K12 '.$label);
-    $hit=function(string $path,int $expected,array $headers=[],?string $body=null,bool $tls=true)use($work,$check){
+    $hit=function(string $path,int $expected,array $headers=[],?string $body=null,bool $tls=true,?string $peer=null)use($work,$check){
         $curl=curl_init(($tls?'https://127.0.0.1:18443':'http://127.0.0.1:18080').$path);
         curl_setopt_array($curl,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_CAINFO=>$work.'/cert',
             CURLOPT_HTTPHEADER=>$headers,CURLOPT_TIMEOUT=>6,CURLOPT_HEADER=>true]);
+        if ($peer!==null) curl_setopt($curl,CURLOPT_INTERFACE,$peer);
         if ($body!==null) curl_setopt($curl,CURLOPT_POSTFIELDS,$body);
         $reply=curl_exec($curl);
         if ($reply===false) throw new RuntimeException(curl_error($curl));
@@ -25,6 +34,7 @@ use Kuyumcu\Infrastructure\Grants;
         if (!preg_match('/^[0-9a-f]{32}$/D',$data['request_id']??'') ||
             !str_contains(strtolower(substr($reply,0,$size)),'x-request-id: '.$data['request_id'])) throw new RuntimeException('correlation');
         if ($expected===429) $check(str_contains(strtolower($reply),'retry-after:'),'Retry-After');
+        checkK12Response($path,$body===null?'get':'post',$code,substr($reply,0,$size),$data);
         return $data;
     };
     try {
@@ -34,7 +44,17 @@ use Kuyumcu\Infrastructure\Grants;
         $check($hit('/',200)['status']==='ready','root TLS ready and plaintext blocked');
         $hit('/health',200);
         $hit('/health',405,[],'x');
+        $root->exec('RENAME TABLE scope011_migration.history TO scope011_migration.unavailable_history');
+        try {
+            $hit('/',503);
+            $hit('/health',503);
+            $hit('/api/v1/auth/admin/login',503,['Content-Type: application/json'],'{}');
+        } finally {
+            $root->exec('RENAME TABLE scope011_migration.unavailable_history TO scope011_migration.history');
+        }
+        $check(true,'missing installation closes root, health and authentication');
         foreach(['/index.php','/bootstrap.php','/.git/config','/src/Http/Kernel.php','/database/migrations/0010_http.sql','/tests/integration/http.php','/missing'] as $path) $hit($path,404);
+        foreach(['/src/','/contracts/k12.openapi.json','/database/','/bin/migrate.php','/.env','/.git%2fconfig','/src%2fHttp%2fKernel.php','/%69ndex.php','/README.md','/health?x=1','/index.php/health','/deploy/nginx-k12.conf'] as $path) $hit($path,404);
         $check(true,'private files and unknown routes denied');
         $root->exec("UPDATE scope011_migration.history SET state='running' WHERE name='0010_http.sql'");
         try {$check($hit('/health',503)['error']==='unavailable','incomplete migration fail closed');}
@@ -48,13 +68,13 @@ use Kuyumcu\Infrastructure\Grants;
         $pair=sodium_crypto_sign_keypair();
         $source=bin2hex(random_bytes(16));
         sql($root,'INSERT INTO scope011_ops.http_source VALUES (?,?,?,1)',[hex2bin($source),$t,sodium_crypto_sign_publickey($pair)]);
-        $id=bin2hex(random_bytes(16));
+        $eventId=bin2hex(random_bytes(16));
         $path='/api/v1/internal/hub/receipts';
         $body=json_encode(['type'=>'receipt','reference'=>bin2hex(random_bytes(16))]);
-        $headers=function($raw,$time)use($source,$path,$id,$pair){
-            $msg="K12-V1\nPOST\n$path\n$source\n$time\n$id\n".hash('sha256',$raw);
+        $headers=function($raw,$time)use($source,$path,$eventId,$pair){
+            $msg="K12-V1\nPOST\n$path\n$source\n$time\n$eventId\n".hash('sha256',$raw);
             return ['Content-Type: application/json','X-Source: '.$source,'X-Event-Timestamp: '.$time,
-                'Idempotency-Key: '.$id,'X-Signature: '.bin2hex(sodium_crypto_sign_detached($msg,sodium_crypto_sign_secretkey($pair)))];
+                'Idempotency-Key: '.$eventId,'X-Signature: '.bin2hex(sodium_crypto_sign_detached($msg,sodium_crypto_sign_secretkey($pair)))];
         };
         $h=$headers($body,time());
         $hit($path,401,$headers($body,time()-600),$body);
@@ -68,6 +88,7 @@ use Kuyumcu\Infrastructure\Grants;
         $root->exec('UPDATE scope011_ops.http_source SET active=0');
         $hit($path,401,$h,$body);
         $check(true,'source revoked');
+        require __DIR__.'/http_sessions.php';
         if (time()%60>=58) sleep(3);
         $root->exec('UPDATE scope011_ops.http_limit SET slot=FLOOR(UNIX_TIMESTAMP()/60),hits=59');
         $hit('/health',200);
