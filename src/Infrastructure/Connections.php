@@ -25,6 +25,10 @@ final class Connections
     {
         return $this->connect($domain,'KUYUMCU_' . strtoupper($domain->value) . '_');
     }
+    public function catalogSync(): PDO
+    {
+        return $this->connect(Domain::Catalog,'KUYUMCU_CATALOG_SYNC_');
+    }
     public function support(): PDO
     {
         return $this->connect(Domain::Ops,'KUYUMCU_SUPPORT_');

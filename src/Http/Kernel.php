@@ -17,7 +17,7 @@ final class Kernel
         $this->db=$this->connections->http();
         $files=glob(dirname(__DIR__,2).'/database/migrations/*.sql');
         $rows=$this->db->query("SELECT name,checksum,state FROM {$prefix}_migration.history ORDER BY name")->fetchAll();
-        if (count($files?:[])!==11 || count($files)!==count($rows) || basename(end($files))!=='0011_session_rotation.sql') {
+        if (count($files?:[])!==12 || count($files)!==count($rows) || basename(end($files))!=='0012_hub_catalog.sql') {
             throw new \RuntimeException('Incorrect schema');
         }
         foreach ($rows as $i=>$row) {

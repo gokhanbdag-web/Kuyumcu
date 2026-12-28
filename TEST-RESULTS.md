@@ -1,5 +1,11 @@
 # Gerçek test kanıtları
 
+## 026 · Kuyumcu K13 · Merkezi katalog ve nitelikler · AKTİF · accepted=false
+
+28 Aralık 2026 UTC · **25 / 852 / 827**. [025 Pazardayız P16](https://github.com/gokhanbdag-web/Pazardayiz/pull/15) ve önceki kabuller korunur. Ortak plan `abdf241c8d3a379f0beaa8c9d280704036a896b1` K06–K60 dizisini içerir. Ayrı K13 satırı yoktur. Ortak anayasa §11–12, K12 kabulü ve [yerel plan 13/60](DEVELOPMENT-PLAN.md) birlikte esas alındı. Özgün Excel satırı bağımsız doğrulanmadı.
+
+Dal `session/026-k13-catalog`, main tabanı `9532c16b1c5ed082c5b590dabb9d43f3ae6eb365`. [K13 uygulama sözleşmesi](docs/k13.md). KodPazar H05 imzalı TLS, sürümlü ağaç, nitelik ve varyasyon değerleri, 0012 geçişi, alındı ve erişim iptali. [PR #14](https://github.com/gokhanbdag-web/Kuyumcu/pull/14). İlk kaynak `61f710febc720eb0f970ad49a19de0771ea7f232` 6/6 başarılı. [Push uygulama](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/52254648950), [Push şartname](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/52254648965), [PR uygulama](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/52254674156), [PR şartname](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/52254674455). Altı günlükte gerçek kaynak SHA eşleşti. İki Hub işinin her birinde 21 K13 testi geçti. Sonraki sürümde kalıcı verinin yeniden doğrulanması ve CLI süreçlerinin kendi sonuçlarını kontrol et. Main ve üretim kabulü açık.
+
 ## 023 · Kuyumcu K12 · TAMAMLANDI / KABUL EDİLDİ · accepted=true
 
 17 Aralık 2026 UTC · **23/852/829** · [PR #13 kalıcı kesin teknik kanıt](https://github.com/gokhanbdag-web/Kuyumcu/pull/13#issuecomment-7809234125). Oturumlar Excel 93 K12 / K11 önkoşulu; ortak Master `12e4fecdc44be8bd7d1407187bbe06acd8b003f0`, plan `abdf241c8d3a379f0beaa8c9d280704036a896b1`, üç canlı docs dalına sabitlenerek içerik ve blob eşitliği doğrulandı. Özgün Excel bytes bu hesapta elde edilmedi; hash kayıtlı güncel plan eşleşmesi esas alındı. Önceki 22 kabul korunur. Dal `session/023-k12-http`, önceki Main `1dd2bd510905a6cd29e074d4d2f000cccce81847`, kaynak `d2b6a33ad52986265c9b67efd1db3a74a4e38ba9`, normal uygulama Main merge `258c1bdc186c46e282014b13d32daa563ee9f69b`; iki parent doğrulandı, tree `7c4b6b471b2833a8abc26419087c5c2606a4ed0d` birebir, source→merge files=0.
