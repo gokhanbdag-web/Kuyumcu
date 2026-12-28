@@ -5,10 +5,10 @@ require __DIR__.'/identity.php';
 use Kuyumcu\Identity\{Totp,DeviceProof,SessionStore,SupportService,Realm};
 use Kuyumcu\Infrastructure\{Domain,Grants};
 
-identityCheck((int)$root->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA IN ('scope011_identity','scope011_catalog','scope011_erp','scope011_commerce','scope011_ops') AND ENGINE='InnoDB'")->fetchColumn()===196,'196 InnoDB tables including four HTTP tables');
-identityCheck((int)$root->query("SELECT COUNT(*) FROM scope011_migration.history WHERE state='applied'")->fetchColumn()===11,'eleven immutable migrations applied');
+identityCheck((int)$root->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA IN ('scope011_identity','scope011_catalog','scope011_erp','scope011_commerce','scope011_ops') AND ENGINE='InnoDB'")->fetchColumn()===201,'201 InnoDB tables including four HTTP and five catalog tables');
+identityCheck((int)$root->query("SELECT COUNT(*) FROM scope011_migration.history WHERE state='applied'")->fetchColumn()===12,'twelve immutable migrations applied');
 (new \Kuyumcu\Infrastructure\Migrator($root,'scope011'))->migrate(dirname(__DIR__,2).'/database/migrations');
-identityCheck((int)$root->query('SELECT COUNT(*) FROM scope011_migration.history')->fetchColumn()===11,'security migration replay');
+identityCheck((int)$root->query('SELECT COUNT(*) FROM scope011_migration.history')->fetchColumn()===12,'security migration replay');
 $stage=sys_get_temp_dir().'/k09-stage-'.bin2hex(random_bytes(8));
 mkdir($stage,0700);
 try {
@@ -63,6 +63,10 @@ try {
     $stageMigrator->migrate($stage);
     $stageMigrator->migrate($stage);
     identityCheck($countStage()===196 && (int)$root->query("SELECT COUNT(*) FROM stage011_migration.history WHERE state='applied'")->fetchColumn()===11,'K12 session upgrade and replay preserve 196 tables');
+    copy($migrationDir.'/0012_hub_catalog.sql',$stage.'/0012_hub_catalog.sql');
+    $stageMigrator->migrate($stage);
+    $stageMigrator->migrate($stage);
+    identityCheck($countStage()===201 && (int)$root->query("SELECT COUNT(*) FROM stage011_migration.history WHERE state='applied'")->fetchColumn()===12,'K13 additive upgrade and replay preserve K12 tables');
 } finally {foreach(glob($stage.'/*')?:[] as $file)unlink($file);rmdir($stage);}
 sql($db,"UPDATE tenant SET status='active' WHERE id=?",[$t]);
 sql($db,"UPDATE customer SET status='active' WHERE id=?",[$id]);

@@ -53,3 +53,4 @@ foreach([['wrong-subject',$name],['k12-owner','other-module']] as [$subject,$mod
     throw new RuntimeException('Unverified metadata accepted');
 }
 echo "PASS K12 mismatched subject and module denied\n";
+require __DIR__.'/catalog.php';

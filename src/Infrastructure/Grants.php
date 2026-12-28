@@ -24,11 +24,12 @@ final class Grants
         $schema = '`' . str_replace('_', '\\_', $this->prefix . '_' . $domain->value) . '`';
         $this->admin->exec("CREATE USER $account IDENTIFIED BY " . $this->admin->quote($password));
         try {
-            if (in_array($domain,[Domain::Identity,Domain::Ops],true)) {
+            if (in_array($domain,[Domain::Identity,Domain::Ops,Domain::Catalog],true)) {
                 $plain=$this->prefix.'_'.$domain->value;
                 $q=$this->admin->prepare("SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA=? AND TABLE_TYPE='BASE TABLE'");
                 $q->execute([$plain]);
                 foreach($q->fetchAll(PDO::FETCH_COLUMN) as $table) {
+                    if ($domain===Domain::Catalog && str_starts_with($table,'hub_catalog_')) continue;
                     if ($domain===Domain::Ops && (str_starts_with($table,'support_') || str_starts_with($table,'http_'))) continue;
                     if ($domain===Domain::Identity && ($table==='admin_webauthn_grant' || in_array($table,['seller_application','verification_document','seller_verification_policy','seller_branch_state','seller_protected_evidence','seller_verification_audit'],true))) continue;
                     $target=chr(96).$plain.chr(96).'.'.chr(96).str_replace(chr(96),chr(96).chr(96),$table).chr(96);
@@ -220,6 +221,24 @@ final class Grants
                 'admin_session'=>'SELECT, INSERT, UPDATE (revoked_at)',
             ] as $table=>$priv) {
                 $this->admin->exec("GRANT $priv ON {$this->prefix}_identity.$table TO $account");
+            }
+        } catch (\Throwable $e) {
+            $this->admin->exec("DROP USER $account");
+            throw $e;
+        }
+    }
+
+    public function provisionCatalogSync(string $user,string $password,string $host='localhost'): void
+    {
+        if (!preg_match('/^[a-z][a-z0-9_]{0,31}$/D',$user) || !preg_match('/^(localhost|[0-9.]+|%)$/D',$host) || strlen($password)<24) {
+            throw new RuntimeException('Invalid catalog account');
+        }
+        $account=$this->admin->quote($user).'@'.$this->admin->quote($host);
+        $this->admin->exec("CREATE USER $account IDENTIFIED BY ".$this->admin->quote($password));
+        try {
+            foreach (['state','snapshot','node','field','option'] as $name) {
+                $rights=$name==='state'?'SELECT, INSERT, UPDATE':'SELECT, INSERT';
+                $this->admin->exec("GRANT $rights ON {$this->prefix}_catalog.hub_catalog_$name TO $account");
             }
         } catch (\Throwable $e) {
             $this->admin->exec("DROP USER $account");

@@ -81,6 +81,14 @@ jobs:
       contents: read
     timeout-minutes: 12
     services:
+      catalog:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: ci-catalog-only
+          MARIADB_ROOT_HOST: '%'
+        ports:
+          - 3307:3306
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=10s --health-timeout=5s --health-retries=10
       mysql:
         image: mysql:8.0
         env:
@@ -98,7 +106,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: gokhanbdag-web/Kodpazar
-          ref: 6451aad1faac5c0d459338c7737cce0121b6c1e2
+          ref: 3440331ac8f399ff498049701307e530fd2c914d
           persist-credentials: false
           path: pinned-hub
       - uses: shivammathur/setup-php@v2
@@ -115,7 +123,7 @@ jobs:
           set -euo pipefail
           echo "Actual head: $(git rev-parse HEAD)"
           test "$(git rev-parse HEAD)" = "$EXPECTED"
-          test "$(git -C pinned-hub rev-parse HEAD)" = "6451aad1faac5c0d459338c7737cce0121b6c1e2"
+          test "$(git -C pinned-hub rev-parse HEAD)" = "3440331ac8f399ff498049701307e530fd2c914d"
           while command -v composer >/dev/null; do sudo rm -f -- "$(command -v composer)"; hash -r; done
           ! command -v composer
           tmp=$(mktemp -d)
@@ -132,4 +140,5 @@ jobs:
             if curl -s --cacert "$K12_CA" https://127.0.0.1:8143/ -o /dev/null; then break; fi
             sleep 1
           done
+          php -l ../bin/catalog.php
           php ../tests/integration/hub.php

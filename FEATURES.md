@@ -1,5 +1,11 @@
 # Özellik kabul matrisi — başlangıç
 
+## 026 · Kuyumcu K13 · Merkezi katalog ve nitelikler · AKTİF · accepted=false
+
+28 Aralık 2026 UTC · **25 / 852 / 827**. [025 Pazardayız P16](https://github.com/gokhanbdag-web/Pazardayiz/pull/15) ve önceki kabuller korunur. Ortak plan `abdf241c8d3a379f0beaa8c9d280704036a896b1` K06–K60 dizisini içerir. Ayrı K13 satırı yoktur. Ortak anayasa §11–12, K12 kabulü ve [yerel plan 13/60](DEVELOPMENT-PLAN.md) birlikte esas alındı. Özgün Excel satırı bağımsız doğrulanmadı.
+
+Dal `session/026-k13-catalog`, main tabanı `9532c16b1c5ed082c5b590dabb9d43f3ae6eb365`. [K13 uygulama sözleşmesi](docs/k13.md). KodPazar H05 imzalı TLS, sürümlü ağaç, nitelik ve varyasyon değerleri, 0012 geçişi, alındı ve erişim iptali. Sonuçlar için güncel Push ve PR işlerinin ham günlüklerini doğrula. Main ve üretim kabulü açık.
+
 ## 023 · Kuyumcu K12 · TAMAMLANDI / KABUL EDİLDİ · accepted=true
 
 [K12 kapsamı](docs/k12.md): kök index.php, PHP 8.5, gerçek MariaDB/Nginx/FPM TLS, 0010/0011 migration ile 196 InnoDB tablo, kurulmamış/yarım sürüm fail-closed, private-path ve doğrudan PHP deny, 13 çalışan REST/OpenAPI işlem ve önceki 115 tasarım operation korunur. Staff/buyer/admin MFA, cihaz şube/anahtar bağı, ayrı token/tek kullanımlık rotation, sabit süre, replay ve revoke; yetkili depo okuma, imzalı receipt ve atomik inbox/outbox, rate limit; izole gerçek imzalı Hub keşfi. Composer yok. [Bağımsız Codex kaynak ve güvenlik incelemesi](https://github.com/gokhanbdag-web/Kuyumcu/pull/13#issuecomment-7809107974) `77e4724...` P1 kısmi SELECT readiness açığını saptadı; son SHA'da gerçek sorgu sütunları ve altı TLS yetki kaybı/geri yükleme regresyonu ile giderildi, ayrı ajan tekrar inceleyerek kaynak blocker'ı olmadığını doğruladı. P2 outer REPEATABLE READ transaction deadlock halinde tam işlem retry gereksinimi belgelendi, engelleyici olmayan işletim riski.
