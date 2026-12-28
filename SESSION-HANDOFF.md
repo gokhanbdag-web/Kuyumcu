@@ -1,10 +1,20 @@
 # Oturum devri
 
-## 026 · Kuyumcu K13 · Merkezi katalog ve nitelikler · AKTİF · accepted=false
+## 026 · Kuyumcu K13 · Merkezi katalog ve nitelikler · TAMAMLANDI / KABUL EDİLDİ · accepted=true
 
-28 Aralık 2026 UTC · **25 / 852 / 827**. [025 Pazardayız P16](https://github.com/gokhanbdag-web/Pazardayiz/pull/15) ve önceki kabuller korunur. Ortak plan `abdf241c8d3a379f0beaa8c9d280704036a896b1` K06–K60 dizisini içerir. Ayrı K13 satırı yoktur. Ortak anayasa §11–12, K12 kabulü ve [yerel plan 13/60](DEVELOPMENT-PLAN.md) birlikte esas alındı. Özgün Excel satırı bağımsız doğrulanmadı.
+28 Aralık 2026 UTC · **26 / 852 / 826**. Önceki 001–025 kabulleri korunur. Ortak anayasa v1.12 `e341f2f150f0c5b835f4064e2ac7cf15a19ba535` ve plan `abdf241c8d3a379f0beaa8c9d280704036a896b1` üç docs dalında eşit. §11, K12 kabulü ve [yerel plan 13/60](DEVELOPMENT-PLAN.md) esas alındı. Özgün Excel satırı bağımsız doğrulanmadı.
 
-Dal `session/026-k13-catalog`, main tabanı `9532c16b1c5ed082c5b590dabb9d43f3ae6eb365`. [K13 uygulama sözleşmesi](docs/k13.md). KodPazar H05 imzalı TLS, sürümlü ağaç, nitelik ve varyasyon değerleri, 0012 geçişi, alındı ve erişim iptali. [PR #14](https://github.com/gokhanbdag-web/Kuyumcu/pull/14). İlk kaynak `61f710febc720eb0f970ad49a19de0771ea7f232` 6/6 başarılı. [Push uygulama](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/52254648950), [Push şartname](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/52254648965), [PR uygulama](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/52254674156), [PR şartname](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/52254674455). Altı günlükte gerçek kaynak SHA eşleşti. İki Hub işinin her birinde 21 K13 testi geçti. Sonraki sürümde kalıcı verinin yeniden doğrulanması ve CLI süreçlerinin kendi sonuçlarını kontrol et. Main ve üretim kabulü açık.
+[PR #14](https://github.com/gokhanbdag-web/Kuyumcu/pull/14) · `session/026-k13-catalog` · taban `9532c16b1c5ed082c5b590dabb9d43f3ae6eb365` · kaynak `e1d79d4f1d94bb13e7c4293393ba720b96ca5490` · [Main birleşimi](https://github.com/gokhanbdag-web/Kuyumcu/commit/8583550439199e3facf661c4510059f2abc81da7) `8583550439199e3facf661c4510059f2abc81da7`. İki parent doğrulandı. Önizleme, kaynak ve birleşim ağacı aynı (`514931a53b7b6d6b70382356ee0b47b8ba2faa60`). 19 dosya, kayıp veya mod değişimi yok.
+
+[K13 teknik kabulü](docs/k13.md) KodPazar H05 üzerinden imzalı HTTPS aktarımını, yetkili kategori ağacı ve nitelikleri, varyasyonları, sayfalamayı, kalıcı içerik doğrulamasını, alındı tekrarını ve erişim iptalini kapsar. 0012 geçişi ve K12 yükseltme regresyonu geçti. Her Hub işinde 27 K13 kontrolü geçti. Üç koşumda da aynı kontroller sayıldı. 11/11 işin ham günlüğünde ilgili kaynak sürümü doğrulandı, atlanan adım yok.
+
+- Push 3/3 · [hub-contract + migration](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/52255132602) · [specification](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/52255132649)
+- PR 3/3 · [hub-contract + migration](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/52255143249) · [specification](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/52255143283)
+- Main 5/5 · [specification](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/52265815116) · [migration + hub-contract](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/52265815013) · [mariadb-probe + windows-probe](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/52265814996)
+
+Bu kanıt uygulama birleşimine aittir. Kayıt değişikliği kendi CI sonuçlarıyla izlenir. Eski geniş katalog hesaplarını yükseltmeden önce daralt. Harici webhook ayarları doğrulanamadı. Ayrı dağıtım ve canlı aktivasyon yapılmadı. K14, K51 kapsamlı entegrasyon ve üretim kabulü ayrı kalır.
+
+**Tek sonraki eylem** — Kullanıcı geçişiyle KodPazar H06 için H05 kabulünü ve ortak planın Oturumlar satır 10 eşleşmesini doğrula. Pazardayız P16 sonrası çalışma §11 gereği son ürün aşamasında bekler.
 
 ## 023 · Kuyumcu K12 · TAMAMLANDI / KABUL EDİLDİ · accepted=true
 
@@ -99,6 +109,7 @@ Tamamlanan / Toplam / Kalan: **4 / 852 / 848**.
 | 005 | 15 Aralık 2026 | [PR #8](https://github.com/gokhanbdag-web/Kuyumcu/pull/8) — PHP/MariaDB temeli, 8/8 CI |
 | 008 | 15 Aralık 2026 | [PR #9](https://github.com/gokhanbdag-web/Kuyumcu/pull/9) — kimlik mimarisi, 8/8 CI |
 | 023 | 17 Aralık 2026 | [PR #13](https://github.com/gokhanbdag-web/Kuyumcu/pull/13#issuecomment-7809234125) — K12 kök HTTP, REST/OpenAPI ve güvenlik, 11/11 exact-head CI |
+| 026 | 28 Aralık 2026 | [PR #14](https://github.com/gokhanbdag-web/Kuyumcu/pull/14) — K13 merkezi katalog ve nitelikler, 11/11 CI |
 
 ## Tarihsel kayıtlar
 
