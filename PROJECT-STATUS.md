@@ -4,7 +4,7 @@
 
 28 Aralık 2026 UTC · **25 / 852 / 827**. [025 Pazardayız P16](https://github.com/gokhanbdag-web/Pazardayiz/pull/15) ve önceki kabuller korunur. Ortak plan `abdf241c8d3a379f0beaa8c9d280704036a896b1` K06–K60 dizisini içerir. Ayrı K13 satırı yoktur. Ortak anayasa §11–12, K12 kabulü ve [yerel plan 13/60](DEVELOPMENT-PLAN.md) birlikte esas alındı. Özgün Excel satırı bağımsız doğrulanmadı.
 
-Dal `session/026-k13-catalog`, main tabanı `9532c16b1c5ed082c5b590dabb9d43f3ae6eb365`. [K13 uygulama sözleşmesi](docs/k13.md). KodPazar H05 imzalı TLS, sürümlü ağaç, nitelik ve varyasyon değerleri, 0012 geçişi, alındı ve erişim iptali. Sonuçlar için güncel Push ve PR işlerinin ham günlüklerini doğrula. Main ve üretim kabulü açık.
+Dal `session/026-k13-catalog`, main tabanı `9532c16b1c5ed082c5b590dabb9d43f3ae6eb365`. [K13 uygulama sözleşmesi](docs/k13.md). KodPazar H05 imzalı TLS, sürümlü ağaç, nitelik ve varyasyon değerleri, 0012 geçişi, alındı ve erişim iptali. [PR #14](https://github.com/gokhanbdag-web/Kuyumcu/pull/14). İlk kaynak `61f710febc720eb0f970ad49a19de0771ea7f232` 6/6 başarılı. [Push uygulama](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/52254648950), [Push şartname](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/52254648965), [PR uygulama](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/52254674156), [PR şartname](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/52254674455). Altı günlükte gerçek kaynak SHA eşleşti. İki Hub işinin her birinde 21 K13 testi geçti. Sonraki sürümde kalıcı verinin yeniden doğrulanması ve CLI süreçlerinin kendi sonuçlarını kontrol et. Main ve üretim kabulü açık.
 
 ## 023 · Kuyumcu K12 · TAMAMLANDI / KABUL EDİLDİ · accepted=true
 

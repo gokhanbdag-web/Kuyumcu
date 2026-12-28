@@ -5,7 +5,7 @@ use Kuyumcu\Catalog\{CatalogReader,CatalogSync,HubTransport};
 use KodPazar\Domain\HubProjectionPolicy;
 
 $base=dirname(__DIR__,2);
-foreach(['Infrastructure/Connections','Infrastructure/Migrator','Infrastructure/Grants','Catalog/HubTransport','Catalog/CatalogReader','Catalog/CatalogSync'] as $class)
+foreach(['Infrastructure/Connections','Infrastructure/Migrator','Infrastructure/Grants','Catalog/HubTransport','Catalog/CatalogReader','Catalog/CatalogVerifier','Catalog/CatalogSync'] as $class)
     require_once "$base/src/$class.php";
 
 $check=static function(bool $ok,string $label):void{
@@ -98,6 +98,30 @@ $check(count($fields)===1&&(int)$fields[0]['variation']===1&&(int)$fields[0]['ma
 $check($reader->page($transport,'attributes',0,$parent)['rows'][0]['kind']==='text','parent text field retained');
 $page=$reader->page($transport,'values',0,$leaf,$tone);
 $check(count($page['rows'])===100&&count($reader->page($transport,'values',$page['next_after'],$leaf,$tone,$page['snapshot_token'])['rows'])===3,'snapshot-bound 103 values over two pages');
+$command=static function(array $args)use($base):array{
+    $process=proc_open([PHP_BINARY,$base.'/bin/catalog.php',...$args],[['pipe','r'],['pipe','w'],['pipe','w']],$pipes);
+    if(!is_resource($process))throw new RuntimeException('Operator process failed');
+    fclose($pipes[0]);
+    $out=stream_get_contents($pipes[1]);fclose($pipes[1]);
+    $error=stream_get_contents($pipes[2]);fclose($pipes[2]);
+    return [proc_close($process),$out,$error];
+};
+foreach(['HUB_APP_ID'=>(string)$target,'HUB_ORIGIN'=>$origin,'HUB_ISSUER'=>$issuer,'HUB_AUDIENCE'=>'k12-audience',
+    'HUB_KEY_ID'=>$keyId,'HUB_SIGNING_KEY'=>base64_encode($secret),'HUB_CA'=>$ca,'CATALOG_SDK'=>realpath('app/Modules/HubCatalogSnapshot.php')] as $var=>$value)
+    putenv('KUYUMCU_'.$var.'='.$value);
+[$exit,$out]=$command(['sync']);
+$check($exit===0&&json_decode($out,true)===$first,'separate CLI imports with exact pinned SDK');
+[$exit,$out]=$command(['values','0',(string)$leaf,(string)$tone]);
+$check($exit===0&&count(json_decode($out,true)['rows'])===100,'CLI reads live confirmed values');
+putenv('KUYUMCU_CATALOG_SDK='.$base.'/bootstrap.php');
+[$exit,$out,$error]=$command(['sync']);
+$check($exit!==0&&$out===''&&!str_contains($error,base64_encode($secret)),'unapproved SDK refused without exposing key');
+$corrupt=$root->prepare('UPDATE k13_catalog.hub_catalog_option SET title=? WHERE app_id=? AND token=? AND title=?');
+$corrupt->execute(['Changed',$target,$first['snapshot_token'],'Ton 0']);
+$reject(fn()=>$sync->sync($transport),'persisted option mismatch prevents renewed ACK');
+$check($reader->status()['phase']==='blocked','damaged persisted content quarantined');
+$corrupt->execute(['Ton 0',$target,$first['snapshot_token'],'Changed']);
+$check($sync->sync($transport)===$first,'verified repair restores matching receipt');
 $lock='kc.catalog.'.$target;
 $observer->query("SELECT GET_LOCK('$lock',0)")->fetchColumn();
 $reject(fn()=>$sync->sync($transport),'independent concurrent import denied');

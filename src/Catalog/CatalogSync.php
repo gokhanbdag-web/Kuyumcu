@@ -66,6 +66,7 @@ final class CatalogSync
             }elseif(json_decode($prior,true,32,JSON_THROW_ON_ERROR)!==$manifest){
                 throw new RuntimeException('Conflicting manifest');
             }
+            CatalogVerifier::verify($this->db,$manifest);
             $this->query("UPDATE hub_catalog_state SET token=?,revision=?,phase='pending',touched_at=UTC_TIMESTAMP(6) WHERE app_id=?",
                 [$token,$manifest['target_app_revision'],$id]);
             $this->db->commit();

@@ -6,7 +6,7 @@ use Kuyumcu\Infrastructure\Connections;
 if(PHP_SAPI!=='cli'){http_response_code(404);exit;}
 ini_set('display_errors','0');
 require dirname(__DIR__).'/src/Infrastructure/Connections.php';
-foreach(['CatalogReader','CatalogSync','HubTransport'] as $class)require dirname(__DIR__).'/src/Catalog/'.$class.'.php';
+foreach(['CatalogReader','CatalogVerifier','CatalogSync','HubTransport'] as $class)require dirname(__DIR__).'/src/Catalog/'.$class.'.php';
 try {
     $app=filter_var(getenv('KUYUMCU_HUB_APP_ID'),FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
     if(!$app)throw new RuntimeException();
