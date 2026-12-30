@@ -45,7 +45,7 @@ Bu trigger'lar yalnız tasarım CI fixture'ıdır. Üretimde aynı kurallar güv
 
 - **İmzalı tarife ile DB posting bağı:** v0.2.8 probe imzalı quote alanlarını Python fixture'ında doğrular; ardından MariaDB prosedürüne distribution/schema/tariff/policy/request digest parametrelerini geçirip sabit fixture order/line/intent üzerinde transaction sınar. Bu, gerçek servis sözleşmesinin bütün signed claim alanlarını gerçek order/line/intent/currency/basis ile tek bir üretim doğrulayıcıda bağladığını kanıtlamaz.
 - **Kaynak aktarımı:** Python contract ve ayrı MariaDB source-migration fixture'ı üç katılım yolunu, private import sınırını ve cutover fencing'i ayrı ayrı sınar. Ortak sürümlü gerçek wire format, C#/PHP cross-runtime imza, gerçek source reader, gerçek kaynak freeze/final delta ve işletme mutabakatı açık.
-- **API:** 16 K06 tasarım şeması eklenmiş olsa da bunlar mevcut 115 operation'a bağlanmış yeni canlı route değildir. Tam operation-by-operation semantic trace ve gerçek K12/K49–51 uygulaması sonraki sahip oturumlarda gerekir.
+- **API:** 10 K06-prefixed tasarım şeması eklenmiş olsa da bunlar mevcut 115 operation'a bağlanmış yeni canlı route değildir. Tam operation-by-operation semantic trace ve gerçek K12/K49–51 uygulaması sonraki sahip oturumlarda gerekir.
 - **Mali cihaz:** Ekipman profili ve retry fixture'ı gerçek cihaz/firmware/driver, üretici izni, GİB/mali mevzuat veya gerçek sağlayıcı sonucunu doğrulamaz.
 - **Offline close:** Disposable P-256 anahtar ve sentetik journal ile test; gerçek cihaz reboot/clock, üretim key lifecycle ve gerçek offline tahsis mutabakatı değildir.
 - **Destek:** Loopback TLS/consent fixture'ı bağımsız destek kimliği, gerçek uzak destek altyapısı veya pentest değildir.
