@@ -643,7 +643,8 @@
         "enforcement": "Disposable MariaDB design-fixture triggers; production service authorization and current-grant revalidation remain required.",
         "probe": "prototypes/session06/source_scope_rights_probe.py"
       }
-    ]
+    ],
+    "table_trace_rows": 176
   },
   "api": {
     "blob": "7cf16400d1ad58375b6891c5f0860981484df57f",
@@ -663,7 +664,9 @@
       "K06FiscalRetry",
       "K06DesignError"
     ],
-    "version": "0.2.9"
+    "version": "0.2.9",
+    "traced_operations": 115,
+    "semantic_trace_status": "structural/domain triage only; not full semantic acceptance"
   },
   "reviewed": [
     "contracts/06-FINITE-DESIGN-REVIEW.md",
