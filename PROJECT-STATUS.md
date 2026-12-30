@@ -8,7 +8,7 @@ Kuyumcu Main: bf594543abacee958a51378fcb1cd0d6ae541ca6. PR #16 dokümantasyon de
 
 Kuyumcu K06 çalışma PR'ı: [PR #17](https://github.com/gokhanbdag-web/Kuyumcu/pull/17), dal session/k06-v028-semantic-reconciliation, son bilinen HEAD c87c7a683e5f4f3411a4024f56f62b449fc24759. Aday fiziksel model v0.2.9; 176 tablo, 1.204 kolon, 372 FK, 107 unique, 63 CHECK, 456 indeks; OpenAPI 115 operation/124 schema. I02 trace 176 tabloya çıkarıldı; source_sync hakkı ile api_continuous capability ilişkisi MariaDB fixture trigger ve yeni probe ile eklendi. PR #17'nin bu son HEAD CI sonucu henüz doğrulanmadı. **K06 açık, accepted=false; K07 başlamadı.**
 
-KodPazar PR #36 dokümantasyon değişikliği Main'e alındı (merge commit d44d7411ca650f1b660d3b3725889a256beb04d9). Main run 52791659391 kontrolünde 17/18 iş başarılı, bir iş hâlâ çalışıyordu; 18/18 doğrulanmadan tam Main CI kabulü yazılmaz. Bu PR ürün kodu tamamlaması değildir.
+KodPazar PR #36 dokümantasyon değişikliği Main'e alındı (merge commit d44d7411ca650f1b660d3b3725889a256beb04d9). Main run 52791659391 **18/18** başarılı. 18 ham log indirildi; her birinde exact checkout SHA d44d7411ca650f1b660d3b3725889a256beb04d9 bulundu, açık Actions/PHP fatal/uncaught/assertion/non-zero exit işareti yok. Toplam 29.707 PASS satırı benzersiz test sayısı değildir. Bu PR ürün kodu tamamlaması değildir.
 
 Ecosystem sayacı değişmedi: **26 / 852 / 826**. PR, CI veya doküman güncellemesi yeni oturum kabulü değildir.
 
