@@ -1,3 +1,9 @@
+## 30.12.2026 — v0.2.9 source-scope correction (candidate, not accepted)
+
+Current physical model candidate: 176 tables / 1,204 columns / 372 FK / 107 unique / 63 CHECK / 456 indexes; OpenAPI 115 operations / 124 schemas. I02 now has 176 structural rows. v0.2.9 adds the explicit cross-table rule that import_grant_scope.right_name='source_sync' requires import_source_grant.capability='api_continuous'; INSERT/UPDATE and capability downgrade are guarded by MariaDB fixture triggers, with an exact-engine regression in source_scope_rights_probe.py. The v0.2.8 Main CI evidence remains separate; v0.2.9 exact-head CI is pending. Full semantic review, production trusted grant resolver, real source/provider/device/DR evidence and explicit user architecture acceptance remain open. K06 remains open; K07 is not started.
+
+[Current reconciliation](06-V028-RECONCILIATION.md) · [Current acceptance gaps](06-ACCEPTANCE-GAPS.md).
+
 # K06 v0.2.6 finite design review — continuation of 002/852
 Master v1.7; predecessor 20a8aa53d8a4566f7ce5b4741baaccaa253fe377; 174 tables, 1184 columns, 362 FK, 96 unique, 447 indexes, 60 checks; all 168 old entities retained; 115 operations/114 schemas unchanged. No production DDL or provider implementation.
 
