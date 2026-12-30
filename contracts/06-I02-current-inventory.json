@@ -646,7 +646,7 @@
     ]
   },
   "api": {
-    "blob": "246a1e8073e6bb3b0a03a41ead22ae3381d5a0d5",
+    "blob": "7cf16400d1ad58375b6891c5f0860981484df57f",
     "operations": 115,
     "paths": 112,
     "schemas": 124,
@@ -662,7 +662,8 @@
       "K06FiscalEvidence",
       "K06FiscalRetry",
       "K06DesignError"
-    ]
+    ],
+    "version": "0.2.9"
   },
   "reviewed": [
     "contracts/06-FINITE-DESIGN-REVIEW.md",
