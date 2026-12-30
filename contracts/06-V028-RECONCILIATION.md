@@ -53,7 +53,18 @@ Bu trigger'lar yalnız tasarım CI fixture'ıdır. Üretimde aynı kurallar güv
 - **Tarife:** Gerçek Kuyumcu komisyon oranı onaylanmadı. Pazardayız için belirlenen tavan Kuyumcu'ya aktarılmaz. Gerçek sağlayıcı, vergi ve yuvarlama politikası ayrıca onaylanır.
 - **A09 mimari kararı:** Teknik kaynak incelemesinden sonra kullanıcı açık mimari kabulü gerekir. Bu kabul olmadan K06 kapanmaz ve K07 üretim kodu başlamaz.
 
-## 5. K06 kabul kapısı
+## 5. Tenant sahipliği için açık sınıflandırma
+
+İkinci semantik taramada 121 tabloda tenant_id bulundu. Tenant içeren hedef ve kaynak tablolar arasındaki bütün 372 FK içinde aynı tenant kolonunun taşınmadığı bir FK bulunmadı. Ancak tenant_id taşıyan üç tablonun PK'si yalnız global id: cart_line, support_ticket ve price_alert. Bunların otomatik olarak tenant-owned kabul edilmesi doğru olmayabilir; müşteri sahipli global nesneler olabilirler. Fakat bu ayrım açıkça sözleşmeye bağlanmalıdır:
+
+- cart_line: customer-owned cart içinde farklı seller tenant offer'ları bulunabilir. Cart/customer sahipliği, line tenant_id ve offer tenant eşleşmesi aynı transaction'da doğrulanmalı; tenant_id'nin sadece seller scope mu yoksa sahip tenant mı olduğu netleştirilmeli.
+- price_alert / alert_delivery: alert customer-owned global ID ile tenant offer'ına bağlanıyor; delivery queue tenant_id taşımıyor ve yalnız alert_id ile bağlanıyor. Worker her retry'da alert'ten tenant/customer/offer scope'unu yeniden türetmeli. Eğer alert tenant-owned ise composite tenant FK ve tenant-scoped delivery key gerekir.
+- support_ticket: tenant_id ve customer_id nullable. Global customer support, tenant support ve anonymous ticket senaryolarının izin verilen kombinasyonları; erişim ve retention kuralları açık olmalı.
+
+Bu üçü yapısal FK hatası olarak raporlanmadı; K06 semantik sahiplik kararı olarak açık bırakıldı. [06-ARCHITECTURE.md](06-ARCHITECTURE.md) içindeki tenant-owned PK kuralıyla çelişki olup olmadığı kullanıcı kabulinden önce kapatılmalı.
+
+## 6. K06 kabul kapısı
+
 
 K06'nın kapanması için birlikte gerekli olanlar:
 1. 176 fiziksel tablonun tamamı ve 115 API operation'ın alan/owner/tenant/transaction/retention semantik eşlemesi; sekiz eksik I02 kaydı dahil.
