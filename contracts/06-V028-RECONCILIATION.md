@@ -1,0 +1,65 @@
+# K06/60 — v0.2.9 semantik uzlaştırma ve açık kabul matrisi
+
+Tarih: 30 Aralık 2026 (UTC)  
+Durum: **K06 açık · kullanıcı mimari kabulü bekleniyor · K07 başlamadı**  
+Amaç: Main'deki v0.2.8 tasarım adayını kaynak dosyaları, MariaDB şeması, OpenAPI ve mevcut testlerle tek bir güncel envantere bağlamak. Bu belge üretim migrasyonu, canlı API veya nihai kabul değildir.
+
+## 1. Güncel teknik kaynak ve sayımlar
+
+- Fiziksel model: contracts/physical-model-v0.2.json, aday v0.2.9. **176 tablo, 1.204 kolon, 372 FK, 107 unique, 63 CHECK, 456 ikincil indeks.**
+- OpenAPI: contracts/openapi-v1.json. **115 HTTP operation, 112 path, 124 schema, 115 benzersiz operationId.** Yerel $ref taramasında çözümsüz referans yok. K06 tasarım şemaları henüz mevcut çalışan route'lara bağlanmış üretim endpoint'i değildir.
+- Statik model denetimi: sayımlar JSON metrics ile birebir eşleşti. 176 tablonun her birinde PK/unique/index kolonları mevcut; 372 FK'nın yerel ve hedef kolonları mevcut; her FK hedefi PK veya unique anahtara eşleşiyor. Bu denetim yapısal kontroldür, iş alanı semantik kabulü değildir.
+- MariaDB v0.2.8 Main kanıtı: run 52791673560 (Windows + MariaDB), 52791673513 (Hub contract + migration), 52791673692 (specification). Beş Main işi de bf594543abacee958a51378fcb1cd0d6ae541ca6 üzerinde başarılı; beş ham logda gerçek checkout SHA bu merge SHA ile eşleşti. MariaDB job'unda 176 tablo/1.204 kolon/372 FK/107 unique/63 CHECK/456 index sayımları ve 52 adet v0.2.8 davranış kontrolü geçti. Windows 471, Hub contract 29, migration 488, specification 98 PASS satırı kaydedildi. PASS satırı sayıları benzersiz işlev sayısı değildir.
+- v0.2.9 için eklenen source_scope_rights_probe.py ve üç MariaDB trigger henüz bu eski Main kanıtının parçası değildir. Yeni dalın exact-head CI sonucu görülmeden v0.2.9 kabul edilmiş sayılmaz.
+
+## 2. I02 ve belge tutarsızlıkları
+
+Mevcut 06-I02-SEMANTIC-TRACE.md içinde 168 tablo satırı var. Güncel modeldeki aşağıdaki sekiz tablo eksik; bu nedenle eski I02 dosyası 176 tablonun tamamının izlenebilirlik kaydı değildir:
+
+| Eksik tablo | Sorumluluk | Kalan semantik inceleme |
+|---|---|---|
+| equipment_profile_evidence | Ekipman/firmware/driver/OS/protokol profili ve geçerlilik kanıtı | Üretici, gerçek cihaz, imza, sürücü ve izin zinciri |
+| fiscal_operation_context | İşlem, şube, cihaz, ekipman profili, mali belge ve tutar bağlamı | Gerçek mali sağlayıcı, idempotency ve unknown/reconcile yaşam döngüsü |
+| fiscal_inquiry_evidence | Orijinal işlem için sorgu sonucu kanıtı | Sağlayıcı imzası, güvenilir zaman ve gerçek cihaz sorgusu |
+| fiscal_retry_authorization | Yalnız kesin başarısızlık için süreli tekrar izni | Yetkili imza, güncel izin ve üretim one-use yürütümü |
+| import_grant_scope | Kaynak veri grubu başına ayrı read/export/import/sync hakları | Hak-yöntem ilişkisi, iptal ve güncel grant yeniden doğrulaması |
+| import_row_receipt | Satır, sıra, kaynak/onay/sonuç digest alındısı | Satır + identity + checkpoint ile aynı transaction ve replay |
+| fiscal_retry_consumption | İşlem/deneme başına kalıcı tek kullanımlık tüketim | Gerçek cihaz ve sağlayıcı durumuyla crash/retry mutabakatı |
+| order_line_tariff_posting | Değişmez sipariş satırı tarife snapshot'ını journal ve outbox'a bağlama | Gerçek order/intent/line scope, ledger, vergi ve iade ters kaydı |
+
+06-I02-current-inventory.json önceki 174 tablo / 1.184 kolon / 362 FK / 96 unique / 60 CHECK / 447 index ve 115/114 API envanterini taşıyordu. Bu, v0.2.8/v0.2.9 için güncel değildir. 06-ERD.md, 06-API.md, 06-ACCEPTANCE-GAPS.md ve 06-SOURCE-MIGRATION-HARDWARE.md içindeki bazı üst açıklamalar da eski 163 tablo ve 114 şema sayılarını güncelmiş gibi sunuyordu. Güncel sürüm notları ve sekiz I02 satırı bu PR'da eşleştirilmektedir; tarihsel bölümler tarihsel olarak kalır.
+
+## 3. v0.2.9 düzeltmesi — kaynak hakkı ile bağlantı yöntemi
+
+Kaynak grant'inde capability (file_once/api_once/db_once/api_continuous) ile import_grant_scope.right_name (source_read/source_export/source_import/source_sync) ayrı kavramlardır. Önceki modelde source_sync değerinin yalnız api_continuous ile kullanılacağı tasarım metninde belirtilmişti; fakat kalıcı import_grant_scope satırı ile grant capability arasında bu ilişkiyi denetleyen bir DB kuralı yoktu ve v0.2.8 probe bu tabloyu sınamıyordu.
+
+v0.2.9 adayında:
+1. source_sync INSERT/UPDATE yalnız referans grant api_continuous ise kabul edilir.
+2. Grant üzerinde api_continuous → başka capability düşürmesi, source_sync scope kaydı dururken reddedilir.
+3. source_read gibi bağımsız haklar capability ile eş anlamlı sayılmaz.
+4. MariaDB exact-engine probe; file_once reddi, api_continuous kabulü, downgrade reddi ve sonradan scope yükseltme reddini sınar.
+
+Bu trigger'lar yalnız tasarım CI fixture'ıdır. Üretimde aynı kurallar güvenilir servis katmanında da uygulanmalı; actor/tenant/store/connection/capability/consent/expiry/revoke her işlemde güncel kaynaktan doğrulanmalıdır. Trigger testi tek başına gerçek Hub delegation veya üretim yetkilendirmesi değildir.
+
+## 4. Diğer önemli açık semantik alanlar
+
+- **İmzalı tarife ile DB posting bağı:** v0.2.8 probe imzalı quote alanlarını Python fixture'ında doğrular; ardından MariaDB prosedürüne distribution/schema/tariff/policy/request digest parametrelerini geçirip sabit fixture order/line/intent üzerinde transaction sınar. Bu, gerçek servis sözleşmesinin bütün signed claim alanlarını gerçek order/line/intent/currency/basis ile tek bir üretim doğrulayıcıda bağladığını kanıtlamaz.
+- **Kaynak aktarımı:** Python contract ve ayrı MariaDB source-migration fixture'ı üç katılım yolunu, private import sınırını ve cutover fencing'i ayrı ayrı sınar. Ortak sürümlü gerçek wire format, C#/PHP cross-runtime imza, gerçek source reader, gerçek kaynak freeze/final delta ve işletme mutabakatı açık.
+- **API:** 16 K06 tasarım şeması eklenmiş olsa da bunlar mevcut 115 operation'a bağlanmış yeni canlı route değildir. Tam operation-by-operation semantic trace ve gerçek K12/K49–51 uygulaması sonraki sahip oturumlarda gerekir.
+- **Mali cihaz:** Ekipman profili ve retry fixture'ı gerçek cihaz/firmware/driver, üretici izni, GİB/mali mevzuat veya gerçek sağlayıcı sonucunu doğrulamaz.
+- **Offline close:** Disposable P-256 anahtar ve sentetik journal ile test; gerçek cihaz reboot/clock, üretim key lifecycle ve gerçek offline tahsis mutabakatı değildir.
+- **Destek:** Loopback TLS/consent fixture'ı bağımsız destek kimliği, gerçek uzak destek altyapısı veya pentest değildir.
+- **DR:** MariaDB PITR fixture'ı ve şifreli envelope testi bağımsız immutable off-site sağlayıcı, ayrı key custody, kayıp anahtar tatbikatı veya ölçülmüş üretim RPO/RTO değildir.
+- **Tarife:** Gerçek Kuyumcu komisyon oranı onaylanmadı. Pazardayız için belirlenen tavan Kuyumcu'ya aktarılmaz. Gerçek sağlayıcı, vergi ve yuvarlama politikası ayrıca onaylanır.
+- **A09 mimari kararı:** Teknik kaynak incelemesinden sonra kullanıcı açık mimari kabulü gerekir. Bu kabul olmadan K06 kapanmaz ve K07 üretim kodu başlamaz.
+
+## 5. K06 kabul kapısı
+
+K06'nın kapanması için birlikte gerekli olanlar:
+1. 176 fiziksel tablonun tamamı ve 115 API operation'ın alan/owner/tenant/transaction/retention semantik eşlemesi; sekiz eksik I02 kaydı dahil.
+2. ERD, OpenAPI, DDL ve fixture arasındaki sürüm/sayı/alan eşitliği.
+3. A01–A13, kaynak geçişi, tarife/ledger, offline/device/fiscal, destek, güvenlik ve kurtarma invariants için açık sahip ve sonraki gerçek kanıt oturumu.
+4. v0.2.9 yeni exact-head Push/PR CI, ilgili ham loglar ve checkout SHA doğrulaması.
+5. Kullanıcının açık mimari kabulü.
+
+K07–K60'ın gerçek üretim/pilot kanıtları kendi numaralı oturumlarında kalır. Bu tasarım PR'ı onları tamamlandı saymaz. Main merge, deploy, canlı provider/cihaz/katalog aktivasyonu veya production DB değişikliği bu PR'ın yetkisi değildir.
