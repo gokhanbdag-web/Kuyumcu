@@ -11,8 +11,8 @@ Bu, sabit 852 ortak planını veya Kuyumcu'nun sabit 60 oturumunu yeniden numara
 
 ## Sabit kaynak başlangıçları
 
-- KodPazar Main: `369ea528c5e60400081207948297a3ac119ccb75`; PR #35 merge; Main CI run `52761349498`, 18/18 başarılı ve ham logların exact-merge SHA kontrolü yapılmış.
-- Kuyumcu Main: `923bdb6043e8e58dd8dd2281451718d283d8538e`; K13 katalog kabulü kayıtlı.
+- KodPazar Main: `d44d7411ca650f1b660d3b3725889a256beb04d9`; PR #36 docs-only merge; Main CI run `52791659391`, 18/18 başarılı, 18 ham log exact-merge SHA ile doğrulandı.
+- Kuyumcu Main: `bf594543abacee958a51378fcb1cd0d6ae541ca6`; PR #16 docs-only merge; Main CI runları 5/5 başarılı, beş ham log exact-merge SHA ile doğrulandı. K13 katalog kabulü korunur; K06 açık ve PR #17 üzerinde v0.2.9 tasarım uzlaştırması sürüyor.
 - Kuyumcu Main kaynak ağacında 166 dosya; 53 PHP ve 14 SQL. `index.php` JSON API giriş noktasıdır. Mevcut `WindowsProbe.csproj` bir CI prototipidir, dağıtılabilir ERP/POS istemcisi değildir.
 - Kuyumcu sabit 60 oturum planında K06 teknik tasarım kabulü açık, K07 henüz başlamamıştır. Planın kendi kuralı gereği K06 kabul edilmeden üretim geliştirme oturumları başlatılamaz.
 
