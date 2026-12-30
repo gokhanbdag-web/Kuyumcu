@@ -2,7 +2,18 @@
 
 Kullanıcının güncel kararı: bir haftada KodPazar ve Kuyumcular Çarşısı hedeflenir; Pazardayız hariçtir. Tek operasyonel takvim [ONE-WEEK-DELIVERY-CRITICAL-PATH.md](ONE-WEEK-DELIVERY-CRITICAL-PATH.md) içindedir. 60 oturum ve 852 ortak plan sabit; gereksinimler sessizce silinmez, alt oturum üretilmez.
 
-Başlangıç: Kuyumcu Main `923bdb6043e8e58dd8dd2281451718d283d8538e`; K13 kabul edilmiş, K06 teknik tasarım kabulü açık, K07 başlamamıştır. K06 kapanmadan üretim geliştirmesi başlatılmaz. KodPazar Main `369ea528c5e60400081207948297a3ac119ccb75`; H08 teknik kabul edilmiş, 028 üretim hazırlığı dış kanıt kapıları nedeniyle BLOCKED.
+## Son doğrulanmış durum
+
+- Kuyumcu Main: bf594543abacee958a51378fcb1cd0d6ae541ca6. PR #16 dokümantasyon değişiklikleri birleştirildi; 5/5 Main CI ham logu exact SHA ile doğrulandı.
+- Kuyumcu K06 çalışma PR'ı: [PR #17](https://github.com/gokhanbdag-web/Kuyumcu/pull/17), dal session/k06-v028-semantic-reconciliation, son bilinen HEAD c87c7a683e5f4f3411a4024f56f62b449fc24759. v0.2.9 adayında 176 tablo/1.204 kolon/372 FK/107 unique/63 CHECK/456 indeks ve OpenAPI 115 operation/124 schema. I02 176 tabloya tamamlandı; source_sync → api_continuous invariant için fixture trigger ve probe eklendi. Bu HEAD'in exact Push/PR CI'si henüz doğrulanmadı. K06 açık; kullanıcı mimari kabulü bekleniyor; K07 başlamadı.
+- KodPazar Main: d44d7411ca650f1b660d3b3725889a256beb04d9. PR #36 dokümantasyon değişiklikleri birleştirildi; Main run 52791659391 son kontrolde 17/18 başarılı, bir iş çalışıyordu. 18/18 olmadan tam Main CI kabulü yok.
+- PR #36 ve PR #16 yalnız dokümantasyon/teslimat kaydı değişiklikleridir; ürün modüllerinin tamamlandığı anlamına gelmez.
+- Ecosystem sayaç: **26 / 852 / 826**; bu çalışma kabul edilmiş yeni bir oturum sayılmaz.
+
+## Sonraki tek somut iş
+
+PR #17'nin son exact HEAD Push/PR CI işlerini tamamlat; beş job'un ham loglarını indir, checkout SHA ve tüm yeni source-scope trigger/probe sonuçlarını doğrula. Hata varsa aynı K06 teslimatında düzelt ve yeniden test et. Ardından kalan I02 semantik incelemesini tamamlayıp mimari karar için kullanıcıya net kapsam ve açık kapıları sun. K06 kabulü olmadan K07/üretim kodu yok.
+
 
 ---
 # Oturum devri
