@@ -1,6 +1,6 @@
 # 06/60 — Mantıksal ERD ve veri sözlüğü v0.1
 
-> Güncel 06 temel adayı: 163 tablo/1081 kolon/338 FK/80 unique/426 index/43 check; API 115/114. Eski sayılar aşağıda tarihsel kayıttır. Master v1.6 kaynak/donanım uzantısı ayrı fixture olarak tasarlanır; ana modelin eksik alanları ve 06 kabulü açık. [06 kaynak, veri geçişi ve donanım adayı](06-SOURCE-MIGRATION-HARDWARE.md).
+> 30.12.2026 güncel fiziksel aday v0.2.9: **176 tablo/1.204 kolon/372 FK/107 unique/456 index/63 CHECK; OpenAPI 115 operation/124 schema**. Bu ERD v0.1 mantıksal tarihsel taslaktır; 176 fiziksel tablonun tam insan semantik incelemesi değildir. Güncel sekiz ek tablo ve riskleri [I02 trace](06-I02-SEMANTIC-TRACE.md), açık kabul koşulları [v0.2.9 reconciliation](06-V028-RECONCILIATION.md) içindedir. [Kaynak, veri geçişi ve yerel donanım sözleşmesi](06-SOURCE-MIGRATION-HARDWARE.md).
 
 İnceleme adayı; DDL/migrasyon değil. 143 mantıksal varlık; uygulama migrasyonlarında fiziki alan tipleri, nullable, FK/index ve partition/retention tabloları tek tek doğrulanacak.
 
