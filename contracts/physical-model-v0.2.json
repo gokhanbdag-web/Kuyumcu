@@ -1,5 +1,5 @@
 {
-  "version": "0.2.8",
+  "version": "0.2.9",
   "domains": {
     "identity": "k06_identity",
     "catalog": "k06_catalog",
@@ -14878,5 +14878,15 @@
         ]
       ]
     }
-  }
+  },
+  "cross_table_rules": [
+    {
+      "id": "K06-SOURCE-SYNC-01",
+      "table": "import_grant_scope",
+      "condition": "right_name='source_sync' requires referenced import_source_grant.capability='api_continuous'",
+      "lifecycle": "Reject INSERT/UPDATE of source_sync scope for any other capability; reject capability downgrade while a source_sync scope exists.",
+      "enforcement": "Disposable MariaDB design-fixture triggers; production service authorization and current-grant revalidation remain required.",
+      "probe": "prototypes/session06/source_scope_rights_probe.py"
+    }
+  ]
 }
