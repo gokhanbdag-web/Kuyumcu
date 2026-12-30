@@ -774,5 +774,19 @@
   "current_candidate_ci_v029": {
     "status": "pending exact-head Push/PR; not accepted",
     "pr": 17
+  },
+  "tenant_scope_review": {
+    "tables_with_tenant_id": 121,
+    "same_tenant_fk_omissions": 0,
+    "global_id_with_tenant_id": [
+      "cart_line",
+      "support_ticket",
+      "price_alert"
+    ],
+    "related_global_queue": [
+      "alert_delivery"
+    ],
+    "status": "open semantic ownership classification; not a structural FK failure",
+    "required_decision": "Confirm customer-owned global objects vs tenant-owned objects; if tenant-owned, use tenant-scoped keys/FKs. Delivery workers must derive and revalidate parent tenant/customer/offer scope."
   }
 }
