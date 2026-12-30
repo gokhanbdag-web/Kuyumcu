@@ -14,7 +14,7 @@ Amaç: Main'deki v0.2.8 tasarım adayını kaynak dosyaları, MariaDB şeması, 
 
 ## 2. I02 ve belge tutarsızlıkları
 
-Mevcut 06-I02-SEMANTIC-TRACE.md içinde 168 tablo satırı var. Güncel modeldeki aşağıdaki sekiz tablo eksik; bu nedenle eski I02 dosyası 176 tablonun tamamının izlenebilirlik kaydı değildir:
+PR öncesinde 06-I02-SEMANTIC-TRACE.md içinde 168 tablo satırı vardı. Güncel modeldeki aşağıdaki sekiz tablo o eski trace'te eksikti; bu PR'da sekiz satır eklendi ve mevcut trace 176 tabloya tamamlandı:
 
 | Eksik tablo | Sorumluluk | Kalan semantik inceleme |
 |---|---|---|
