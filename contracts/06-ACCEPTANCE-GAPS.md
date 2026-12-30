@@ -1,4 +1,10 @@
-# 06/60 — technical acceptance gap matrix v0.2.1
+# 06/60 — technical acceptance gap matrix v0.2.9
+
+## 30.12.2026 — current candidate status
+Current physical model v0.2.9: **176 tables / 1,204 columns / 372 FK / 107 unique / 63 CHECK / 456 indexes**; OpenAPI **115 operations / 124 schemas**. The 06-I02 trace now includes 176 table rows. Structural audit and the v0.2.8 exact-head Main CI are recorded in [current reconciliation](06-V028-RECONCILIATION.md). v0.2.9 adds the cross-table source_sync → api_continuous rule and its MariaDB trigger/probe; its new exact-head CI is pending and it is not accepted yet. Full semantic review, the signed quote-to-posting service boundary, real source/provider/device/DR evidence and user architecture acceptance remain open. **K06 open; K07 not started.** No main merge, deploy, production migration or live activation.
+
+> Historical v0.2.1–v0.2.8 notes follow; do not read their counts as current.
+
 
 ## Güncel K06/60 devam — Master v1.7 / v0.2.6
 Three master/plan copies exact. Core 285e3b0 and P07 efb9e00 observed job metadata 36/36 and 4/4 success (actual current logs to be checked before their own acceptance). Kuyumcu predecessor 20a8aa53d8a4566f7ce5b4741baaccaa253fe377 4/4, previous exact logs retained. Candidate 174 tables/1184 columns/362 FK/96 unique/447 indexes/60 checks; 168 baseline entities preserved, 115 operations/114 schemas unchanged. [Finite review](contracts/06-FINITE-DESIGN-REVIEW.md): A01–13, device/fiscal scope and definitive query, source rights/receipt, tariff currency FK. New exact-engine probe and strengthened old FK count; old tests retained. New CI pending; no local runtime or real device/provider/permission claimed. I02 full semantic review and final design acceptance open, K07 not started. Actual Hub E2E K51, no Hub prerequisite for design. Only Kuyumcu branch; no main merge/deploy/force/other repo write. No new package accepted in this turn until evidence.
