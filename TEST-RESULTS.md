@@ -1,7 +1,7 @@
 ## K06/60 — v0.2.9 uzlaştırma ve CI kanıtı (30.12.2026)
 
 - Main v0.2.8 commit bf594543abacee958a51378fcb1cd0d6ae541ca6: 5/5 Main job başarılı; Windows 471, MariaDB 455 (içinde 52 v0.2.8 kontrolü ve altı fiziksel model sayım assertion'ı), Hub contract 29, migration 488, specification 98 PASS satırı. Beş ham log exact Main SHA ile eşleşti. PASS satırı benzersiz test sayısı değildir.
-- v0.2.9 dalı PR #17: source_sync → api_continuous kalıcı hak ilişkisi için üç MariaDB fixture trigger, schema assertion ve yeni source_scope_rights_probe.py eklendi. Son HEAD c87c7a683e5f4f3411a4024f56f62b449fc24759 için yeni Push/PR CI henüz doğrulanmadı.
+- v0.2.9 dalı PR #17: source_sync → api_continuous kalıcı hak ilişkisi için üç MariaDB fixture trigger, schema assertion ve yeni source_scope_rights_probe.py eklendi. PR #17'nin en güncel HEAD'i için yeni Push/PR CI henüz doğrulanmadı.
 - K06 hâlâ tasarım adayıdır. Üretim servis yetkilendirmesi, gerçek source reader/wire, signed quote ile gerçek order posting bağlantısı, mali cihaz/provider, off-site DR ve kullanıcı mimari kabulü açık. K07 başlamadı.
 - Ayrıntı: [K06 v0.2.9 reconciliation](contracts/06-V028-RECONCILIATION.md).
 
