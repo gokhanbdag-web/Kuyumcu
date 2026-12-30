@@ -6,7 +6,7 @@ Kullanıcının güncel kararı: bir haftada KodPazar ve Kuyumcular Çarşısı 
 
 - Kuyumcu Main: bf594543abacee958a51378fcb1cd0d6ae541ca6. PR #16 dokümantasyon değişiklikleri birleştirildi; 5/5 Main CI ham logu exact SHA ile doğrulandı.
 - Kuyumcu K06 çalışma PR'ı: [PR #17](https://github.com/gokhanbdag-web/Kuyumcu/pull/17), dal session/k06-v028-semantic-reconciliation, son bilinen HEAD c87c7a683e5f4f3411a4024f56f62b449fc24759. v0.2.9 adayında 176 tablo/1.204 kolon/372 FK/107 unique/63 CHECK/456 indeks ve OpenAPI 115 operation/124 schema. I02 176 tabloya tamamlandı; source_sync → api_continuous invariant için fixture trigger ve probe eklendi. Bu HEAD'in exact Push/PR CI'si henüz doğrulanmadı. K06 açık; kullanıcı mimari kabulü bekleniyor; K07 başlamadı.
-- KodPazar Main: d44d7411ca650f1b660d3b3725889a256beb04d9. PR #36 dokümantasyon değişiklikleri birleştirildi; Main run 52791659391 son kontrolde 17/18 başarılı, bir iş çalışıyordu. 18/18 olmadan tam Main CI kabulü yok.
+- KodPazar Main: d44d7411ca650f1b660d3b3725889a256beb04d9. PR #36 dokümantasyon değişiklikleri birleştirildi; Main run 52791659391 **18/18** başarılı. 18 ham log indirildi; her birinde exact checkout SHA d44d7411ca650f1b660d3b3725889a256beb04d9 bulundu, açık Actions/PHP fatal/uncaught/assertion/non-zero exit işareti yok. Toplam 29.707 PASS satırı benzersiz test sayısı değildir.
 - PR #36 ve PR #16 yalnız dokümantasyon/teslimat kaydı değişiklikleridir; ürün modüllerinin tamamlandığı anlamına gelmez.
 - Ecosystem sayaç: **26 / 852 / 826**; bu çalışma kabul edilmiş yeni bir oturum sayılmaz.
 
