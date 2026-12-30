@@ -1,3 +1,8 @@
+# Güncel teslimat hedefi — 30 Aralık 2026
+
+6 Ocak 2027 hedefi yalnız KodPazar + Kuyumcular Çarşısı'dır; Pazardayız kapsam dışıdır. Operasyonel kritik yol: [ONE-WEEK-DELIVERY-CRITICAL-PATH.md](ONE-WEEK-DELIVERY-CRITICAL-PATH.md). Sabit 60 oturum ve 852 ortak planın kabul kriterleri değişmemiştir. K06 açık olduğundan K07–K60 üretim kabulü başlamış sayılamaz. Kuyumcu'nun mevcut Main'inde gerçek ERP, dağıtılabilir Windows POS ve tamamlanmış web pazaryeri bulunmamaktadır. 6 Ocak hedefi korunur; tamamlanma yalnız gerçek kaynak/test/paket/harici kabul kanıtıyla ilan edilir.
+
+---
 # Durum — 2026-12-12
 
 ## 026 · Kuyumcu K13 · Merkezi katalog ve nitelikler · AKTİF · accepted=false

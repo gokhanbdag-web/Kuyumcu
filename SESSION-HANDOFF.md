@@ -1,3 +1,10 @@
+# 30 Aralık 2026 — 6 Ocak teslimat kritik yolu
+
+Kullanıcının güncel kararı: bir haftada KodPazar ve Kuyumcular Çarşısı hedeflenir; Pazardayız hariçtir. Tek operasyonel takvim [ONE-WEEK-DELIVERY-CRITICAL-PATH.md](ONE-WEEK-DELIVERY-CRITICAL-PATH.md) içindedir. 60 oturum ve 852 ortak plan sabit; gereksinimler sessizce silinmez, alt oturum üretilmez.
+
+Başlangıç: Kuyumcu Main `923bdb6043e8e58dd8dd2281451718d283d8538e`; K13 kabul edilmiş, K06 teknik tasarım kabulü açık, K07 başlamamıştır. K06 kapanmadan üretim geliştirmesi başlatılmaz. KodPazar Main `369ea528c5e60400081207948297a3ac119ccb75`; H08 teknik kabul edilmiş, 028 üretim hazırlığı dış kanıt kapıları nedeniyle BLOCKED.
+
+---
 # Oturum devri
 
 ## 026 · Kuyumcu K13 · Merkezi katalog ve nitelikler · TAMAMLANDI / KABUL EDİLDİ · accepted=true
