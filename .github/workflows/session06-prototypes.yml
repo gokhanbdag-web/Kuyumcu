@@ -119,3 +119,7 @@ jobs:
         env:
           PROBE_CONTAINER: ${{ job.services.mariadb.id }}
         run: python3 prototypes/session06/model_v028_probe.py
+      - name: Verify K06 source rights remain distinct from API capability
+        env:
+          PROBE_CONTAINER: ${{ job.services.mariadb.id }}
+        run: python3 prototypes/session06/source_scope_rights_probe.py
