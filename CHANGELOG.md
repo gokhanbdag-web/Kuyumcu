@@ -1,3 +1,11 @@
+## 30.12.2026 — K06/60 v0.2.9 teknik tasarım uzlaştırması (açık)
+
+- Güncel fiziksel model sayımları ve OpenAPI envanteri I02'ye bağlandı: 176 tablo, 1.204 kolon, 372 FK, 107 unique, 63 CHECK, 456 index; 115 operation ve 124 schema.
+- I02 tablosu 168'den 176'ya çıkarıldı; sekiz eksik A03/A10/A11/A12 kanıt tablosu eklendi.
+- source_sync hakkının yalnız api_continuous grant ile kullanılmasını sağlayan MariaDB fixture trigger'ları ve exact-engine regresyon probe'u eklendi.
+- PR #17 açık; yeni exact-head CI ve kullanıcı mimari kabulü bekleniyor. K06 accepted=false; K07 başlamadı. Sayaç değişmedi: 26/852/826.
+- Ayrıntı: contracts/06-V028-RECONCILIATION.md.
+
 # Değişiklik geçmişi
 
 ## 026 · Kuyumcu K13 · Merkezi katalog ve nitelikler · AKTİF · accepted=false
