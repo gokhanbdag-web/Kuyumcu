@@ -63,7 +63,24 @@ Bu trigger'lar yalnız tasarım CI fixture'ıdır. Üretimde aynı kurallar güv
 
 Bu üçü yapısal FK hatası olarak raporlanmadı; K06 semantik sahiplik kararı olarak açık bırakıldı. [06-ARCHITECTURE.md](06-ARCHITECTURE.md) içindeki tenant-owned PK kuralıyla çelişki olup olmadığı kullanıcı kabulinden önce kapatılmalı.
 
-## 6. K06 kabul kapısı
+## 7. v0.2.9 exact-head CI kanıtı
+
+PR #17 head: 53cfb327fdac3844649649c3c6330492549bd98c. Push ve PR olaylarındaki sekiz işin tamamı başarılı; her ham günlükte checkout SHA bu head ile eşleşti. Toplam 2.164 PASS satırı (benzersiz test sayısı değildir); fatal PHP, uncaught exception, assertion veya non-zero exit işareti yok.
+
+| Olay | Workflow / job | Run | Job ID | PASS satırı |
+|---|---|---:|---:|---:|
+| Push | Specification | 52796033238 | 163421260312 | 98 |
+| Push | Hub contract | 52796033243 | 163421260715 | 29 |
+| Push | Migration | 52796033243 | 163421261138 | 488 |
+| Push | MariaDB / v0.2.9 source-scope | 52796033187 | 163421260902 | 463 |
+| Push | Windows | 52796033187 | 163421261218 | 471 |
+| PR | Specification | 52796042829 | 163421286597 | 98 |
+| PR | Hub contract | 52796042887 | 163421287388 | 29 |
+| PR | Migration | 52796042887 | 163421286736 | 488 |
+
+MariaDB ham logu üç source-scope trigger'ının kurulduğunu ve beş hak/yöntem regresyonunun geçtiğini gösterir. Windows probe 471 PASS satırıyla başarılıdır. PR #17 açık ve mergeable; **Main CI henüz yoktur**, çünkü PR birleştirilmemiştir. CI başarısı K06 mimari kabulü veya üretim hazır oluşu değildir.
+
+## 8. K06 kabul kapısı
 
 
 K06'nın kapanması için birlikte gerekli olanlar:

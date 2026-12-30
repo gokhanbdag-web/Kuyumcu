@@ -772,8 +772,66 @@
     "note": "Historical v0.2.8 Main proof only; it does not cover v0.2.9 source-scope triggers or the new probe."
   },
   "current_candidate_ci_v029": {
-    "status": "pending exact-head Push/PR; not accepted",
-    "pr": 17
+    "status": "passed_push_and_pr",
+    "head_sha": "53cfb327fdac3844649649c3c6330492549bd98c",
+    "total_jobs": 8,
+    "successful_jobs": 8,
+    "pass_lines": 2164,
+    "checkout_sha_matches": 8,
+    "fatal_or_assertion_markers": 0,
+    "main_ci": "not run; PR #17 remains open",
+    "push_runs": [
+      {
+        "run": 52796033238,
+        "job": 163421260312,
+        "name": "specification",
+        "pass_lines": 98
+      },
+      {
+        "run": 52796033243,
+        "job": 163421260715,
+        "name": "hub-contract",
+        "pass_lines": 29
+      },
+      {
+        "run": 52796033243,
+        "job": 163421261138,
+        "name": "migration",
+        "pass_lines": 488
+      },
+      {
+        "run": 52796033187,
+        "job": 163421260902,
+        "name": "mariadb-probe",
+        "pass_lines": 463
+      },
+      {
+        "run": 52796033187,
+        "job": 163421261218,
+        "name": "windows-probe",
+        "pass_lines": 471
+      }
+    ],
+    "pr_runs": [
+      {
+        "run": 52796042829,
+        "job": 163421286597,
+        "name": "specification",
+        "pass_lines": 98
+      },
+      {
+        "run": 52796042887,
+        "job": 163421287388,
+        "name": "hub-contract",
+        "pass_lines": 29
+      },
+      {
+        "run": 52796042887,
+        "job": 163421286736,
+        "name": "migration",
+        "pass_lines": 488
+      }
+    ]
   },
   "tenant_scope_review": {
     "tables_with_tenant_id": 121,

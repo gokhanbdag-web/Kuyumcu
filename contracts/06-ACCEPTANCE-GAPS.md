@@ -1,7 +1,7 @@
 # 06/60 — technical acceptance gap matrix v0.2.9
 
 ## 30.12.2026 — current candidate status
-Current physical model v0.2.9: **176 tables / 1,204 columns / 372 FK / 107 unique / 63 CHECK / 456 indexes**; OpenAPI **115 operations / 124 schemas**. The 06-I02 trace now includes 176 table rows. Structural audit and the v0.2.8 exact-head Main CI are recorded in [current reconciliation](06-V028-RECONCILIATION.md). v0.2.9 adds the cross-table source_sync → api_continuous rule and its MariaDB trigger/probe; its new exact-head CI is pending and it is not accepted yet. Full semantic review, the signed quote-to-posting service boundary, real source/provider/device/DR evidence and user architecture acceptance remain open. **K06 open; K07 not started.** No main merge, deploy, production migration or live activation.
+Current physical model v0.2.9: **176 tables / 1,204 columns / 372 FK / 107 unique / 63 CHECK / 456 indexes**; OpenAPI **115 operations / 124 schemas**. The 06-I02 trace now includes 176 table rows. Structural audit and the v0.2.8 exact-head Main CI are recorded in [current reconciliation](06-V028-RECONCILIATION.md). v0.2.9 adds the cross-table source_sync → api_continuous rule and its MariaDB trigger/probe; its exact-head Push/PR CI passed 8/8 at 53cfb327fdac3844649649c3c6330492549bd98c; K06 is still not accepted pending full semantic review and user architecture approval. Full semantic review, the signed quote-to-posting service boundary, real source/provider/device/DR evidence and user architecture acceptance remain open. **K06 open; K07 not started.** No main merge, deploy, production migration or live activation.
 
 > Historical v0.2.1–v0.2.8 notes follow; do not read their counts as current.
 
