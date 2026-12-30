@@ -1,5 +1,5 @@
-# 002/852 — I02 K06 item-level trace and candidate decision v0.2.5
-Master v1.7, exact predecessor b8c0456c96f5d8d68454f7a4efb62a01d819b2ac. Baseline 163 tables/115 operations; 5 additive candidate tables, 163 old tables retained. This is generated item-level structural coverage and domain triage, not completed human semantic review. Every entry remains subject to the indicated domain invariants; no blanket pass. All FK type/arity/unique-target and same-tenant column pairs checked in model; actual MariaDB DDL and regression CI separate.
+# 002/852 — I02 K06 item-level trace and candidate decision v0.2.9
+30 Dec 2026 current candidate v0.2.9: **176 tables / 1,204 columns / 372 FK / 107 unique / 63 CHECK / 456 index; OpenAPI 115 operations / 124 schemas**. The 168 inherited rows below are retained and eight v0.2.8 additions are appended. This is generated item-level structural coverage and domain triage, not completed human semantic review. Every entry remains subject to the indicated domain invariants; no blanket pass. All FK type/arity/unique-target and same-tenant column pairs checked in model; actual MariaDB DDL and regression CI separate. Historical origin: v0.2.5 baseline 163 tables and five additive candidate tables.
 
 ## Table-by-table (168, including original 163)
 | Table | Domain | PK | cols/FK/unique/check/index | Gate / implementation | Remaining semantic risk or change |
