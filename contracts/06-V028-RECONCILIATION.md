@@ -27,7 +27,7 @@ Mevcut 06-I02-SEMANTIC-TRACE.md içinde 168 tablo satırı var. Güncel modeldek
 | fiscal_retry_consumption | İşlem/deneme başına kalıcı tek kullanımlık tüketim | Gerçek cihaz ve sağlayıcı durumuyla crash/retry mutabakatı |
 | order_line_tariff_posting | Değişmez sipariş satırı tarife snapshot'ını journal ve outbox'a bağlama | Gerçek order/intent/line scope, ledger, vergi ve iade ters kaydı |
 
-06-I02-current-inventory.json önceki 174 tablo / 1.184 kolon / 362 FK / 96 unique / 60 CHECK / 447 index ve 115/114 API envanterini taşıyordu. Bu, v0.2.8/v0.2.9 için güncel değildir. 06-ERD.md, 06-API.md, 06-ACCEPTANCE-GAPS.md ve 06-SOURCE-MIGRATION-HARDWARE.md içindeki bazı üst açıklamalar da eski 163 tablo ve 114 şema sayılarını güncelmiş gibi sunuyordu. Güncel sürüm notları ve sekiz I02 satırı bu PR'da eşleştirilmektedir; tarihsel bölümler tarihsel olarak kalır.
+06-I02-current-inventory.json önceki 174 tablo / 1.184 kolon / 362 FK / 96 unique / 60 CHECK / 447 index ve 115/114 API envanterini taşıyordu. Bu, v0.2.8/v0.2.9 için güncel değildir. 06-ERD.md, 06-API.md, 06-ACCEPTANCE-GAPS.md ve 06-SOURCE-MIGRATION-HARDWARE.md içindeki bazı üst açıklamalar da eski 163 tablo ve 114 şema sayılarını güncelmiş gibi sunuyordu. Bu PR'da güncel sürüm notları ve sekiz I02 satırı eşleştirildi. Son denetimde 176 model tablosunun 176'sı I02 tablosunda, 115 OpenAPI operation'ın 115'i route trace'inde yer aldı; eksik/fazla tablo veya route yok. Bu yapısal iz, satırların tam iş kuralı semantik kabulü değildir. Tarihsel bölümler tarihsel olarak kalır.
 
 ## 3. v0.2.9 düzeltmesi — kaynak hakkı ile bağlantı yöntemi
 
