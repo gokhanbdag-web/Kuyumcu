@@ -15067,7 +15067,7 @@
         {
           "n": "ciphertext",
           "t": "MEDIUMBLOB",
-          "null": false
+          "null": true
         },
         {
           "n": "nonce",
@@ -15114,7 +15114,7 @@
       "u": [],
       "checks": [
         "sender_kind IN ('buyer','seller','support')",
-        "OCTET_LENGTH(ciphertext) > 0",
+        "(redacted_at IS NULL AND ciphertext IS NOT NULL AND OCTET_LENGTH(ciphertext) > 0) OR (redacted_at IS NOT NULL AND ciphertext IS NULL)",
         "retention_until > created_at",
         "redacted_at IS NULL OR redacted_at >= created_at"
       ],
