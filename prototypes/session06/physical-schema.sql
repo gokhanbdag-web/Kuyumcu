@@ -1687,6 +1687,24 @@ CREATE TABLE `k06_commerce`.`support_ticket` (
   KEY `i2` (`tenant_id`),
   CONSTRAINT `ck_support_ticket_0` CHECK (customer_id IS NOT NULL OR tenant_id IS NOT NULL)
 ) ENGINE=InnoDB;
+CREATE TABLE `k06_commerce`.`support_message` (
+  `id` BINARY(16) NOT NULL,
+  `ticket_id` BINARY(16) NOT NULL,
+  `sender_kind` VARCHAR(32) NOT NULL,
+  `sender_ref` BINARY(16) NOT NULL,
+  `ciphertext` MEDIUMBLOB NOT NULL,
+  `nonce` BINARY(12) NOT NULL,
+  `auth_tag` BINARY(16) NOT NULL,
+  `key_ref` BINARY(16) NOT NULL,
+  `created_at` DATETIME(6) NOT NULL,
+  `retention_until` DATETIME(6) NOT NULL,
+  `redacted_at` DATETIME(6) NULL,
+  PRIMARY KEY (`id`),
+  KEY `i0` (`ticket_id`,`created_at`),
+  KEY `i1` (`retention_until`),
+  CONSTRAINT `ck_support_message_0` CHECK (sender_kind IN ('buyer','seller','support')),
+  CONSTRAINT `ck_support_message_1` CHECK (OCTET_LENGTH(ciphertext) > 0)
+) ENGINE=InnoDB;
 CREATE TABLE `k06_ops`.`idempotency_record` (
   `scope_hash` BINARY(32) NOT NULL,
   `key` VARCHAR(191) NOT NULL,
@@ -2377,6 +2395,7 @@ ALTER TABLE `k06_commerce`.`warranty_case` ADD CONSTRAINT `fk_warranty_case_0` F
 ALTER TABLE `k06_commerce`.`warranty_case` ADD CONSTRAINT `fk_warranty_case_1` FOREIGN KEY (`tenant_id`,`order_line_id`) REFERENCES `k06_commerce`.`order_line` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`support_ticket` ADD CONSTRAINT `fk_support_ticket_0` FOREIGN KEY (`customer_id`) REFERENCES `k06_identity`.`customer` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`support_ticket` ADD CONSTRAINT `fk_support_ticket_1` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_commerce`.`support_message` ADD CONSTRAINT `fk_support_message_0` FOREIGN KEY (`ticket_id`) REFERENCES `k06_commerce`.`support_ticket` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_ops`.`queue_job` ADD CONSTRAINT `fk_queue_job_0` FOREIGN KEY (`event_id`) REFERENCES `k06_ops`.`outbox_event` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_ops`.`sync_device_cursor` ADD CONSTRAINT `fk_sync_device_cursor_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_ops`.`sync_device_cursor` ADD CONSTRAINT `fk_sync_device_cursor_1` FOREIGN KEY (`tenant_id`,`device_id`) REFERENCES `k06_identity`.`device` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
