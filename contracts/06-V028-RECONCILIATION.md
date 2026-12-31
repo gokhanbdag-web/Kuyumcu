@@ -2,14 +2,14 @@
 
 Tarih: 31 Aralık 2026 (UTC)  
 Durum: **K06 açık · teknik uygulama ve otomatik doğrulama sürüyor · K07 başlamadı**  
-Amaç: Main'deki v0.2.8 tasarım adayını kaynak dosyaları, MariaDB şeması, OpenAPI ve mevcut testlerle tek bir güncel envantere bağlamak. Önceki kod HEAD b51262895b04fb493944dad57b1a17fd7fa9fc83 Push+PR 8/8 başarılıydı ve ham loglar incelendi. Buyer support modeli ve tek yönlü redaction trigger'ı eklendikten sonra son HEAD için Push+PR CI yeniden başlatıldı; bu head'in bütün işleri tamamlanıp ham loglar incelenmeden kabul veya merge yok. Bu belge üretim migrasyonu, canlı API veya nihai kabul değildir.
+Amaç: Main'deki v0.2.8 tasarım adayını kaynak dosyaları, MariaDB şeması, OpenAPI ve mevcut testlerle tek bir güncel envantere bağlamak. PR #17 source HEAD `683d4756f7cc74131749ac0a105af305e6dad468` Push+PR 8/8 başarılıdır; merge commit `3757888a456b4c27145300a6bc0ea23fc229444b` Main CI 5/5 başarılıdır. Beş Main ham logunda exact checkout SHA eşleşmesi doğrulandı. Buyer support modeli ve tek yönlü redaction trigger'ı Main'e alınmıştır. Bu belge üretim migrasyonu, canlı API veya nihai kabul değildir.
 
 
 ## 31.12.2026 — buyer support content model
 
 - Candidate route POST /buyer/support/requests is buyer-authenticated and permission-gated; the API body does not accept customer_id or tenant_id. Customer scope must be derived from the authenticated buyer, and an optional order_id must be checked against that buyer.
 - New support_message table stores envelope ciphertext only (MEDIUMBLOB), 12-byte nonce, 16-byte authentication tag, opaque key reference, typed sender, ticket FK, retention_until and redacted_at. It deliberately has no plaintext body column.
-- MariaDB ownership probe checks valid encrypted-envelope storage, rejects untyped senders, empty ciphertext and missing/foreign ticket references, proves one-way ciphertext redaction, and rejects restoration of redacted content. Exact-head CI for the new candidate is pending.
+- MariaDB ownership probe checks valid encrypted-envelope storage, rejects untyped senders, empty ciphertext and missing/foreign ticket references, proves one-way ciphertext redaction, and rejects restoration of redacted content. The merged v0.3.3 Main exact-head MariaDB probe completed successfully.
 - This is schema/contract/probe coverage, not a deployed route handler or cryptographic service. A BEFORE UPDATE trigger permits only one-way redaction and freezes envelope metadata. TLS, actual AEAD encryption/decryption, KMS/key lifecycle, privileged expiry/redaction worker, access audit, transcript read/export, deletion and legal-hold policy remain technical implementation gates. No fixed legal retention duration is approved by the fixture's sample timestamps.
 - User review remains reserved for full project completion; it is not an intermediate PR or technical-stage gate.
 
@@ -19,7 +19,7 @@ Amaç: Main'deki v0.2.8 tasarım adayını kaynak dosyaları, MariaDB şeması, 
 - OpenAPI: contracts/openapi-v1.json. **116 HTTP operation, 113 path, 125 schema, 116 benzersiz operationId.** Yerel $ref taramasında çözümsüz referans yok. K06 tasarım şemaları henüz mevcut çalışan route'lara bağlanmış üretim endpoint'i değildir.
 - Statik model denetimi: sayımlar JSON metrics ile birebir eşleşti. 177 tablonun her birinde PK/unique/index kolonları mevcut; 377 FK'nın yerel ve hedef kolonları mevcut; her FK hedefi PK veya unique anahtara eşleşiyor. Yeni semantic_trace_probe.py, 177 fiziksel tablo adını ve 116 OpenAPI method/path/operationId üçlüsünü I02 trace ile birebir eşleştirir; bu yapısal kapsam kontrolüdür, iş alanı semantik kabulü değildir.
 - MariaDB v0.2.8 Main kanıtı: run 52791673560 (Windows + MariaDB), 52791673513 (Hub contract + migration), 52791673692 (specification). Beş Main işi de bf594543abacee958a51378fcb1cd0d6ae541ca6 üzerinde başarılı; beş ham logda gerçek checkout SHA bu merge SHA ile eşleşti. MariaDB job'unda 176 tablo/1.204 kolon/372 FK/107 unique/63 CHECK/456 index sayımları ve 52 adet v0.2.8 davranış kontrolü geçti. Windows 471, Hub contract 29, migration 488, specification 98 PASS satırı kaydedildi. PASS satırı sayıları benzersiz işlev sayısı değildir.
-- v0.2.9 source-scope ve v0.3.1 ownership/diagnostics and v0.3.2 quote-evidence posting and v0.3.3 snapshot-backed commission probe/DDL değişiklikleri bu eski Main kanıtının parçası değildir. Son tam doğrulanan kod HEAD b51262895b04fb493944dad57b1a17fd7fa9fc83 için Push+PR 8/8 job başarılıydı ve ham loglar incelendi. Güncel support/redaction HEAD için yeni Push+PR işleri beklemede/çalışma kuyruğundadır; bu head henüz kabul edilmedi. PR açık ve merge edilmemiştir; bu nedenle bu head için Main CI yoktur. CI başarısı K06 mimari kabulü veya üretim hazır oluşu değildir.
+- v0.2.9–v0.3.3 değişiklikleri eski v0.2.8 Main kanıtının parçası değildir. Güncel v0.3.3 PR #17 source HEAD `683d4756f7cc74131749ac0a105af305e6dad468` için Push+PR 8/8, merge commit `3757888a456b4c27145300a6bc0ea23fc229444b` için Main 5/5 iş başarılıdır; beş Main ham logu exact checkout SHA eşleşmesini doğrular. PR #17 merged. CI başarısı K06 mimari kabulü veya üretim hazır oluşu değildir.
 
 ## 2. I02 ve belge tutarsızlıkları
 
@@ -72,9 +72,9 @@ The earlier v0.2.9 classification is now resolved structurally in this candidate
 - support_ticket allows customer-only, tenant-only or joint ownership; both NULL is rejected. Current OpenAPI has a staff/device support request but no buyer-facing support request route. Tenant/customer values must be server-derived.
 - support_grant now has a composite FK to the exact (tenant_id,device_id) binding; cross-tenant device grants fail.
 
-New disposable MariaDB regression file prototypes/session06/ownership_scope_probe.py covers positive multi-seller cart and all three support ownership shapes, plus wrong-cart-owner, duplicate-line, wrong alert customer/tenant and wrong support device tenant and wrong diagnostics device tenant negatives. The v0.3.1 model adds a composite FK for diagnostics_event(tenant_ref,device_ref) → device(tenant_id,id). The v0.3.2 model also binds tariff posting request_digest to the same order line's quote_digest evidence; MariaDB negatives reject missing evidence and digest mismatch. These are design-fixture proofs, not production auth/service or migration.
+New disposable MariaDB regression file prototypes/session06/ownership_scope_probe.py covers positive multi-seller cart and all three support ownership shapes, plus wrong-cart-owner, duplicate-line, wrong alert customer/tenant and wrong support device tenant and wrong diagnostics device tenant negatives. The v0.3.1 model adds a composite FK for diagnostics_event(tenant_ref,device_ref) → device(tenant_id,id). The v0.3.2 model also binds tariff posting request_digest to the same order line's quote_digest evidence; MariaDB negatives reject missing evidence and digest mismatch. v0.3.3 adds snapshot-bound commission accrual and irreversible support-message redaction constraints. These are design-fixture proofs, not production auth/service or migration.
 
-Current candidate counts: **176 tables / 1,207 columns / 375 FK / 110 unique / 64 CHECK / 459 indexes**. OpenAPI remains **115 operations / 124 schemas**. The buyer support route and retention policy are open design decisions; K06 remains open pending complete semantic review and explicit user architecture acceptance.
+Current candidate counts: **177 tables / 1,222 columns / 377 FK / 112 unique / 69 CHECK / 462 indexes**. OpenAPI has **116 operations / 113 paths / 125 schemas**. The buyer support route handler, actual AEAD/KMS/retention implementation and production quote-to-ledger service remain open. K06 remains open pending complete domain-semantic and technical evidence; user review is reserved for whole-project completion, not an intermediate architecture gate.
 
 ## 6. K06 acceptance gate
 
@@ -101,17 +101,17 @@ PR #17 head: 53cfb327fdac3844649649c3c6330492549bd98c. Push ve PR olaylarındaki
 | PR | Hub contract | 52796042887 | 163421287388 | 29 |
 | PR | Migration | 52796042887 | 163421286736 | 488 |
 
-MariaDB ham logu üç source-scope trigger'ının kurulduğunu ve beş hak/yöntem regresyonunun geçtiğini gösterir. Windows probe 471 PASS satırıyla başarılıdır. PR #17 açık ve mergeable; **Main CI henüz yoktur**, çünkü PR birleştirilmemiştir. CI başarısı K06 mimari kabulü veya üretim hazır oluşu değildir.
+MariaDB ham logu source-scope ve ownership/redaction fixture kontrollerini doğrular. Windows probe 471 PASS satırıyla başarılıdır. PR #17 merged; merge commit `3757888a456b4c27145300a6bc0ea23fc229444b` Main CI 5/5 başarılıdır ve beş ham log exact checkout SHA eşleşmesini doğrular. CI başarısı K06 mimari kabulü veya üretim hazır oluşu değildir.
 
 ## 8. K06 kabul kapısı
 
 
 K06'nın kapanması için birlikte gerekli olanlar:
-1. 176 fiziksel tablonun tamamı ve 115 API operation'ın alan/owner/tenant/transaction/retention semantik eşlemesi; sekiz eksik I02 kaydı dahil.
+1. 177 fiziksel tablonun ve 116 API operation'ın alan/owner/tenant/transaction/retention semantik incelemesi; I02 tablo/route yapısal izleri tamdır, iş kuralı semantiği ayrıca tamamlanmalıdır.
 2. ERD, OpenAPI, DDL ve fixture arasındaki sürüm/sayı/alan eşitliği.
 3. A01–A13, kaynak geçişi, tarife/ledger, offline/device/fiscal, destek, güvenlik ve kurtarma invariants için açık sahip ve sonraki gerçek kanıt oturumu.
-4. Güncel v0.3.0 exact-head Push/PR CI, ilgili ham loglar ve checkout SHA doğrulaması.
-5. Kullanıcının açık mimari kabulü.
+4. v0.3.3 exact-head Push+PR 8/8 ve Main 5/5 CI ham logları ile checkout SHA doğrulaması tamamlandı; sonraki her kaynak değişikliği kendi exact-head CI kanıtını gerektirir.
+5. Teknik kanıt kapıları tamamlanır; kullanıcı incelemesi yalnızca bütün proje tamamlandığında yapılır, ara teknik aşamada onay kapısı oluşturulmaz.
 
 K07–K60'ın gerçek üretim/pilot kanıtları kendi numaralı oturumlarında kalır. Bu tasarım PR'ı onları tamamlandı saymaz. Main merge, deploy, canlı provider/cihaz/katalog aktivasyonu veya production DB değişikliği bu PR'ın yetkisi değildir.
 
