@@ -1325,7 +1325,24 @@
             }
           }
         },
-        "description": "First online device enrollment uses short-lived MFA-bound staff enrollment-only token; no existing device proof required. Validate challenge proof of possession of new key and branch membership. A general staff token without registered device is not issued; rotate enrollment grant after registration."
+        "description": "First online device enrollment uses short-lived MFA-bound staff enrollment-only token; no existing device proof required. Validate challenge proof of possession of new key and branch membership. A general staff token without registered device is not issued; rotate enrollment grant after registration.",
+        "x-scope-binding": {
+          "selectors": [
+            "branch_id"
+          ],
+          "must_revalidate_against": [
+            "authenticated staff tenant",
+            "active staff-to-branch membership",
+            "short-lived enrollment-only grant",
+            "proof of possession of the newly registered public key"
+          ],
+          "deny_if": [
+            "branch belongs to another tenant",
+            "grant is expired or already consumed",
+            "new-key proof is invalid"
+          ],
+          "failure_mode": "deny"
+        }
       }
     },
     "/staff/devices/{id}/revoke": {
@@ -2120,6 +2137,26 @@
               }
             }
           }
+        },
+        "x-scope-binding": {
+          "selectors": [
+            "staff_id",
+            "branch_id",
+            "role_ids"
+          ],
+          "must_revalidate_against": [
+            "authenticated grantor tenant and active membership",
+            "target staff and branch belong to the same tenant",
+            "grantor role.assign permission and role ceiling",
+            "target role permissions and branch scope"
+          ],
+          "deny_if": [
+            "cross-tenant target",
+            "grantor assigns a role above own authority",
+            "self-escalation or privilege expansion",
+            "stale role version"
+          ],
+          "failure_mode": "deny"
         }
       }
     },
@@ -4614,6 +4651,22 @@
               }
             }
           }
+        },
+        "x-scope-binding": {
+          "selectors": [
+            "warehouse_id",
+            "lines[].unit_id"
+          ],
+          "must_revalidate_against": [
+            "authenticated staff tenant",
+            "active staff branch and warehouse assignment",
+            "unit belongs to the selected tenant and inventory domain"
+          ],
+          "deny_if": [
+            "foreign tenant or branch warehouse",
+            "unit outside selected inventory scope"
+          ],
+          "failure_mode": "deny"
         }
       }
     },
@@ -4922,6 +4975,25 @@
               }
             }
           }
+        },
+        "x-scope-binding": {
+          "selectors": [
+            "warehouse_id",
+            "lines[].unit_id",
+            "party_id"
+          ],
+          "must_revalidate_against": [
+            "authenticated staff tenant and branch",
+            "warehouse assignment and active stock writer",
+            "each inventory unit and party within permitted scope",
+            "payment intent and ledger ownership"
+          ],
+          "deny_if": [
+            "foreign tenant/branch/warehouse",
+            "unavailable or already consumed stock",
+            "party or payment intent outside scope"
+          ],
+          "failure_mode": "deny"
         }
       }
     },
@@ -10608,7 +10680,23 @@
           {
             "$ref": "#/components/schemas/K06DesignError"
           }
-        ]
+        ],
+        "x-scope-binding": {
+          "selectors": [
+            "device_id"
+          ],
+          "must_revalidate_against": [
+            "authenticated staff tenant",
+            "registered device identity and active epoch",
+            "device proof bound to this batch and cursor"
+          ],
+          "deny_if": [
+            "caller-selected foreign device",
+            "revoked/stale device epoch",
+            "replayed event or receipt"
+          ],
+          "failure_mode": "deny"
+        }
       }
     },
     "/staff/sync/cursor": {
@@ -12503,6 +12591,24 @@
               }
             }
           }
+        },
+        "x-scope-binding": {
+          "selectors": [
+            "device_id",
+            "consent_ref",
+            "redacted_asset_ref"
+          ],
+          "must_revalidate_against": [
+            "authenticated staff and registered device binding",
+            "consent owner, purpose, requested scope and expiry",
+            "asset redaction state and same-device relation"
+          ],
+          "deny_if": [
+            "foreign device or consent",
+            "expired/revoked consent",
+            "unredacted or unrelated asset"
+          ],
+          "failure_mode": "deny"
         }
       }
     },
@@ -12657,6 +12763,23 @@
               }
             }
           }
+        },
+        "x-scope-binding": {
+          "selectors": [
+            "device_id",
+            "consent_ref"
+          ],
+          "must_revalidate_against": [
+            "authenticated staff tenant and registered device",
+            "local consent owner, purpose, scope and expiry",
+            "support request permission and device epoch"
+          ],
+          "deny_if": [
+            "foreign device or consent",
+            "expired/revoked consent",
+            "unapproved remote-control scope"
+          ],
+          "failure_mode": "deny"
         }
       }
     },
@@ -17778,6 +17901,20 @@
               }
             }
           }
+        },
+        "x-scope-binding": {
+          "selectors": [
+            "order_id"
+          ],
+          "must_revalidate_against": [
+            "authenticated buyer identity",
+            "order customer ownership and order state"
+          ],
+          "deny_if": [
+            "order belongs to another buyer",
+            "order is inaccessible or deleted"
+          ],
+          "failure_mode": "deny"
         }
       }
     }
