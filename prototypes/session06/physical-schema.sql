@@ -1342,7 +1342,11 @@ CREATE TABLE `k06_commerce`.`commission` (
   `tenant_id` BINARY(16) NOT NULL,
   `id` BINARY(16) NOT NULL,
   `order_id` BINARY(16) NOT NULL,
-  `rule_id` BINARY(16) NOT NULL,
+  `rule_id` BINARY(16) NULL,
+  `order_line_id` BINARY(16) NULL,
+  `target_app_id` BINARY(16) NULL,
+  `source_category_id` BINARY(16) NULL,
+  `tariff_version` BIGINT UNSIGNED NULL,
   `basis` DECIMAL(24,4) NOT NULL,
   `amount` DECIMAL(24,4) NOT NULL,
   `currency` CHAR(3) NOT NULL,
@@ -1353,7 +1357,9 @@ CREATE TABLE `k06_commerce`.`commission` (
   KEY `i1` (`tenant_id`),
   KEY `i2` (`tenant_id`,`order_id`),
   KEY `i3` (`rule_id`),
-  CONSTRAINT `ck_commission_0` CHECK (basis >= 0 AND amount >= 0 AND amount <= basis)
+  KEY `i4` (`tenant_id`,`order_line_id`,`order_id`,`target_app_id`,`source_category_id`,`tariff_version`,`currency`),
+  CONSTRAINT `ck_commission_0` CHECK (basis >= 0 AND amount >= 0 AND amount <= basis),
+  CONSTRAINT `ck_commission_1` CHECK ((rule_id IS NOT NULL AND order_line_id IS NULL AND target_app_id IS NULL AND source_category_id IS NULL AND tariff_version IS NULL) OR (rule_id IS NULL AND order_line_id IS NOT NULL AND target_app_id IS NOT NULL AND source_category_id IS NOT NULL AND tariff_version IS NOT NULL))
 ) ENGINE=InnoDB;
 CREATE TABLE `k06_commerce`.`settlement` (
   `tenant_id` BINARY(16) NOT NULL,
@@ -2312,6 +2318,7 @@ ALTER TABLE `k06_commerce`.`commerce_journal_line` ADD CONSTRAINT `fk_commerce_j
 ALTER TABLE `k06_commerce`.`commission` ADD CONSTRAINT `fk_commission_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`commission` ADD CONSTRAINT `fk_commission_1` FOREIGN KEY (`tenant_id`,`order_id`) REFERENCES `k06_commerce`.`order_header` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`commission` ADD CONSTRAINT `fk_commission_2` FOREIGN KEY (`rule_id`) REFERENCES `k06_commerce`.`commission_rule` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_commerce`.`commission` ADD CONSTRAINT `fk_commission_3` FOREIGN KEY (`tenant_id`,`order_line_id`,`order_id`,`target_app_id`,`source_category_id`,`tariff_version`,`currency`) REFERENCES `k06_commerce`.`order_line_tariff_snapshot` (`tenant_id`,`order_line_id`,`order_id`,`target_app_id`,`source_category_id`,`tariff_version`,`currency`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`settlement` ADD CONSTRAINT `fk_settlement_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`settlement_line` ADD CONSTRAINT `fk_settlement_line_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`settlement_line` ADD CONSTRAINT `fk_settlement_line_1` FOREIGN KEY (`tenant_id`,`settlement_id`) REFERENCES `k06_commerce`.`settlement` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
@@ -2462,6 +2469,7 @@ CREATE TABLE `k06_commerce`.`order_line_tariff_snapshot` (
   PRIMARY KEY (`tenant_id`,`order_line_id`),
   UNIQUE KEY `u0` (`tenant_id`,`order_line_id`,`currency`),
   UNIQUE KEY `u1` (`tenant_id`,`order_line_id`,`order_id`),
+  UNIQUE KEY `u2` (`tenant_id`,`order_line_id`,`order_id`,`target_app_id`,`source_category_id`,`tariff_version`,`currency`),
   KEY `i0` (`tenant_id`,`order_line_id`,`order_id`),
   KEY `i1` (`target_app_id`,`central_category_id`),
   KEY `i2` (`target_app_id`,`source_category_id`,`tariff_version`),
@@ -2773,5 +2781,16 @@ END//
 CREATE TRIGGER k06_erp.bu_import_source_grant_source_sync BEFORE UPDATE ON k06_erp.import_source_grant FOR EACH ROW
 BEGIN
   IF NOT (NEW.capability <=> 'api_continuous') AND EXISTS (SELECT 1 FROM k06_erp.import_grant_scope s WHERE s.tenant_id=OLD.tenant_id AND s.grant_id=OLD.id AND s.revision=OLD.revision AND s.right_name='source_sync') THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='cannot downgrade grant while source_sync exists'; END IF;
+END//
+DELIMITER ;
+
+
+-- New commission accruals must originate from the immutable own-order tariff snapshot.
+-- commission_rule remains historical/read-only; it is not a posting authority.
+DELIMITER //
+CREATE TRIGGER k06_commerce.bi_commission_snapshot_only BEFORE INSERT ON k06_commerce.commission FOR EACH ROW
+BEGIN
+  IF NEW.rule_id IS NOT NULL THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='legacy commission_rule cannot create new accruals'; END IF;
+  IF NEW.order_line_id IS NULL OR NEW.target_app_id IS NULL OR NEW.source_category_id IS NULL OR NEW.tariff_version IS NULL THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='commission requires immutable tariff snapshot'; END IF;
 END//
 DELIMITER ;
