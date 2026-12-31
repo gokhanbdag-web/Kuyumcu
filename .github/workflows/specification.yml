@@ -63,8 +63,8 @@ jobs:
           spec = json.loads(Path('contracts/openapi-v1.json').read_text(encoding='utf-8'))
           assert spec['openapi'] == '3.1.0'
           physical = json.loads(Path('contracts/physical-model-v0.2.json').read_text(encoding='utf-8'))
-          assert physical['version'] == spec['info']['version'] == '0.3.3'
-          assert physical['metrics'] == {'tables':177,'columns':1222,'fks':377,'unique':112,'checks':69,'indexes':462}
+          assert physical['version'] == spec['info']['version'] == '0.3.4'
+          assert physical['metrics'] == {'tables':177,'columns':1225,'fks':382,'unique':114,'checks':70,'indexes':465}
           methods = {'get','post','put','patch','delete','head','options','trace'}
           ids = []
           for path, item in spec['paths'].items():
@@ -118,7 +118,10 @@ jobs:
           assert next(col for col in support_message['cols'] if col['n']=='auth_tag')['t']=='BINARY(16)'
           assert next(col for col in support_message['cols'] if col['n']=='key_ref')['t']=='BINARY(16)'
           assert any(f['l']==['ticket_id'] and f['target']=='support_ticket' and f['r']==['id'] for f in support_message['fk'])
-          assert support_message['checks'] == ["sender_kind IN ('buyer','seller','support')","(redacted_at IS NULL AND ciphertext IS NOT NULL AND OCTET_LENGTH(ciphertext) > 0) OR (redacted_at IS NOT NULL AND ciphertext IS NULL)","retention_until > created_at","redacted_at IS NULL OR redacted_at >= created_at"]
+          assert ['id','customer_id'] in model['tables']['support_ticket']['u'] and ['id','tenant_id'] in model['tables']['support_ticket']['u']
+          assert support_message['checks'][0] == "(sender_kind='buyer' AND sender_customer_id IS NOT NULL AND sender_tenant_id IS NULL AND sender_staff_id IS NULL AND sender_admin_id IS NULL) OR (sender_kind='seller' AND sender_customer_id IS NULL AND sender_tenant_id IS NOT NULL AND sender_staff_id IS NOT NULL AND sender_admin_id IS NULL) OR (sender_kind='support' AND sender_customer_id IS NULL AND ((sender_tenant_id IS NOT NULL AND sender_staff_id IS NOT NULL AND sender_admin_id IS NULL) OR (sender_tenant_id IS NULL AND sender_staff_id IS NULL AND sender_admin_id IS NOT NULL)))"
+          assert all(any(f['l']==left and f['target']==target and f['r']==right for f in support_message['fk']) for left,target,right in [(['sender_customer_id'],'customer',['id']),(['sender_tenant_id','sender_staff_id'],'staff',['tenant_id','id']),(['sender_admin_id'],'platform_admin',['id']),(['ticket_id','sender_customer_id'],'support_ticket',['id','customer_id']),(['ticket_id','sender_tenant_id'],'support_ticket',['id','tenant_id'])])
+          assert not any(col['n']=='sender_ref' for col in support_message['cols'])
           assert spec['paths']['/buyer/support/requests']['post']['security'] == [{'buyer':[]}]
           assert spec['paths']['/buyer/support/requests']['post']['x-required-permission'] == 'support.create'
           assert spec['paths']['/buyer/support/requests']['post']['requestBody']['content']['application/json']['schema']['$ref'] == '#/components/schemas/BuyerSupportCreateRequest'
