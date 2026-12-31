@@ -1,5 +1,5 @@
 # 06/60 — teknik mimari sözleşmesi v0.1 (inceleme adayı)
-> 30.12.2026: Bu v0.1 belge mantıksal mimari temelidir; güncel fiziksel model/OpenAPI aday sürümü v0.2.9'dur (176 tablo, 1.207 kolon, 373 FK, 109 unique, 64 CHECK, 457 index; 115 operation/124 schema). Üretim kodu veya K06 nihai kabulü değildir. Güncel semantik uzlaştırma ve açık kapılar: [06-V028-RECONCILIATION.md](06-V028-RECONCILIATION.md); müşteri/satıcı/destek sahipliği: [06-OWNERSHIP-SEMANTICS.md](06-OWNERSHIP-SEMANTICS.md). K06 açık, K07 başlamadı.
+> 30.12.2026: Bu v0.1 belge mantıksal mimari temelidir; güncel fiziksel model/OpenAPI aday sürümü v0.3.0'dur (176 tablo, 1.207 kolon, 373 FK, 109 unique, 64 CHECK, 457 index; 115 operation/124 schema). Üretim kodu veya K06 nihai kabulü değildir. Güncel semantik uzlaştırma ve açık kapılar: [06-V028-RECONCILIATION.md](06-V028-RECONCILIATION.md); müşteri/satıcı/destek sahipliği: [06-OWNERSHIP-SEMANTICS.md](06-OWNERSHIP-SEMANTICS.md). K06 açık, K07 başlamadı.
 
 Durum: tasarım, üretim değil. 05 kullanıcı görsel onayı alındı. 06 gerçek prototip ve teknik kabul açık. 07 öncesi üretim kodu/migrasyon yok.
 ## Sorumluluk
