@@ -1682,6 +1682,8 @@ CREATE TABLE `k06_commerce`.`support_ticket` (
   `state` VARCHAR(191) NOT NULL,
   `protected_ref` BINARY(16) NOT NULL,
   PRIMARY KEY (`id`),
+  UNIQUE KEY `u0` (`id`,`customer_id`),
+  UNIQUE KEY `u1` (`id`,`tenant_id`),
   KEY `i0` (`tenant_id`,`state`),
   KEY `i1` (`customer_id`),
   KEY `i2` (`tenant_id`),
@@ -1691,7 +1693,10 @@ CREATE TABLE `k06_commerce`.`support_message` (
   `id` BINARY(16) NOT NULL,
   `ticket_id` BINARY(16) NOT NULL,
   `sender_kind` VARCHAR(32) NOT NULL,
-  `sender_ref` BINARY(16) NOT NULL,
+  `sender_customer_id` BINARY(16) NULL,
+  `sender_tenant_id` BINARY(16) NULL,
+  `sender_staff_id` BINARY(16) NULL,
+  `sender_admin_id` BINARY(16) NULL,
   `ciphertext` MEDIUMBLOB NULL,
   `nonce` BINARY(12) NOT NULL,
   `auth_tag` BINARY(16) NOT NULL,
@@ -1702,7 +1707,10 @@ CREATE TABLE `k06_commerce`.`support_message` (
   PRIMARY KEY (`id`),
   KEY `i0` (`ticket_id`,`created_at`),
   KEY `i1` (`retention_until`),
-  CONSTRAINT `ck_support_message_0` CHECK (sender_kind IN ('buyer','seller','support')),
+  KEY `i2` (`sender_customer_id`),
+  KEY `i3` (`sender_tenant_id`,`sender_staff_id`),
+  KEY `i4` (`sender_admin_id`),
+  CONSTRAINT `ck_support_message_0` CHECK ((sender_kind='buyer' AND sender_customer_id IS NOT NULL AND sender_tenant_id IS NULL AND sender_staff_id IS NULL AND sender_admin_id IS NULL) OR (sender_kind='seller' AND sender_customer_id IS NULL AND sender_tenant_id IS NOT NULL AND sender_staff_id IS NOT NULL AND sender_admin_id IS NULL) OR (sender_kind='support' AND sender_customer_id IS NULL AND ((sender_tenant_id IS NOT NULL AND sender_staff_id IS NOT NULL AND sender_admin_id IS NULL) OR (sender_tenant_id IS NULL AND sender_staff_id IS NULL AND sender_admin_id IS NOT NULL)))),
   CONSTRAINT `ck_support_message_1` CHECK ((redacted_at IS NULL AND ciphertext IS NOT NULL AND OCTET_LENGTH(ciphertext) > 0) OR (redacted_at IS NOT NULL AND ciphertext IS NULL)),
   CONSTRAINT `ck_support_message_2` CHECK (retention_until > created_at),
   CONSTRAINT `ck_support_message_3` CHECK (redacted_at IS NULL OR redacted_at >= created_at)
@@ -2398,6 +2406,11 @@ ALTER TABLE `k06_commerce`.`warranty_case` ADD CONSTRAINT `fk_warranty_case_1` F
 ALTER TABLE `k06_commerce`.`support_ticket` ADD CONSTRAINT `fk_support_ticket_0` FOREIGN KEY (`customer_id`) REFERENCES `k06_identity`.`customer` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`support_ticket` ADD CONSTRAINT `fk_support_ticket_1` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`support_message` ADD CONSTRAINT `fk_support_message_0` FOREIGN KEY (`ticket_id`) REFERENCES `k06_commerce`.`support_ticket` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_commerce`.`support_message` ADD CONSTRAINT `fk_support_message_1` FOREIGN KEY (`sender_customer_id`) REFERENCES `k06_identity`.`customer` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_commerce`.`support_message` ADD CONSTRAINT `fk_support_message_2` FOREIGN KEY (`sender_tenant_id`,`sender_staff_id`) REFERENCES `k06_identity`.`staff` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_commerce`.`support_message` ADD CONSTRAINT `fk_support_message_3` FOREIGN KEY (`sender_admin_id`) REFERENCES `k06_identity`.`platform_admin` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_commerce`.`support_message` ADD CONSTRAINT `fk_support_message_4` FOREIGN KEY (`ticket_id`,`sender_customer_id`) REFERENCES `k06_commerce`.`support_ticket` (`id`,`customer_id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_commerce`.`support_message` ADD CONSTRAINT `fk_support_message_5` FOREIGN KEY (`ticket_id`,`sender_tenant_id`) REFERENCES `k06_commerce`.`support_ticket` (`id`,`tenant_id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_ops`.`queue_job` ADD CONSTRAINT `fk_queue_job_0` FOREIGN KEY (`event_id`) REFERENCES `k06_ops`.`outbox_event` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_ops`.`sync_device_cursor` ADD CONSTRAINT `fk_sync_device_cursor_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_ops`.`sync_device_cursor` ADD CONSTRAINT `fk_sync_device_cursor_1` FOREIGN KEY (`tenant_id`,`device_id`) REFERENCES `k06_identity`.`device` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
@@ -2824,7 +2837,7 @@ END//
 CREATE TRIGGER k06_commerce.bu_support_message_redaction BEFORE UPDATE ON k06_commerce.support_message FOR EACH ROW
 BEGIN
   IF OLD.redacted_at IS NOT NULL OR OLD.ciphertext IS NULL THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='support message already redacted'; END IF;
-  IF NOT (NEW.id <=> OLD.id AND NEW.ticket_id <=> OLD.ticket_id AND NEW.sender_kind <=> OLD.sender_kind AND NEW.sender_ref <=> OLD.sender_ref AND NEW.nonce <=> OLD.nonce AND NEW.auth_tag <=> OLD.auth_tag AND NEW.key_ref <=> OLD.key_ref AND NEW.created_at <=> OLD.created_at AND NEW.retention_until <=> OLD.retention_until) THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='support message envelope metadata is immutable'; END IF;
+  IF NOT (NEW.id <=> OLD.id AND NEW.ticket_id <=> OLD.ticket_id AND NEW.sender_kind <=> OLD.sender_kind AND NEW.sender_customer_id <=> OLD.sender_customer_id AND NEW.sender_tenant_id <=> OLD.sender_tenant_id AND NEW.sender_staff_id <=> OLD.sender_staff_id AND NEW.sender_admin_id <=> OLD.sender_admin_id AND NEW.nonce <=> OLD.nonce AND NEW.auth_tag <=> OLD.auth_tag AND NEW.key_ref <=> OLD.key_ref AND NEW.created_at <=> OLD.created_at AND NEW.retention_until <=> OLD.retention_until) THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='support message envelope metadata is immutable'; END IF;
   IF NEW.ciphertext IS NOT NULL OR NEW.redacted_at IS NULL OR NEW.redacted_at < OLD.created_at THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='support message update must be one-way redaction'; END IF;
 END//
 DELIMITER ;

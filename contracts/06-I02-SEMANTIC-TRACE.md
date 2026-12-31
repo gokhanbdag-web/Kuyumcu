@@ -1,5 +1,5 @@
-# 002/852 — I02 K06 item-level trace and candidate decision v0.3.3
-31 Dec 2026 current candidate v0.3.3: **177 tables / 1,222 columns / 377 FK / 112 unique / 69 CHECK / 462 indexes; OpenAPI 116 operations / 113 paths / 125 schemas**. The 168 inherited rows below are retained and nine additive rows are now represented, including the encrypted support-message relation and buyer support route. This is generated item-level structural coverage and domain triage, not completed human semantic review. Every entry remains subject to the indicated domain invariants; no blanket pass. All FK type/arity/unique-target and same-tenant column pairs checked in model; actual MariaDB DDL and regression CI separate. Historical origin: v0.2.5 baseline 163 tables and five additive candidate tables.
+# 002/852 — I02 K06 item-level trace and candidate decision v0.3.4
+31 Dec 2026 current candidate v0.3.4: **177 tables / 1,225 columns / 382 FK / 114 unique / 69 CHECK / 465 indexes; OpenAPI 116 operations / 113 paths / 125 schemas**. The 168 inherited rows below are retained and nine additive rows are now represented, including the encrypted support-message relation and buyer support route. This is generated item-level structural coverage and domain triage, not completed human semantic review. Every entry remains subject to the indicated domain invariants; no blanket pass. All FK type/arity/unique-target and same-tenant column pairs checked in model; actual MariaDB DDL and regression CI separate. Historical origin: v0.2.5 baseline 163 tables and five additive candidate tables.
 
 ## API operation semantic trace — principal-bound selectors (31.12.2026)
 
@@ -150,7 +150,7 @@ Remaining implementation proof: real handler-level tenant/branch/warehouse/role/
 | b2b_award | commerce | tenant_id, id | 7/1/0/0/2 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
 | warranty_case | commerce | tenant_id, id | 6/2/0/0/3 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
 | support_ticket | commerce | id | 6/2/1/0/3 | A01/A02/A03 / K39–48/K51 | customer-only, tenant-only or joint support scope; anonymous/unscoped ticket denied; buyer request now has buyer-authenticated route |
-| support_message | commerce | id | 11/1/0/4/2 | A01/A02/A03 / K39–48/K51 | ciphertext-only envelope, sender_kind and polymorphic sender_ref (no FK to buyer/seller/support principal), ticket FK, retention chronology and irreversible redaction; sender-to-ticket owner/authorized seller/support identity binding needs typed identity FK or runtime proof + audit before activation; encryption/KMS/retention worker/key destruction remain open |
+| support_message | commerce | id | 14/6/0/4/5 | A01/A02/A03 / K39–48/K51 | typed sender columns: buyer customer, seller/support staff (tenant+staff), platform support admin; composite ticket-owner/tenant FKs, exact-kind CHECK, immutable sender identity during one-way redaction; disposable MariaDB negative probes; runtime permission/session/audit still open |
 | idempotency_record | ops | scope_hash, key | 6/0/0/0/1 | A06/A07/A08 / K16/K36/K38/K55–60 | audit, least privilege, retention, recovery and evidence; structural only |
 | outbox_event | ops | id | 7/0/1/0/0 | A06/A07/A08 / K16/K36/K38/K55–60 | audit, least privilege, retention, recovery and evidence; structural only |
 | inbox_event | ops | source, scope_ref, event_id | 6/0/0/0/1 | A06/A07/A08 / K16/K36/K38/K55–60 | audit, least privilege, retention, recovery and evidence; structural only |
@@ -342,6 +342,6 @@ import_row.target_ref nullable for explicit quarantine/conflict/missing/unavaila
 I02 remains open: this inventory covers every table/operation but not every source file/requirement line; no final K06 acceptance. K07 not started.
 
 
-## v0.3.3 — commission source gap closed at schema/fixture level
+## v0.3.4 — commission source gap closed at schema/fixture level
 
 The global `commission_rule` is explicitly legacy/read-only and cannot originate a new accrual. New `commission` rows must carry a composite reference to the exact `order_line_tariff_snapshot` (tenant, order, line, target, source category, tariff version and currency). MariaDB denies legacy-rule inserts and mismatched category/currency references; a second trigger prevents rewriting the commission's source, basis, amount or currency while allowing lifecycle-state progression. The exact-engine probe covers these positive and negative cases. This resolves the former unscoped-rule-to-ledger ambiguity in the design candidate; it does not approve a rate or claim a production posting service.

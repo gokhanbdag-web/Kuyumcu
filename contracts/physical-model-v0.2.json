@@ -1,5 +1,5 @@
 {
-  "version": "0.3.3",
+  "version": "0.3.4",
   "domains": {
     "identity": "k06_identity",
     "catalog": "k06_catalog",
@@ -9,11 +9,11 @@
   },
   "metrics": {
     "tables": 177,
-    "columns": 1222,
-    "fks": 377,
-    "unique": 112,
+    "columns": 1225,
+    "fks": 382,
+    "unique": 114,
     "checks": 69,
-    "indexes": 462
+    "indexes": 465
   },
   "tables": {
     "tenant": {
@@ -10874,7 +10874,16 @@
           ]
         }
       ],
-      "u": [],
+      "u": [
+        [
+          "id",
+          "customer_id"
+        ],
+        [
+          "id",
+          "tenant_id"
+        ]
+      ],
       "checks": [
         "customer_id IS NOT NULL OR tenant_id IS NOT NULL"
       ],
@@ -15060,9 +15069,24 @@
           "null": false
         },
         {
-          "n": "sender_ref",
+          "n": "sender_customer_id",
           "t": "BINARY(16)",
-          "null": false
+          "null": true
+        },
+        {
+          "n": "sender_tenant_id",
+          "t": "BINARY(16)",
+          "null": true
+        },
+        {
+          "n": "sender_staff_id",
+          "t": "BINARY(16)",
+          "null": true
+        },
+        {
+          "n": "sender_admin_id",
+          "t": "BINARY(16)",
+          "null": true
         },
         {
           "n": "ciphertext",
@@ -15109,11 +15133,62 @@
           "r": [
             "id"
           ]
+        },
+        {
+          "l": [
+            "sender_customer_id"
+          ],
+          "target": "customer",
+          "r": [
+            "id"
+          ]
+        },
+        {
+          "l": [
+            "sender_tenant_id",
+            "sender_staff_id"
+          ],
+          "target": "staff",
+          "r": [
+            "tenant_id",
+            "id"
+          ]
+        },
+        {
+          "l": [
+            "sender_admin_id"
+          ],
+          "target": "platform_admin",
+          "r": [
+            "id"
+          ]
+        },
+        {
+          "l": [
+            "ticket_id",
+            "sender_customer_id"
+          ],
+          "target": "support_ticket",
+          "r": [
+            "id",
+            "customer_id"
+          ]
+        },
+        {
+          "l": [
+            "ticket_id",
+            "sender_tenant_id"
+          ],
+          "target": "support_ticket",
+          "r": [
+            "id",
+            "tenant_id"
+          ]
         }
       ],
       "u": [],
       "checks": [
-        "sender_kind IN ('buyer','seller','support')",
+        "(sender_kind='buyer' AND sender_customer_id IS NOT NULL AND sender_tenant_id IS NULL AND sender_staff_id IS NULL AND sender_admin_id IS NULL) OR (sender_kind='seller' AND sender_customer_id IS NULL AND sender_tenant_id IS NOT NULL AND sender_staff_id IS NOT NULL AND sender_admin_id IS NULL) OR (sender_kind='support' AND sender_customer_id IS NULL AND ((sender_tenant_id IS NOT NULL AND sender_staff_id IS NOT NULL AND sender_admin_id IS NULL) OR (sender_tenant_id IS NULL AND sender_staff_id IS NULL AND sender_admin_id IS NOT NULL)))",
         "(redacted_at IS NULL AND ciphertext IS NOT NULL AND OCTET_LENGTH(ciphertext) > 0) OR (redacted_at IS NOT NULL AND ciphertext IS NULL)",
         "retention_until > created_at",
         "redacted_at IS NULL OR redacted_at >= created_at"
@@ -15125,6 +15200,16 @@
         ],
         [
           "retention_until"
+        ],
+        [
+          "sender_customer_id"
+        ],
+        [
+          "sender_tenant_id",
+          "sender_staff_id"
+        ],
+        [
+          "sender_admin_id"
         ]
       ]
     }
