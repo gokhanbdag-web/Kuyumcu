@@ -26,6 +26,25 @@ Status: technical design candidate only. K06 remains open; this document does no
 - Customer scope must be derived from buyer identity, never request body. Joint scope requires an explicit verified relationship and consent.
 - `support_message` persists only envelope ciphertext (`MEDIUMBLOB`), 12-byte nonce, 16-byte authentication tag and opaque key reference; it has no plaintext body column. Sender kind is constrained to buyer/seller/support and every message is FK-bound to one ticket.\n- Each message carries `retention_until` and nullable `redacted_at`. The MariaDB BEFORE UPDATE guard permits only one-way redaction: ciphertext becomes NULL, redacted_at is set, and envelope identity/metadata cannot change; a redacted message cannot be restored. Expiry worker must perform this transition and destroy/retire the corresponding envelope key under auditable, least-privilege policy. Metadata retention and legal holds must be handled separately.\n- The create route derives customer identity from the buyer session, rejects caller-supplied tenant/customer IDs, and checks optional order ownership. Subject and initial message are encrypted together before persistence. TLS, envelope encryption, key custody, worker execution, transcript reads/exports and deletion evidence remain implementation gates.
 
+
+
+## 3.1 Typed support-message sender binding — K06 decision candidate (31.12.2026)
+
+The current `sender_kind + sender_ref` pair is rejected as an adequate identity relation: `sender_ref` is polymorphic and cannot prove that the referenced principal exists, belongs to the ticket, or is authorized to speak. Do not activate the buyer support route or accept persisted messages under this shape.
+
+The replacement candidate uses nullable, typed identity columns on `support_message` and removes `sender_ref`:
+
+- `sender_customer_id` references `identity.customer(id)`; the composite `(ticket_id,sender_customer_id)` must reference `support_ticket(id,customer_id)`. This makes a buyer message possible only as the customer who owns that ticket.
+- `sender_tenant_id,sender_staff_id` form a composite FK to `identity.staff(tenant_id,id)`; `(ticket_id,sender_tenant_id)` references `support_ticket(id,tenant_id)`. This is the seller/staff actor shape and binds the actor to the ticket's tenant. It can also represent a tenant-scoped support operator only when runtime authorization grants that role.
+- `sender_admin_id` references `identity.platform_admin(id)`; this is the platform support actor shape and is the only typed sender shape that may answer a customer-only ticket without a tenant.
+- A single CHECK enforces exact cardinality and kind mapping: buyer = customer only; seller = tenant+staff only; support = exactly one of tenant+staff or platform admin. Mixed, missing, or contradictory actor shapes are rejected.
+- Add unique candidate keys `support_ticket(id,customer_id)` and `support_ticket(id,tenant_id)` for the composite ownership FKs. Nullable ticket owner values intentionally make the corresponding composite FK inapplicable for the other ticket scope.
+- Freeze every typed sender column in the existing redaction trigger alongside ticket/envelope metadata. Redaction remains one-way and cannot rewrite authorship.
+
+These FKs prove principal existence and the ticket's stored owner/tenant relation; they do not prove that a staff member currently has seller/support permission, that a platform administrator's grant is active, or that a buyer session authenticated that customer. The service must resolve the current principal/session, status, membership, permission and ticket state inside the same transaction; deny mismatches and audit allow/deny decisions. Never infer runtime authorization from a database FK.
+
+This is a chosen schema direction, not an implemented migration. The model, generated DDL, MariaDB fixture, trigger and metric counts must be changed together; negative tests must cover cross-customer buyer, cross-tenant seller/staff, unknown customer/staff/admin, mixed actor columns, missing actor, and attempted sender mutation during redaction. Until those exact-head tests pass, the original polymorphic field remains an explicit blocker and this proposal must not be described as delivered.
+
 ## 4. Independent support grant and diagnostics binding
 
 - support_grant is in the independent ops/support trust domain. tenant_ref and device_ref must resolve to the same device binding using composite FK to device(tenant_id,id).
