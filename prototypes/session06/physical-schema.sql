@@ -1865,7 +1865,7 @@ CREATE TABLE `k06_commerce`.`alert_delivery` (
   `id` BINARY(16) NOT NULL,
   `customer_id` BINARY(16) NOT NULL,
   `tenant_id` BINARY(16) NOT NULL,
-  `alert_id` BINARY(16) NOT NULL
+  `alert_id` BINARY(16) NOT NULL,
   `event_id` BINARY(16) NOT NULL,
   `channel` VARCHAR(191) NOT NULL,
   `state` VARCHAR(191) NOT NULL,
