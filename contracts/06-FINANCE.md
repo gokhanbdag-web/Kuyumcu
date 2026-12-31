@@ -1,4 +1,4 @@
-## 31.12.2026 — K06 commission source reconciliation (v0.3.3 candidate)
+## 31.12.2026 — K06 commission source reconciliation (v0.3.4 candidate)
 
 - `commission_rule` is retained for historical reference only; it is not a source for new accruals. The unscoped global rule has no approved default rate and cannot create a new commission row.
 - Every new `commission` accrual must reference one immutable `order_line_tariff_snapshot` through a composite FK binding tenant, order, line, target application, source category, tariff version and currency, plus a unique tenant/order-line key preventing duplicate accruals. A trigger rejects legacy-rule inserts; another trigger requires basis and amount to equal the snapshot exactly, prevents duplicate accrual per tenant/order line, and prevents changes to provenance or financial amounts after accrual while allowing lifecycle-state transitions.
