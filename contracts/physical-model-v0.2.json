@@ -12,7 +12,7 @@
     "columns": 1225,
     "fks": 382,
     "unique": 114,
-    "checks": 70,
+    "checks": 69,
     "indexes": 465
   },
   "tables": {
