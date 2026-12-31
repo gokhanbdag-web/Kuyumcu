@@ -70,4 +70,10 @@ VALUES ({U(960104)},{U(960082)},'buyer',{ca},X'',RANDOM_BYTES(12),RANDOM_BYTES(1
 deny(f"""INSERT INTO k06_commerce.support_message
 (id,ticket_id,sender_kind,sender_ref,ciphertext,nonce,auth_tag,key_ref,created_at,retention_until,redacted_at)
 VALUES ({U(960106)},{U(969999)},'buyer',{ca},UNHEX('A1'),RANDOM_BYTES(12),RANDOM_BYTES(16),{U(960107)},NOW(6),DATE_ADD(NOW(6),INTERVAL 365 DAY),NULL)""","support message cannot reference another or missing ticket")
+deny(f"""INSERT INTO k06_commerce.support_message
+(id,ticket_id,sender_kind,sender_ref,ciphertext,nonce,auth_tag,key_ref,created_at,retention_until,redacted_at)
+VALUES ({U(960108)},{U(960082)},'buyer',{ca},UNHEX('A1'),RANDOM_BYTES(12),RANDOM_BYTES(16),{U(960109)},NOW(6),NOW(6),NULL)""","support retention must end after message creation")
+deny(f"""INSERT INTO k06_commerce.support_message
+(id,ticket_id,sender_kind,sender_ref,ciphertext,nonce,auth_tag,key_ref,created_at,retention_until,redacted_at)
+VALUES ({U(960110)},{U(960082)},'buyer',{ca},UNHEX('A1'),RANDOM_BYTES(12),RANDOM_BYTES(16),{U(960111)},NOW(6),DATE_ADD(NOW(6),INTERVAL 365 DAY),DATE_SUB(NOW(6),INTERVAL 1 DAY))""","support redaction cannot predate message creation")
 print("Ownership scope MariaDB probes complete; disposable fixture only.")
