@@ -1,6 +1,6 @@
 # 06/60 — Mantıksal ERD ve veri sözlüğü v0.1
 
-> 31.12.2026 güncel fiziksel aday v0.3.2: **176 tablo/1.207 kolon/375 FK/110 unique/459 index/64 CHECK; OpenAPI 115 operation/124 schema**. Bu ERD v0.1 mantıksal tarihsel taslaktır; 176 fiziksel tablonun tam insan semantik incelemesi değildir. Güncel fiziksel modeldeki 176 tablo ve riskleri [I02 trace](06-I02-SEMANTIC-TRACE.md), müşteri/satıcı/destek sahiplik sınırları [v0.3.2 ownership](06-OWNERSHIP-SEMANTICS.md), açık kabul koşulları [v0.3.2 reconciliation](06-V028-RECONCILIATION.md) içindedir. [Kaynak, veri geçişi ve yerel donanım sözleşmesi](06-SOURCE-MIGRATION-HARDWARE.md).
+> 31.12.2026 güncel fiziksel aday v0.3.4: **177 tablo/1.225 kolon/382 FK/114 unique/465 index/69 CHECK; OpenAPI 116 operation/113 path/125 schema**. Bu ERD v0.1 mantıksal tarihsel taslaktır; 176 fiziksel tablonun tam insan semantik incelemesi değildir. Güncel fiziksel modeldeki 176 tablo ve riskleri [I02 trace](06-I02-SEMANTIC-TRACE.md), müşteri/satıcı/destek sahiplik sınırları [v0.3.2 ownership](06-OWNERSHIP-SEMANTICS.md), açık kabul koşulları [v0.3.2 reconciliation](06-V028-RECONCILIATION.md) içindedir. [Kaynak, veri geçişi ve yerel donanım sözleşmesi](06-SOURCE-MIGRATION-HARDWARE.md).
 
 İnceleme adayı; DDL/migrasyon değil. 143 mantıksal varlık; uygulama migrasyonlarında fiziki alan tipleri, nullable, FK/index ve partition/retention tabloları tek tek doğrulanacak.
 
