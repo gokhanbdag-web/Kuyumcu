@@ -174,7 +174,7 @@
 | import_source_identity | erp | tenant_id, source_instance_id, data_group, source_key | 7/2/1/0/1 | A01/A03/A04 / K17–38/K49–51 | A11: immutable source identity; transactional same-digest replay |
 | order_line_tariff_evidence | commerce | tenant_id, order_line_id | 10/4/2/1/3 | A01/A02/A03 / K39–48/K51 | snapshot/order/payment allocation; quote digest is uniquely bound to this line for posting |
 
-## Operation-by-operation (all 115 preserved)
+## Operation-by-operation (all 116 candidate operations)
 | Method and path | ID | Security / permission | Request → response | Gate / review |
 |---|---|---|---|---|
 | POST /auth/buyer/login | buyerLogin | public/auth bootstrap / login | Login → Challenge | A02 K07–12/39–48; auth/public projection boundary |
