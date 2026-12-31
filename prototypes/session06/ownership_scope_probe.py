@@ -61,6 +61,10 @@ sql(f"""INSERT INTO k06_commerce.support_message
 (id,ticket_id,sender_kind,sender_ref,ciphertext,nonce,auth_tag,key_ref,created_at,retention_until,redacted_at)
 VALUES ({U(960100)},{U(960082)},'buyer',{ca},UNHEX('A1B2C3'),RANDOM_BYTES(12),RANDOM_BYTES(16),{U(960101)},NOW(6),DATE_ADD(NOW(6),INTERVAL 365 DAY),NULL)""")
 ck(sql(f"SELECT COUNT(*) FROM k06_commerce.support_message WHERE id={U(960100)} AND OCTET_LENGTH(ciphertext)=3").stdout.strip()=="1","support message stores ciphertext and envelope metadata")
+sql(f"UPDATE k06_commerce.support_message SET ciphertext=NULL,redacted_at=NOW(6) WHERE id={U(960100)}")
+ck(sql(f"SELECT COUNT(*) FROM k06_commerce.support_message WHERE id={U(960100)} AND ciphertext IS NULL AND redacted_at IS NOT NULL").stdout.strip()=="1","support retention redaction removes ciphertext and records timestamp")
+deny(f"UPDATE k06_commerce.support_message SET ciphertext=UNHEX('A1B2C3'),redacted_at=NULL WHERE id={U(960100)}","redacted support message cannot be restored",(1644,))
+
 deny(f"""INSERT INTO k06_commerce.support_message
 (id,ticket_id,sender_kind,sender_ref,ciphertext,nonce,auth_tag,key_ref,created_at,retention_until,redacted_at)
 VALUES ({U(960102)},{U(960082)},'anonymous',{ca},UNHEX('A1'),RANDOM_BYTES(12),RANDOM_BYTES(16),{U(960103)},NOW(6),DATE_ADD(NOW(6),INTERVAL 365 DAY),NULL)""","support message rejects untyped sender")
