@@ -84,7 +84,7 @@ Aday alanları sonraki 06 diliminde tam domain/ERD/API tasarımıyla eşleştir;
 
 ## K06 follow-up — typed support sender decision (31.12.2026)
 
-A concrete schema direction is now recorded in `contracts/06-OWNERSHIP-SEMANTICS.md`: replace polymorphic `support_message.sender_ref` with typed customer, tenant+staff, and platform-admin references; bind buyer/customer and seller/staff tenant back to the owning support_ticket using composite FKs; enforce exact sender-kind/cardinality with CHECK; freeze sender identity during redaction. The model/DDL/probe implementation is on the K06 working branch, not yet exact-head CI-verified or merged. Candidate v0.3.4 metrics are 177 tables / 1,225 columns / 382 FK / 114 unique / 69 CHECK / 465 indexes. Runtime session/permission checks and audit remain required even after FKs. No route activation, production migration, deployment or K07.
+Typed sender binding is implemented and merged in Main commit `d63492f77d0d08fe5ed1cc720a338d7aefa76e68` as v0.3.4. Exact-head PR Push 5/5 + PR 3/3 and post-merge Main 5/5 succeeded; all 13 raw logs were inspected and checkout SHA matched the respective source/merge head. Candidate metrics are 177 tables / 1,225 columns / 382 FK / 114 unique / 69 CHECK / 465 indexes. Buyer/customer, seller/support-staff tenant, and platform-admin identities now use typed FKs and ticket owner/tenant composite FKs; sender-kind CHECK and redaction immutability are enforced. Runtime session/permission checks and access audit remain open. No route activation, production migration, deployment or K07.
 
 
 ## PR #18 / Main merge — typed support sender (31.12.2026)
