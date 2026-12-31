@@ -1,6 +1,6 @@
 # 06/60 — Mantıksal ERD ve veri sözlüğü v0.1
 
-> 30.12.2026 güncel fiziksel aday v0.2.9: **176 tablo/1.204 kolon/372 FK/107 unique/456 index/63 CHECK; OpenAPI 115 operation/124 schema**. Bu ERD v0.1 mantıksal tarihsel taslaktır; 176 fiziksel tablonun tam insan semantik incelemesi değildir. Güncel sekiz ek tablo ve riskleri [I02 trace](06-I02-SEMANTIC-TRACE.md), açık kabul koşulları [v0.2.9 reconciliation](06-V028-RECONCILIATION.md) içindedir. [Kaynak, veri geçişi ve yerel donanım sözleşmesi](06-SOURCE-MIGRATION-HARDWARE.md).
+> 31.12.2026 güncel fiziksel aday v0.3.0: **176 tablo/1.207 kolon/373 FK/109 unique/457 index/64 CHECK; OpenAPI 115 operation/124 schema**. Bu ERD v0.1 mantıksal tarihsel taslaktır; 176 fiziksel tablonun tam insan semantik incelemesi değildir. Güncel fiziksel modeldeki 176 tablo ve riskleri [I02 trace](06-I02-SEMANTIC-TRACE.md), müşteri/satıcı/destek sahiplik sınırları [v0.3.0 ownership](06-OWNERSHIP-SEMANTICS.md), açık kabul koşulları [v0.3.0 reconciliation](06-V028-RECONCILIATION.md) içindedir. [Kaynak, veri geçişi ve yerel donanım sözleşmesi](06-SOURCE-MIGRATION-HARDWARE.md).
 
 İnceleme adayı; DDL/migrasyon değil. 143 mantıksal varlık; uygulama migrasyonlarında fiziki alan tipleri, nullable, FK/index ve partition/retention tabloları tek tek doğrulanacak.
 
@@ -23,6 +23,19 @@ erDiagram
  INVENTORY_UNIT ||--o| SERIAL_CLAIM : claimed
  PRODUCT ||--o{ PUBLICATION : publishes
  PUBLICATION ||--o| OFFER : projects
+ CUSTOMER ||--o{ CART : owns
+ CART ||--o{ CART_LINE : contains
+ CUSTOMER ||--o{ CART_LINE : owns
+ OFFER ||--o{ CART_LINE : selected
+ CUSTOMER ||--o{ PRICE_ALERT : owns
+ OFFER ||--o{ PRICE_ALERT : watched
+ PRICE_ALERT ||--o{ ALERT_DELIVERY : queues
+ CUSTOMER ||--o{ ALERT_DELIVERY : scope
+ TENANT ||--o{ ALERT_DELIVERY : seller_scope
+ CUSTOMER ||--o{ SUPPORT_TICKET : requests
+ TENANT ||--o{ SUPPORT_TICKET : business_scope
+ TENANT ||--o{ SUPPORT_GRANT : authorizes
+ DEVICE ||--o{ SUPPORT_GRANT : bound
  CHECKOUT ||--o{ ORDER_HEADER : splits
  ORDER_HEADER ||--o{ ORDER_LINE : includes
  ORDER_LINE }o--|| RESERVATION : uses
@@ -145,7 +158,7 @@ erDiagram
 | offer_stock | tenant_id,offer_id; quantity; authority_version; updated_at | offer; projection only |
 | offer_media | tenant_id,offer_id,media_id; sort_no | offer/approved media |
 | cart | id; customer_id; state; version | customer |
-| cart_line | id; cart_id; tenant_id; offer_id; quantity; offer_version | cart + tenant/offer |
+| cart_line | id; cart_id; customer_id; tenant_id; offer_id; quantity; offer_version | composite cart/customer owner FK + seller tenant/offer FK; unique cart/tenant/offer; cart can span sellers |
 | checkout | id; cart_id; customer_id; state; idempotency_ref; expires_at | cart/customer |
 | customer_address | id; customer_id; protected_address; state | customer; fulfillment-only exposure |
 | order_header | tenant_id,id; checkout_id; customer_id; address_ref; state; currency; version | checkout/customer; split per seller |
@@ -181,7 +194,7 @@ erDiagram
 | b2b_quote | tenant_id,id; request_ref; offer_id; quantity; price; expires_at; state | seller offer; request identity scoped |
 | b2b_award | tenant_id,id; request_ref; quote_ref; reservation_ref; qty; state | atomic remaining; multiple winners within qty |
 | warranty_case | tenant_id,id; order_line_id; certificate_ref; kind; state | order_line; aftersales |
-| support_ticket | id; customer_id nullable; tenant_id nullable; purpose; state; protected_ref | support scope, not remote session |
+| support_ticket | id; customer_id nullable; tenant_id nullable; purpose; state; protected_ref | customer-only, tenant-only or joint; both NULL denied; not remote session |
 
 ## ops — Operasyon / güvenlik
 | Varlık | Anahtar ve temel alanlar | İlişki / kısıt |
@@ -197,8 +210,10 @@ erDiagram
 | diagnostics_event | id; tenant_ref; device_ref; redacted_payload_ref; consent_ref; expires_at | minimal technical projection |
 | backup_manifest | id; scope_ref; snapshot_ref; binlog_pos; checksum; key_version; state | independent backup identity |
 | recovery_case | id; epoch; manifest_ref; state; approved_by; reconciliation_ref | independent recovery authority |
-| support_grant | id; tenant_ref; device_ref; expert_ref; scope; expires_at; state | independent support service; not marketplace credential |
+| support_grant | id; tenant_ref; device_ref; expert_ref; scope; expires_at; state | composite tenant/device FK; independent support service; not marketplace credential |
 | support_audit | id; grant_id; action; time; digest | independent support_grant; no raw secrets |
+| price_alert | id; customer_id; tenant_id; offer_id; currency; kind; target_price; state; version | customer-owned alert scoped to seller offer; customer/tenant composite parent identity |
+| alert_delivery | id; customer_id; tenant_id; alert_id; event_id; channel; state; attempts; created_at | composite customer/tenant/alert FK; retries revalidate parent, consent and destination |
 
 ## Yerel SQLite
 Tek tenant+device profili, SQLCipher aday şifreleme (gerçek proof ayrı). local_meta(schema_version,tenant,device,epoch); local_catalog, local_product, local_price_snapshot, local_stock_grant, local_serial_claim, local_operation, local_journal/local_journal_line, local_custody, local_outbox, local_ack, local_conflict, local_snapshot_manifest, local_user_policy; scoped PK, sequence unique, immutable event hash chain, encrypted backups; amounts canonical fixed-scale decimal text or checked bounded int, no REAL arithmetic. Device key OS-protected, no provider credential. Snapshot private customer fields minimized and only role scope. Sync apply/ack transaction; no live MariaDB direct connect.
