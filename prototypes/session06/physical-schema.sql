@@ -1181,13 +1181,15 @@ CREATE TABLE `k06_commerce`.`cart` (
 CREATE TABLE `k06_commerce`.`cart_line` (
   `id` BINARY(16) NOT NULL,
   `cart_id` BINARY(16) NOT NULL,
+  `customer_id` BINARY(16) NOT NULL,
   `tenant_id` BINARY(16) NOT NULL,
   `offer_id` BINARY(16) NOT NULL,
   `quantity` DECIMAL(24,8) NOT NULL,
   `offer_version` BIGINT UNSIGNED NOT NULL,
   PRIMARY KEY (`id`),
+  UNIQUE KEY `u0` (`cart_id`,`tenant_id`,`offer_id`),
   KEY `i0` (`tenant_id`),
-  KEY `i1` (`cart_id`),
+  KEY `i1` (`cart_id`,`customer_id`),
   KEY `i2` (`tenant_id`,`offer_id`)
 ) ENGINE=InnoDB;
 CREATE TABLE `k06_commerce`.`checkout` (
@@ -1675,7 +1677,8 @@ CREATE TABLE `k06_commerce`.`support_ticket` (
   PRIMARY KEY (`id`),
   KEY `i0` (`tenant_id`,`state`),
   KEY `i1` (`customer_id`),
-  KEY `i2` (`tenant_id`)
+  KEY `i2` (`tenant_id`),
+  CONSTRAINT `ck_support_ticket_0` CHECK (customer_id IS NOT NULL OR tenant_id IS NOT NULL)
 ) ENGINE=InnoDB;
 CREATE TABLE `k06_ops`.`idempotency_record` (
   `scope_hash` BINARY(32) NOT NULL,
@@ -1804,7 +1807,8 @@ CREATE TABLE `k06_ops`.`support_grant` (
   `expires_at` DATETIME(6) NOT NULL,
   `state` VARCHAR(191) NOT NULL,
   PRIMARY KEY (`id`),
-  KEY `i0` (`state`,`expires_at`)
+  KEY `i0` (`state`,`expires_at`),
+  KEY `i1` (`tenant_ref`,`device_ref`)
 ) ENGINE=InnoDB;
 CREATE TABLE `k06_ops`.`support_audit` (
   `id` BINARY(16) NOT NULL,
@@ -1847,6 +1851,7 @@ CREATE TABLE `k06_commerce`.`price_alert` (
   `version` BIGINT UNSIGNED NOT NULL,
   `created_at` DATETIME(6) NOT NULL,
   PRIMARY KEY (`id`),
+  UNIQUE KEY `u2` (`customer_id`,`tenant_id`,`id`),
   KEY `i0` (`tenant_id`,`state`,`created_at`),
   KEY `i1` (`tenant_id`),
   KEY `i2` (`customer_id`),
@@ -1858,16 +1863,18 @@ CREATE TABLE `k06_commerce`.`price_alert` (
 ) ENGINE=InnoDB;
 CREATE TABLE `k06_commerce`.`alert_delivery` (
   `id` BINARY(16) NOT NULL,
-  `alert_id` BINARY(16) NOT NULL,
+  `customer_id` BINARY(16) NOT NULL,
+  `tenant_id` BINARY(16) NOT NULL,
+  `alert_id` BINARY(16) NOT NULL
   `event_id` BINARY(16) NOT NULL,
   `channel` VARCHAR(191) NOT NULL,
   `state` VARCHAR(191) NOT NULL,
   `attempts` BIGINT UNSIGNED NOT NULL,
   `created_at` DATETIME(6) NOT NULL,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `u0` (`alert_id`,`event_id`,`channel`),
+  UNIQUE KEY `u0` (`customer_id`,`tenant_id`,`alert_id`,`event_id`,`channel`),
   KEY `i0` (`state`,`created_at`),
-  KEY `i1` (`alert_id`)
+  KEY `i1` (`customer_id`,`tenant_id`,`alert_id`)
 ) ENGINE=InnoDB;
 CREATE TABLE `k06_commerce`.`public_share_snapshot` (
   `tenant_id` BINARY(16) NOT NULL,
@@ -2275,7 +2282,7 @@ ALTER TABLE `k06_commerce`.`offer_media` ADD CONSTRAINT `fk_offer_media_1` FOREI
 ALTER TABLE `k06_commerce`.`offer_media` ADD CONSTRAINT `fk_offer_media_2` FOREIGN KEY (`media_id`) REFERENCES `k06_catalog`.`media_asset` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`cart` ADD CONSTRAINT `fk_cart_0` FOREIGN KEY (`customer_id`) REFERENCES `k06_identity`.`customer` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`cart_line` ADD CONSTRAINT `fk_cart_line_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `k06_commerce`.`cart_line` ADD CONSTRAINT `fk_cart_line_1` FOREIGN KEY (`cart_id`) REFERENCES `k06_commerce`.`cart` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_commerce`.`cart_line` ADD CONSTRAINT `fk_cart_line_1` FOREIGN KEY (`cart_id`,`customer_id`) REFERENCES `k06_commerce`.`cart` (`id`,`customer_id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`cart_line` ADD CONSTRAINT `fk_cart_line_2` FOREIGN KEY (`tenant_id`,`offer_id`) REFERENCES `k06_commerce`.`offer` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`checkout` ADD CONSTRAINT `fk_checkout_0` FOREIGN KEY (`cart_id`) REFERENCES `k06_commerce`.`cart` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`checkout` ADD CONSTRAINT `fk_checkout_1` FOREIGN KEY (`customer_id`) REFERENCES `k06_identity`.`customer` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
@@ -2374,7 +2381,8 @@ ALTER TABLE `k06_commerce`.`public_offer_price_event` ADD CONSTRAINT `fk_public_
 ALTER TABLE `k06_commerce`.`price_alert` ADD CONSTRAINT `fk_price_alert_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`price_alert` ADD CONSTRAINT `fk_price_alert_1` FOREIGN KEY (`customer_id`) REFERENCES `k06_identity`.`customer` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`price_alert` ADD CONSTRAINT `fk_price_alert_2` FOREIGN KEY (`tenant_id`,`offer_id`) REFERENCES `k06_commerce`.`offer` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `k06_commerce`.`alert_delivery` ADD CONSTRAINT `fk_alert_delivery_0` FOREIGN KEY (`alert_id`) REFERENCES `k06_commerce`.`price_alert` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_ops`.`support_grant` ADD CONSTRAINT `fk_support_grant_0` FOREIGN KEY (`tenant_ref`,`device_ref`) REFERENCES `k06_identity`.`device` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_commerce`.`alert_delivery` ADD CONSTRAINT `fk_alert_delivery_0` FOREIGN KEY (`customer_id`,`tenant_id`,`alert_id`) REFERENCES `k06_commerce`.`price_alert` (`customer_id`,`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`public_share_snapshot` ADD CONSTRAINT `fk_public_share_snapshot_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`public_share_snapshot` ADD CONSTRAINT `fk_public_share_snapshot_1` FOREIGN KEY (`tenant_id`,`offer_id`) REFERENCES `k06_commerce`.`offer` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`sitemap_segment` ADD CONSTRAINT `fk_sitemap_segment_0` FOREIGN KEY (`manifest_id`) REFERENCES `k06_commerce`.`sitemap_manifest` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;

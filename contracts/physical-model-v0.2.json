@@ -9,11 +9,11 @@
   },
   "metrics": {
     "tables": 176,
-    "columns": 1204,
-    "fks": 372,
-    "unique": 107,
-    "checks": 63,
-    "indexes": 456
+    "columns": 1207,
+    "fks": 373,
+    "unique": 109,
+    "checks": 64,
+    "indexes": 457
   },
   "tables": {
     "tenant": {
@@ -7615,6 +7615,11 @@
           "null": false
         },
         {
+          "n": "customer_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
           "n": "tenant_id",
           "t": "BINARY(16)",
           "null": false
@@ -7647,11 +7652,13 @@
         },
         {
           "l": [
-            "cart_id"
+            "cart_id",
+            "customer_id"
           ],
           "target": "cart",
           "r": [
-            "id"
+            "id",
+            "customer_id"
           ]
         },
         {
@@ -7666,14 +7673,21 @@
           ]
         }
       ],
-      "u": [],
+      "u": [
+        [
+          "cart_id",
+          "tenant_id",
+          "offer_id"
+        ]
+      ],
       "checks": [],
       "idx": [
         [
           "tenant_id"
         ],
         [
-          "cart_id"
+          "cart_id",
+          "customer_id"
         ],
         [
           "tenant_id",
@@ -10806,7 +10820,9 @@
         }
       ],
       "u": [],
-      "checks": [],
+      "checks": [
+        "customer_id IS NOT NULL OR tenant_id IS NOT NULL"
+      ],
       "idx": [
         [
           "tenant_id",
@@ -11471,13 +11487,29 @@
           "null": false
         }
       ],
-      "fk": [],
+      "fk": [
+        {
+          "l": [
+            "tenant_ref",
+            "device_ref"
+          ],
+          "target": "device",
+          "r": [
+            "tenant_id",
+            "id"
+          ]
+        }
+      ],
       "u": [],
       "checks": [],
       "idx": [
         [
           "state",
           "expires_at"
+        ],
+        [
+          "tenant_ref",
+          "device_ref"
         ]
       ]
     },
@@ -11754,7 +11786,13 @@
           ]
         }
       ],
-      "u": [],
+      "u": [
+        [
+          "customer_id",
+          "tenant_id",
+          "id"
+        ]
+      ],
       "checks": [
         "target_price IS NULL OR target_price >= 0",
         "(kind = 'stock' AND target_price IS NULL) OR (kind = 'price' AND target_price IS NOT NULL)"
@@ -11798,6 +11836,16 @@
           "null": false
         },
         {
+          "n": "customer_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "tenant_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
           "n": "alert_id",
           "t": "BINARY(16)",
           "null": false
@@ -11831,16 +11879,22 @@
       "fk": [
         {
           "l": [
+            "customer_id",
+            "tenant_id",
             "alert_id"
           ],
           "target": "price_alert",
           "r": [
+            "customer_id",
+            "tenant_id",
             "id"
           ]
         }
       ],
       "u": [
         [
+          "customer_id",
+          "tenant_id",
           "alert_id",
           "event_id",
           "channel"
@@ -11853,6 +11907,8 @@
           "created_at"
         ],
         [
+          "customer_id",
+          "tenant_id",
           "alert_id"
         ]
       ]

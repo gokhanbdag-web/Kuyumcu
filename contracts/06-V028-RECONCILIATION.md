@@ -53,7 +53,20 @@ Bu trigger'lar yalnız tasarım CI fixture'ıdır. Üretimde aynı kurallar güv
 - **Tarife:** Gerçek Kuyumcu komisyon oranı onaylanmadı. Pazardayız için belirlenen tavan Kuyumcu'ya aktarılmaz. Gerçek sağlayıcı, vergi ve yuvarlama politikası ayrıca onaylanır.
 - **A09 mimari kararı:** Teknik kaynak incelemesinden sonra kullanıcı açık mimari kabulü gerekir. Bu kabul olmadan K06 kapanmaz ve K07 üretim kodu başlamaz.
 
-## 5. Tenant sahipliği için açık sınıflandırma
+## 5. Customer / seller / support ownership — v0.3.0
+
+The earlier v0.2.9 classification is now resolved structurally in this candidate, without treating tenant_id as the owner of every object:
+
+- cart is customer-owned globally. cart_line.customer_id is tied to its parent cart by composite FK; cart_line.tenant_id remains the seller tenant of the offer. A single cart can span sellers; duplicate offer lines in one cart are denied.
+- price_alert is customer-owned and watches one seller tenant's offer. alert_delivery carries immutable customer+tenant scope and references the parent through a composite FK. Delivery workers still revalidate consent, parent state and destination on every retry.
+- support_ticket allows customer-only, tenant-only or joint ownership; both NULL is rejected. Current OpenAPI has a staff/device support request but no buyer-facing support request route. Tenant/customer values must be server-derived.
+- support_grant now has a composite FK to the exact (tenant_id,device_id) binding; cross-tenant device grants fail.
+
+New disposable MariaDB regression file prototypes/session06/ownership_scope_probe.py covers positive multi-seller cart and all three support ownership shapes, plus wrong-cart-owner, duplicate-line, wrong alert customer/tenant and wrong support device tenant negatives. This is a design-fixture proof, not production auth/service or migration.
+
+Current candidate counts: **176 tables / 1,207 columns / 373 FK / 109 unique / 64 CHECK / 457 indexes**. OpenAPI remains **115 operations / 124 schemas**. The buyer support route and retention policy are open design decisions; K06 remains open pending complete semantic review and explicit user architecture acceptance.
+
+## 6. K06 acceptance gate
 
 İkinci semantik taramada 121 tabloda tenant_id bulundu. Tenant içeren hedef ve kaynak tablolar arasındaki bütün 372 FK içinde aynı tenant kolonunun taşınmadığı bir FK bulunmadı. Ancak tenant_id taşıyan üç tablonun PK'si yalnız global id: cart_line, support_ticket ve price_alert. Bunların otomatik olarak tenant-owned kabul edilmesi doğru olmayabilir; müşteri sahipli global nesneler olabilirler. Fakat bu ayrım açıkça sözleşmeye bağlanmalıdır:
 

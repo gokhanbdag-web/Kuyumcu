@@ -97,7 +97,7 @@
 | offer_stock | commerce | tenant_id, offer_id | 5/2/0/1/1 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
 | offer_media | commerce | tenant_id, offer_id, media_id | 4/3/0/0/3 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
 | cart | commerce | id | 4/1/1/0/2 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
-| cart_line | commerce | id | 6/3/0/0/3 | A01/A02/A03 / K39–48/K51 | global customer cart may span seller tenants; prove cart/customer ownership and tenant/offer scope in one transaction |
+| cart_line | commerce | id | 7/4/0/1/3 | A01/A02/A03 / K39–48/K51 | customer_id duplicates authenticated cart owner; composite cart/customer FK; seller tenant+offer FK; one line per cart/tenant/offer |
 | checkout | commerce | id | 6/3/2/0/4 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
 | customer_address | commerce | id | 4/1/1/0/2 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
 | order_header | commerce | tenant_id, id | 8/6/1/0/7 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
@@ -133,7 +133,7 @@
 | b2b_quote | commerce | tenant_id, id | 8/2/0/0/3 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
 | b2b_award | commerce | tenant_id, id | 7/1/0/0/2 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
 | warranty_case | commerce | tenant_id, id | 6/2/0/0/3 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
-| support_ticket | commerce | id | 6/2/0/0/3 | A01/A02/A03 / K39–48/K51 | nullable tenant/customer combinations need explicit support ownership, access and retention rules |
+| support_ticket | commerce | id | 6/2/1/0/3 | A01/A02/A03 / K39–48/K51 | customer-only, tenant-only or joint support scope; anonymous/unscoped ticket denied; buyer support API coverage remains open |
 | idempotency_record | ops | scope_hash, key | 6/0/0/0/1 | A06/A07/A08 / K16/K36/K38/K55–60 | audit, least privilege, retention, recovery and evidence; structural only |
 | outbox_event | ops | id | 7/0/1/0/0 | A06/A07/A08 / K16/K36/K38/K55–60 | audit, least privilege, retention, recovery and evidence; structural only |
 | inbox_event | ops | source, scope_ref, event_id | 6/0/0/0/1 | A06/A07/A08 / K16/K36/K38/K55–60 | audit, least privilege, retention, recovery and evidence; structural only |
@@ -145,11 +145,11 @@
 | diagnostics_event | ops | id | 6/0/0/0/0 | A06/A07/A08 / K16/K36/K38/K55–60 | audit, least privilege, retention, recovery and evidence; structural only |
 | backup_manifest | ops | id | 7/0/0/0/1 | A06/A07/A08 / K16/K36/K38/K55–60 | audit, least privilege, retention, recovery and evidence; structural only |
 | recovery_case | ops | id | 6/0/0/0/1 | A06/A07/A08 / K16/K36/K38/K55–60 | audit, least privilege, retention, recovery and evidence; structural only |
-| support_grant | ops | id | 7/0/0/0/1 | A06/A07/A08 / K16/K36/K38/K55–60 | audit, least privilege, retention, recovery and evidence; structural only |
+| support_grant | ops | id | 7/1/0/0/2 | A06/A08 / K38/K56 | composite tenant_ref/device_ref FK binds grant to a device in the same tenant |
 | support_audit | ops | id | 5/1/0/0/1 | A06/A07/A08 / K16/K36/K38/K55–60 | audit, least privilege, retention, recovery and evidence; structural only |
 | public_offer_price_event | commerce | tenant_id, id | 9/4/1/2/5 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
-| price_alert | commerce | id | 10/3/0/2/6 | A01/A02/A03 / K39–48/K51 | global customer-owned alert vs tenant-owned alert unresolved; alert_delivery must derive and revalidate tenant/customer/offer scope |
-| alert_delivery | commerce | id | 7/1/1/0/2 | A01/A02/A03 / K39–48/K51 | global worker queue has no tenant_id and references alert by id; enforce parent-scope derivation on every delivery/retry |
+| price_alert | commerce | id | 10/3/0/1/7 | A01/A02/A03 / K39–48/K51 | customer-owned alert scoped to seller tenant+offer; composite unique parent scope for delivery FK |
+| alert_delivery | commerce | id | 9/1/1/0/2 | A01/A02/A03 / K39–48/K51 | customer_id+tenant_id copied from parent; composite FK prevents cross-customer or cross-seller delivery |
 | public_share_snapshot | commerce | tenant_id, id | 10/2/0/0/2 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
 | seo_page_policy | commerce | id | 9/0/0/0/1 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
 | url_redirect | commerce | id | 5/0/0/1/0 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |

@@ -1,0 +1,47 @@
+# K06 customer, seller and support ownership semantics — v0.3.0 candidate
+
+Status: technical design candidate only. K06 remains open; this document does not authorize K07, production migration or live support activation.
+
+## 1. Cart ownership
+
+- The cart is a global customer-owned object. Its owner is the authenticated buyer principal; clients do not submit or choose customer_id.
+- A cart may contain offers from multiple seller tenants. Therefore cart_line.tenant_id is the offer/seller tenant, not the cart owner tenant.
+- cart_line.customer_id is a denormalized owner key copied from the parent cart by the service. Composite FK (cart_id, customer_id) → cart(id, customer_id) prevents attaching a line to a cart under another customer identity.
+- Composite FK (tenant_id, offer_id) → offer(tenant_id,id) binds each line to the actual seller offer. Unique (cart_id,tenant_id,offer_id) allows at most one line for the same seller offer in a cart; quantity updates are versioned, not duplicate rows.
+- The buyer service must still derive the cart from the authenticated buyer and enforce ownership on every read/update/delete. A database FK cannot prove who made the request.
+
+## 2. Price-alert ownership and delivery
+
+- price_alert is customer-owned, not a seller-owned alert. customer_id is derived from the buyer principal. tenant_id and offer_id identify the seller-owned offer being watched.
+- alert_delivery is a worker queue child. Its customer_id and tenant_id are immutable denormalized scope copied from the parent alert.
+- Composite FK (customer_id,tenant_id,alert_id) → price_alert(customer_id,tenant_id,id) blocks queue rows that substitute another customer or seller tenant. Every delivery/retry must load the parent and re-check active state, consent, destination and current customer/offer binding; queue columns are not authorization.
+- The globally unique alert ID remains a locator only, never proof of ownership. API queries remain customer-scoped.
+
+## 3. Support ownership
+
+- A support ticket may be customer-only (platform/customer support), tenant-only (business/device support), or jointly customer+tenant scoped.
+- Both owner columns NULL is prohibited. No anonymous/unscoped support ticket is allowed.
+- Existing POST /staff/support/requests is staff/device initiated: tenant scope must be derived from the authenticated staff session and verified device binding. tenant_id from request JSON is never accepted.
+- A buyer-facing support request operation is not currently present in OpenAPI. Customer-only ticket storage does not imply that route exists; buyer support API coverage is an open acceptance gap.
+- Customer scope must be derived from buyer identity, never request body. Joint scope requires an explicit verified relationship and consent.
+- Support retention, transcript access, redaction and customer/tenant notification policy remain acceptance items.
+
+## 4. Independent support grant
+
+- support_grant is in the independent ops/support trust domain. tenant_ref and device_ref must resolve to the same device binding using composite FK to device(tenant_id,id).
+- This DB relation does not authenticate the expert, establish consent, prove independent support transport or enable remote control. Those remain separate security/pilot gates.
+
+## 5. MariaDB regression coverage
+
+prototypes/session06/ownership_scope_probe.py runs against disposable MariaDB 10.11.19 after the physical schema fixture. It checks:
+- one customer cart can contain offers from two seller tenants;
+- a cart line cannot substitute another customer or duplicate the same seller offer;
+- an alert delivery cannot change customer or seller tenant;
+- anonymous/unscoped support tickets are rejected, while the three declared ownership shapes persist;
+- a support grant cannot bind a device from another tenant.
+
+These are schema/fixture proofs only. They do not implement production repositories, auth/session policy, a buyer support route, real remote support or a live database migration.
+
+## 6. Acceptance remains open
+
+Full 176-table/115-operation semantic audit, buyer support API decision, support retention policy, signed quote-to-ledger service boundary, real source/provider/device, independent security assessment, immutable off-site DR, and user architecture acceptance remain open. K06 is not accepted; K07 has not started.
