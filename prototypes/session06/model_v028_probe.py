@@ -290,7 +290,7 @@ sql(f"""INSERT INTO k06_commerce.order_line_tariff_snapshot VALUES({a},{line},{o
 INSERT INTO k06_commerce.commerce_journal VALUES({a},{probe_journal},{order},'TRY',NULL,NOW(6));
 INSERT INTO k06_ops.outbox_event VALUES({probe_out},'tenant-A',{line},1,'tariff_evidence_guard',{probe_journal},NOW(6));""")
 deny(f"INSERT INTO k06_commerce.order_line_tariff_posting VALUES({a},{line},{order},{probe_journal},{probe_out},{H('bb')})","tariff posting without evidence denied",(1452,))
-sql(f"INSERT INTO k06_commerce.order_line_tariff_evidence VALUES({a},{line},{order},{intent},'TRY',{H('aa')},{H('ab')},{policy},'fixture-v028-guard',1)")
+sql(f"INSERT INTO k06_commerce.order_line_tariff_evidence VALUES({a},{line},{order},{intent},'TRY',{H('aa')},{H('ab')},{H('b4')},'fixture-v028-guard',1)")
 deny(f"INSERT INTO k06_commerce.order_line_tariff_posting VALUES({a},{line},{order},{probe_journal},{probe_out},{H('bb')})","tariff posting digest must match evidence quote digest",(1452,))
 sql(f"""DELETE FROM k06_commerce.order_line_tariff_evidence WHERE tenant_id={a} AND order_line_id={line};
 DELETE FROM k06_commerce.order_line_tariff_snapshot WHERE tenant_id={a} AND order_line_id={line};
