@@ -2793,6 +2793,8 @@ CREATE TRIGGER k06_commerce.bi_commission_snapshot_only BEFORE INSERT ON k06_com
 BEGIN
   IF NEW.rule_id IS NOT NULL THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='legacy commission_rule cannot create new accruals'; END IF;
   IF NEW.order_line_id IS NULL OR NEW.target_app_id IS NULL OR NEW.source_category_id IS NULL OR NEW.tariff_version IS NULL THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='commission requires immutable tariff snapshot'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM k06_commerce.order_line_tariff_snapshot s WHERE s.tenant_id=NEW.tenant_id AND s.order_line_id=NEW.order_line_id AND s.order_id=NEW.order_id AND s.target_app_id=NEW.target_app_id AND s.source_category_id=NEW.source_category_id AND s.tariff_version=NEW.tariff_version AND s.currency=NEW.currency) THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='commission snapshot scope missing'; END IF;
+  IF NEW.basis<>(SELECT s.basis FROM k06_commerce.order_line_tariff_snapshot s WHERE s.tenant_id=NEW.tenant_id AND s.order_line_id=NEW.order_line_id) OR NEW.amount<>(SELECT s.commission_amount FROM k06_commerce.order_line_tariff_snapshot s WHERE s.tenant_id=NEW.tenant_id AND s.order_line_id=NEW.order_line_id) THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='commission basis and amount must equal immutable snapshot'; END IF;
 END//
 CREATE TRIGGER k06_commerce.bu_commission_snapshot_immutable BEFORE UPDATE ON k06_commerce.commission FOR EACH ROW
 BEGIN
