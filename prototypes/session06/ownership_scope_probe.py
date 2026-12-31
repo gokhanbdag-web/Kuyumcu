@@ -55,4 +55,6 @@ sql(f"""INSERT INTO k06_commerce.support_ticket VALUES
 ck(sql(f"SELECT COUNT(*) FROM k06_commerce.support_ticket WHERE id IN ({U(960082)},{U(960084)},{U(960086)})").stdout.strip()=="3","three declared support ownership shapes persist")
 sql(f"INSERT INTO k06_ops.support_grant VALUES({U(960090)},{ta},{device_a},'independent-expert','diagnostics','2099-01-01','active')")
 deny(f"INSERT INTO k06_ops.support_grant VALUES({U(960091)},{tb},{device_a},'independent-expert','diagnostics','2099-01-01','active')","support grant cannot cross tenant/device binding")
+sql(f"INSERT INTO k06_ops.diagnostics_event VALUES({U(960092)},{ta},{device_a},'fixture://redacted',{U(960093)},DATE_ADD(NOW(6),INTERVAL 1 DAY))")
+deny(f"INSERT INTO k06_ops.diagnostics_event VALUES({U(960094)},{tb},{device_a},'fixture://redacted',{U(960095)},DATE_ADD(NOW(6),INTERVAL 1 DAY))","diagnostics event cannot cross tenant/device binding")
 print("Ownership scope MariaDB probes complete; disposable fixture only.")

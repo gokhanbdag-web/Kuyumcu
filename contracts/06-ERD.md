@@ -1,6 +1,6 @@
 # 06/60 — Mantıksal ERD ve veri sözlüğü v0.1
 
-> 31.12.2026 güncel fiziksel aday v0.3.0: **176 tablo/1.207 kolon/373 FK/109 unique/457 index/64 CHECK; OpenAPI 115 operation/124 schema**. Bu ERD v0.1 mantıksal tarihsel taslaktır; 176 fiziksel tablonun tam insan semantik incelemesi değildir. Güncel fiziksel modeldeki 176 tablo ve riskleri [I02 trace](06-I02-SEMANTIC-TRACE.md), müşteri/satıcı/destek sahiplik sınırları [v0.3.0 ownership](06-OWNERSHIP-SEMANTICS.md), açık kabul koşulları [v0.3.0 reconciliation](06-V028-RECONCILIATION.md) içindedir. [Kaynak, veri geçişi ve yerel donanım sözleşmesi](06-SOURCE-MIGRATION-HARDWARE.md).
+> 31.12.2026 güncel fiziksel aday v0.3.0: **176 tablo/1.207 kolon/374 FK/109 unique/458 index/64 CHECK; OpenAPI 115 operation/124 schema**. Bu ERD v0.1 mantıksal tarihsel taslaktır; 176 fiziksel tablonun tam insan semantik incelemesi değildir. Güncel fiziksel modeldeki 176 tablo ve riskleri [I02 trace](06-I02-SEMANTIC-TRACE.md), müşteri/satıcı/destek sahiplik sınırları [v0.3.0 ownership](06-OWNERSHIP-SEMANTICS.md), açık kabul koşulları [v0.3.0 reconciliation](06-V028-RECONCILIATION.md) içindedir. [Kaynak, veri geçişi ve yerel donanım sözleşmesi](06-SOURCE-MIGRATION-HARDWARE.md).
 
 İnceleme adayı; DDL/migrasyon değil. 143 mantıksal varlık; uygulama migrasyonlarında fiziki alan tipleri, nullable, FK/index ve partition/retention tabloları tek tek doğrulanacak.
 
@@ -207,7 +207,7 @@ erDiagram
 | sync_event | tenant_id,device_id,seq; event_id; hash; prev_hash; schema_version; state | cursor; unique tenant/device/event |
 | audit_event | id; scope_ref; actor_ref; action; result; correlation; digest; at | append-only audit; sensitive payload excluded |
 | release_manifest | id; version; platform; artifact_digest; signature_ref; state | separate signing authority |
-| diagnostics_event | id; tenant_ref; device_ref; redacted_payload_ref; consent_ref; expires_at | minimal technical projection |
+| diagnostics_event | id; tenant_ref; device_ref; redacted_payload_ref; consent_ref; expires_at | composite FK (tenant_ref,device_ref) → device(tenant_id,id); same-tenant device binding |
 | backup_manifest | id; scope_ref; snapshot_ref; binlog_pos; checksum; key_version; state | independent backup identity |
 | recovery_case | id; epoch; manifest_ref; state; approved_by; reconciliation_ref | independent recovery authority |
 | support_grant | id; tenant_ref; device_ref; expert_ref; scope; expires_at; state | composite tenant/device FK; independent support service; not marketplace credential |

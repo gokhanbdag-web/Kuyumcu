@@ -1775,7 +1775,9 @@ CREATE TABLE `k06_ops`.`diagnostics_event` (
   `redacted_payload_ref` VARCHAR(191) NOT NULL,
   `consent_ref` BINARY(16) NOT NULL,
   `expires_at` DATETIME(6) NOT NULL,
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`id`),
+  KEY `i0` (`tenant_ref`,`device_ref`),
+  CONSTRAINT `fk_diagnostics_event_0` FOREIGN KEY (`tenant_ref`,`device_ref`) REFERENCES `k06_identity`.`device` (`tenant_id`,`id`)
 ) ENGINE=InnoDB;
 CREATE TABLE `k06_ops`.`backup_manifest` (
   `id` BINARY(16) NOT NULL,

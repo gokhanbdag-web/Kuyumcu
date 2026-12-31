@@ -1,4 +1,4 @@
-# K06 customer, seller and support ownership semantics — v0.3.0 candidate
+# K06 customer, seller and support ownership semantics — v0.3.1 candidate
 
 Status: technical design candidate only. K06 remains open; this document does not authorize K07, production migration or live support activation.
 
@@ -26,9 +26,10 @@ Status: technical design candidate only. K06 remains open; this document does no
 - Customer scope must be derived from buyer identity, never request body. Joint scope requires an explicit verified relationship and consent.
 - Support retention, transcript access, redaction and customer/tenant notification policy remain acceptance items.
 
-## 4. Independent support grant
+## 4. Independent support grant and diagnostics binding
 
 - support_grant is in the independent ops/support trust domain. tenant_ref and device_ref must resolve to the same device binding using composite FK to device(tenant_id,id).
+- diagnostics_event has a composite FK from (tenant_ref,device_ref) to device(tenant_id,id). A tenant cannot attach redacted diagnostics to another tenant's device. This relation does not prove consent or payload redaction: the service must verify active consent, device proof, purpose, payload classification and expiry on every ingestion/read.
 - This DB relation does not authenticate the expert, establish consent, prove independent support transport or enable remote control. Those remain separate security/pilot gates.
 
 ## 5. MariaDB regression coverage

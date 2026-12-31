@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0",
+  "version": "0.3.1",
   "domains": {
     "identity": "k06_identity",
     "catalog": "k06_catalog",
@@ -10,10 +10,10 @@
   "metrics": {
     "tables": 176,
     "columns": 1207,
-    "fks": 373,
+    "fks": 374,
     "unique": 109,
     "checks": 64,
-    "indexes": 457
+    "indexes": 458
   },
   "tables": {
     "tenant": {
@@ -11343,10 +11343,27 @@
           "null": false
         }
       ],
-      "fk": [],
+      "fk": [
+        {
+          "l": [
+            "tenant_ref",
+            "device_ref"
+          ],
+          "target": "device",
+          "r": [
+            "tenant_id",
+            "id"
+          ]
+        }
+      ],
       "u": [],
       "checks": [],
-      "idx": []
+      "idx": [
+        [
+          "tenant_ref",
+          "device_ref"
+        ]
+      ]
     },
     "backup_manifest": {
       "domain": "ops",

@@ -1,5 +1,5 @@
 # 002/852 — I02 K06 item-level trace and candidate decision v0.3.0
-31 Dec 2026 current candidate v0.3.0: **176 tables / 1,207 columns / 373 FK / 109 unique / 64 CHECK / 457 index; OpenAPI 115 operations / 124 schemas**. The 168 inherited rows below are retained and eight v0.2.8 additions are appended. This is generated item-level structural coverage and domain triage, not completed human semantic review. Every entry remains subject to the indicated domain invariants; no blanket pass. All FK type/arity/unique-target and same-tenant column pairs checked in model; actual MariaDB DDL and regression CI separate. Historical origin: v0.2.5 baseline 163 tables and five additive candidate tables.
+31 Dec 2026 current candidate v0.3.0: **176 tables / 1,207 columns / 374 FK / 109 unique / 64 CHECK / 458 index; OpenAPI 115 operations / 124 schemas**. The 168 inherited rows below are retained and eight v0.2.8 additions are appended. This is generated item-level structural coverage and domain triage, not completed human semantic review. Every entry remains subject to the indicated domain invariants; no blanket pass. All FK type/arity/unique-target and same-tenant column pairs checked in model; actual MariaDB DDL and regression CI separate. Historical origin: v0.2.5 baseline 163 tables and five additive candidate tables.
 
 ## Table-by-table (176, 168 inherited + 8 v0.2.8 additions)
 | Table | Domain | PK | cols/FK/unique/check/index | Gate / implementation | Remaining semantic risk or change |
@@ -142,7 +142,7 @@
 | sync_event | ops | tenant_id, device_id, seq | 8/2/1/0/3 | A06/A07/A08 / K16/K36/K38/K55–60 | audit, least privilege, retention, recovery and evidence; structural only |
 | audit_event | ops | id | 8/0/0/0/0 | A06/A07/A08 / K16/K36/K38/K55–60 | audit, least privilege, retention, recovery and evidence; structural only |
 | release_manifest | ops | id | 6/0/0/0/1 | A06/A07/A08 / K16/K36/K38/K55–60 | audit, least privilege, retention, recovery and evidence; structural only |
-| diagnostics_event | ops | id | 6/0/0/0/0 | A06/A07/A08 / K16/K36/K38/K55–60 | audit, least privilege, retention, recovery and evidence; structural only |
+| diagnostics_event | ops | id | 6/1/0/0/1 | A06/A07/A08 / K16/K36/K38/K55–60 | tenant_ref + device_ref must resolve to the same registered device; consent, redacted payload and expiry still require service verification |
 | backup_manifest | ops | id | 7/0/0/0/1 | A06/A07/A08 / K16/K36/K38/K55–60 | audit, least privilege, retention, recovery and evidence; structural only |
 | recovery_case | ops | id | 6/0/0/0/1 | A06/A07/A08 / K16/K36/K38/K55–60 | audit, least privilege, retention, recovery and evidence; structural only |
 | support_grant | ops | id | 7/1/0/0/2 | A06/A08 / K38/K56 | composite tenant_ref/device_ref FK binds grant to a device in the same tenant |
