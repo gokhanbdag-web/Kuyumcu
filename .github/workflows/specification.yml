@@ -112,11 +112,12 @@ jobs:
           assert model['tables']['support_ticket']['checks'] == ['customer_id IS NOT NULL OR tenant_id IS NOT NULL']
           support_message = model['tables']['support_message']
           assert next(col for col in support_message['cols'] if col['n']=='ciphertext')['t']=='MEDIUMBLOB'
+          assert next(col for col in support_message['cols'] if col['n']=='ciphertext')['null'] is True
           assert next(col for col in support_message['cols'] if col['n']=='nonce')['t']=='BINARY(12)'
           assert next(col for col in support_message['cols'] if col['n']=='auth_tag')['t']=='BINARY(16)'
           assert next(col for col in support_message['cols'] if col['n']=='key_ref')['t']=='BINARY(16)'
           assert any(f['l']==['ticket_id'] and f['target']=='support_ticket' and f['r']==['id'] for f in support_message['fk'])
-          assert support_message['checks'] == ["sender_kind IN ('buyer','seller','support')","OCTET_LENGTH(ciphertext) > 0","retention_until > created_at","redacted_at IS NULL OR redacted_at >= created_at"]
+          assert support_message['checks'] == ["sender_kind IN ('buyer','seller','support')","(redacted_at IS NULL AND ciphertext IS NOT NULL AND OCTET_LENGTH(ciphertext) > 0) OR (redacted_at IS NOT NULL AND ciphertext IS NULL)","retention_until > created_at","redacted_at IS NULL OR redacted_at >= created_at"]
           assert spec['paths']['/buyer/support/requests']['post']['security'] == [{'buyer':[]}]
           assert spec['paths']['/buyer/support/requests']['post']['x-required-permission'] == 'support.create'
           assert spec['paths']['/buyer/support/requests']['post']['requestBody']['content']['application/json']['schema']['$ref'] == '#/components/schemas/BuyerSupportCreateRequest'
