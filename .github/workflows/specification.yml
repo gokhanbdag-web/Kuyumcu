@@ -163,6 +163,8 @@ jobs:
           PY
       - name: Reconcile every physical table and OpenAPI operation against I02 trace
         run: python3 prototypes/session06/semantic_trace_probe.py
+      - name: Verify API scope binding and anonymous route boundaries
+        run: python3 prototypes/session06/api_scope_contract_probe.py
       - name: Verify source migration contract and negative fixtures
         run: python3 prototypes/session06/source_migration_probe.py --contract-only
 
