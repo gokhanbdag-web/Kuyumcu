@@ -2793,4 +2793,8 @@ BEGIN
   IF NEW.rule_id IS NOT NULL THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='legacy commission_rule cannot create new accruals'; END IF;
   IF NEW.order_line_id IS NULL OR NEW.target_app_id IS NULL OR NEW.source_category_id IS NULL OR NEW.tariff_version IS NULL THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='commission requires immutable tariff snapshot'; END IF;
 END//
+CREATE TRIGGER k06_commerce.bu_commission_snapshot_immutable BEFORE UPDATE ON k06_commerce.commission FOR EACH ROW
+BEGIN
+  IF NOT (NEW.order_id <=> OLD.order_id) OR NOT (NEW.rule_id <=> OLD.rule_id) OR NOT (NEW.order_line_id <=> OLD.order_line_id) OR NOT (NEW.target_app_id <=> OLD.target_app_id) OR NOT (NEW.source_category_id <=> OLD.source_category_id) OR NOT (NEW.tariff_version <=> OLD.tariff_version) OR NOT (NEW.basis <=> OLD.basis) OR NOT (NEW.amount <=> OLD.amount) OR NOT (NEW.currency <=> OLD.currency) THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='commission provenance and amounts are immutable'; END IF;
+END//
 DELIMITER ;
