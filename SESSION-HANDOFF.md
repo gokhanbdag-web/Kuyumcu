@@ -358,3 +358,11 @@ Gerçek sağlayıcı erişimi, üretim verisi mutabakatı/restore, kapsamlı gö
 
 Yalnız PR #8 çalışma dalına normal commit ve gerekli kalıcı kayıt güncellemesi yap. PR #9, Pazardayız veya Kuyumcu çalışma dallarına yazma. Main merge, deploy, force push, canlı katalog/sağlayıcı/cihaz aktivasyonu veya ücretli işlem yok. Otomatik deployment/webhook güvenliği doğrulanmamışken merge varsayma; bu görev merge izni içermez. Oturum sonunda ilgili kalıcı hafızaya exact head, gerçek CI URL'leri/checkout SHA'ları, kabul-açık iş ve sonraki kapsamı yaz. Üç projenin gerçek durum panelini göster ve yalnız sıradaki Pazardayız'ın güncel açık 06/80 dilimi için eksiksiz kapsam/yasakları içeren tek devam talimatını sun. Pazardayız v1.4 yeni GitHub v1.2 türevidir; eski kişisel v1.3/384 dosyasının kurtarıldığını söyleme.
 ```
+
+
+## K06 v0.3.4 typed support sender — exact-head verification
+
+- PR #18: https://github.com/gokhanbdag-web/Kuyumcu/pull/18 · branch `session/k06-support-typed-sender` · source HEAD `71b4035abad3b6b98e30ceb17fcdc6e569b6b629` · base Main `b2787839cee3b4e8f0b4544963b81dd5394c027d`. PR remains open; no merge or deployment.
+- Exact-head Push CI: **5/5 success** — Specification 1/1, PHP MariaDB Foundation 2/2, Session 06 architecture prototypes 2/2 (MariaDB + Windows). Exact-head PR CI: **3/3 success** — Specification 1/1, PHP MariaDB Foundation 2/2. All eight raw job logs inspected; checkout HEAD matches the PR source SHA. MariaDB physical schema and ownership probes pass; typed buyer/seller/platform-support sender shapes, cross-owner/tenant denial, unknown-principal denial, malformed/missing sender rejection and immutable sender redaction all pass.
+- Candidate v0.3.4 metrics: 177 tables / 1,225 columns / 382 FK / 114 unique / 69 CHECK / 465 secondary indexes. Main remains v0.3.3 until merge. The buyer support handler, runtime permission/session checks, support access audit, real AEAD/KMS, retention worker, signed quote-to-ledger service, real provider/device and independent DR/security evidence remain open.
+- PR #18 is an incremental K06 schema/fixture change; these CI results do not close K06 or authorize live support activation. K06 remains open; K07 has not started. No production migration, deployment or live activation. User review remains reserved for whole-project completion.
