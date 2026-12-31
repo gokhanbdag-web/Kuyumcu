@@ -1703,7 +1703,9 @@ CREATE TABLE `k06_commerce`.`support_message` (
   KEY `i0` (`ticket_id`,`created_at`),
   KEY `i1` (`retention_until`),
   CONSTRAINT `ck_support_message_0` CHECK (sender_kind IN ('buyer','seller','support')),
-  CONSTRAINT `ck_support_message_1` CHECK (OCTET_LENGTH(ciphertext) > 0)
+  CONSTRAINT `ck_support_message_1` CHECK (OCTET_LENGTH(ciphertext) > 0),
+  CONSTRAINT `ck_support_message_2` CHECK (retention_until > created_at),
+  CONSTRAINT `ck_support_message_3` CHECK (redacted_at IS NULL OR redacted_at >= created_at)
 ) ENGINE=InnoDB;
 CREATE TABLE `k06_ops`.`idempotency_record` (
   `scope_hash` BINARY(32) NOT NULL,
