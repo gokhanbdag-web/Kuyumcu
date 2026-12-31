@@ -1,5 +1,5 @@
-# 002/852 — I02 K06 item-level trace and candidate decision v0.3.3
-31 Dec 2026 current candidate v0.3.3: **177 tables / 1,225 columns / 382 FK / 114 unique / 70 CHECK / 465 indexes; OpenAPI 116 operations / 113 paths / 125 schemas**. The 168 inherited rows below are retained and nine additive rows are now represented, including the encrypted support-message relation and buyer support route. This is generated item-level structural coverage and domain triage, not completed human semantic review. Every entry remains subject to the indicated domain invariants; no blanket pass. All FK type/arity/unique-target and same-tenant column pairs checked in model; actual MariaDB DDL and regression CI separate. Historical origin: v0.2.5 baseline 163 tables and five additive candidate tables.
+# 002/852 — I02 K06 item-level trace and candidate decision v0.3.4
+31 Dec 2026 current candidate v0.3.4: **177 tables / 1,225 columns / 382 FK / 114 unique / 70 CHECK / 465 indexes; OpenAPI 116 operations / 113 paths / 125 schemas**. The 168 inherited rows below are retained and nine additive rows are now represented, including the encrypted support-message relation and buyer support route. This is generated item-level structural coverage and domain triage, not completed human semantic review. Every entry remains subject to the indicated domain invariants; no blanket pass. All FK type/arity/unique-target and same-tenant column pairs checked in model; actual MariaDB DDL and regression CI separate. Historical origin: v0.2.5 baseline 163 tables and five additive candidate tables.
 
 ## API operation semantic trace — principal-bound selectors (31.12.2026)
 
@@ -342,6 +342,6 @@ import_row.target_ref nullable for explicit quarantine/conflict/missing/unavaila
 I02 remains open: this inventory covers every table/operation but not every source file/requirement line; no final K06 acceptance. K07 not started.
 
 
-## v0.3.3 — commission source gap closed at schema/fixture level
+## v0.3.4 — commission source gap closed at schema/fixture level
 
 The global `commission_rule` is explicitly legacy/read-only and cannot originate a new accrual. New `commission` rows must carry a composite reference to the exact `order_line_tariff_snapshot` (tenant, order, line, target, source category, tariff version and currency). MariaDB denies legacy-rule inserts and mismatched category/currency references; a second trigger prevents rewriting the commission's source, basis, amount or currency while allowing lifecycle-state progression. The exact-engine probe covers these positive and negative cases. This resolves the former unscoped-rule-to-ledger ambiguity in the design candidate; it does not approve a rate or claim a production posting service.
