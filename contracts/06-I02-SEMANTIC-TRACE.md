@@ -1,6 +1,22 @@
 # 002/852 — I02 K06 item-level trace and candidate decision v0.3.3
 31 Dec 2026 current candidate v0.3.3: **177 tables / 1,222 columns / 377 FK / 112 unique / 69 CHECK / 462 indexes; OpenAPI 116 operations / 113 paths / 125 schemas**. The 168 inherited rows below are retained and nine additive rows are now represented, including the encrypted support-message relation and buyer support route. This is generated item-level structural coverage and domain triage, not completed human semantic review. Every entry remains subject to the indicated domain invariants; no blanket pass. All FK type/arity/unique-target and same-tenant column pairs checked in model; actual MariaDB DDL and regression CI separate. Historical origin: v0.2.5 baseline 163 tables and five additive candidate tables.
 
+## API operation semantic trace — principal-bound selectors (31.12.2026)
+
+The 116-operation structural trace is not a security-semantic pass. A separate API contract audit identified 16 deliberately anonymous operations (nine login/MFA/refresh operations and seven public read operations); all other operations must carry an explicit security scheme and `x-required-permission`. The anonymous set is allow-listed in `prototypes/session06/api_scope_contract_probe.py`; an accidental new anonymous route fails Specification CI.
+
+Eight request operations accept client-selected object identifiers that must be treated only as lookup selectors, never as authority:
+- `POST /staff/devices`: branch must be re-derived against staff tenant/membership; enrollment grant and new-key possession must be current and one-use.
+- `POST /staff/roles/assign`: grantor and target staff/branch must share tenant; role.assign, role ceiling, target scope and version are revalidated; self-escalation and grants above the grantor's authority are denied.
+- `POST /staff/stock/counts` and `POST /staff/sales`: warehouse, unit and party selectors are rebound to the authenticated staff tenant, branch and current warehouse assignment; stock writer/payment/ledger authority is checked server-side.
+- `POST /staff/sync/batches`: device selector must equal the authenticated registered device, with current epoch, proof, cursor and replay state.
+- `POST /staff/diagnostics` and `POST /staff/support/requests`: device and consent references must match the authenticated staff/device, purpose, requested scope, expiry and revocation state; assets must be redacted and same-device.
+- `POST /buyer/support/requests`: optional order_id must resolve to an order owned by the authenticated buyer. Buyer/customer/tenant ownership identifiers are not accepted in the request body.
+
+The OpenAPI operations now carry `x-scope-binding` declarations listing selectors, server-side revalidation requirements, deny conditions and fail-closed behavior. Specification CI checks these declarations, explicit anonymous routes, buyer support idempotency and the role-assignment privilege ceiling. This is a contract guardrail only: it does not implement handlers or prove runtime authorization. Auth login/MFA `device_id` fields are likewise untrusted selectors and must be bound to the issued challenge and registered device record; they cannot establish device identity by themselves.
+
+Remaining implementation proof: real handler-level tenant/branch/warehouse/role/device/consent binding, concurrency-safe role version and idempotency, audit of denials, and negative integration tests against live service repositories. K06 remains open; no K07 or production activation.
+
 ## Table-by-table (177 tables)
 | Table | Domain | PK | cols/FK/unique/check/index | Gate / implementation | Remaining semantic risk or change |
 |---|---|---|---|---|---|
