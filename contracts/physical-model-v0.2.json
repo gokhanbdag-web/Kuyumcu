@@ -12,7 +12,7 @@
     "columns": 1222,
     "fks": 377,
     "unique": 112,
-    "checks": 67,
+    "checks": 69,
     "indexes": 462
   },
   "tables": {
@@ -15114,7 +15114,9 @@
       "u": [],
       "checks": [
         "sender_kind IN ('buyer','seller','support')",
-        "OCTET_LENGTH(ciphertext) > 0"
+        "OCTET_LENGTH(ciphertext) > 0",
+        "retention_until > created_at",
+        "redacted_at IS NULL OR redacted_at >= created_at"
       ],
       "idx": [
         [
