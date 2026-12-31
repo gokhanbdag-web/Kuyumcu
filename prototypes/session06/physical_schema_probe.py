@@ -21,8 +21,8 @@ check(number(f"SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE C
 # MariaDB includes JSON validation checks implicitly, so count explicit named checks only.
 check(number(f"SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE CONSTRAINT_SCHEMA IN {schemas} AND CONSTRAINT_TYPE='CHECK' AND CONSTRAINT_NAME LIKE 'ck\\_%'")==m["checks"],"all explicit named check constraints installed")
 check(number(f"SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA IN {schemas} AND SEQ_IN_INDEX=1 AND INDEX_NAME REGEXP '^i[0-9]+$'")==m["indexes"],"all explicit secondary indexes installed")
-for trigger_name in ("bi_import_grant_scope_source_sync","bu_import_grant_scope_source_sync","bu_import_source_grant_source_sync"):
-    check(number("SELECT COUNT(*) FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA='k06_erp' AND TRIGGER_NAME="+repr(trigger_name))==1,"cross-table source right trigger "+trigger_name)
+for trigger_schema,trigger_name in (("k06_erp","bi_import_grant_scope_source_sync"),("k06_erp","bu_import_grant_scope_source_sync"),("k06_erp","bu_import_source_grant_source_sync"),("k06_commerce","bi_commission_snapshot_only")):
+    check(number("SELECT COUNT(*) FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA="+repr(trigger_schema)+" AND TRIGGER_NAME="+repr(trigger_name))==1,"domain guard trigger "+trigger_name)
 # Insert minimal fixture graph with a valid tenant, then a cross-tenant reference.
 u=lambda i: "UNHEX(LPAD(HEX(%d),32,'0'))"%i
 sql(f"""INSERT INTO k06_identity.tenant VALUES({u(1)},'A','active',1),({u(2)},'B','active',1);
