@@ -8,12 +8,12 @@
     "ops": "k06_ops"
   },
   "metrics": {
-    "tables": 176,
-    "columns": 1211,
-    "fks": 376,
+    "tables": 177,
+    "columns": 1222,
+    "fks": 377,
     "unique": 112,
-    "checks": 65,
-    "indexes": 460
+    "checks": 67,
+    "indexes": 462
   },
   "tables": {
     "tenant": {
@@ -15035,6 +15035,94 @@
           "tenant_id",
           "order_line_id",
           "request_digest"
+        ]
+      ]
+    },
+    "support_message": {
+      "domain": "commerce",
+      "keys": [
+        "id"
+      ],
+      "cols": [
+        {
+          "n": "id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "ticket_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "sender_kind",
+          "t": "VARCHAR(32)",
+          "null": false
+        },
+        {
+          "n": "sender_ref",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "ciphertext",
+          "t": "MEDIUMBLOB",
+          "null": false
+        },
+        {
+          "n": "nonce",
+          "t": "BINARY(12)",
+          "null": false
+        },
+        {
+          "n": "auth_tag",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "key_ref",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "created_at",
+          "t": "DATETIME(6)",
+          "null": false
+        },
+        {
+          "n": "retention_until",
+          "t": "DATETIME(6)",
+          "null": false
+        },
+        {
+          "n": "redacted_at",
+          "t": "DATETIME(6)",
+          "null": true
+        }
+      ],
+      "fk": [
+        {
+          "l": [
+            "ticket_id"
+          ],
+          "target": "support_ticket",
+          "r": [
+            "id"
+          ]
+        }
+      ],
+      "u": [],
+      "checks": [
+        "sender_kind IN ('buyer','seller','support')",
+        "OCTET_LENGTH(ciphertext) > 0"
+      ],
+      "idx": [
+        [
+          "ticket_id",
+          "created_at"
+        ],
+        [
+          "retention_until"
         ]
       ]
     }
