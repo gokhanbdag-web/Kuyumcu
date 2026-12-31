@@ -1,16 +1,16 @@
-# K06/60 — v0.2.9 semantik uzlaştırma ve açık kabul matrisi
+# K06/60 — v0.3.0 semantik uzlaştırma ve açık kabul matrisi
 
 Tarih: 30 Aralık 2026 (UTC)  
 Durum: **K06 açık · kullanıcı mimari kabulü bekleniyor · K07 başlamadı**  
-Amaç: Main'deki v0.2.8 tasarım adayını kaynak dosyaları, MariaDB şeması, OpenAPI ve mevcut testlerle tek bir güncel envantere bağlamak. Bu belge üretim migrasyonu, canlı API veya nihai kabul değildir.
+Amaç: Main'deki v0.2.8 tasarım adayını kaynak dosyaları, MariaDB şeması, OpenAPI ve mevcut testlerle tek bir güncel envantere bağlamak. v0.2.9 exact-head CI kaydı tarihsel önceki aday kanıtıdır; güncel v0.3.0 HEAD için CI ayrıca doğrulanmalıdır. Bu belge üretim migrasyonu, canlı API veya nihai kabul değildir.
 
 ## 1. Güncel teknik kaynak ve sayımlar
 
-- Fiziksel model: contracts/physical-model-v0.2.json, aday v0.2.9. **176 tablo, 1.204 kolon, 372 FK, 107 unique, 63 CHECK, 456 ikincil indeks.**
+- Fiziksel model: contracts/physical-model-v0.2.json, aday v0.3.0. **176 tablo, 1.207 kolon, 373 FK, 109 unique, 64 CHECK, 457 ikincil indeks.**
 - OpenAPI: contracts/openapi-v1.json. **115 HTTP operation, 112 path, 124 schema, 115 benzersiz operationId.** Yerel $ref taramasında çözümsüz referans yok. K06 tasarım şemaları henüz mevcut çalışan route'lara bağlanmış üretim endpoint'i değildir.
 - Statik model denetimi: sayımlar JSON metrics ile birebir eşleşti. 176 tablonun her birinde PK/unique/index kolonları mevcut; 372 FK'nın yerel ve hedef kolonları mevcut; her FK hedefi PK veya unique anahtara eşleşiyor. Bu denetim yapısal kontroldür, iş alanı semantik kabulü değildir.
 - MariaDB v0.2.8 Main kanıtı: run 52791673560 (Windows + MariaDB), 52791673513 (Hub contract + migration), 52791673692 (specification). Beş Main işi de bf594543abacee958a51378fcb1cd0d6ae541ca6 üzerinde başarılı; beş ham logda gerçek checkout SHA bu merge SHA ile eşleşti. MariaDB job'unda 176 tablo/1.204 kolon/372 FK/107 unique/63 CHECK/456 index sayımları ve 52 adet v0.2.8 davranış kontrolü geçti. Windows 471, Hub contract 29, migration 488, specification 98 PASS satırı kaydedildi. PASS satırı sayıları benzersiz işlev sayısı değildir.
-- v0.2.9 için eklenen source_scope_rights_probe.py ve üç MariaDB trigger henüz bu eski Main kanıtının parçası değildir. Yeni dalın exact-head CI sonucu görülmeden v0.2.9 kabul edilmiş sayılmaz.
+- v0.2.9 source-scope ve v0.3.0 ownership probe/DDL değişiklikleri bu eski Main kanıtının parçası değildir. Güncel HEAD acaf57d1d628025e0791bf6d82d036d6e88acef7 için Push/PR CI kuyrukta; exact-head loglar görülmeden v0.3.0 kabul edilmiş sayılmaz.
 
 ## 2. I02 ve belge tutarsızlıkları
 
@@ -76,7 +76,7 @@ Current candidate counts: **176 tables / 1,207 columns / 373 FK / 109 unique / 6
 
 Bu üçü yapısal FK hatası olarak raporlanmadı; K06 semantik sahiplik kararı olarak açık bırakıldı. [06-ARCHITECTURE.md](06-ARCHITECTURE.md) içindeki tenant-owned PK kuralıyla çelişki olup olmadığı kullanıcı kabulinden önce kapatılmalı.
 
-## 7. v0.2.9 exact-head CI kanıtı
+## 7. Önceki v0.2.9 exact-head CI kanıtı (tarihsel)
 
 PR #17 head: 53cfb327fdac3844649649c3c6330492549bd98c. Push ve PR olaylarındaki sekiz işin tamamı başarılı; her ham günlükte checkout SHA bu head ile eşleşti. Toplam 2.164 PASS satırı (benzersiz test sayısı değildir); fatal PHP, uncaught exception, assertion veya non-zero exit işareti yok.
 
@@ -100,7 +100,7 @@ K06'nın kapanması için birlikte gerekli olanlar:
 1. 176 fiziksel tablonun tamamı ve 115 API operation'ın alan/owner/tenant/transaction/retention semantik eşlemesi; sekiz eksik I02 kaydı dahil.
 2. ERD, OpenAPI, DDL ve fixture arasındaki sürüm/sayı/alan eşitliği.
 3. A01–A13, kaynak geçişi, tarife/ledger, offline/device/fiscal, destek, güvenlik ve kurtarma invariants için açık sahip ve sonraki gerçek kanıt oturumu.
-4. v0.2.9 yeni exact-head Push/PR CI, ilgili ham loglar ve checkout SHA doğrulaması.
+4. Güncel v0.3.0 exact-head Push/PR CI, ilgili ham loglar ve checkout SHA doğrulaması.
 5. Kullanıcının açık mimari kabulü.
 
 K07–K60'ın gerçek üretim/pilot kanıtları kendi numaralı oturumlarında kalır. Bu tasarım PR'ı onları tamamlandı saymaz. Main merge, deploy, canlı provider/cihaz/katalog aktivasyonu veya production DB değişikliği bu PR'ın yetkisi değildir.
