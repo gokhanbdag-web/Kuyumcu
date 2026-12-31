@@ -2,15 +2,15 @@
 
 Tarih: 31 Aralık 2026 (UTC)  
 Durum: **K06 açık · teknik uygulama ve otomatik doğrulama sürüyor · K07 başlamadı**  
-Amaç: Main'deki v0.2.8 tasarım adayını kaynak dosyaları, MariaDB şeması, OpenAPI ve mevcut testlerle tek bir güncel envantere bağlamak. Önceki HEAD b51262895b04fb493944dad57b1a17fd7fa9fc83 Push+PR 8/8 başarılıydı ve ham loglar incelendi. Güncel support-model HEAD 13ea8d4684fafb800d1fef27918bd2cf3b746b0f için yeni Push+PR CI çalışmaları başlatıldı; sonuçlar tamamlanıp ham loglar incelenmeden kabul veya merge yok. Bu belge üretim migrasyonu, canlı API veya nihai kabul değildir.
+Amaç: Main'deki v0.2.8 tasarım adayını kaynak dosyaları, MariaDB şeması, OpenAPI ve mevcut testlerle tek bir güncel envantere bağlamak. Önceki kod HEAD b51262895b04fb493944dad57b1a17fd7fa9fc83 Push+PR 8/8 başarılıydı ve ham loglar incelendi. Buyer support modeli ve tek yönlü redaction trigger'ı eklendikten sonra son HEAD için Push+PR CI yeniden başlatıldı; bu head'in bütün işleri tamamlanıp ham loglar incelenmeden kabul veya merge yok. Bu belge üretim migrasyonu, canlı API veya nihai kabul değildir.
 
 
 ## 31.12.2026 — buyer support content model
 
 - Candidate route POST /buyer/support/requests is buyer-authenticated and permission-gated; the API body does not accept customer_id or tenant_id. Customer scope must be derived from the authenticated buyer, and an optional order_id must be checked against that buyer.
 - New support_message table stores envelope ciphertext only (MEDIUMBLOB), 12-byte nonce, 16-byte authentication tag, opaque key reference, typed sender, ticket FK, retention_until and redacted_at. It deliberately has no plaintext body column.
-- MariaDB ownership probe now checks valid encrypted-envelope storage and rejects untyped senders, empty ciphertext and missing/foreign ticket references. Exact-head CI for the new candidate is pending.
-- This is schema/contract/probe coverage, not a deployed route handler or cryptographic service. TLS, actual AEAD encryption/decryption, KMS/key lifecycle, privileged expiry/redaction worker, access audit, transcript read/export, deletion and legal-hold policy remain technical implementation gates. No fixed legal retention duration is approved by the fixture's sample timestamps.
+- MariaDB ownership probe checks valid encrypted-envelope storage, rejects untyped senders, empty ciphertext and missing/foreign ticket references, proves one-way ciphertext redaction, and rejects restoration of redacted content. Exact-head CI for the new candidate is pending.
+- This is schema/contract/probe coverage, not a deployed route handler or cryptographic service. A BEFORE UPDATE trigger permits only one-way redaction and freezes envelope metadata. TLS, actual AEAD encryption/decryption, KMS/key lifecycle, privileged expiry/redaction worker, access audit, transcript read/export, deletion and legal-hold policy remain technical implementation gates. No fixed legal retention duration is approved by the fixture's sample timestamps.
 - User review remains reserved for full project completion; it is not an intermediate PR or technical-stage gate.
 
 ## 1. Güncel teknik kaynak ve sayımlar
@@ -23,7 +23,7 @@ Amaç: Main'deki v0.2.8 tasarım adayını kaynak dosyaları, MariaDB şeması, 
 
 ## 2. I02 ve belge tutarsızlıkları
 
-PR öncesinde 06-I02-SEMANTIC-TRACE.md içinde 168 tablo satırı vardı. Güncel modeldeki aşağıdaki sekiz tablo o eski trace'te eksikti; bu PR'da sekiz satır eklendi ve mevcut trace 176 tabloya tamamlandı:
+PR öncesinde 06-I02-SEMANTIC-TRACE.md içinde 168 tablo satırı vardı. Güncel modeldeki aşağıdaki dokuz tablo o eski trace'te eksikti; bu PR'da dokuz satır eklendi ve mevcut trace 177 tabloya tamamlandı:
 
 | Eksik tablo | Sorumluluk | Kalan semantik inceleme |
 |---|---|---|
@@ -34,7 +34,7 @@ PR öncesinde 06-I02-SEMANTIC-TRACE.md içinde 168 tablo satırı vardı. Günce
 | import_grant_scope | Kaynak veri grubu başına ayrı read/export/import/sync hakları | Hak-yöntem ilişkisi, iptal ve güncel grant yeniden doğrulaması |
 | import_row_receipt | Satır, sıra, kaynak/onay/sonuç digest alındısı | Satır + identity + checkpoint ile aynı transaction ve replay |
 | fiscal_retry_consumption | İşlem/deneme başına kalıcı tek kullanımlık tüketim | Gerçek cihaz ve sağlayıcı durumuyla crash/retry mutabakatı |
-| order_line_tariff_posting | Değişmez sipariş satırı tarife snapshot'ını journal ve outbox'a bağlama | Gerçek order/intent/line scope, ledger, vergi ve iade ters kaydı |
+| order_line_tariff_posting | Değişmez sipariş satırı tarife snapshot'ını journal ve outbox'a bağlama | Gerçek order/intent/line scope, ledger, vergi ve iade ters kaydı |\n| support_message | Şifreli destek mesajı zarfı, typed sender, ticket FK ve retention/redaction | Gerçek AEAD, KMS, erişim audit'i, retention worker ve key destruction |
 
 06-I02-current-inventory.json önceki 174 tablo / 1.184 kolon / 362 FK / 96 unique / 60 CHECK / 447 index ve 115/114 API envanterini taşıyordu. Bu, v0.2.8/v0.2.9 için güncel değildir. 06-ERD.md, 06-API.md, 06-ACCEPTANCE-GAPS.md ve 06-SOURCE-MIGRATION-HARDWARE.md içindeki bazı üst açıklamalar da eski 163 tablo ve 114 şema sayılarını güncelmiş gibi sunuyordu. Bu PR'da güncel sürüm notları ve sekiz I02 satırı eşleştirildi. Son denetimde 176 model tablosunun 176'sı I02 tablosunda, 115 OpenAPI operation'ın 115'i route trace'inde yer aldı; eksik/fazla tablo veya route yok. Bu yapısal iz, satırların tam iş kuralı semantik kabulü değildir. Tarihsel bölümler tarihsel olarak kalır.
 
@@ -54,13 +54,13 @@ Bu trigger'lar yalnız tasarım CI fixture'ıdır. Üretimde aynı kurallar güv
 
 - **İmzalı tarife ile DB posting bağı:** v0.2.8 probe imzalı quote alanlarını Python fixture'ında doğrular; ardından MariaDB prosedürüne distribution/schema/tariff/policy/request digest parametrelerini geçirip sabit fixture order/line/intent üzerinde transaction sınar. Bu, gerçek servis sözleşmesinin bütün signed claim alanlarını gerçek order/line/intent/currency/basis ile tek bir üretim doğrulayıcıda bağladığını kanıtlamaz.
 - **Kaynak aktarımı:** Python contract ve ayrı MariaDB source-migration fixture'ı üç katılım yolunu, private import sınırını ve cutover fencing'i ayrı ayrı sınar. Ortak sürümlü gerçek wire format, C#/PHP cross-runtime imza, gerçek source reader, gerçek kaynak freeze/final delta ve işletme mutabakatı açık.
-- **API:** 10 K06-prefixed tasarım şeması eklenmiş olsa da bunlar mevcut 115 operation'a bağlanmış yeni canlı route değildir. Tam operation-by-operation semantic trace ve gerçek K12/K49–51 uygulaması sonraki sahip oturumlarda gerekir.
+- **API:** Buyer support create route'u 116. candidate operation olarak eklendi; handler henüz yoktur. 10 K06-prefixed tasarım şeması da canlı route implementation değildir. Tam operation-by-operation semantic trace ve gerçek K12/K49–51 uygulaması teknik olarak sürer.
 - **Mali cihaz:** Ekipman profili ve retry fixture'ı gerçek cihaz/firmware/driver, üretici izni, GİB/mali mevzuat veya gerçek sağlayıcı sonucunu doğrulamaz.
 - **Offline close:** Disposable P-256 anahtar ve sentetik journal ile test; gerçek cihaz reboot/clock, üretim key lifecycle ve gerçek offline tahsis mutabakatı değildir.
 - **Destek:** Loopback TLS/consent fixture'ı bağımsız destek kimliği, gerçek uzak destek altyapısı veya pentest değildir.
 - **DR:** MariaDB PITR fixture'ı ve şifreli envelope testi bağımsız immutable off-site sağlayıcı, ayrı key custody, kayıp anahtar tatbikatı veya ölçülmüş üretim RPO/RTO değildir.
 - **Tarife:** Gerçek Kuyumcu komisyon oranı onaylanmadı. Pazardayız için belirlenen tavan Kuyumcu'ya aktarılmaz. Gerçek sağlayıcı, vergi ve yuvarlama politikası ayrıca onaylanır.
-- **A09 mimari kararı:** Teknik kaynak incelemesinden sonra kullanıcı açık mimari kabulü gerekir. Bu kabul olmadan K06 kapanmaz ve K07 üretim kodu başlamaz.
+- **A09 mimari kararı:** Kullanıcı incelemesi yalnızca bütün proje tamamlandığında yapılır; ara PR/modül/teknik aşamada kullanıcıdan inceleme veya onay beklenmez. K06 teknik kapıları tamamlanmadan K07 başlamaz.
 
 ## 5. Customer / seller / support ownership — v0.3.0
 
