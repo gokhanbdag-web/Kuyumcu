@@ -1,3 +1,8 @@
+
+
+## K06 next implementation decision — 31.12.2026
+
+Branch `session/k06-support-typed-sender` starts from Main `b2787839cee3b4e8f0b4544963b81dd5394c027d`. The current `support_message.sender_ref` polymorphic field is not an acceptable principal binding. A typed replacement direction is recorded in `contracts/06-OWNERSHIP-SEMANTICS.md`: buyer customer FK + ticket/customer owner FK; seller/support staff composite tenant+staff FK + ticket/tenant FK; platform support admin FK; strict sender-kind CHECK; immutable sender identity during redaction. This is a design decision only, not schema implementation. Next source change must update model JSON, DDL, triggers, disposable MariaDB negative fixtures, metrics and I02 row atomically; do not activate support API or claim sender binding closed until exact-head CI proves it. Runtime permission/session/tenant checks and audit remain necessary. K06 stays open; K07 prohibited; no production migration/deploy/live activation; user review only after the entire project is complete.
 # 31 Aralık 2026 — 6 Ocak teslimat kritik yolu
 
 Kullanıcının güncel kararı: bir haftada KodPazar ve Kuyumcular Çarşısı hedeflenir; Pazardayız hariçtir. Tek operasyonel takvim [ONE-WEEK-DELIVERY-CRITICAL-PATH.md](ONE-WEEK-DELIVERY-CRITICAL-PATH.md) içindedir. 60 oturum ve 852 ortak plan sabit; gereksinimler sessizce silinmez, alt oturum üretilmez.
