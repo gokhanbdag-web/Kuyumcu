@@ -57,7 +57,7 @@ jobs:
           kp = Path('KODPAZAR-INTEGRATION.md').read_text(encoding='utf-8')
           assert re.findall(r'^KI(\d{2}) ', kp, re.M) == [f'{i:02}' for i in range(1,11)]
           import json
-          contract_docs = ['06-ARCHITECTURE.md','06-ERD.md','06-FINANCE.md','06-STOCK.md','06-SECURITY-DR.md','06-API.md']
+          contract_docs = ['06-ARCHITECTURE.md','06-ERD.md','06-FINANCE.md','06-STOCK.md','06-SECURITY-DR.md','06-API.md','06-OWNERSHIP-SEMANTICS.md']
           for name in contract_docs:
               assert (Path('contracts') / name).read_text(encoding='utf-8').strip(), name
           spec = json.loads(Path('contracts/openapi-v1.json').read_text(encoding='utf-8'))
@@ -75,6 +75,15 @@ jobs:
                   if path.startswith('/staff/'):
                       assert op['security'] == [{'staff':[]}], path
           assert len(ids) == len(set(ids)) == 115
+          assert all('x-required-permission' in op and 'security' in op for item in spec['paths'].values() for method,op in item.items() if method in methods)
+          for item in spec['paths'].values():
+              for method,op in item.items():
+                  if method not in methods or 'requestBody' not in op: continue
+                  body_schema = op['requestBody']['content']['application/json']['schema']
+                  if '$ref' not in body_schema or not body_schema['$ref'].startswith('#/components/schemas/'): continue
+                  schema_name = body_schema['$ref'].split('/')[-1]
+                  properties = spec['components']['schemas'][schema_name].get('properties', {})
+                  assert not ({'tenant_id','customer_id'} & set(properties)), (op['operationId'], schema_name, properties)
           def walk(node):
               if isinstance(node,dict):
                   for k,v in node.items():
@@ -88,7 +97,15 @@ jobs:
           model = json.loads(Path('contracts/physical-model-v0.2.json').read_text(encoding='utf-8'))
           assert len(model['tables']) == 176
           assert all(name in model['tables'] for name in ["tenant","branch","warehouse","staff","staff_branch","role","permission","role_permission","staff_role","device","staff_session","mfa_factor","seller_application","verification_document","customer","customer_session","customer_mfa","platform_admin","admin_session","admin_mfa","admin_role","admin_role_member","admin_role_permission","category","attribute","attribute_value","category_attribute","metal","purity","canonical_product","canonical_variant","variant_attribute","sarrafiye_spec","media_asset","certificate_type","product","product_certificate","product_measurement","product_media","publication","inventory_unit","inventory_lot","stock_bucket","stock_movement","stock_allocation","serial_claim","reservation","transfer","transfer_line","count_session","count_line","private_party","business_tx","business_line","payment_leg","ledger_account","journal","journal_line","cash_shift","cash_shift_balance","bank_connection_ref","bank_entry","bank_match","fiscal_document","custody","custody_movement","refinery_batch","refinery_line","recipe","recipe_line","work_order","work_step","work_material","quality_case","staff_incentive","loyalty_event","deposit","rate_snapshot","price_rule","price_state","integration_binding","integration_connection","external_mapping","external_order_ref","import_batch","import_row","equipment","training_session","seller_public","offer","offer_stock","offer_media","cart","cart_line","checkout","customer_address","order_header","order_line","payment_intent","payment_event","payment_allocation","commerce_journal","commerce_journal_line","commission_rule","commission","settlement","settlement_line","shipment","delivery_token","return_case","return_line","refund","dispute","thread","message","moderation_case","special_offer","review","question","favorite","notification_preference","notification","campaign","cms_page","cms_menu_item","b2b_request","b2b_quote","b2b_award","warranty_case","support_ticket","idempotency_record","outbox_event","inbox_event","queue_job","sync_device_cursor","sync_event","audit_event","release_manifest","diagnostics_event","backup_manifest","recovery_case","support_grant","support_audit","public_offer_price_event","price_alert","alert_delivery","public_share_snapshot","seo_page_policy","url_redirect","sitemap_manifest","sitemap_segment","merchant_projection_status","organic_metric_daily","seo_health_issue","analytics_consent","analytics_event","channel_route","channel_event_receipt","offline_lease","lease_close_receipt","category_target_projection","category_tariff_version","order_line_tariff_snapshot"])
+          assert model['metrics'] == {'tables':176,'columns':1207,'fks':373,'unique':109,'checks':64,'indexes':457}
           assert model['metrics']['tables'] == 176
+          cart_line = model['tables']['cart_line']
+          assert any(f['l']==['cart_id','customer_id'] and f['target']=='cart' and f['r']==['id','customer_id'] for f in cart_line['fk'])
+          assert ['cart_id','tenant_id','offer_id'] in cart_line['u']
+          alert_delivery = model['tables']['alert_delivery']
+          assert any(f['l']==['customer_id','tenant_id','alert_id'] and f['target']=='price_alert' and f['r']==['customer_id','tenant_id','id'] for f in alert_delivery['fk'])
+          assert model['tables']['support_ticket']['checks'] == ['customer_id IS NOT NULL OR tenant_id IS NOT NULL']
+          assert any(f['l']==['tenant_ref','device_ref'] and f['target']=='device' and f['r']==['tenant_id','id'] for f in model['tables']['support_grant']['fk'])
           assert all(name in model['tables'] for name in ["tenant","branch","warehouse","staff","staff_branch","role","permission","role_permission","staff_role","device","staff_session","mfa_factor","seller_application","verification_document","customer","customer_session","customer_mfa","platform_admin","admin_session","admin_mfa","admin_role","admin_role_member","admin_role_permission","category","attribute","attribute_value","category_attribute","metal","purity","canonical_product","canonical_variant","variant_attribute","sarrafiye_spec","media_asset","certificate_type","product","product_certificate","product_measurement","product_media","publication","inventory_unit","inventory_lot","stock_bucket","stock_movement","stock_allocation","serial_claim","reservation","transfer","transfer_line","count_session","count_line","private_party","business_tx","business_line","payment_leg","ledger_account","journal","journal_line","cash_shift","cash_shift_balance","bank_connection_ref","bank_entry","bank_match","fiscal_document","custody","custody_movement","refinery_batch","refinery_line","recipe","recipe_line","work_order","work_step","work_material","quality_case","staff_incentive","loyalty_event","deposit","rate_snapshot","price_rule","price_state","integration_binding","integration_connection","external_mapping","external_order_ref","import_batch","import_row","equipment","training_session","seller_public","offer","offer_stock","offer_media","cart","cart_line","checkout","customer_address","order_header","order_line","payment_intent","payment_event","payment_allocation","commerce_journal","commerce_journal_line","commission_rule","commission","settlement","settlement_line","shipment","delivery_token","return_case","return_line","refund","dispute","thread","message","moderation_case","special_offer","review","question","favorite","notification_preference","notification","campaign","cms_page","cms_menu_item","b2b_request","b2b_quote","b2b_award","warranty_case","support_ticket","idempotency_record","outbox_event","inbox_event","queue_job","sync_device_cursor","sync_event","audit_event","release_manifest","diagnostics_event","backup_manifest","recovery_case","support_grant","support_audit","public_offer_price_event","price_alert","alert_delivery","public_share_snapshot","seo_page_policy","url_redirect","sitemap_manifest","sitemap_segment","merchant_projection_status","organic_metric_daily","seo_health_issue","analytics_consent","analytics_event","channel_route","channel_event_receipt","offline_lease","lease_close_receipt","category_target_projection","category_tariff_version","order_line_tariff_snapshot","import_source_instance","import_source_grant","import_batch_context","import_source_identity","order_line_tariff_evidence"])
           assert next(c for c in model['tables']['import_row']['cols'] if c['n']=='target_ref')['null'] is True
           assert len(model['tables']['order_line_tariff_evidence']['fk']) == 4
@@ -108,7 +125,7 @@ jobs:
           assert Path('ECOSYSTEM-DECISION.md').is_file()
           assert Path('SEO-GROWTH-SPECIFICATION.md').is_file()
           assert re.findall(r'^\| (G\d{2}) \|', Path('SEO-GROWTH-SPECIFICATION.md').read_text(encoding='utf-8'), re.M) == [f'G{i:02}' for i in range(1,13)]
-          for name in ['MASTER-PROMPT.md','prototypes/session06/README.md','prototypes/session06/windows/WindowsProbe.csproj','prototypes/session06/windows/Program.cs','prototypes/session06/mariadb_probe.py','.github/workflows/session06-prototypes.yml']:
+          for name in ['MASTER-PROMPT.md','prototypes/session06/README.md','prototypes/session06/windows/WindowsProbe.csproj','prototypes/session06/windows/Program.cs','prototypes/session06/mariadb_probe.py','prototypes/session06/ownership_scope_probe.py','.github/workflows/session06-prototypes.yml']:
               assert Path(name).read_text(encoding='utf-8').strip(), name
           assert len(spec['components']['schemas']) == 124
           assert spec['paths']['/internal/hub/catalog-projections']['post']['security'] == [{'service':[]}]
