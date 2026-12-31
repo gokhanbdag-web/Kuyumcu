@@ -80,3 +80,8 @@ Kaynak: değişmeyen physical-model-v0.2.json / openapi-v1.json, başlangıç `4
 
 Aday alanları sonraki 06 diliminde tam domain/ERD/API tasarımıyla eşleştir; mevcut şema veya iş kurallarını sırf yeni fixture için azaltma. Bu eşleme gerçek model migrasyonu, yeni OpenAPI route veya acceptance değildir. Gerçek format parser, sağlayıcı, cihaz, DR ve pilot kendi planlı kapılarındadır.
 
+
+
+## K06 follow-up — typed support sender decision (31.12.2026)
+
+A concrete schema direction is now recorded in `contracts/06-OWNERSHIP-SEMANTICS.md`: replace polymorphic `support_message.sender_ref` with typed customer, tenant+staff, and platform-admin references; bind buyer/customer and seller/staff tenant back to the owning support_ticket using composite FKs; enforce exact sender-kind/cardinality with CHECK; freeze sender identity during redaction. This design is not implemented and must not be counted as a closed gap. Current v0.3.3 remains 177 tables / 1,222 columns / 377 FK / 112 unique / 69 CHECK / 462 indexes until model, DDL, MariaDB fixtures and generated metrics are changed and exact-head CI passes. Runtime session/permission checks and audit remain required even after FKs. No route activation, production migration, deployment or K07.
