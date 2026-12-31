@@ -108,7 +108,7 @@
 | commerce_journal | commerce | tenant_id, id | 6/3/0/0/3 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
 | commerce_journal_line | commerce | tenant_id, id | 7/2/0/1/2 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
 | commission_rule | commerce | id | 5/0/0/0/1 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
-| commission | commerce | tenant_id, id | 12/4/1/2/5 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
+| commission | commerce | tenant_id, id | 12/4/2/2/5 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
 | settlement | commerce | tenant_id, id | 9/1/1/0/2 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
 | settlement_line | commerce | tenant_id, id | 6/5/0/0/5 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
 | shipment | commerce | tenant_id, id | 6/2/0/0/3 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
