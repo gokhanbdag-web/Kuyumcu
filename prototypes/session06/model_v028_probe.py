@@ -310,6 +310,9 @@ deny(post(stale,signed(stale,qkey)),"changed quote cannot replace historical pos
 commission_id=U(940131)
 sql(f"INSERT INTO k06_commerce.commission VALUES({a},{commission_id},{order},NULL,{line},{own},{cat},1,100,3,'TRY','accrued')")
 ck(val(f"SELECT COUNT(*) FROM k06_commerce.commission WHERE tenant_id={a} AND id={commission_id} AND order_line_id={line} AND amount=3")=="1","new commission accrual is bound to exact tariff snapshot")
+deny(f"UPDATE k06_commerce.commission SET amount=4 WHERE tenant_id={a} AND id={commission_id}","commission amount cannot be changed after accrual",(1644,))
+sql(f"UPDATE k06_commerce.commission SET state='settlement_pending' WHERE tenant_id={a} AND id={commission_id}")
+ck(val(f"SELECT state FROM k06_commerce.commission WHERE tenant_id={a} AND id={commission_id}")== "settlement_pending","commission lifecycle state may advance without changing provenance")
 # A global legacy commission_rule may remain for historical reference but cannot
 # originate a new commission accrual.
 legacy_rule=U(940130)
