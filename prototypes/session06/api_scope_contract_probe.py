@@ -59,6 +59,23 @@ for path, path_item in SPEC["paths"].items():
 assert {key for key, op in operations.items() if not op["security"]} == EXPECTED_PUBLIC
 assert len(EXPECTED_PUBLIC) == 16
 
+# Every business mutation is retry-safe by contract; auth challenges use their own
+# single-use challenge/refresh semantics and are the only mutation exception.
+mutations = 0
+for (method, path), operation in operations.items():
+    if method not in {"post", "put", "patch", "delete"} or path.startswith("/auth/"):
+        continue
+    mutations += 1
+    headers = [
+        parameter for parameter in operation.get("parameters", [])
+        if parameter.get("in") == "header" and parameter.get("name", "").lower() == "idempotency-key"
+    ]
+    assert len(headers) == 1 and headers[0].get("required") is True, (method, path)
+    schema = headers[0].get("schema", {})
+    assert schema.get("type") == "string" and schema.get("minLength", 0) >= 8
+    assert schema.get("maxLength", 10**9) <= 128
+assert mutations == 77, mutations
+
 for path, expected_selectors in EXPECTED_BINDINGS.items():
     operation = SPEC["paths"][path]["post"]
     binding = operation.get("x-scope-binding")
@@ -92,5 +109,5 @@ role_binding = role_op["x-scope-binding"]
 assert any("role ceiling" in rule for rule in role_binding["must_revalidate_against"])
 assert any("self-escalation" in rule for rule in role_binding["deny_if"])
 
-print(f"API scope contract verified: {len(operations)} operations; {len(EXPECTED_PUBLIC)} explicit anonymous auth/public operations; {len(EXPECTED_BINDINGS)} selector-binding contracts.")
+print(f"API scope contract verified: {len(operations)} operations; {len(EXPECTED_PUBLIC)} explicit anonymous auth/public operations; {len(EXPECTED_BINDINGS)} selector-binding contracts; {mutations} idempotent business mutations.")
 print("This is static contract verification only; it does not prove a live API handler or runtime authorization.")
