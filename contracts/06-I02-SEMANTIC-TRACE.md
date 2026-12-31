@@ -134,7 +134,7 @@
 | b2b_award | commerce | tenant_id, id | 7/1/0/0/2 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
 | warranty_case | commerce | tenant_id, id | 6/2/0/0/3 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
 | support_ticket | commerce | id | 6/2/1/0/3 | A01/A02/A03 / K39–48/K51 | customer-only, tenant-only or joint support scope; anonymous/unscoped ticket denied; buyer request now has buyer-authenticated route |
-| support_message | commerce | id | 11/1/0/4/2 | A01/A02/A03 / K39–48/K51 | ciphertext-only envelope, typed sender, ticket FK, per-message retention and redaction metadata; encryption service, retention worker and key destruction remain unimplemented |
+| support_message | commerce | id | 11/1/0/4/2 | A01/A02/A03 / K39–48/K51 | ciphertext-only envelope, typed sender, ticket FK, retention chronology and irreversible redaction trigger; encryption service, retention worker and key destruction remain unimplemented |
 | idempotency_record | ops | scope_hash, key | 6/0/0/0/1 | A06/A07/A08 / K16/K36/K38/K55–60 | audit, least privilege, retention, recovery and evidence; structural only |
 | outbox_event | ops | id | 7/0/1/0/0 | A06/A07/A08 / K16/K36/K38/K55–60 | audit, least privilege, retention, recovery and evidence; structural only |
 | inbox_event | ops | source, scope_ref, event_id | 6/0/0/0/1 | A06/A07/A08 / K16/K36/K38/K55–60 | audit, least privilege, retention, recovery and evidence; structural only |
