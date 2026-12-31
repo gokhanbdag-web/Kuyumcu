@@ -9,11 +9,11 @@
   },
   "metrics": {
     "tables": 176,
-    "columns": 1207,
-    "fks": 375,
-    "unique": 110,
-    "checks": 64,
-    "indexes": 459
+    "columns": 1211,
+    "fks": 376,
+    "unique": 111,
+    "checks": 65,
+    "indexes": 460
   },
   "tables": {
     "tenant": {
@@ -8658,9 +8658,29 @@
           "null": false
         },
         {
+          "n": "order_line_id",
+          "t": "BINARY(16)",
+          "null": true
+        },
+        {
+          "n": "target_app_id",
+          "t": "BINARY(16)",
+          "null": true
+        },
+        {
+          "n": "source_category_id",
+          "t": "BINARY(16)",
+          "null": true
+        },
+        {
+          "n": "tariff_version",
+          "t": "BIGINT UNSIGNED",
+          "null": true
+        },
+        {
           "n": "rule_id",
           "t": "BINARY(16)",
-          "null": false
+          "null": true
         },
         {
           "n": "basis",
@@ -8712,6 +8732,27 @@
           "r": [
             "id"
           ]
+        },
+        {
+          "l": [
+            "tenant_id",
+            "order_line_id",
+            "order_id",
+            "target_app_id",
+            "source_category_id",
+            "tariff_version",
+            "currency"
+          ],
+          "target": "order_line_tariff_snapshot",
+          "r": [
+            "tenant_id",
+            "order_line_id",
+            "order_id",
+            "target_app_id",
+            "source_category_id",
+            "tariff_version",
+            "currency"
+          ]
         }
       ],
       "u": [
@@ -8722,7 +8763,8 @@
         ]
       ],
       "checks": [
-        "basis >= 0 AND amount >= 0 AND amount <= basis"
+        "basis >= 0 AND amount >= 0 AND amount <= basis",
+        "(rule_id IS NOT NULL AND order_line_id IS NULL AND target_app_id IS NULL AND source_category_id IS NULL AND tariff_version IS NULL) OR (rule_id IS NULL AND order_line_id IS NOT NULL AND target_app_id IS NOT NULL AND source_category_id IS NOT NULL AND tariff_version IS NOT NULL)"
       ],
       "idx": [
         [
@@ -8738,6 +8780,15 @@
         ],
         [
           "rule_id"
+        ],
+        [
+          "tenant_id",
+          "order_line_id",
+          "order_id",
+          "target_app_id",
+          "source_category_id",
+          "tariff_version",
+          "currency"
         ]
       ]
     },
@@ -13394,6 +13445,15 @@
           "tenant_id",
           "order_line_id",
           "order_id"
+        ],
+        [
+          "tenant_id",
+          "order_line_id",
+          "order_id",
+          "target_app_id",
+          "source_category_id",
+          "tariff_version",
+          "currency"
         ]
       ],
       "checks": [
