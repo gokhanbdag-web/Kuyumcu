@@ -2,7 +2,7 @@
 
 Tarih: 31 Aralık 2026 (UTC)  
 Durum: **K06 açık · kullanıcı mimari kabulü bekleniyor · K07 başlamadı**  
-Amaç: Main'deki v0.2.8 tasarım adayını kaynak dosyaları, MariaDB şeması, OpenAPI ve mevcut testlerle tek bir güncel envantere bağlamak. v0.2.9 exact-head CI kaydı tarihsel önceki aday kanıtıdır; güncel v0.3.0 HEAD için CI ayrıca doğrulanmalıdır. Bu belge üretim migrasyonu, canlı API veya nihai kabul değildir.
+Amaç: Main'deki v0.2.8 tasarım adayını kaynak dosyaları, MariaDB şeması, OpenAPI ve mevcut testlerle tek bir güncel envantere bağlamak. PR #17 v0.3.0 exact HEAD `2891c3062ea0bb23c7ad4ca97c18fdc1462ec7c8` için Push ve PR CI 8/8 başarılıdır; tüm ham job logları aynı checkout SHA'yı doğrular. Bu belge üretim migrasyonu, canlı API veya nihai kabul değildir.
 
 ## 1. Güncel teknik kaynak ve sayımlar
 
@@ -10,7 +10,7 @@ Amaç: Main'deki v0.2.8 tasarım adayını kaynak dosyaları, MariaDB şeması, 
 - OpenAPI: contracts/openapi-v1.json. **115 HTTP operation, 112 path, 124 schema, 115 benzersiz operationId.** Yerel $ref taramasında çözümsüz referans yok. K06 tasarım şemaları henüz mevcut çalışan route'lara bağlanmış üretim endpoint'i değildir.
 - Statik model denetimi: sayımlar JSON metrics ile birebir eşleşti. 176 tablonun her birinde PK/unique/index kolonları mevcut; 373 FK'nın yerel ve hedef kolonları mevcut; her FK hedefi PK veya unique anahtara eşleşiyor. Bu denetim yapısal kontroldür, iş alanı semantik kabulü değildir.
 - MariaDB v0.2.8 Main kanıtı: run 52791673560 (Windows + MariaDB), 52791673513 (Hub contract + migration), 52791673692 (specification). Beş Main işi de bf594543abacee958a51378fcb1cd0d6ae541ca6 üzerinde başarılı; beş ham logda gerçek checkout SHA bu merge SHA ile eşleşti. MariaDB job'unda 176 tablo/1.204 kolon/372 FK/107 unique/63 CHECK/456 index sayımları ve 52 adet v0.2.8 davranış kontrolü geçti. Windows 471, Hub contract 29, migration 488, specification 98 PASS satırı kaydedildi. PASS satırı sayıları benzersiz işlev sayısı değildir.
-- v0.2.9 source-scope ve v0.3.0 ownership probe/DDL değişiklikleri bu eski Main kanıtının parçası değildir. Güncel HEAD current PR #17 HEAD için Push/PR CI kuyrukta; exact-head loglar görülmeden v0.3.0 kabul edilmiş sayılmaz.
+- v0.2.9 source-scope ve v0.3.0 ownership probe/DDL değişiklikleri bu eski Main kanıtının parçası değildir. Güncel v0.3.0 PR #17 HEAD için Push 5/5 ve PR 3/3 job başarılıdır; sekiz ham logun tümünde checkout SHA beklenen HEAD ile eşleşir. Run/job kayıtları: Push Specification `52923677838` / `163849586371`; Push MariaDB+Windows `52923677840` / `163849586344`, `163849586619`; Push Hub contract+Migration `52923677844` / `163849586419`, `163849586780`; PR Specification `52923684422` / `163849609315`; PR Hub contract+Migration `52923684430` / `163849609098`, `163849609503`. PR açık ve merge edilmemiştir; bu nedenle bu head için Main CI yoktur. CI başarısı K06 mimari kabulü veya üretim hazır oluşu değildir.
 
 ## 2. I02 ve belge tutarsızlıkları
 
