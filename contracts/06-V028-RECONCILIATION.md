@@ -6,11 +6,11 @@ Amaç: Main'deki v0.2.8 tasarım adayını kaynak dosyaları, MariaDB şeması, 
 
 ## 1. Güncel teknik kaynak ve sayımlar
 
-- Fiziksel model: contracts/physical-model-v0.2.json, aday v0.3.2. **176 tablo, 1.211 kolon, 376 FK, 111 unique, 65 CHECK, 460 ikincil indeks.**
+- Fiziksel model: contracts/physical-model-v0.2.json, aday v0.3.3. **176 tablo, 1.211 kolon, 376 FK, 111 unique, 65 CHECK, 460 ikincil indeks.**
 - OpenAPI: contracts/openapi-v1.json. **115 HTTP operation, 112 path, 124 schema, 115 benzersiz operationId.** Yerel $ref taramasında çözümsüz referans yok. K06 tasarım şemaları henüz mevcut çalışan route'lara bağlanmış üretim endpoint'i değildir.
-- Statik model denetimi: sayımlar JSON metrics ile birebir eşleşti. 176 tablonun her birinde PK/unique/index kolonları mevcut; 375 FK'nın yerel ve hedef kolonları mevcut; her FK hedefi PK veya unique anahtara eşleşiyor. Bu denetim yapısal kontroldür, iş alanı semantik kabulü değildir.
+- Statik model denetimi: sayımlar JSON metrics ile birebir eşleşti. 176 tablonun her birinde PK/unique/index kolonları mevcut; 376 FK'nın yerel ve hedef kolonları mevcut; her FK hedefi PK veya unique anahtara eşleşiyor. Bu denetim yapısal kontroldür, iş alanı semantik kabulü değildir.
 - MariaDB v0.2.8 Main kanıtı: run 52791673560 (Windows + MariaDB), 52791673513 (Hub contract + migration), 52791673692 (specification). Beş Main işi de bf594543abacee958a51378fcb1cd0d6ae541ca6 üzerinde başarılı; beş ham logda gerçek checkout SHA bu merge SHA ile eşleşti. MariaDB job'unda 176 tablo/1.204 kolon/372 FK/107 unique/63 CHECK/456 index sayımları ve 52 adet v0.2.8 davranış kontrolü geçti. Windows 471, Hub contract 29, migration 488, specification 98 PASS satırı kaydedildi. PASS satırı sayıları benzersiz işlev sayısı değildir.
-- v0.2.9 source-scope ve v0.3.1 ownership/diagnostics and v0.3.2 quote-evidence posting probe/DDL değişiklikleri bu eski Main kanıtının parçası değildir. Güncel PR #17 HEAD için Push 5/5 ve PR 3/3 job başarılıdır; sekiz ham logun tümünde checkout SHA beklenen PR HEAD ile eşleşir. Exact SHA ve run/job kayıtları PR açıklamasındadır. PR açık ve merge edilmemiştir; bu nedenle bu head için Main CI yoktur. CI başarısı K06 mimari kabulü veya üretim hazır oluşu değildir.
+- v0.2.9 source-scope ve v0.3.1 ownership/diagnostics and v0.3.2 quote-evidence posting and v0.3.3 snapshot-backed commission probe/DDL değişiklikleri bu eski Main kanıtının parçası değildir. Güncel PR #17 HEAD için Push 5/5 ve PR 3/3 job başarılıdır; sekiz ham logun tümünde checkout SHA beklenen PR HEAD ile eşleşir. Exact SHA ve run/job kayıtları PR açıklamasındadır. PR açık ve merge edilmemiştir; bu nedenle bu head için Main CI yoktur. CI başarısı K06 mimari kabulü veya üretim hazır oluşu değildir.
 
 ## 2. I02 ve belge tutarsızlıkları
 
