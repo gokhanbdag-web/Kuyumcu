@@ -49,14 +49,14 @@ These are schema/fixture proofs only. They do not implement production repositor
 
 ## 6. Acceptance remains open
 
-Automated full 176-table/115-operation semantic reconciliation, buyer support API/content implementation, support retention/export/deletion policy, production signed quote-to-ledger service boundary, real source/provider/device integration, independent security assessment, and immutable off-site DR remain open. User review is reserved for the point when the entire project is complete; it is not a gate for intermediate PRs, modules or technical stages. K06 is not accepted; K07 has not started.
+Automated full 177-table/116-operation semantic reconciliation, buyer support API/content implementation, support retention/export/deletion policy, production signed quote-to-ledger service boundary, real source/provider/device integration, independent security assessment, and immutable off-site DR remain open. User review is reserved for the point when the entire project is complete; it is not a gate for intermediate PRs, modules or technical stages. K06 is not accepted; K07 has not started.
 
 
 ## 7. OpenAPI owner-input and authorization audit
 
 A static pass over contracts/openapi-v1.json found 115 operations with 115 unique operationId values. All 115 declare both security and x-required-permission. The 16 intentionally unauthenticated operations are the nine login/MFA/refresh entry points and seven public read endpoints. All request-body JSON schema references resolve. No request-body schema exposes tenant_id or customer_id as client-controlled input. device_id is present only in the authentication, device-sync, diagnostics and staff-support request shapes and must be verified against the authenticated session/device proof on the server.
 
-The current API contains POST /staff/support/requests and POST /support/grants/revoke, but no buyer-facing support request operation. That is a real coverage gap, not an implicit route.
+The API now contains POST /buyer/support/requests under buyer authentication and support.create permission, alongside the staff-local request and support-grant revocation operations. The buyer request never accepts customer_id or tenant_id; the server derives the customer from the authenticated buyer and verifies any optional order_id belongs to that buyer. The request's subject and initial message are placed only in an encrypted message envelope.
 
 
 ## 8. Commission source and immutable accrual
