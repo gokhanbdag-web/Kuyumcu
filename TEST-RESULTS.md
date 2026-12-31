@@ -1,6 +1,6 @@
 ## K06/60 — v0.3.0 sahiplik sınırları (31.12.2026)
 
-- Güncel HEAD e04909c905c764a5dd040f718ec78238b14107b9; 176 tablo / 1.207 kolon / 373 FK / 109 unique / 64 CHECK / 457 indeks. OpenAPI 115 operation / 124 schema. Cart owner, alert delivery scope, support ticket scope ve support grant device binding için MariaDB fixture değişiklikleri eklendi.
+- Güncel HEAD current PR #17 HEAD; 176 tablo / 1.207 kolon / 373 FK / 109 unique / 64 CHECK / 457 indeks. OpenAPI 115 operation / 124 schema. Cart owner, alert delivery scope, support ticket scope ve support grant device binding için MariaDB fixture değişiklikleri eklendi.
 - ownership_scope_probe.py eklendi ve MariaDB workflow'una bağlandı. Specification workflow'a model count/ownership FK, 115 operation permission/security, request body'de tenant_id/customer_id yasağı ve yeni belge/probe varlığı kontrolleri eklendi.
 - Güncel HEAD Push/PR koşumları kuyrukta; ham log ve MariaDB/Windows sonuçları henüz yok. Eski v0.2.9 CI kanıtı yeni HEAD için kabul sayılmaz.
 

@@ -10,7 +10,7 @@ Amaç: Main'deki v0.2.8 tasarım adayını kaynak dosyaları, MariaDB şeması, 
 - OpenAPI: contracts/openapi-v1.json. **115 HTTP operation, 112 path, 124 schema, 115 benzersiz operationId.** Yerel $ref taramasında çözümsüz referans yok. K06 tasarım şemaları henüz mevcut çalışan route'lara bağlanmış üretim endpoint'i değildir.
 - Statik model denetimi: sayımlar JSON metrics ile birebir eşleşti. 176 tablonun her birinde PK/unique/index kolonları mevcut; 373 FK'nın yerel ve hedef kolonları mevcut; her FK hedefi PK veya unique anahtara eşleşiyor. Bu denetim yapısal kontroldür, iş alanı semantik kabulü değildir.
 - MariaDB v0.2.8 Main kanıtı: run 52791673560 (Windows + MariaDB), 52791673513 (Hub contract + migration), 52791673692 (specification). Beş Main işi de bf594543abacee958a51378fcb1cd0d6ae541ca6 üzerinde başarılı; beş ham logda gerçek checkout SHA bu merge SHA ile eşleşti. MariaDB job'unda 176 tablo/1.204 kolon/372 FK/107 unique/63 CHECK/456 index sayımları ve 52 adet v0.2.8 davranış kontrolü geçti. Windows 471, Hub contract 29, migration 488, specification 98 PASS satırı kaydedildi. PASS satırı sayıları benzersiz işlev sayısı değildir.
-- v0.2.9 source-scope ve v0.3.0 ownership probe/DDL değişiklikleri bu eski Main kanıtının parçası değildir. Güncel HEAD acaf57d1d628025e0791bf6d82d036d6e88acef7 için Push/PR CI kuyrukta; exact-head loglar görülmeden v0.3.0 kabul edilmiş sayılmaz.
+- v0.2.9 source-scope ve v0.3.0 ownership probe/DDL değişiklikleri bu eski Main kanıtının parçası değildir. Güncel HEAD current PR #17 HEAD için Push/PR CI kuyrukta; exact-head loglar görülmeden v0.3.0 kabul edilmiş sayılmaz.
 
 ## 2. I02 ve belge tutarsızlıkları
 
