@@ -12,7 +12,7 @@ def section(start, end):
     b = trace.index(end, a)
     return trace[a:b]
 
-table_section = section("## Table-by-table", "## Operation-by-operation")
+table_section = section("## Table-by-table", "## Candidate model decisions")
 trace_tables = re.findall(r"^\| ([a-z][a-z0-9_]*) \|", table_section, re.M)
 model_tables = set(model["tables"])
 if len(trace_tables) != len(set(trace_tables)):
