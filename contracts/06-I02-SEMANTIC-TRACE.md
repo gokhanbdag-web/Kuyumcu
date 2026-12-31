@@ -1,4 +1,4 @@
-# 002/852 — I02 K06 item-level trace and candidate decision v0.3.2
+# 002/852 — I02 K06 item-level trace and candidate decision v0.3.3
 31 Dec 2026 current candidate v0.3.3: **176 tables / 1,211 columns / 376 FK / 111 unique / 65 CHECK / 460 index; OpenAPI 115 operations / 124 schemas**. The 168 inherited rows below are retained and eight v0.2.8 additions are appended. This is generated item-level structural coverage and domain triage, not completed human semantic review. Every entry remains subject to the indicated domain invariants; no blanket pass. All FK type/arity/unique-target and same-tenant column pairs checked in model; actual MariaDB DDL and regression CI separate. Historical origin: v0.2.5 baseline 163 tables and five additive candidate tables.
 
 ## Table-by-table (176, 168 inherited + 8 v0.2.8 additions)
@@ -166,7 +166,7 @@
 | lease_close_receipt | erp | tenant_id, id | 7/2/1/0/2 | A01/A03/A04 / K17–38/K49–51 | domain invariants, exact units, offline authority and transaction; structural only |
 | category_target_projection | catalog | target_app_id, central_category_id | 8/2/1/3/3 | A01/A10 / K13–15 | A10: signed projection and ancestor/cycle validity |
 | category_tariff_version | commerce | target_app_id, central_category_id, tariff_version | 10/1/0/4/1 | A01/A02/A03 / K39–48/K51 | A03/A10: current interval overlap/withdrawal and trust |
-| order_line_tariff_snapshot | commerce | tenant_id, order_line_id | 15/3/0/2/3 | A01/A02/A03 / K39–48/K51 | A03: immutable write service, signed quote linkage and currency validation |
+| order_line_tariff_snapshot | commerce | tenant_id, order_line_id | 15/3/3/2/3 | A01/A02/A03 / K39–48/K51 | A03: immutable write service, signed quote linkage and currency validation |
 | import_source_instance | erp | tenant_id, id | 6/1/1/1/2 | A01/A03/A04 / K17–38/K49–51 | A10/11: source identity; verified registry permission remains |
 | import_source_grant | erp | tenant_id, id, revision | 10/3/1/3/3 | A01/A03/A04 / K17–38/K49–51 | A10/11: scoped grant revision; verified principal/revocation runtime |
 | import_batch_context | erp | tenant_id, batch_id | 11/2/0/1/1 | A01/A03/A04 / K17–38/K49–51 | A11: approval digest and checkpoint; atomic writer/cutover |
