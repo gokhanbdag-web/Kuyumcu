@@ -49,7 +49,7 @@ These are schema/fixture proofs only. They do not implement production repositor
 
 ## 6. Acceptance remains open
 
-Full 176-table/115-operation semantic audit, buyer support API decision, support retention policy, signed quote-to-ledger service boundary, real source/provider/device, independent security assessment, immutable off-site DR, and user architecture acceptance remain open. K06 is not accepted; K07 has not started.
+Automated full 176-table/115-operation semantic reconciliation, buyer support API/content implementation, support retention/export/deletion policy, production signed quote-to-ledger service boundary, real source/provider/device integration, independent security assessment, and immutable off-site DR remain open. User review is reserved for the point when the entire project is complete; it is not a gate for intermediate PRs, modules or technical stages. K06 is not accepted; K07 has not started.
 
 
 ## 7. OpenAPI owner-input and authorization audit
