@@ -1,3 +1,9 @@
+## K06/60 — v0.3.0 sahiplik sınırları (31.12.2026)
+
+- Güncel HEAD acaf57d1d628025e0791bf6d82d036d6e88acef7; 176 tablo / 1.207 kolon / 373 FK / 109 unique / 64 CHECK / 457 indeks. OpenAPI 115 operation / 124 schema. Cart owner, alert delivery scope, support ticket scope ve support grant device binding için MariaDB fixture değişiklikleri eklendi.
+- ownership_scope_probe.py eklendi ve MariaDB workflow'una bağlandı. Specification workflow'a model count/ownership FK, 115 operation permission/security, request body'de tenant_id/customer_id yasağı ve yeni belge/probe varlığı kontrolleri eklendi.
+- Güncel HEAD Push/PR koşumları kuyrukta; ham log ve MariaDB/Windows sonuçları henüz yok. Eski v0.2.9 CI kanıtı yeni HEAD için kabul sayılmaz.
+
 ## K06/60 — v0.2.9 uzlaştırma ve CI kanıtı (30.12.2026)
 
 - Main v0.2.8 commit bf594543abacee958a51378fcb1cd0d6ae541ca6: 5/5 Main job başarılı; Windows 471, MariaDB 455 (içinde 52 v0.2.8 kontrolü ve altı fiziksel model sayım assertion'ı), Hub contract 29, migration 488, specification 98 PASS satırı. Beş ham log exact Main SHA ile eşleşti. PASS satırı benzersiz test sayısı değildir.
