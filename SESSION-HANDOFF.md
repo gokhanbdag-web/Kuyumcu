@@ -1,18 +1,19 @@
-# 30 Aralık 2026 — 6 Ocak teslimat kritik yolu
+# 31 Aralık 2026 — 6 Ocak teslimat kritik yolu
 
 Kullanıcının güncel kararı: bir haftada KodPazar ve Kuyumcular Çarşısı hedeflenir; Pazardayız hariçtir. Tek operasyonel takvim [ONE-WEEK-DELIVERY-CRITICAL-PATH.md](ONE-WEEK-DELIVERY-CRITICAL-PATH.md) içindedir. 60 oturum ve 852 ortak plan sabit; gereksinimler sessizce silinmez, alt oturum üretilmez.
 
 ## Son doğrulanmış durum — 31.12.2026
 
-- Kuyumcu Main: bf594543abacee958a51378fcb1cd0d6ae541ca6. PR #16 dokümantasyon değişiklikleri birleştirildi; 5/5 Main CI ham logu exact SHA ile doğrulandı.
-- Kuyumcu K06 çalışma PR'ı: [PR #17](https://github.com/gokhanbdag-web/Kuyumcu/pull/17), dal session/k06-v028-semantic-reconciliation. Güncel v0.3.2 fiziksel/OpenAPI adayı 176 tablo/1.207 kolon/375 FK/110 unique/64 CHECK/459 indeks; OpenAPI 115 operation/112 path/124 schema. Cart/alert/support/diagnostics sahiplik sınırları ve signed quote-to-posting digest bağı model+DDL+MariaDB negatif testleriyle güçlendirildi. Güncel PR HEAD için Push 5/5 ve PR 3/3 CI başarılı; sekiz ham log exact checkout SHA'yı doğrular. 2.175 PASS çıktı satırı benzersiz test sayısı değildir. Exact SHA/run IDs PR açıklamasında. PR açık/unmerged; Main CI yok. K06 açık; kullanıcı mimari kabulü bekleniyor; K07 başlamadı.
-- KodPazar Main: d44d7411ca650f1b660d3b3725889a256beb04d9. PR #36 dokümantasyon değişiklikleri birleştirildi; Main run 52791659391 **18/18** başarılı. 18 ham log indirildi; her birinde exact checkout SHA d44d7411ca650f1b660d3b3725889a256beb04d9 bulundu, açık Actions/PHP fatal/uncaught/assertion/non-zero exit işareti yok. Toplam 29.707 PASS satırı benzersiz test sayısı değildir.
-- PR #36 ve PR #16 yalnız dokümantasyon/teslimat kaydı değişiklikleridir; ürün modüllerinin tamamlandığı anlamına gelmez.
-- Ecosystem sayaç: **26 / 852 / 826**; bu çalışma kabul edilmiş yeni bir oturum sayılmaz.
+- Kuyumcu Main: `3757888a456b4c27145300a6bc0ea23fc229444b`. PR #17, kaynak HEAD `683d4756f7cc74131749ac0a105af305e6dad468` üzerinden merge edildi. PR öncesi Push 5/5 + PR 3/3; Main 5/5. Main CI ham logları beş işin tamamında exact checkout SHA `3757888a456b4c27145300a6bc0ea23fc229444b` değerini doğrular; specification, migration, hub-contract, MariaDB probe ve Windows WPF/SQLite/MSI işleri başarılıdır. [PR #17](https://github.com/gokhanbdag-web/Kuyumcu/pull/17) · [Main MariaDB/Foundation](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/52996887019) · [Main MariaDB + Windows probes](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/52996887096) · [Main specification](https://github.com/gokhanbdag-web/Kuyumcu/actions/runs/52996887088).
+- K06 fiziksel model/OpenAPI adayı: v0.3.3; 177 tablo / 1.222 kolon / 377 FK / 112 unique / 69 CHECK / 462 ikincil indeks. OpenAPI 116 operation / 113 path / 125 schema. Buyer support creation yalnız aday API sözleşmesidir; handler/aktivasyon yoktur. `support_message` şifreli zarf alanlarını ve geri döndürülemez redaction kuralını model/DDL/izole MariaDB testinde kapsar; gerçek AEAD/KMS/key custody, expiry worker ve erişim audit'i çözülmüş sayılmaz.
+- Komisyon accrual, immutable order-line tariff snapshot'a bileşik FK ile bağlanır; snapshot kapsamı, basis/amount eşitliği, duplicate accrual ve finansal alanların değişmezliği izole MariaDB fixture'larında sınanır. Signed quote-to-ledger production service, güvenilir signer/key lifecycle, güncel authority/policy resolver, captured payment, tax/rounding, lock order, atomic journal/outbox ve reversal entegrasyonu açık kalır.
+- PR #17 merge edilmiştir; ancak bu K06'nın bütünüyle tamamlandığı veya mimari/insan kabulünün verildiği anlamına gelmez. K06 açık kalır; K07 başlamadı. Üretim migrasyonu, canlı API aktivasyonu ve dağıtım yapılmadı.
+- Kalan K06 teknik/harici kanıt kapıları arasında gerçek AEAD/KMS ve anahtar yaşam döngüsü, support access audit/transcript read-export/retention/legal hold, gerçek sağlayıcı/cihaz entegrasyonları, bağımsız güvenlik incelemesi, immutable off-site recovery ve ölçülmüş restore/RPO/RTO bulunur. Fixture/contract testleri bu kanıtların yerine geçmez.
+- Ecosystem sayaç: **26 / 852 / 826**; PR #17 merge'i kendi başına yeni kabul edilmiş oturum sayılmaz.
 
 ## Sonraki tek somut iş
 
-PR #17'nin son exact HEAD Push/PR CI işlerini tamamlat; beş job'un ham loglarını indir, checkout SHA, ownership_scope_probe.py ve yeni API scope assertions sonuçlarını doğrula. Hata varsa aynı K06 teslimatında düzelt ve yeniden test et. Ardından kalan I02 semantik incelemesini tamamlayıp mimari karar için kullanıcıya net kapsam ve açık kapıları sun. K06 kabulü olmadan K07/üretim kodu yok.
+K06'nın kalan I02/domain semantik incelemesini ve çözülebilir kaynak/fixture açıklarını aynı K06 kapsamında sürdür; harici altyapı ve gerçek anahtar/sağlayıcı kanıtlarını açıkça ayır. K06 teknik ve mimari kabul kapıları kapanmadan K07, üretim migrasyonu, canlı aktivasyon veya dağıtım yok. İnsan incelemesi yalnız proje bütünü tamamlandığında yapılır.
 
 
 ---
