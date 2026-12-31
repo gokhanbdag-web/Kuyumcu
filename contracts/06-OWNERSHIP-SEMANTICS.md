@@ -45,3 +45,10 @@ These are schema/fixture proofs only. They do not implement production repositor
 ## 6. Acceptance remains open
 
 Full 176-table/115-operation semantic audit, buyer support API decision, support retention policy, signed quote-to-ledger service boundary, real source/provider/device, independent security assessment, immutable off-site DR, and user architecture acceptance remain open. K06 is not accepted; K07 has not started.
+
+
+## 7. OpenAPI owner-input and authorization audit
+
+A static pass over contracts/openapi-v1.json found 115 operations with 115 unique operationId values. All 115 declare both security and x-required-permission. The 16 intentionally unauthenticated operations are the nine login/MFA/refresh entry points and seven public read endpoints. All request-body JSON schema references resolve. No request-body schema exposes tenant_id or customer_id as client-controlled input. device_id is present only in the authentication, device-sync, diagnostics and staff-support request shapes and must be verified against the authenticated session/device proof on the server.
+
+The current API contains POST /staff/support/requests and POST /support/grants/revoke, but no buyer-facing support request operation. That is a real coverage gap, not an implicit route.
