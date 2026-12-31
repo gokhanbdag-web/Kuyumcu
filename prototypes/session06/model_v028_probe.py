@@ -305,4 +305,16 @@ sql(f"UPDATE k06_catalog.category_target_projection SET state='withdrawn' WHERE 
 sql(post(qclaims,signed(qclaims,qkey)))
 ck(Decimal(val(f"SELECT commission_amount FROM k06_commerce.order_line_tariff_snapshot WHERE order_line_id={line}"))==3,"historical exact replay retains original rate after withdrawal")
 deny(post(stale,signed(stale,qkey)),"changed quote cannot replace historical posting")
+# A new commission is sourced from this exact immutable own-order snapshot,
+# including tenant, order, line, target, source category, version and currency.
+commission_id=U(940131)
+sql(f"INSERT INTO k06_commerce.commission VALUES({a},{commission_id},{order},NULL,{line},{own},{cat},1,100,3,'TRY','accrued')")
+ck(val(f"SELECT COUNT(*) FROM k06_commerce.commission WHERE tenant_id={a} AND id={commission_id} AND order_line_id={line} AND amount=3")=="1","new commission accrual is bound to exact tariff snapshot")
+# A global legacy commission_rule may remain for historical reference but cannot
+# originate a new commission accrual.
+legacy_rule=U(940130)
+sql(f"INSERT INTO k06_commerce.commission_rule VALUES({legacy_rule},1,0.03,'2026-01-01','legacy')")
+deny(f"INSERT INTO k06_commerce.commission VALUES({a},{U(940132)},{order},{legacy_rule},NULL,NULL,NULL,NULL,100,3,'TRY','accrued')","legacy unscoped commission_rule cannot create new accrual",(1644,))
+deny(f"INSERT INTO k06_commerce.commission VALUES({a},{U(940133)},{order},NULL,{line},{own},{U(940134)},1,100,3,'TRY','accrued')","commission cannot bind another category snapshot",(1452,))
+deny(f"INSERT INTO k06_commerce.commission VALUES({a},{U(940135)},{order},NULL,{line},{own},{cat},1,100,3,'USD','accrued')","commission currency must match immutable snapshot",(1452,))
 print("K06 v0.2.8 physical and signed transaction fixture; production key, device, tax/provider and real Hub remain downstream.")
