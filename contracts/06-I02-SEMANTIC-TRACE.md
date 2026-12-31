@@ -1,5 +1,5 @@
 # 002/852 — I02 K06 item-level trace and candidate decision v0.3.2
-31 Dec 2026 current candidate v0.3.2: **176 tables / 1,207 columns / 375 FK / 110 unique / 64 CHECK / 459 index; OpenAPI 115 operations / 124 schemas**. The 168 inherited rows below are retained and eight v0.2.8 additions are appended. This is generated item-level structural coverage and domain triage, not completed human semantic review. Every entry remains subject to the indicated domain invariants; no blanket pass. All FK type/arity/unique-target and same-tenant column pairs checked in model; actual MariaDB DDL and regression CI separate. Historical origin: v0.2.5 baseline 163 tables and five additive candidate tables.
+31 Dec 2026 current candidate v0.3.3: **176 tables / 1,211 columns / 376 FK / 111 unique / 65 CHECK / 460 index; OpenAPI 115 operations / 124 schemas**. The 168 inherited rows below are retained and eight v0.2.8 additions are appended. This is generated item-level structural coverage and domain triage, not completed human semantic review. Every entry remains subject to the indicated domain invariants; no blanket pass. All FK type/arity/unique-target and same-tenant column pairs checked in model; actual MariaDB DDL and regression CI separate. Historical origin: v0.2.5 baseline 163 tables and five additive candidate tables.
 
 ## Table-by-table (176, 168 inherited + 8 v0.2.8 additions)
 | Table | Domain | PK | cols/FK/unique/check/index | Gate / implementation | Remaining semantic risk or change |
@@ -108,7 +108,7 @@
 | commerce_journal | commerce | tenant_id, id | 6/3/0/0/3 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
 | commerce_journal_line | commerce | tenant_id, id | 7/2/0/1/2 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
 | commission_rule | commerce | id | 5/0/0/0/1 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
-| commission | commerce | tenant_id, id | 8/3/1/1/4 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
+| commission | commerce | tenant_id, id | 12/4/1/2/5 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
 | settlement | commerce | tenant_id, id | 9/1/1/0/2 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
 | settlement_line | commerce | tenant_id, id | 6/5/0/0/5 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
 | shipment | commerce | tenant_id, id | 6/2/0/0/3 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
@@ -322,3 +322,8 @@ import_row.target_ref nullable for explicit quarantine/conflict/missing/unavaila
 | A12 | prior local device unknown-result fixture | physical model evidence and real permission/device HD/K37/K50 |
 | A13 | previous exact-head CI; new CI not yet verified | 4/4 for new exact head |
 I02 remains open: this inventory covers every table/operation but not every source file/requirement line; no final K06 acceptance. K07 not started.
+
+
+## v0.3.3 — commission source gap closed at schema/fixture level
+
+The global `commission_rule` is explicitly legacy/read-only and cannot originate a new accrual. New `commission` rows must carry a composite reference to the exact `order_line_tariff_snapshot` (tenant, order, line, target, source category, tariff version and currency). MariaDB denies legacy-rule inserts and mismatched category/currency references; a second trigger prevents rewriting the commission's source, basis, amount or currency while allowing lifecycle-state progression. The exact-engine probe covers these positive and negative cases. This resolves the former unscoped-rule-to-ledger ambiguity in the design candidate; it does not approve a rate or claim a production posting service.
