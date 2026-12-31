@@ -85,3 +85,8 @@ Aday alanları sonraki 06 diliminde tam domain/ERD/API tasarımıyla eşleştir;
 ## K06 follow-up — typed support sender decision (31.12.2026)
 
 A concrete schema direction is now recorded in `contracts/06-OWNERSHIP-SEMANTICS.md`: replace polymorphic `support_message.sender_ref` with typed customer, tenant+staff, and platform-admin references; bind buyer/customer and seller/staff tenant back to the owning support_ticket using composite FKs; enforce exact sender-kind/cardinality with CHECK; freeze sender identity during redaction. The model/DDL/probe implementation is on the K06 working branch, not yet exact-head CI-verified or merged. Candidate v0.3.4 metrics are 177 tables / 1,225 columns / 382 FK / 114 unique / 69 CHECK / 465 indexes. Runtime session/permission checks and audit remain required even after FKs. No route activation, production migration, deployment or K07.
+
+
+## PR #18 / Main merge — typed support sender (31.12.2026)
+
+PR #18 source HEAD `af5cf66130faa079575a5f896ce98c7a3903b57b` merged as Main `d63492f77d0d08fe5ed1cc720a338d7aefa76e68`. Push CI 5/5, PR CI 3/3 and post-merge Main CI 5/5 all succeeded on exact source/merge heads; all 13 raw job logs (8 pre-merge + 5 Main) were inspected and checkout SHA verified. Typed sender FK and ticket owner/tenant binding are now part of Main v0.3.4. Disposable MariaDB negative probes pass for buyer-owner mismatch, seller-tenant mismatch, unknown principal, mixed/missing actor shape, immutable sender on redaction, and irreversible ciphertext redaction. Runtime permission/session checks, support access audit, actual AEAD/KMS and key custody remain open; CI does not close K06. K07 remains unstarted; no production migration, live activation or deployment.
