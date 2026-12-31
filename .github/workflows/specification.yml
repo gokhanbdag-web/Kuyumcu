@@ -110,6 +110,17 @@ jobs:
           assert any(f['l']==['tenant_ref','device_ref'] and f['target']=='device' and f['r']==['tenant_id','id'] for f in diagnostics['fk'])
           assert any(f['l']==['customer_id','tenant_id','alert_id'] and f['target']=='price_alert' and f['r']==['customer_id','tenant_id','id'] for f in alert_delivery['fk'])
           assert model['tables']['support_ticket']['checks'] == ['customer_id IS NOT NULL OR tenant_id IS NOT NULL']
+          support_message = model['tables']['support_message']
+          assert next(col for col in support_message['cols'] if col['n']=='ciphertext')['t']=='MEDIUMBLOB'
+          assert next(col for col in support_message['cols'] if col['n']=='nonce')['t']=='BINARY(12)'
+          assert next(col for col in support_message['cols'] if col['n']=='auth_tag')['t']=='BINARY(16)'
+          assert next(col for col in support_message['cols'] if col['n']=='key_ref')['t']=='BINARY(16)'
+          assert any(f['l']==['ticket_id'] and f['target']=='support_ticket' and f['r']==['id'] for f in support_message['fk'])
+          assert support_message['checks'] == ["sender_kind IN ('buyer','seller','support')","OCTET_LENGTH(ciphertext) > 0"]
+          assert spec['paths']['/buyer/support/requests']['post']['security'] == [{'buyer':[]}]
+          assert spec['paths']['/buyer/support/requests']['post']['x-required-permission'] == 'support.create'
+          assert spec['paths']['/buyer/support/requests']['post']['requestBody']['content']['application/json']['schema']['$ref'] == '#/components/schemas/BuyerSupportCreateRequest'
+          assert not ({'tenant_id','customer_id'} & set(spec['components']['schemas']['BuyerSupportCreateRequest']['properties']))
           assert any(f['l']==['tenant_ref','device_ref'] and f['target']=='device' and f['r']==['tenant_id','id'] for f in model['tables']['support_grant']['fk'])
           assert ['tenant_id','order_line_id','quote_digest'] in model['tables']['order_line_tariff_evidence']['u']
           assert any(f['l']==['tenant_id','order_line_id','request_digest'] and f['target']=='order_line_tariff_evidence' and f['r']==['tenant_id','order_line_id','quote_digest'] for f in model['tables']['order_line_tariff_posting']['fk'])
