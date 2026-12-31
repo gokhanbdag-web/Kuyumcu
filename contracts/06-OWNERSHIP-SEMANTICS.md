@@ -1,4 +1,4 @@
-# K06 customer, seller and support ownership semantics — v0.3.1 candidate
+# K06 customer, seller and support ownership semantics — v0.3.2 candidate
 
 Status: technical design candidate only. K06 remains open; this document does not authorize K07, production migration or live support activation.
 
@@ -30,6 +30,10 @@ Status: technical design candidate only. K06 remains open; this document does no
 
 - support_grant is in the independent ops/support trust domain. tenant_ref and device_ref must resolve to the same device binding using composite FK to device(tenant_id,id).
 - diagnostics_event has a composite FK from (tenant_ref,device_ref) to device(tenant_id,id). A tenant cannot attach redacted diagnostics to another tenant's device. This relation does not prove consent or payload redaction: the service must verify active consent, device proof, purpose, payload classification and expiry on every ingestion/read.
+
+## 5. Signed tariff posting evidence
+
+- order_line_tariff_posting.request_digest is bound by composite FK to order_line_tariff_evidence.quote_digest on the same tenant and order line. A posting without evidence or with a digest from another quote is rejected by MariaDB. This is a relational integrity guard, not proof that the signature, current policy, payment capture, tax or authority was verified by a trusted service.
 - This DB relation does not authenticate the expert, establish consent, prove independent support transport or enable remote control. Those remain separate security/pilot gates.
 
 ## 5. MariaDB regression coverage
