@@ -133,7 +133,7 @@
 | b2b_quote | commerce | tenant_id, id | 8/2/0/0/3 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
 | b2b_award | commerce | tenant_id, id | 7/1/0/0/2 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
 | warranty_case | commerce | tenant_id, id | 6/2/0/0/3 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
-| support_ticket | commerce | id | 6/2/1/0/3 | A01/A02/A03 / K39–48/K51 | customer-only, tenant-only or joint support scope; anonymous/unscoped ticket denied; buyer support API coverage remains open |
+| support_ticket | commerce | id | 6/2/1/0/3 | A01/A02/A03 / K39–48/K51 | customer-only, tenant-only or joint support scope; anonymous/unscoped ticket denied; buyer request now has buyer-authenticated route |\n| support_message | commerce | id | 11/1/0/2/2 | A01/A02/A03 / K39–48/K51 | ciphertext-only envelope, typed sender, ticket FK, per-message retention and redaction metadata; encryption service, retention worker and key destruction remain unimplemented |
 | idempotency_record | ops | scope_hash, key | 6/0/0/0/1 | A06/A07/A08 / K16/K36/K38/K55–60 | audit, least privilege, retention, recovery and evidence; structural only |
 | outbox_event | ops | id | 7/0/1/0/0 | A06/A07/A08 / K16/K36/K38/K55–60 | audit, least privilege, retention, recovery and evidence; structural only |
 | inbox_event | ops | source, scope_ref, event_id | 6/0/0/0/1 | A06/A07/A08 / K16/K36/K38/K55–60 | audit, least privilege, retention, recovery and evidence; structural only |
@@ -258,7 +258,7 @@
 | POST /staff/integrations/projection | sendProjection | staff / integration.publish | HubProjection → Receipt | A02 K12/17–38; actor/tenant/device/permission |
 | POST /internal/hub/events | receiveHubEvent | service / hub.events | HubEvent → Receipt | A02/A10 K51; verified service scope/replay |
 | POST /staff/diagnostics | submitDiagnostics | staff / diagnostics.consent | Diagnostics → Receipt | A02 K12/17–38; actor/tenant/device/permission |
-| POST /staff/support/requests | startSupport | staff / support.local_request | SupportRequest → Receipt | A02 K12/17–38; actor/tenant/device/permission |
+| POST /buyer/support/requests | createBuyerSupportRequest | buyer / support.create | BuyerSupportCreateRequest → Receipt | A02 K39–48; server-derived customer ownership and encrypted initial message |\n| POST /staff/support/requests | startSupport | staff / support.local_request | SupportRequest → Receipt | A02 K12/17–38; actor/tenant/device/permission |
 | POST /support/grants/revoke | revokeSupport | support / support.revoke | SupportRevoke → Receipt | A06 K38; consent and revoke |
 | GET /staff/releases/current | releaseManifest | staff / release.read | — → Release | A02 K12/17–38; actor/tenant/device/permission |
 | GET /admin/orders | adminOnlineOrders | admin / online.orders | — → inline | A02 K16/39–48; admin/private data boundary |
