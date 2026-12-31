@@ -57,4 +57,17 @@ sql(f"INSERT INTO k06_ops.support_grant VALUES({U(960090)},{ta},{device_a},'inde
 deny(f"INSERT INTO k06_ops.support_grant VALUES({U(960091)},{tb},{device_a},'independent-expert','diagnostics','2099-01-01','active')","support grant cannot cross tenant/device binding")
 sql(f"INSERT INTO k06_ops.diagnostics_event VALUES({U(960092)},{ta},{device_a},'fixture://redacted',{U(960093)},DATE_ADD(NOW(6),INTERVAL 1 DAY))")
 deny(f"INSERT INTO k06_ops.diagnostics_event VALUES({U(960094)},{tb},{device_a},'fixture://redacted',{U(960095)},DATE_ADD(NOW(6),INTERVAL 1 DAY))","diagnostics event cannot cross tenant/device binding")
+sql(f"""INSERT INTO k06_commerce.support_message
+(id,ticket_id,sender_kind,sender_ref,ciphertext,nonce,auth_tag,key_ref,created_at,retention_until,redacted_at)
+VALUES ({U(960100)},{U(960082)},'buyer',{ca},UNHEX('A1B2C3'),RANDOM_BYTES(12),RANDOM_BYTES(16),{U(960101)},NOW(6),DATE_ADD(NOW(6),INTERVAL 365 DAY),NULL)""")
+ck(sql(f"SELECT COUNT(*) FROM k06_commerce.support_message WHERE id={U(960100)} AND OCTET_LENGTH(ciphertext)=3").stdout.strip()=="1","support message stores ciphertext and envelope metadata")
+deny(f"""INSERT INTO k06_commerce.support_message
+(id,ticket_id,sender_kind,sender_ref,ciphertext,nonce,auth_tag,key_ref,created_at,retention_until,redacted_at)
+VALUES ({U(960102)},{U(960082)},'anonymous',{ca},UNHEX('A1'),RANDOM_BYTES(12),RANDOM_BYTES(16),{U(960103)},NOW(6),DATE_ADD(NOW(6),INTERVAL 365 DAY),NULL)""","support message rejects untyped sender")
+deny(f"""INSERT INTO k06_commerce.support_message
+(id,ticket_id,sender_kind,sender_ref,ciphertext,nonce,auth_tag,key_ref,created_at,retention_until,redacted_at)
+VALUES ({U(960104)},{U(960082)},'buyer',{ca},X'',RANDOM_BYTES(12),RANDOM_BYTES(16),{U(960105)},NOW(6),DATE_ADD(NOW(6),INTERVAL 365 DAY),NULL)""","support message rejects empty ciphertext")
+deny(f"""INSERT INTO k06_commerce.support_message
+(id,ticket_id,sender_kind,sender_ref,ciphertext,nonce,auth_tag,key_ref,created_at,retention_until,redacted_at)
+VALUES ({U(960106)},{U(969999)},'buyer',{ca},UNHEX('A1'),RANDOM_BYTES(12),RANDOM_BYTES(16),{U(960107)},NOW(6),DATE_ADD(NOW(6),INTERVAL 365 DAY),NULL)""","support message cannot reference another or missing ticket")
 print("Ownership scope MariaDB probes complete; disposable fixture only.")
