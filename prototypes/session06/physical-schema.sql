@@ -1353,6 +1353,7 @@ CREATE TABLE `k06_commerce`.`commission` (
   `state` VARCHAR(191) NOT NULL,
   PRIMARY KEY (`tenant_id`,`id`),
   UNIQUE KEY `u0` (`tenant_id`,`id`,`order_id`),
+  UNIQUE KEY `u1` (`tenant_id`,`order_line_id`),
   KEY `i0` (`tenant_id`,`state`),
   KEY `i1` (`tenant_id`),
   KEY `i2` (`tenant_id`,`order_id`),
@@ -2795,6 +2796,6 @@ BEGIN
 END//
 CREATE TRIGGER k06_commerce.bu_commission_snapshot_immutable BEFORE UPDATE ON k06_commerce.commission FOR EACH ROW
 BEGIN
-  IF NOT (NEW.order_id <=> OLD.order_id) OR NOT (NEW.rule_id <=> OLD.rule_id) OR NOT (NEW.order_line_id <=> OLD.order_line_id) OR NOT (NEW.target_app_id <=> OLD.target_app_id) OR NOT (NEW.source_category_id <=> OLD.source_category_id) OR NOT (NEW.tariff_version <=> OLD.tariff_version) OR NOT (NEW.basis <=> OLD.basis) OR NOT (NEW.amount <=> OLD.amount) OR NOT (NEW.currency <=> OLD.currency) THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='commission provenance and amounts are immutable'; END IF;
+  IF NOT (NEW.tenant_id <=> OLD.tenant_id) OR NOT (NEW.id <=> OLD.id) OR NOT (NEW.order_id <=> OLD.order_id) OR NOT (NEW.rule_id <=> OLD.rule_id) OR NOT (NEW.order_line_id <=> OLD.order_line_id) OR NOT (NEW.target_app_id <=> OLD.target_app_id) OR NOT (NEW.source_category_id <=> OLD.source_category_id) OR NOT (NEW.tariff_version <=> OLD.tariff_version) OR NOT (NEW.basis <=> OLD.basis) OR NOT (NEW.amount <=> OLD.amount) OR NOT (NEW.currency <=> OLD.currency) THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='commission provenance and amounts are immutable'; END IF;
 END//
 DELIMITER ;
