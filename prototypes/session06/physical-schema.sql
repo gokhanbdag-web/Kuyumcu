@@ -1692,7 +1692,7 @@ CREATE TABLE `k06_commerce`.`support_message` (
   `ticket_id` BINARY(16) NOT NULL,
   `sender_kind` VARCHAR(32) NOT NULL,
   `sender_ref` BINARY(16) NOT NULL,
-  `ciphertext` MEDIUMBLOB NOT NULL,
+  `ciphertext` MEDIUMBLOB NULL,
   `nonce` BINARY(12) NOT NULL,
   `auth_tag` BINARY(16) NOT NULL,
   `key_ref` BINARY(16) NOT NULL,
@@ -1703,7 +1703,7 @@ CREATE TABLE `k06_commerce`.`support_message` (
   KEY `i0` (`ticket_id`,`created_at`),
   KEY `i1` (`retention_until`),
   CONSTRAINT `ck_support_message_0` CHECK (sender_kind IN ('buyer','seller','support')),
-  CONSTRAINT `ck_support_message_1` CHECK (OCTET_LENGTH(ciphertext) > 0),
+  CONSTRAINT `ck_support_message_1` CHECK ((redacted_at IS NULL AND ciphertext IS NOT NULL AND OCTET_LENGTH(ciphertext) > 0) OR (redacted_at IS NOT NULL AND ciphertext IS NULL)),
   CONSTRAINT `ck_support_message_2` CHECK (retention_until > created_at),
   CONSTRAINT `ck_support_message_3` CHECK (redacted_at IS NULL OR redacted_at >= created_at)
 ) ENGINE=InnoDB;
@@ -2820,5 +2820,11 @@ END//
 CREATE TRIGGER k06_commerce.bu_commission_snapshot_immutable BEFORE UPDATE ON k06_commerce.commission FOR EACH ROW
 BEGIN
   IF NOT (NEW.tenant_id <=> OLD.tenant_id) OR NOT (NEW.id <=> OLD.id) OR NOT (NEW.order_id <=> OLD.order_id) OR NOT (NEW.rule_id <=> OLD.rule_id) OR NOT (NEW.order_line_id <=> OLD.order_line_id) OR NOT (NEW.target_app_id <=> OLD.target_app_id) OR NOT (NEW.source_category_id <=> OLD.source_category_id) OR NOT (NEW.tariff_version <=> OLD.tariff_version) OR NOT (NEW.basis <=> OLD.basis) OR NOT (NEW.amount <=> OLD.amount) OR NOT (NEW.currency <=> OLD.currency) THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='commission provenance and amounts are immutable'; END IF;
+END//
+CREATE TRIGGER k06_commerce.bu_support_message_redaction BEFORE UPDATE ON k06_commerce.support_message FOR EACH ROW
+BEGIN
+  IF OLD.redacted_at IS NOT NULL OR OLD.ciphertext IS NULL THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='support message already redacted'; END IF;
+  IF NOT (NEW.id <=> OLD.id AND NEW.ticket_id <=> OLD.ticket_id AND NEW.sender_kind <=> OLD.sender_kind AND NEW.sender_ref <=> OLD.sender_ref AND NEW.nonce <=> OLD.nonce AND NEW.auth_tag <=> OLD.auth_tag AND NEW.key_ref <=> OLD.key_ref AND NEW.created_at <=> OLD.created_at AND NEW.retention_until <=> OLD.retention_until) THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='support message envelope metadata is immutable'; END IF;
+  IF NEW.ciphertext IS NOT NULL OR NEW.redacted_at IS NULL OR NEW.redacted_at < OLD.created_at THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='support message update must be one-way redaction'; END IF;
 END//
 DELIMITER ;
