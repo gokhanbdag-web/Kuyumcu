@@ -1,7 +1,7 @@
 # 002/852 — I02 K06 item-level trace and candidate decision v0.3.3
-31 Dec 2026 current candidate v0.3.3: **176 tables / 1,211 columns / 376 FK / 111 unique / 65 CHECK / 460 index; OpenAPI 115 operations / 124 schemas**. The 168 inherited rows below are retained and eight v0.2.8 additions are appended. This is generated item-level structural coverage and domain triage, not completed human semantic review. Every entry remains subject to the indicated domain invariants; no blanket pass. All FK type/arity/unique-target and same-tenant column pairs checked in model; actual MariaDB DDL and regression CI separate. Historical origin: v0.2.5 baseline 163 tables and five additive candidate tables.
+31 Dec 2026 current candidate v0.3.3: **177 tables / 1,222 columns / 377 FK / 112 unique / 67 CHECK / 462 indexes; OpenAPI 116 operations / 113 paths / 125 schemas**. The 168 inherited rows below are retained and nine additive rows are now represented, including the encrypted support-message relation and buyer support route. This is generated item-level structural coverage and domain triage, not completed human semantic review. Every entry remains subject to the indicated domain invariants; no blanket pass. All FK type/arity/unique-target and same-tenant column pairs checked in model; actual MariaDB DDL and regression CI separate. Historical origin: v0.2.5 baseline 163 tables and five additive candidate tables.
 
-## Table-by-table (176, 168 inherited + 8 v0.2.8 additions)
+## Table-by-table (177 tables)
 | Table | Domain | PK | cols/FK/unique/check/index | Gate / implementation | Remaining semantic risk or change |
 |---|---|---|---|---|---|
 | tenant | identity | id | 4/0/0/0/1 | A01/A06 / K07–12 | principal lifecycle, role, tenant and revocation; structural only |
@@ -258,7 +258,7 @@
 | POST /staff/integrations/projection | sendProjection | staff / integration.publish | HubProjection → Receipt | A02 K12/17–38; actor/tenant/device/permission |
 | POST /internal/hub/events | receiveHubEvent | service / hub.events | HubEvent → Receipt | A02/A10 K51; verified service scope/replay |
 | POST /staff/diagnostics | submitDiagnostics | staff / diagnostics.consent | Diagnostics → Receipt | A02 K12/17–38; actor/tenant/device/permission |
-| POST /buyer/support/requests | createBuyerSupportRequest | buyer / support.create | BuyerSupportCreateRequest → Receipt | A02 K39–48; server-derived customer ownership and encrypted initial message |\n| POST /staff/support/requests | startSupport | staff / support.local_request | SupportRequest → Receipt | A02 K12/17–38; actor/tenant/device/permission |
+| POST /buyer/support/requests | createBuyerSupportRequest | buyer / support.create | BuyerSupportCreateRequest → Receipt | A02 K39–48; server-derived customer ownership and encrypted initial message |\n| POST /buyer/support/requests | createBuyerSupportRequest | buyer / support.create | BuyerSupportCreateRequest → Receipt | A02 K39–48; buyer-derived customer scope and encrypted initial content |\n| POST /staff/support/requests | startSupport | staff / support.local_request | SupportRequest → Receipt | A02 K12/17–38; actor/tenant/device/permission |
 | POST /support/grants/revoke | revokeSupport | support / support.revoke | SupportRevoke → Receipt | A06 K38; consent and revoke |
 | GET /staff/releases/current | releaseManifest | staff / release.read | — → Release | A02 K12/17–38; actor/tenant/device/permission |
 | GET /admin/orders | adminOnlineOrders | admin / online.orders | — → inline | A02 K16/39–48; admin/private data boundary |
