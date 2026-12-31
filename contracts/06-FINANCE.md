@@ -1,7 +1,7 @@
 ## 31.12.2026 — K06 commission source reconciliation (v0.3.3 candidate)
 
 - `commission_rule` is retained for historical reference only; it is not a source for new accruals. The unscoped global rule has no approved default rate and cannot create a new commission row.
-- Every new `commission` accrual must reference one immutable `order_line_tariff_snapshot` through a composite FK binding tenant, order, line, target application, source category, tariff version and currency, plus a unique tenant/order-line key preventing duplicate accruals. A trigger rejects legacy-rule inserts; another trigger prevents changes to provenance or financial amounts after accrual while allowing lifecycle-state transitions.
+- Every new `commission` accrual must reference one immutable `order_line_tariff_snapshot` through a composite FK binding tenant, order, line, target application, source category, tariff version and currency, plus a unique tenant/order-line key preventing duplicate accruals. A trigger rejects legacy-rule inserts; another trigger requires basis and amount to equal the snapshot exactly, prevents duplicate accrual per tenant/order line, and prevents changes to provenance or financial amounts after accrual while allowing lifecycle-state transitions.
 - Historical legacy references remain representable but cannot create new accruals. No tariff rate is approved. Only a verified own online order/payment can enter the future posting service; external-channel fees remain private and platform commission remains zero.
 - MariaDB fixture tests valid snapshot binding, wrong category/currency rejection, legacy-rule insert rejection, immutable amounts and permitted state progression. This is a disposable design fixture, not production posting service or migration.
 
