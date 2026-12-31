@@ -2319,7 +2319,6 @@ ALTER TABLE `k06_commerce`.`commerce_journal_line` ADD CONSTRAINT `fk_commerce_j
 ALTER TABLE `k06_commerce`.`commission` ADD CONSTRAINT `fk_commission_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`commission` ADD CONSTRAINT `fk_commission_1` FOREIGN KEY (`tenant_id`,`order_id`) REFERENCES `k06_commerce`.`order_header` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`commission` ADD CONSTRAINT `fk_commission_2` FOREIGN KEY (`rule_id`) REFERENCES `k06_commerce`.`commission_rule` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `k06_commerce`.`commission` ADD CONSTRAINT `fk_commission_3` FOREIGN KEY (`tenant_id`,`order_line_id`,`order_id`,`target_app_id`,`source_category_id`,`tariff_version`,`currency`) REFERENCES `k06_commerce`.`order_line_tariff_snapshot` (`tenant_id`,`order_line_id`,`order_id`,`target_app_id`,`source_category_id`,`tariff_version`,`currency`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`settlement` ADD CONSTRAINT `fk_settlement_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`settlement_line` ADD CONSTRAINT `fk_settlement_line_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`settlement_line` ADD CONSTRAINT `fk_settlement_line_1` FOREIGN KEY (`tenant_id`,`settlement_id`) REFERENCES `k06_commerce`.`settlement` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
@@ -2764,6 +2763,7 @@ ALTER TABLE `k06_commerce`.`order_line_tariff_posting` ADD CONSTRAINT `fk_order_
 ALTER TABLE `k06_commerce`.`order_line_tariff_posting` ADD CONSTRAINT `fk_order_line_tariff_posting_1` FOREIGN KEY (`tenant_id`,`journal_id`,`order_id`) REFERENCES `k06_commerce`.`commerce_journal` (`tenant_id`,`id`,`order_id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`order_line_tariff_posting` ADD CONSTRAINT `fk_order_line_tariff_posting_2` FOREIGN KEY (`outbox_id`) REFERENCES `k06_ops`.`outbox_event` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`order_line_tariff_posting` ADD CONSTRAINT `fk_order_line_tariff_posting_3` FOREIGN KEY (`tenant_id`,`order_line_id`,`request_digest`) REFERENCES `k06_commerce`.`order_line_tariff_evidence` (`tenant_id`,`order_line_id`,`quote_digest`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_commerce`.`commission` ADD CONSTRAINT `fk_commission_3` FOREIGN KEY (`tenant_id`,`order_line_id`,`order_id`,`target_app_id`,`source_category_id`,`tariff_version`,`currency`) REFERENCES `k06_commerce`.`order_line_tariff_snapshot` (`tenant_id`,`order_line_id`,`order_id`,`target_app_id`,`source_category_id`,`tariff_version`,`currency`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 
 -- K06 v0.2.9: source_sync is a right, not a synonym for an API method.
 DELIMITER //
