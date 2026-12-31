@@ -1,14 +1,23 @@
 # K06/60 — v0.3.3 semantik uzlaştırma ve açık kabul matrisi
 
 Tarih: 31 Aralık 2026 (UTC)  
-Durum: **K06 açık · kullanıcı mimari kabulü bekleniyor · K07 başlamadı**  
-Amaç: Main'deki v0.2.8 tasarım adayını kaynak dosyaları, MariaDB şeması, OpenAPI ve mevcut testlerle tek bir güncel envantere bağlamak. PR #17 current HEAD için Push ve PR CI 8/8 başarılıdır; tüm ham job logları actual checkout SHA'nın beklenen PR head ile eşleştiğini doğrular. Exact SHA ve run ID'leri PR açıklamasında tutulur. Bu belge üretim migrasyonu, canlı API veya nihai kabul değildir.
+Durum: **K06 açık · teknik uygulama ve otomatik doğrulama sürüyor · K07 başlamadı**  
+Amaç: Main'deki v0.2.8 tasarım adayını kaynak dosyaları, MariaDB şeması, OpenAPI ve mevcut testlerle tek bir güncel envantere bağlamak. Önceki HEAD b51262895b04fb493944dad57b1a17fd7fa9fc83 Push+PR 8/8 başarılıydı ve ham loglar incelendi. Güncel support-model HEAD 13ea8d4684fafb800d1fef27918bd2cf3b746b0f için yeni Push+PR CI çalışmaları başlatıldı; sonuçlar tamamlanıp ham loglar incelenmeden kabul veya merge yok. Bu belge üretim migrasyonu, canlı API veya nihai kabul değildir.
+
+
+## 31.12.2026 — buyer support content model
+
+- Candidate route POST /buyer/support/requests is buyer-authenticated and permission-gated; the API body does not accept customer_id or tenant_id. Customer scope must be derived from the authenticated buyer, and an optional order_id must be checked against that buyer.
+- New support_message table stores envelope ciphertext only (MEDIUMBLOB), 12-byte nonce, 16-byte authentication tag, opaque key reference, typed sender, ticket FK, retention_until and redacted_at. It deliberately has no plaintext body column.
+- MariaDB ownership probe now checks valid encrypted-envelope storage and rejects untyped senders, empty ciphertext and missing/foreign ticket references. Exact-head CI for the new candidate is pending.
+- This is schema/contract/probe coverage, not a deployed route handler or cryptographic service. TLS, actual AEAD encryption/decryption, KMS/key lifecycle, privileged expiry/redaction worker, access audit, transcript read/export, deletion and legal-hold policy remain technical implementation gates. No fixed legal retention duration is approved by the fixture's sample timestamps.
+- User review remains reserved for full project completion; it is not an intermediate PR or technical-stage gate.
 
 ## 1. Güncel teknik kaynak ve sayımlar
 
-- Fiziksel model: contracts/physical-model-v0.2.json, aday v0.3.3. **176 tablo, 1.211 kolon, 376 FK, 112 unique, 65 CHECK, 460 ikincil indeks.**
-- OpenAPI: contracts/openapi-v1.json. **115 HTTP operation, 112 path, 124 schema, 115 benzersiz operationId.** Yerel $ref taramasında çözümsüz referans yok. K06 tasarım şemaları henüz mevcut çalışan route'lara bağlanmış üretim endpoint'i değildir.
-- Statik model denetimi: sayımlar JSON metrics ile birebir eşleşti. 176 tablonun her birinde PK/unique/index kolonları mevcut; 376 FK'nın yerel ve hedef kolonları mevcut; her FK hedefi PK veya unique anahtara eşleşiyor. Bu denetim yapısal kontroldür, iş alanı semantik kabulü değildir.
+- Fiziksel model: contracts/physical-model-v0.2.json, aday v0.3.3. **177 tablo, 1.222 kolon, 377 FK, 112 unique, 67 CHECK, 462 ikincil indeks.**
+- OpenAPI: contracts/openapi-v1.json. **116 HTTP operation, 113 path, 125 schema, 116 benzersiz operationId.** Yerel $ref taramasında çözümsüz referans yok. K06 tasarım şemaları henüz mevcut çalışan route'lara bağlanmış üretim endpoint'i değildir.
+- Statik model denetimi: sayımlar JSON metrics ile birebir eşleşti. 177 tablonun her birinde PK/unique/index kolonları mevcut; 377 FK'nın yerel ve hedef kolonları mevcut; her FK hedefi PK veya unique anahtara eşleşiyor. Bu denetim yapısal kontroldür, iş alanı semantik kabulü değildir.
 - MariaDB v0.2.8 Main kanıtı: run 52791673560 (Windows + MariaDB), 52791673513 (Hub contract + migration), 52791673692 (specification). Beş Main işi de bf594543abacee958a51378fcb1cd0d6ae541ca6 üzerinde başarılı; beş ham logda gerçek checkout SHA bu merge SHA ile eşleşti. MariaDB job'unda 176 tablo/1.204 kolon/372 FK/107 unique/63 CHECK/456 index sayımları ve 52 adet v0.2.8 davranış kontrolü geçti. Windows 471, Hub contract 29, migration 488, specification 98 PASS satırı kaydedildi. PASS satırı sayıları benzersiz işlev sayısı değildir.
 - v0.2.9 source-scope ve v0.3.1 ownership/diagnostics and v0.3.2 quote-evidence posting and v0.3.3 snapshot-backed commission probe/DDL değişiklikleri bu eski Main kanıtının parçası değildir. Güncel PR #17 HEAD için Push 5/5 ve PR 3/3 job başarılıdır; sekiz ham logun tümünde checkout SHA beklenen PR HEAD ile eşleşir. Exact SHA ve run/job kayıtları PR açıklamasındadır. PR açık ve merge edilmemiştir; bu nedenle bu head için Main CI yoktur. CI başarısı K06 mimari kabulü veya üretim hazır oluşu değildir.
 
