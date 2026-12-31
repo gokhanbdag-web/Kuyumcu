@@ -63,7 +63,7 @@ jobs:
           spec = json.loads(Path('contracts/openapi-v1.json').read_text(encoding='utf-8'))
           assert spec['openapi'] == '3.1.0'
           physical = json.loads(Path('contracts/physical-model-v0.2.json').read_text(encoding='utf-8'))
-          assert physical['version'] == spec['info']['version'] == '0.3.0'
+          assert physical['version'] == spec['info']['version'] == '0.3.1'
           assert physical['metrics'] == {'tables':176,'columns':1207,'fks':374,'unique':109,'checks':64,'indexes':458}
           methods = {'get','post','put','patch','delete','head','options','trace'}
           ids = []
