@@ -161,6 +161,8 @@ jobs:
               assert sum(len(t['idx' if key=='indexes' else key]) for t in model['tables'].values()) == model['metrics'][key]
           print('Specification, 60-session numbering and OpenAPI structural checks verified; no runtime or design acceptance implied.')
           PY
+      - name: Reconcile every physical table and OpenAPI operation against I02 trace
+        run: python3 prototypes/session06/semantic_trace_probe.py
       - name: Verify source migration contract and negative fixtures
         run: python3 prototypes/session06/source_migration_probe.py --contract-only
 
