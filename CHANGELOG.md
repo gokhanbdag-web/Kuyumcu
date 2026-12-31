@@ -1,3 +1,10 @@
+## 31.12.2026 — K06/60 v0.3.0 müşteri/satıcı/destek sahipliği (açık)
+
+- Fiziksel aday: 176 tablo, 1.207 kolon, 373 FK, 109 unique, 64 CHECK, 457 index; OpenAPI 115 operation / 124 schema.
+- Sepet satırı müşteri sahibine composite FK ile bağlandı; aynı sepette farklı satıcı tenant teklifleri destekleniyor ve aynı offer duplicate engelleniyor.
+- Fiyat alarmı teslimat kuyruğu müşteri+satıcı kapsamını composite FK ile koruyor; support ticket unscoped kayıtları reddediyor; support grant cihazı aynı tenant'a bağlanıyor.
+- MariaDB ownership_scope_probe.py ve Specification API owner-field/security assertions eklendi. Exact-head CI pending; K06 açık, K07 başlamadı; sayaç 26/852/826.
+
 ## 30.12.2026 — K06/60 v0.2.9 teknik tasarım uzlaştırması (açık)
 
 - Güncel fiziksel model sayımları ve OpenAPI envanteri I02'ye bağlandı: 176 tablo, 1.204 kolon, 372 FK, 107 unique, 63 CHECK, 456 index; 115 operation ve 124 schema.
