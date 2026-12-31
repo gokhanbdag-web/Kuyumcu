@@ -1,6 +1,11 @@
-## 31.12.2026 — v0.3.2 signed quote-to-posting evidence guard (candidate)
+## 31.12.2026 — K06 commission source reconciliation (v0.3.3 candidate)
 
-`order_line_tariff_posting` now has a composite FK `(tenant_id, order_line_id, request_digest)` to `order_line_tariff_evidence` `(tenant_id, order_line_id, quote_digest)`. The evidence table has an explicit unique key over that exact tuple. The database therefore rejects both a posting without same-line evidence and a posting whose digest differs from the recorded quote. The MariaDB K06 v0.2.8 probe exercises both negative cases and retains the successful signed-quote transaction/replay test. This closes only the missing relational guard: signature verification, current target/policy/authority, captured payment, amount/currency/tax, lock ordering, atomic journal/outbox and real trust/provider remain service/production gates. No rate is approved and no production posting is enabled.
+- `commission_rule` is retained for historical reference only; it is not a source for new accruals. The unscoped global rule has no approved default rate and cannot create a new commission row.
+- Every new `commission` accrual must reference one immutable `order_line_tariff_snapshot` through a composite FK binding tenant, order, line, target application, source category, tariff version and currency. A trigger rejects legacy-rule inserts; another trigger prevents changes to provenance or financial amounts after accrual while allowing lifecycle-state transitions.
+- Historical legacy references remain representable but cannot create new accruals. No tariff rate is approved. Only a verified own online order/payment can enter the future posting service; external-channel fees remain private and platform commission remains zero.
+- MariaDB fixture tests valid snapshot binding, wrong category/currency rejection, legacy-rule insert rejection, immutable amounts and permitted state progression. This is a disposable design fixture, not production posting service or migration.
+
+The same-line signed quote evidence FK remains in force. Signature verification, current policy/authority, captured payment, tax/rounding, lock ordering, atomic journal/outbox and real provider trust remain production service gates. No production posting is enabled.
 
 # Finansal kesinlik ve ledger sözleşmesi v0.1
 ## Temel türler
