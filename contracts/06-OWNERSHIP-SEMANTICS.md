@@ -1,4 +1,4 @@
-# K06 customer, seller and support ownership semantics — v0.3.2 candidate
+# K06 customer, seller and support ownership semantics — v0.3.3 candidate
 
 Status: technical design candidate only. K06 remains open; this document does not authorize K07, production migration or live support activation.
 
@@ -24,7 +24,7 @@ Status: technical design candidate only. K06 remains open; this document does no
 - Existing POST /staff/support/requests is staff/device initiated: tenant scope must be derived from the authenticated staff session and verified device binding. tenant_id from request JSON is never accepted.
 - A buyer-facing support request operation is not currently present in OpenAPI. Customer-only ticket storage does not imply that route exists; buyer support API coverage is an open acceptance gap.
 - Customer scope must be derived from buyer identity, never request body. Joint scope requires an explicit verified relationship and consent.
-- Support retention, transcript access, redaction and customer/tenant notification policy remain acceptance items.
+- `support_message` persists only envelope ciphertext (`MEDIUMBLOB`), 12-byte nonce, 16-byte authentication tag and opaque key reference; it has no plaintext body column. Sender kind is constrained to buyer/seller/support and every message is FK-bound to one ticket.\n- Each message carries `retention_until` and nullable `redacted_at`; the expiry worker must redact content by deleting ciphertext and destroying/retiring the corresponding envelope key under auditable, least-privilege policy. Metadata retention and legal holds must be handled separately.\n- The create route derives customer identity from the buyer session, rejects caller-supplied tenant/customer IDs, and checks optional order ownership. Subject and initial message are encrypted together before persistence. TLS, envelope encryption, key custody, worker execution, transcript reads/exports and deletion evidence remain implementation gates.
 
 ## 4. Independent support grant and diagnostics binding
 
@@ -42,10 +42,10 @@ prototypes/session06/ownership_scope_probe.py runs against disposable MariaDB 10
 - one customer cart can contain offers from two seller tenants;
 - a cart line cannot substitute another customer or duplicate the same seller offer;
 - an alert delivery cannot change customer or seller tenant;
-- anonymous/unscoped support tickets are rejected, while the three declared ownership shapes persist;
+- anonymous/unscoped support tickets are rejected, while the three declared ownership shapes persist;\n- encrypted support messages accept typed sender and non-empty ciphertext, reject invalid sender/empty payload/orphan ticket;
 - a support grant cannot bind a device from another tenant.
 
-These are schema/fixture proofs only. They do not implement production repositories, auth/session policy, a buyer support route, real remote support or a live database migration.
+These are schema/fixture proofs only. They do not implement production repositories, auth/session policy, the buyer support route handler, real remote support or a live database migration.
 
 ## 6. Acceptance remains open
 
@@ -54,7 +54,7 @@ Automated full 177-table/116-operation semantic reconciliation, buyer support AP
 
 ## 7. OpenAPI owner-input and authorization audit
 
-A static pass over contracts/openapi-v1.json found 115 operations with 115 unique operationId values. All 115 declare both security and x-required-permission. The 16 intentionally unauthenticated operations are the nine login/MFA/refresh entry points and seven public read endpoints. All request-body JSON schema references resolve. No request-body schema exposes tenant_id or customer_id as client-controlled input. device_id is present only in the authentication, device-sync, diagnostics and staff-support request shapes and must be verified against the authenticated session/device proof on the server.
+A static pass over contracts/openapi-v1.json found 116 operations with 116 unique operationId values. All 116 declare both security and x-required-permission. The 16 intentionally unauthenticated operations are the nine login/MFA/refresh entry points and seven public read endpoints. All request-body JSON schema references resolve. No request-body schema exposes tenant_id or customer_id as client-controlled input. device_id is present only in the authentication, device-sync, diagnostics and staff-support request shapes and must be verified against the authenticated session/device proof on the server.
 
 The API now contains POST /buyer/support/requests under buyer authentication and support.create permission, alongside the staff-local request and support-grant revocation operations. The buyer request never accepts customer_id or tenant_id; the server derives the customer from the authenticated buyer and verifies any optional order_id belongs to that buyer. The request's subject and initial message are placed only in an encrypted message envelope.
 
