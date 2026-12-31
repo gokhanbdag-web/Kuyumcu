@@ -285,6 +285,17 @@ deny(post(qclaims,signed(qclaims,qkey)),"unknown payment cannot post tariff")
 sql(f"UPDATE k06_commerce.payment_intent SET state='captured' WHERE id={intent}")
 deny(post(qclaims,signed(qclaims,qkey),True),"posting fault rolls back entire transaction")
 ck(val(f"SELECT COUNT(*) FROM k06_commerce.order_line_tariff_snapshot WHERE order_line_id={line}")=="0" and val(f"SELECT COUNT(*) FROM k06_commerce.commerce_journal WHERE id={journal}")=="0" and val(f"SELECT COUNT(*) FROM k06_ops.outbox_event WHERE id={out}")=="0","no snapshot, journal or outbox after failure")
+probe_journal,probe_out=map(U,[940120,940121])
+sql(f"""INSERT INTO k06_commerce.order_line_tariff_snapshot VALUES({a},{line},{order},{own},{cat},{cat},1,100,0.03,3,0.6,'TRY',1,1,'2026-12-14');
+INSERT INTO k06_commerce.commerce_journal VALUES({a},{probe_journal},{order},'TRY',NULL,NOW(6));
+INSERT INTO k06_ops.outbox_event VALUES({probe_out},'tenant-A',{line},1,'tariff_evidence_guard',{probe_journal},NOW(6));""")
+deny(f"INSERT INTO k06_commerce.order_line_tariff_posting VALUES({a},{line},{order},{probe_journal},{probe_out},{H('bb')})","tariff posting without evidence denied",(1452,))
+sql(f"INSERT INTO k06_commerce.order_line_tariff_evidence VALUES({a},{line},{order},{intent},'TRY',{H('aa')},{H('ab')},{policy},'fixture-v028-guard',1)")
+deny(f"INSERT INTO k06_commerce.order_line_tariff_posting VALUES({a},{line},{order},{probe_journal},{probe_out},{H('bb')})","tariff posting digest must match evidence quote digest",(1452,))
+sql(f"""DELETE FROM k06_commerce.order_line_tariff_evidence WHERE tenant_id={a} AND order_line_id={line};
+DELETE FROM k06_commerce.order_line_tariff_snapshot WHERE tenant_id={a} AND order_line_id={line};
+DELETE FROM k06_commerce.commerce_journal WHERE tenant_id={a} AND id={probe_journal};
+DELETE FROM k06_ops.outbox_event WHERE id={probe_out};""")
 with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
     result=list(pool.map(lambda _:sql(post(qclaims,signed(qclaims,qkey)),False),range(2)))
 ck(all(x.returncode==0 for x in result),"signed quote posts once under concurrent exact replay")

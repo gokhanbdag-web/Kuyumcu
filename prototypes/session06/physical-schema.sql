@@ -2564,6 +2564,7 @@ CREATE TABLE `k06_commerce`.`order_line_tariff_evidence` (
   `authority_epoch` BIGINT UNSIGNED NOT NULL,
   PRIMARY KEY (`tenant_id`,`order_line_id`),
   UNIQUE KEY `u0` (`tenant_id`,`quote_digest`),
+  UNIQUE KEY `u1` (`tenant_id`,`order_line_id`,`quote_digest`),
   KEY `i0` (`tenant_id`,`order_line_id`,`order_id`),
   KEY `i1` (`tenant_id`,`order_id`,`intent_id`,`currency`),
   CONSTRAINT `ck_order_line_tariff_evidence_0` CHECK (authority_epoch > 0)
@@ -2722,7 +2723,8 @@ CREATE TABLE `k06_commerce`.`order_line_tariff_posting` (
   UNIQUE KEY `u1` (`outbox_id`),
   UNIQUE KEY `u2` (`tenant_id`,`request_digest`),
   KEY `i0` (`tenant_id`,`journal_id`,`order_id`),
-  KEY `i1` (`tenant_id`,`order_line_id`,`order_id`)
+  KEY `i1` (`tenant_id`,`order_line_id`,`order_id`),
+  KEY `i2` (`tenant_id`,`order_line_id`,`request_digest`)
 ) ENGINE=InnoDB;
 
 ALTER TABLE `k06_erp`.`import_row` ADD CONSTRAINT `fk_import_row_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
@@ -2752,6 +2754,7 @@ ALTER TABLE `k06_commerce`.`order_line_tariff_snapshot` ADD CONSTRAINT `fk_order
 ALTER TABLE `k06_commerce`.`order_line_tariff_posting` ADD CONSTRAINT `fk_order_line_tariff_posting_0` FOREIGN KEY (`tenant_id`,`order_line_id`,`order_id`) REFERENCES `k06_commerce`.`order_line_tariff_snapshot` (`tenant_id`,`order_line_id`,`order_id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`order_line_tariff_posting` ADD CONSTRAINT `fk_order_line_tariff_posting_1` FOREIGN KEY (`tenant_id`,`journal_id`,`order_id`) REFERENCES `k06_commerce`.`commerce_journal` (`tenant_id`,`id`,`order_id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`order_line_tariff_posting` ADD CONSTRAINT `fk_order_line_tariff_posting_2` FOREIGN KEY (`outbox_id`) REFERENCES `k06_ops`.`outbox_event` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_commerce`.`order_line_tariff_posting` ADD CONSTRAINT `fk_order_line_tariff_posting_3` FOREIGN KEY (`tenant_id`,`order_line_id`,`request_digest`) REFERENCES `k06_commerce`.`order_line_tariff_evidence` (`tenant_id`,`order_line_id`,`quote_digest`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 
 -- K06 v0.2.9: source_sync is a right, not a synonym for an API method.
 DELIMITER //

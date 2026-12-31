@@ -1,5 +1,5 @@
 {
-  "version": "0.3.1",
+  "version": "0.3.2",
   "domains": {
     "identity": "k06_identity",
     "catalog": "k06_catalog",
@@ -10,10 +10,10 @@
   "metrics": {
     "tables": 176,
     "columns": 1207,
-    "fks": 374,
-    "unique": 109,
+    "fks": 375,
+    "unique": 110,
     "checks": 64,
-    "indexes": 458
+    "indexes": 459
   },
   "tables": {
     "tenant": {
@@ -14067,6 +14067,11 @@
         [
           "tenant_id",
           "quote_digest"
+        ],
+        [
+          "tenant_id",
+          "order_line_id",
+          "quote_digest"
         ]
       ],
       "checks": [
@@ -14922,6 +14927,19 @@
           "r": [
             "id"
           ]
+        },
+        {
+          "l": [
+            "tenant_id",
+            "order_line_id",
+            "request_digest"
+          ],
+          "target": "order_line_tariff_evidence",
+          "r": [
+            "tenant_id",
+            "order_line_id",
+            "quote_digest"
+          ]
         }
       ],
       "u": [
@@ -14948,6 +14966,11 @@
           "tenant_id",
           "order_line_id",
           "order_id"
+        ],
+        [
+          "tenant_id",
+          "order_line_id",
+          "request_digest"
         ]
       ]
     }
