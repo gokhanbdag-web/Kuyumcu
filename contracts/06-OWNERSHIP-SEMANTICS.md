@@ -1,4 +1,4 @@
-# K06 customer, seller and support ownership semantics — v0.3.3 candidate
+# K06 customer, seller and support ownership semantics — v0.3.4 candidate
 
 Status: technical design candidate only. K06 remains open; this document does not authorize K07, production migration or live support activation.
 
