@@ -321,6 +321,6 @@ ck(val(f"SELECT state FROM k06_commerce.commission WHERE tenant_id={a} AND id={c
 legacy_rule=U(940130)
 sql(f"INSERT INTO k06_commerce.commission_rule VALUES({legacy_rule},1,0.03,'2026-01-01','legacy')")
 deny(f"INSERT INTO k06_commerce.commission VALUES({a},{U(940132)},{order},{legacy_rule},NULL,NULL,NULL,NULL,100,3,'TRY','accrued')","legacy unscoped commission_rule cannot create new accrual",(1644,))
-deny(f"INSERT INTO k06_commerce.commission VALUES({a},{U(940133)},{order},NULL,{line},{own},{U(940134)},1,100,3,'TRY','accrued')","commission cannot bind another category snapshot",(1452,))
-deny(f"INSERT INTO k06_commerce.commission VALUES({a},{U(940135)},{order},NULL,{line},{own},{cat},1,100,3,'USD','accrued')","commission currency must match immutable snapshot",(1452,))
+deny(f"INSERT INTO k06_commerce.commission VALUES({a},{U(940133)},{order},NULL,{line},{own},{U(940134)},1,100,3,'TRY','accrued')","commission cannot bind another category snapshot",(1644,))
+deny(f"INSERT INTO k06_commerce.commission VALUES({a},{U(940135)},{order},NULL,{line},{own},{cat},1,100,3,'USD','accrued')","commission currency must match immutable snapshot",(1644,))
 print("K06 v0.2.8 physical and signed transaction fixture; production key, device, tax/provider and real Hub remain downstream.")
