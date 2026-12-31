@@ -1,5 +1,8 @@
 # 06/60 — kaynak, veri geçişi ve yerel donanım sözleşmesi adayı
 
+> 30.12.2026 güncel aday fiziksel model v0.2.9: 176 tablo/1.204 kolon/372 FK/107 unique/63 CHECK/456 index; OpenAPI 115 operation/124 schema. Bu dosyanın aşağıdaki v0.2.4/163 tablo sayılarını içeren bölümleri tarihsel tasarım notlarıdır; güncel model envanteri değildir. Sekiz eksik I02 tablo satırı tamamlandı; source_sync capability invariant v0.2.9'da MariaDB fixture trigger'larıyla ayrıca sınanıyor. Tam kaynak okuyucu, üretim grant resolver, gerçek freeze/final delta ve işletme cutover kabulü hâlâ açık. [Güncel uzlaştırma](06-V028-RECONCILIATION.md).
+
+
 13.12.2026. Bağlayıcı kaynak: üç depoda `docs/ecosystem-master-prompt` dalındaki **ECOSYSTEM-MASTER-PROMPT.md v1.6**, aynı Git blob `744d773df594cc4bf4267a53b4ebaeb5c97d5843`, §§13–16. Bu belge Kuyumcu 06 teknik tasarımı ve izole prototip içindir. Üretim servisi, canlı sağlayıcı adaptörü, mali cihaz uygunluk belgesi veya 06 nihai kabulü değildir. 01–05 kabulü korunur; **06 açık, 07 başlamadı**. KodPazar Core 15 nihai kabulü açıkken Hub uygulaması başlatılmaz.
 
 ## 1. Güncel ilke ve önceki kararların geçerlilik sınırı

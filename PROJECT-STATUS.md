@@ -1,6 +1,16 @@
-# Güncel teslimat hedefi — 30 Aralık 2026
+# Güncel teslimat hedefi — 31 Aralık 2026
 
 6 Ocak 2027 hedefi yalnız KodPazar + Kuyumcular Çarşısı'dır; Pazardayız kapsam dışıdır. Operasyonel kritik yol: [ONE-WEEK-DELIVERY-CRITICAL-PATH.md](ONE-WEEK-DELIVERY-CRITICAL-PATH.md). Sabit 60 oturum ve 852 ortak planın kabul kriterleri değişmemiştir. K06 açık olduğundan K07–K60 üretim kabulü başlamış sayılamaz. Kuyumcu'nun mevcut Main'inde gerçek ERP, dağıtılabilir Windows POS ve tamamlanmış web pazaryeri bulunmamaktadır. 6 Ocak hedefi korunur; tamamlanma yalnız gerçek kaynak/test/paket/harici kabul kanıtıyla ilan edilir.
+
+## 31.12.2026 — K06 v0.3.2 sahiplik ve tarife kanıt bütünlüğü
+
+Kuyumcu Main: bf594543abacee958a51378fcb1cd0d6ae541ca6. PR #16 dokümantasyon değişiklikleri Main'e alındı; Main CI **5/5** başarılı ve beş ham log exact merge SHA ile eşleşti. Bu, v0.2.8 mevcut kaynak kanıtıdır.
+
+Kuyumcu K06 çalışma PR'ı: [PR #17](https://github.com/gokhanbdag-web/Kuyumcu/pull/17), dal session/k06-v028-semantic-reconciliation. Güncel fiziksel/OpenAPI aday v0.3.2: 176 tablo, 1.207 kolon, 375 FK, 110 unique, 64 CHECK, 459 indeks; OpenAPI 115 operation/112 path/124 schema. Cart/customer, alert delivery/customer+seller, support ticket, support/diagnostics device ve signed quote-to-posting digest bağları model+DDL+MariaDB negatif testleriyle güçlendirildi. Specification CI exact metrics, model/API version equality, owner-input restrictions and tariff evidence FK'yı doğrular. Güncel PR HEAD için Push **5/5**, PR **3/3** başarılı; sekiz ham log actual checkout SHA'yı doğrular, 2.175 PASS çıktı satırı benzersiz test sayısı değildir. Exact SHA/run IDs PR açıklamasında. PR açık ve birleştirilmemiştir; bu head için Main CI yoktur. **K06 açık, accepted=false; K07 başlamadı.**
+
+KodPazar PR #36 dokümantasyon değişikliği Main'e alındı (merge commit d44d7411ca650f1b660d3b3725889a256beb04d9). Main run 52791659391 **18/18** başarılı. 18 ham log indirildi; her birinde exact checkout SHA d44d7411ca650f1b660d3b3725889a256beb04d9 bulundu, açık Actions/PHP fatal/uncaught/assertion/non-zero exit işareti yok. Toplam 29.707 PASS satırı benzersiz test sayısı değildir. Bu PR ürün kodu tamamlaması değildir.
+
+Ecosystem sayacı değişmedi: **26 / 852 / 826**. PR, CI veya doküman güncellemesi yeni oturum kabulü değildir.
 
 ---
 # Durum — 2026-12-12

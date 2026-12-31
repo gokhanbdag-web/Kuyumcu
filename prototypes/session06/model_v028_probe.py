@@ -285,6 +285,17 @@ deny(post(qclaims,signed(qclaims,qkey)),"unknown payment cannot post tariff")
 sql(f"UPDATE k06_commerce.payment_intent SET state='captured' WHERE id={intent}")
 deny(post(qclaims,signed(qclaims,qkey),True),"posting fault rolls back entire transaction")
 ck(val(f"SELECT COUNT(*) FROM k06_commerce.order_line_tariff_snapshot WHERE order_line_id={line}")=="0" and val(f"SELECT COUNT(*) FROM k06_commerce.commerce_journal WHERE id={journal}")=="0" and val(f"SELECT COUNT(*) FROM k06_ops.outbox_event WHERE id={out}")=="0","no snapshot, journal or outbox after failure")
+probe_journal,probe_out=map(U,[940120,940121])
+sql(f"""INSERT INTO k06_commerce.order_line_tariff_snapshot VALUES({a},{line},{order},{own},{cat},{cat},1,100,0.03,3,0.6,'TRY',1,1,'2026-12-14');
+INSERT INTO k06_commerce.commerce_journal VALUES({a},{probe_journal},{order},'TRY',NULL,NOW(6));
+INSERT INTO k06_ops.outbox_event VALUES({probe_out},'tenant-A',{line},1,'tariff_evidence_guard',{probe_journal},NOW(6));""")
+deny(f"INSERT INTO k06_commerce.order_line_tariff_posting VALUES({a},{line},{order},{probe_journal},{probe_out},{H('bb')})","tariff posting without evidence denied",(1452,))
+sql(f"INSERT INTO k06_commerce.order_line_tariff_evidence VALUES({a},{line},{order},{intent},'TRY',{H('aa')},{H('ab')},{H('b4')},'fixture-v028-guard',1)")
+deny(f"INSERT INTO k06_commerce.order_line_tariff_posting VALUES({a},{line},{order},{probe_journal},{probe_out},{H('bb')})","tariff posting digest must match evidence quote digest",(1452,))
+sql(f"""DELETE FROM k06_commerce.order_line_tariff_evidence WHERE tenant_id={a} AND order_line_id={line};
+DELETE FROM k06_commerce.order_line_tariff_snapshot WHERE tenant_id={a} AND order_line_id={line};
+DELETE FROM k06_commerce.commerce_journal WHERE tenant_id={a} AND id={probe_journal};
+DELETE FROM k06_ops.outbox_event WHERE id={probe_out};""")
 with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
     result=list(pool.map(lambda _:sql(post(qclaims,signed(qclaims,qkey)),False),range(2)))
 ck(all(x.returncode==0 for x in result),"signed quote posts once under concurrent exact replay")
@@ -294,4 +305,22 @@ sql(f"UPDATE k06_catalog.category_target_projection SET state='withdrawn' WHERE 
 sql(post(qclaims,signed(qclaims,qkey)))
 ck(Decimal(val(f"SELECT commission_amount FROM k06_commerce.order_line_tariff_snapshot WHERE order_line_id={line}"))==3,"historical exact replay retains original rate after withdrawal")
 deny(post(stale,signed(stale,qkey)),"changed quote cannot replace historical posting")
+# A new commission is sourced from this exact immutable own-order snapshot,
+# including tenant, order, line, target, source category, version and currency.
+commission_id=U(940131)
+sql(f"INSERT INTO k06_commerce.commission VALUES({a},{commission_id},{order},NULL,{line},{own},{cat},1,100,3,'TRY','accrued')")
+ck(val(f"SELECT COUNT(*) FROM k06_commerce.commission WHERE tenant_id={a} AND id={commission_id} AND order_line_id={line} AND amount=3")=="1","new commission accrual is bound to exact tariff snapshot")
+deny(f"INSERT INTO k06_commerce.commission VALUES({a},{U(940136)},{order},NULL,{line},{own},{cat},1,100,3,'TRY','accrued')","duplicate commission accrual for one order line denied",(1062,))
+deny(f"INSERT INTO k06_commerce.commission VALUES({a},{U(940137)},{order},NULL,{line},{own},{cat},1,100,4,'TRY','accrued')","commission amount must equal snapshot amount",(1644,))
+deny(f"INSERT INTO k06_commerce.commission VALUES({a},{U(940138)},{order},NULL,{line},{own},{cat},1,99,3,'TRY','accrued')","commission basis must equal snapshot basis",(1644,))
+deny(f"UPDATE k06_commerce.commission SET amount=4 WHERE tenant_id={a} AND id={commission_id}","commission amount cannot be changed after accrual",(1644,))
+sql(f"UPDATE k06_commerce.commission SET state='settlement_pending' WHERE tenant_id={a} AND id={commission_id}")
+ck(val(f"SELECT state FROM k06_commerce.commission WHERE tenant_id={a} AND id={commission_id}")== "settlement_pending","commission lifecycle state may advance without changing provenance")
+# A global legacy commission_rule may remain for historical reference but cannot
+# originate a new commission accrual.
+legacy_rule=U(940130)
+sql(f"INSERT INTO k06_commerce.commission_rule VALUES({legacy_rule},1,0.03,'2026-01-01','legacy')")
+deny(f"INSERT INTO k06_commerce.commission VALUES({a},{U(940132)},{order},{legacy_rule},NULL,NULL,NULL,NULL,100,3,'TRY','accrued')","legacy unscoped commission_rule cannot create new accrual",(1644,))
+deny(f"INSERT INTO k06_commerce.commission VALUES({a},{U(940133)},{order},NULL,{line},{own},{U(940134)},1,100,3,'TRY','accrued')","commission cannot bind another category snapshot",(1644,))
+deny(f"INSERT INTO k06_commerce.commission VALUES({a},{U(940135)},{order},NULL,{line},{own},{cat},1,100,3,'USD','accrued')","commission currency must match immutable snapshot",(1644,))
 print("K06 v0.2.8 physical and signed transaction fixture; production key, device, tax/provider and real Hub remain downstream.")

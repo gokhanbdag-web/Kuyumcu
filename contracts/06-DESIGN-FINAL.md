@@ -1,3 +1,9 @@
+## 30.12.2026 — v0.2.9 source-right invariant addendum (candidate; not accepted)
+
+The physical-model candidate advances to v0.2.9 without changing the 176/1,204/372/107/63/456 structural metrics or the 115 OpenAPI operations / 124 schemas. A01/A10/A11 now explicitly persist the rule that source_sync is a right valid only for api_continuous grants. MariaDB fixture triggers reject scope INSERT/UPDATE under another capability and reject capability downgrade while a source_sync scope exists. The new exact-engine test is prototypes/session06/source_scope_rights_probe.py. Production trusted resolver and per-request grant/consent/revocation checks remain mandatory. The v0.2.9 exact-head Push/PR CI passed 8/8 at 53cfb327fdac3844649649c3c6330492549bd98c; Main CI remains unrun because the PR is open. I02 now enumerates all 176 tables, but this is still structural coverage and domain triage, not full semantic review. User architecture acceptance remains required; K06 open, K07 not started.
+
+[Current open-gap matrix](06-ACCEPTANCE-GAPS.md) · [Current reconciliation](06-V028-RECONCILIATION.md).
+
 # 002 — finite architecture reconciliation (candidate v0.2.8)
 14 Aralık 2026 UTC. Main base 607de81807a3004821c2855818b514037d873c7c. A01–A13, original 60 sessions and all prior requirements preserved. The old 36-file candidate tree 6fc98a56… is not available: this work reconstructs selected approved semantics independently; does not claim recovered bytes. Original 174 tables and 115 API operations remain; revised physical model {"tables":176,"columns":1204,"fks":372,"unique":107,"checks":63,"indexes":456}, 124 schemas. No production migration or API.
 

@@ -1,3 +1,13 @@
+## 31.12.2026 — v0.3.2 ownership and tariff evidence correction and exact-head evidence (candidate, not accepted)
+
+Current physical model and OpenAPI both identify candidate **v0.3.2**: 176 tables / 1,207 columns / 375 FK / 110 unique / 64 CHECK / 459 indexes; 115 operations / 124 schemas. Specification CI now asserts that the model and OpenAPI version fields match and that all physical metrics match the audited counts.
+
+PR #17 current HEAD: Push 5/5 jobs and PR 3/3 jobs succeeded. All eight raw job logs were inspected; each job's actual checkout SHA matched the expected PR head. The pull_request event SHA is a synthetic merge SHA and is not confused with the head checkout. Exact SHA and run IDs are recorded in the PR description. MariaDB ownership-scope probe passed its multi-seller cart, customer/tenant alert delivery, support-ticket owner-shape and support-grant/device binding checks. A further semantic pass found diagnostics_event could bind a tenant to another tenant's device; v0.3.1 added the composite diagnostics/device FK and negative regression. v0.3.2 adds a composite quote-digest FK from tariff posting to same-line signed evidence, with missing-evidence and digest-mismatch MariaDB negatives. The two negative mTLS handshakes were rejected as expected. Windows WPF/SQLite and isolated MSI probe succeeded. Workflow warnings (Node runtime deprecation, MariaDB runner configuration and .NET package pruning) were non-fatal. Expected SQL constraint errors in negative tests are deliberate and followed by PASS assertions; they are not unhandled job failures.
+
+This proves the candidate fixture and CI only. PR #17 remains open/unmerged. No Main CI exists for this head. Full domain-semantic review, buyer support route/content and retention policy, signed quote-to-ledger service boundary, real source/provider/device, independent security assessment, immutable off-site DR and explicit user architecture acceptance remain open. **K06 open; K07 not started.**
+
+[Current reconciliation](06-V028-RECONCILIATION.md) · [Current acceptance gaps](06-ACCEPTANCE-GAPS.md).
+
 # K06 v0.2.6 finite design review — continuation of 002/852
 Master v1.7; predecessor 20a8aa53d8a4566f7ce5b4741baaccaa253fe377; 174 tables, 1184 columns, 362 FK, 96 unique, 447 indexes, 60 checks; all 168 old entities retained; 115 operations/114 schemas unchanged. No production DDL or provider implementation.
 

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Kuyumcular Çarşısı — 06 architecture candidate",
-    "version": "0.2.4",
+    "version": "0.3.3",
     "description": "Design only; no deployed endpoints. Scope is representative, not final implementation or legal/provider approval. Exact per-domain fields refined in planned sessions. Authentication responses and one-time challenges are never stored in general idempotency cache. Initial staff enrollment grant is purpose-bound; normal staff operations require registered device proof. All request/response contracts are candidates. EKOSISTEM-01 all channels via KodPazar, G01–G12 design routes. Actual KodPazar service implementation not verified. EKOSISTEM-02 own-target category/tariff candidate routes, central management only KodPazar; signed binding and version checks mandatory, not implemented."
   },
   "servers": [
@@ -17634,6 +17634,152 @@
           }
         ]
       }
+    },
+    "/buyer/support/requests": {
+      "post": {
+        "operationId": "createBuyerSupportRequest",
+        "summary": "Create buyer support request",
+        "tags": [
+          "buyer",
+          "support"
+        ],
+        "security": [
+          {
+            "buyer": []
+          }
+        ],
+        "x-required-permission": "support.create",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BuyerSupportCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Accepted support request receipt",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Referenced order missing or inaccessible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Idempotency or state conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Domain rejection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependency uncertain",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -22645,12 +22791,48 @@
           "retryable"
         ],
         "additionalProperties": false
+      },
+      "BuyerSupportCreateRequest": {
+        "type": "object",
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "order",
+              "payment",
+              "delivery",
+              "product",
+              "account",
+              "other"
+            ]
+          },
+          "subject": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 160
+          },
+          "initial_message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000
+          },
+          "order_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "purpose",
+          "subject",
+          "initial_message"
+        ],
+        "additionalProperties": false
       }
     }
   },
   "x-k06-design-contract": {
     "status": "Typed candidate evidence only; existing request/response routes unchanged until corresponding implementation. Local fiscal inquiry/retry are not remote admin device operations.",
-    "source_version": "0.2.8",
+    "source_version": "0.3.2",
     "errors": {
       "$ref": "#/components/schemas/K06DesignError"
     }

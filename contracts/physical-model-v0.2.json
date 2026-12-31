@@ -1,5 +1,5 @@
 {
-  "version": "0.2.8",
+  "version": "0.3.3",
   "domains": {
     "identity": "k06_identity",
     "catalog": "k06_catalog",
@@ -8,12 +8,12 @@
     "ops": "k06_ops"
   },
   "metrics": {
-    "tables": 176,
-    "columns": 1204,
-    "fks": 372,
-    "unique": 107,
-    "checks": 63,
-    "indexes": 456
+    "tables": 177,
+    "columns": 1222,
+    "fks": 377,
+    "unique": 112,
+    "checks": 69,
+    "indexes": 462
   },
   "tables": {
     "tenant": {
@@ -7615,6 +7615,11 @@
           "null": false
         },
         {
+          "n": "customer_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
           "n": "tenant_id",
           "t": "BINARY(16)",
           "null": false
@@ -7647,11 +7652,13 @@
         },
         {
           "l": [
-            "cart_id"
+            "cart_id",
+            "customer_id"
           ],
           "target": "cart",
           "r": [
-            "id"
+            "id",
+            "customer_id"
           ]
         },
         {
@@ -7666,14 +7673,21 @@
           ]
         }
       ],
-      "u": [],
+      "u": [
+        [
+          "cart_id",
+          "tenant_id",
+          "offer_id"
+        ]
+      ],
       "checks": [],
       "idx": [
         [
           "tenant_id"
         ],
         [
-          "cart_id"
+          "cart_id",
+          "customer_id"
         ],
         [
           "tenant_id",
@@ -8646,7 +8660,27 @@
         {
           "n": "rule_id",
           "t": "BINARY(16)",
-          "null": false
+          "null": true
+        },
+        {
+          "n": "order_line_id",
+          "t": "BINARY(16)",
+          "null": true
+        },
+        {
+          "n": "target_app_id",
+          "t": "BINARY(16)",
+          "null": true
+        },
+        {
+          "n": "source_category_id",
+          "t": "BINARY(16)",
+          "null": true
+        },
+        {
+          "n": "tariff_version",
+          "t": "BIGINT UNSIGNED",
+          "null": true
         },
         {
           "n": "basis",
@@ -8698,6 +8732,27 @@
           "r": [
             "id"
           ]
+        },
+        {
+          "l": [
+            "tenant_id",
+            "order_line_id",
+            "order_id",
+            "target_app_id",
+            "source_category_id",
+            "tariff_version",
+            "currency"
+          ],
+          "target": "order_line_tariff_snapshot",
+          "r": [
+            "tenant_id",
+            "order_line_id",
+            "order_id",
+            "target_app_id",
+            "source_category_id",
+            "tariff_version",
+            "currency"
+          ]
         }
       ],
       "u": [
@@ -8705,10 +8760,15 @@
           "tenant_id",
           "id",
           "order_id"
+        ],
+        [
+          "tenant_id",
+          "order_line_id"
         ]
       ],
       "checks": [
-        "basis >= 0 AND amount >= 0 AND amount <= basis"
+        "basis >= 0 AND amount >= 0 AND amount <= basis",
+        "(rule_id IS NOT NULL AND order_line_id IS NULL AND target_app_id IS NULL AND source_category_id IS NULL AND tariff_version IS NULL) OR (rule_id IS NULL AND order_line_id IS NOT NULL AND target_app_id IS NOT NULL AND source_category_id IS NOT NULL AND tariff_version IS NOT NULL)"
       ],
       "idx": [
         [
@@ -8724,6 +8784,15 @@
         ],
         [
           "rule_id"
+        ],
+        [
+          "tenant_id",
+          "order_line_id",
+          "order_id",
+          "target_app_id",
+          "source_category_id",
+          "tariff_version",
+          "currency"
         ]
       ]
     },
@@ -10806,7 +10875,9 @@
         }
       ],
       "u": [],
-      "checks": [],
+      "checks": [
+        "customer_id IS NOT NULL OR tenant_id IS NOT NULL"
+      ],
       "idx": [
         [
           "tenant_id",
@@ -11327,10 +11398,27 @@
           "null": false
         }
       ],
-      "fk": [],
+      "fk": [
+        {
+          "l": [
+            "tenant_ref",
+            "device_ref"
+          ],
+          "target": "device",
+          "r": [
+            "tenant_id",
+            "id"
+          ]
+        }
+      ],
       "u": [],
       "checks": [],
-      "idx": []
+      "idx": [
+        [
+          "tenant_ref",
+          "device_ref"
+        ]
+      ]
     },
     "backup_manifest": {
       "domain": "ops",
@@ -11471,13 +11559,29 @@
           "null": false
         }
       ],
-      "fk": [],
+      "fk": [
+        {
+          "l": [
+            "tenant_ref",
+            "device_ref"
+          ],
+          "target": "device",
+          "r": [
+            "tenant_id",
+            "id"
+          ]
+        }
+      ],
       "u": [],
       "checks": [],
       "idx": [
         [
           "state",
           "expires_at"
+        ],
+        [
+          "tenant_ref",
+          "device_ref"
         ]
       ]
     },
@@ -11754,7 +11858,13 @@
           ]
         }
       ],
-      "u": [],
+      "u": [
+        [
+          "customer_id",
+          "tenant_id",
+          "id"
+        ]
+      ],
       "checks": [
         "target_price IS NULL OR target_price >= 0",
         "(kind = 'stock' AND target_price IS NULL) OR (kind = 'price' AND target_price IS NOT NULL)"
@@ -11798,6 +11908,16 @@
           "null": false
         },
         {
+          "n": "customer_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "tenant_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
           "n": "alert_id",
           "t": "BINARY(16)",
           "null": false
@@ -11831,16 +11951,22 @@
       "fk": [
         {
           "l": [
+            "customer_id",
+            "tenant_id",
             "alert_id"
           ],
           "target": "price_alert",
           "r": [
+            "customer_id",
+            "tenant_id",
             "id"
           ]
         }
       ],
       "u": [
         [
+          "customer_id",
+          "tenant_id",
           "alert_id",
           "event_id",
           "channel"
@@ -11853,6 +11979,8 @@
           "created_at"
         ],
         [
+          "customer_id",
+          "tenant_id",
           "alert_id"
         ]
       ]
@@ -13321,6 +13449,15 @@
           "tenant_id",
           "order_line_id",
           "order_id"
+        ],
+        [
+          "tenant_id",
+          "order_line_id",
+          "order_id",
+          "target_app_id",
+          "source_category_id",
+          "tariff_version",
+          "currency"
         ]
       ],
       "checks": [
@@ -13993,6 +14130,11 @@
       "u": [
         [
           "tenant_id",
+          "quote_digest"
+        ],
+        [
+          "tenant_id",
+          "order_line_id",
           "quote_digest"
         ]
       ],
@@ -14849,6 +14991,19 @@
           "r": [
             "id"
           ]
+        },
+        {
+          "l": [
+            "tenant_id",
+            "order_line_id",
+            "request_digest"
+          ],
+          "target": "order_line_tariff_evidence",
+          "r": [
+            "tenant_id",
+            "order_line_id",
+            "quote_digest"
+          ]
         }
       ],
       "u": [
@@ -14875,8 +15030,113 @@
           "tenant_id",
           "order_line_id",
           "order_id"
+        ],
+        [
+          "tenant_id",
+          "order_line_id",
+          "request_digest"
+        ]
+      ]
+    },
+    "support_message": {
+      "domain": "commerce",
+      "keys": [
+        "id"
+      ],
+      "cols": [
+        {
+          "n": "id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "ticket_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "sender_kind",
+          "t": "VARCHAR(32)",
+          "null": false
+        },
+        {
+          "n": "sender_ref",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "ciphertext",
+          "t": "MEDIUMBLOB",
+          "null": true
+        },
+        {
+          "n": "nonce",
+          "t": "BINARY(12)",
+          "null": false
+        },
+        {
+          "n": "auth_tag",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "key_ref",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "created_at",
+          "t": "DATETIME(6)",
+          "null": false
+        },
+        {
+          "n": "retention_until",
+          "t": "DATETIME(6)",
+          "null": false
+        },
+        {
+          "n": "redacted_at",
+          "t": "DATETIME(6)",
+          "null": true
+        }
+      ],
+      "fk": [
+        {
+          "l": [
+            "ticket_id"
+          ],
+          "target": "support_ticket",
+          "r": [
+            "id"
+          ]
+        }
+      ],
+      "u": [],
+      "checks": [
+        "sender_kind IN ('buyer','seller','support')",
+        "(redacted_at IS NULL AND ciphertext IS NOT NULL AND OCTET_LENGTH(ciphertext) > 0) OR (redacted_at IS NOT NULL AND ciphertext IS NULL)",
+        "retention_until > created_at",
+        "redacted_at IS NULL OR redacted_at >= created_at"
+      ],
+      "idx": [
+        [
+          "ticket_id",
+          "created_at"
+        ],
+        [
+          "retention_until"
         ]
       ]
     }
-  }
+  },
+  "cross_table_rules": [
+    {
+      "id": "K06-SOURCE-SYNC-01",
+      "table": "import_grant_scope",
+      "condition": "right_name='source_sync' requires referenced import_source_grant.capability='api_continuous'",
+      "lifecycle": "Reject INSERT/UPDATE of source_sync scope for any other capability; reject capability downgrade while a source_sync scope exists.",
+      "enforcement": "Disposable MariaDB design-fixture triggers; production service authorization and current-grant revalidation remain required.",
+      "probe": "prototypes/session06/source_scope_rights_probe.py"
+    }
+  ]
 }

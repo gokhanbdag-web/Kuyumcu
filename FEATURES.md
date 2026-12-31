@@ -1,3 +1,7 @@
+## K06/60 — v0.3.0 sahiplik ve API kapsamı · AKTİF · accepted=false
+
+30 Aralık 2026 UTC · Sayaç **26 / 852 / 826** değişmedi. [PR #17](https://github.com/gokhanbdag-web/Kuyumcu/pull/17) açık. Güncel aday 176 fiziksel tablo / 1.207 kolon / 373 FK / 109 unique / 64 CHECK / 457 index; OpenAPI 115 operation / 124 schema. Cart/alert/support sahiplik bağları composite FK ve CHECK ile güçlendirildi. Yeni MariaDB ownership probe ve 115-operation API scope assertions eklendi. Güncel exact-head CI kuyrukta; kullanıcı mimari kabulü bekleniyor. K06 kapanmadı; K07 başlamadı. Ayrıntı: [uzlaştırma](contracts/06-V028-RECONCILIATION.md).
+
 # Özellik kabul matrisi — başlangıç
 
 ## 026 · Kuyumcu K13 · Merkezi katalog ve nitelikler · AKTİF · accepted=false

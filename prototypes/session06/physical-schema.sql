@@ -1181,13 +1181,15 @@ CREATE TABLE `k06_commerce`.`cart` (
 CREATE TABLE `k06_commerce`.`cart_line` (
   `id` BINARY(16) NOT NULL,
   `cart_id` BINARY(16) NOT NULL,
+  `customer_id` BINARY(16) NOT NULL,
   `tenant_id` BINARY(16) NOT NULL,
   `offer_id` BINARY(16) NOT NULL,
   `quantity` DECIMAL(24,8) NOT NULL,
   `offer_version` BIGINT UNSIGNED NOT NULL,
   PRIMARY KEY (`id`),
+  UNIQUE KEY `u0` (`cart_id`,`tenant_id`,`offer_id`),
   KEY `i0` (`tenant_id`),
-  KEY `i1` (`cart_id`),
+  KEY `i1` (`cart_id`,`customer_id`),
   KEY `i2` (`tenant_id`,`offer_id`)
 ) ENGINE=InnoDB;
 CREATE TABLE `k06_commerce`.`checkout` (
@@ -1340,18 +1342,25 @@ CREATE TABLE `k06_commerce`.`commission` (
   `tenant_id` BINARY(16) NOT NULL,
   `id` BINARY(16) NOT NULL,
   `order_id` BINARY(16) NOT NULL,
-  `rule_id` BINARY(16) NOT NULL,
+  `rule_id` BINARY(16) NULL,
+  `order_line_id` BINARY(16) NULL,
+  `target_app_id` BINARY(16) NULL,
+  `source_category_id` BINARY(16) NULL,
+  `tariff_version` BIGINT UNSIGNED NULL,
   `basis` DECIMAL(24,4) NOT NULL,
   `amount` DECIMAL(24,4) NOT NULL,
   `currency` CHAR(3) NOT NULL,
   `state` VARCHAR(191) NOT NULL,
   PRIMARY KEY (`tenant_id`,`id`),
   UNIQUE KEY `u0` (`tenant_id`,`id`,`order_id`),
+  UNIQUE KEY `u1` (`tenant_id`,`order_line_id`),
   KEY `i0` (`tenant_id`,`state`),
   KEY `i1` (`tenant_id`),
   KEY `i2` (`tenant_id`,`order_id`),
   KEY `i3` (`rule_id`),
-  CONSTRAINT `ck_commission_0` CHECK (basis >= 0 AND amount >= 0 AND amount <= basis)
+  KEY `i4` (`tenant_id`,`order_line_id`,`order_id`,`target_app_id`,`source_category_id`,`tariff_version`,`currency`),
+  CONSTRAINT `ck_commission_0` CHECK (basis >= 0 AND amount >= 0 AND amount <= basis),
+  CONSTRAINT `ck_commission_1` CHECK ((rule_id IS NOT NULL AND order_line_id IS NULL AND target_app_id IS NULL AND source_category_id IS NULL AND tariff_version IS NULL) OR (rule_id IS NULL AND order_line_id IS NOT NULL AND target_app_id IS NOT NULL AND source_category_id IS NOT NULL AND tariff_version IS NOT NULL))
 ) ENGINE=InnoDB;
 CREATE TABLE `k06_commerce`.`settlement` (
   `tenant_id` BINARY(16) NOT NULL,
@@ -1675,7 +1684,28 @@ CREATE TABLE `k06_commerce`.`support_ticket` (
   PRIMARY KEY (`id`),
   KEY `i0` (`tenant_id`,`state`),
   KEY `i1` (`customer_id`),
-  KEY `i2` (`tenant_id`)
+  KEY `i2` (`tenant_id`),
+  CONSTRAINT `ck_support_ticket_0` CHECK (customer_id IS NOT NULL OR tenant_id IS NOT NULL)
+) ENGINE=InnoDB;
+CREATE TABLE `k06_commerce`.`support_message` (
+  `id` BINARY(16) NOT NULL,
+  `ticket_id` BINARY(16) NOT NULL,
+  `sender_kind` VARCHAR(32) NOT NULL,
+  `sender_ref` BINARY(16) NOT NULL,
+  `ciphertext` MEDIUMBLOB NULL,
+  `nonce` BINARY(12) NOT NULL,
+  `auth_tag` BINARY(16) NOT NULL,
+  `key_ref` BINARY(16) NOT NULL,
+  `created_at` DATETIME(6) NOT NULL,
+  `retention_until` DATETIME(6) NOT NULL,
+  `redacted_at` DATETIME(6) NULL,
+  PRIMARY KEY (`id`),
+  KEY `i0` (`ticket_id`,`created_at`),
+  KEY `i1` (`retention_until`),
+  CONSTRAINT `ck_support_message_0` CHECK (sender_kind IN ('buyer','seller','support')),
+  CONSTRAINT `ck_support_message_1` CHECK ((redacted_at IS NULL AND ciphertext IS NOT NULL AND OCTET_LENGTH(ciphertext) > 0) OR (redacted_at IS NOT NULL AND ciphertext IS NULL)),
+  CONSTRAINT `ck_support_message_2` CHECK (retention_until > created_at),
+  CONSTRAINT `ck_support_message_3` CHECK (redacted_at IS NULL OR redacted_at >= created_at)
 ) ENGINE=InnoDB;
 CREATE TABLE `k06_ops`.`idempotency_record` (
   `scope_hash` BINARY(32) NOT NULL,
@@ -1772,7 +1802,9 @@ CREATE TABLE `k06_ops`.`diagnostics_event` (
   `redacted_payload_ref` VARCHAR(191) NOT NULL,
   `consent_ref` BINARY(16) NOT NULL,
   `expires_at` DATETIME(6) NOT NULL,
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`id`),
+  KEY `i0` (`tenant_ref`,`device_ref`),
+  CONSTRAINT `fk_diagnostics_event_0` FOREIGN KEY (`tenant_ref`,`device_ref`) REFERENCES `k06_identity`.`device` (`tenant_id`,`id`)
 ) ENGINE=InnoDB;
 CREATE TABLE `k06_ops`.`backup_manifest` (
   `id` BINARY(16) NOT NULL,
@@ -1804,7 +1836,8 @@ CREATE TABLE `k06_ops`.`support_grant` (
   `expires_at` DATETIME(6) NOT NULL,
   `state` VARCHAR(191) NOT NULL,
   PRIMARY KEY (`id`),
-  KEY `i0` (`state`,`expires_at`)
+  KEY `i0` (`state`,`expires_at`),
+  KEY `i1` (`tenant_ref`,`device_ref`)
 ) ENGINE=InnoDB;
 CREATE TABLE `k06_ops`.`support_audit` (
   `id` BINARY(16) NOT NULL,
@@ -1847,6 +1880,7 @@ CREATE TABLE `k06_commerce`.`price_alert` (
   `version` BIGINT UNSIGNED NOT NULL,
   `created_at` DATETIME(6) NOT NULL,
   PRIMARY KEY (`id`),
+  UNIQUE KEY `u2` (`customer_id`,`tenant_id`,`id`),
   KEY `i0` (`tenant_id`,`state`,`created_at`),
   KEY `i1` (`tenant_id`),
   KEY `i2` (`customer_id`),
@@ -1858,6 +1892,8 @@ CREATE TABLE `k06_commerce`.`price_alert` (
 ) ENGINE=InnoDB;
 CREATE TABLE `k06_commerce`.`alert_delivery` (
   `id` BINARY(16) NOT NULL,
+  `customer_id` BINARY(16) NOT NULL,
+  `tenant_id` BINARY(16) NOT NULL,
   `alert_id` BINARY(16) NOT NULL,
   `event_id` BINARY(16) NOT NULL,
   `channel` VARCHAR(191) NOT NULL,
@@ -1865,9 +1901,9 @@ CREATE TABLE `k06_commerce`.`alert_delivery` (
   `attempts` BIGINT UNSIGNED NOT NULL,
   `created_at` DATETIME(6) NOT NULL,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `u0` (`alert_id`,`event_id`,`channel`),
+  UNIQUE KEY `u0` (`customer_id`,`tenant_id`,`alert_id`,`event_id`,`channel`),
   KEY `i0` (`state`,`created_at`),
-  KEY `i1` (`alert_id`)
+  KEY `i1` (`customer_id`,`tenant_id`,`alert_id`)
 ) ENGINE=InnoDB;
 CREATE TABLE `k06_commerce`.`public_share_snapshot` (
   `tenant_id` BINARY(16) NOT NULL,
@@ -2275,7 +2311,7 @@ ALTER TABLE `k06_commerce`.`offer_media` ADD CONSTRAINT `fk_offer_media_1` FOREI
 ALTER TABLE `k06_commerce`.`offer_media` ADD CONSTRAINT `fk_offer_media_2` FOREIGN KEY (`media_id`) REFERENCES `k06_catalog`.`media_asset` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`cart` ADD CONSTRAINT `fk_cart_0` FOREIGN KEY (`customer_id`) REFERENCES `k06_identity`.`customer` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`cart_line` ADD CONSTRAINT `fk_cart_line_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `k06_commerce`.`cart_line` ADD CONSTRAINT `fk_cart_line_1` FOREIGN KEY (`cart_id`) REFERENCES `k06_commerce`.`cart` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_commerce`.`cart_line` ADD CONSTRAINT `fk_cart_line_1` FOREIGN KEY (`cart_id`,`customer_id`) REFERENCES `k06_commerce`.`cart` (`id`,`customer_id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`cart_line` ADD CONSTRAINT `fk_cart_line_2` FOREIGN KEY (`tenant_id`,`offer_id`) REFERENCES `k06_commerce`.`offer` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`checkout` ADD CONSTRAINT `fk_checkout_0` FOREIGN KEY (`cart_id`) REFERENCES `k06_commerce`.`cart` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`checkout` ADD CONSTRAINT `fk_checkout_1` FOREIGN KEY (`customer_id`) REFERENCES `k06_identity`.`customer` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
@@ -2361,6 +2397,7 @@ ALTER TABLE `k06_commerce`.`warranty_case` ADD CONSTRAINT `fk_warranty_case_0` F
 ALTER TABLE `k06_commerce`.`warranty_case` ADD CONSTRAINT `fk_warranty_case_1` FOREIGN KEY (`tenant_id`,`order_line_id`) REFERENCES `k06_commerce`.`order_line` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`support_ticket` ADD CONSTRAINT `fk_support_ticket_0` FOREIGN KEY (`customer_id`) REFERENCES `k06_identity`.`customer` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`support_ticket` ADD CONSTRAINT `fk_support_ticket_1` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_commerce`.`support_message` ADD CONSTRAINT `fk_support_message_0` FOREIGN KEY (`ticket_id`) REFERENCES `k06_commerce`.`support_ticket` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_ops`.`queue_job` ADD CONSTRAINT `fk_queue_job_0` FOREIGN KEY (`event_id`) REFERENCES `k06_ops`.`outbox_event` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_ops`.`sync_device_cursor` ADD CONSTRAINT `fk_sync_device_cursor_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_ops`.`sync_device_cursor` ADD CONSTRAINT `fk_sync_device_cursor_1` FOREIGN KEY (`tenant_id`,`device_id`) REFERENCES `k06_identity`.`device` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
@@ -2374,7 +2411,8 @@ ALTER TABLE `k06_commerce`.`public_offer_price_event` ADD CONSTRAINT `fk_public_
 ALTER TABLE `k06_commerce`.`price_alert` ADD CONSTRAINT `fk_price_alert_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`price_alert` ADD CONSTRAINT `fk_price_alert_1` FOREIGN KEY (`customer_id`) REFERENCES `k06_identity`.`customer` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`price_alert` ADD CONSTRAINT `fk_price_alert_2` FOREIGN KEY (`tenant_id`,`offer_id`) REFERENCES `k06_commerce`.`offer` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `k06_commerce`.`alert_delivery` ADD CONSTRAINT `fk_alert_delivery_0` FOREIGN KEY (`alert_id`) REFERENCES `k06_commerce`.`price_alert` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_ops`.`support_grant` ADD CONSTRAINT `fk_support_grant_0` FOREIGN KEY (`tenant_ref`,`device_ref`) REFERENCES `k06_identity`.`device` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_commerce`.`alert_delivery` ADD CONSTRAINT `fk_alert_delivery_0` FOREIGN KEY (`customer_id`,`tenant_id`,`alert_id`) REFERENCES `k06_commerce`.`price_alert` (`customer_id`,`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`public_share_snapshot` ADD CONSTRAINT `fk_public_share_snapshot_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`public_share_snapshot` ADD CONSTRAINT `fk_public_share_snapshot_1` FOREIGN KEY (`tenant_id`,`offer_id`) REFERENCES `k06_commerce`.`offer` (`tenant_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`sitemap_segment` ADD CONSTRAINT `fk_sitemap_segment_0` FOREIGN KEY (`manifest_id`) REFERENCES `k06_commerce`.`sitemap_manifest` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
@@ -2452,6 +2490,7 @@ CREATE TABLE `k06_commerce`.`order_line_tariff_snapshot` (
   PRIMARY KEY (`tenant_id`,`order_line_id`),
   UNIQUE KEY `u0` (`tenant_id`,`order_line_id`,`currency`),
   UNIQUE KEY `u1` (`tenant_id`,`order_line_id`,`order_id`),
+  UNIQUE KEY `u2` (`tenant_id`,`order_line_id`,`order_id`,`target_app_id`,`source_category_id`,`tariff_version`,`currency`),
   KEY `i0` (`tenant_id`,`order_line_id`,`order_id`),
   KEY `i1` (`target_app_id`,`central_category_id`),
   KEY `i2` (`target_app_id`,`source_category_id`,`tariff_version`),
@@ -2554,6 +2593,7 @@ CREATE TABLE `k06_commerce`.`order_line_tariff_evidence` (
   `authority_epoch` BIGINT UNSIGNED NOT NULL,
   PRIMARY KEY (`tenant_id`,`order_line_id`),
   UNIQUE KEY `u0` (`tenant_id`,`quote_digest`),
+  UNIQUE KEY `u1` (`tenant_id`,`order_line_id`,`quote_digest`),
   KEY `i0` (`tenant_id`,`order_line_id`,`order_id`),
   KEY `i1` (`tenant_id`,`order_id`,`intent_id`,`currency`),
   CONSTRAINT `ck_order_line_tariff_evidence_0` CHECK (authority_epoch > 0)
@@ -2712,7 +2752,8 @@ CREATE TABLE `k06_commerce`.`order_line_tariff_posting` (
   UNIQUE KEY `u1` (`outbox_id`),
   UNIQUE KEY `u2` (`tenant_id`,`request_digest`),
   KEY `i0` (`tenant_id`,`journal_id`,`order_id`),
-  KEY `i1` (`tenant_id`,`order_line_id`,`order_id`)
+  KEY `i1` (`tenant_id`,`order_line_id`,`order_id`),
+  KEY `i2` (`tenant_id`,`order_line_id`,`request_digest`)
 ) ENGINE=InnoDB;
 
 ALTER TABLE `k06_erp`.`import_row` ADD CONSTRAINT `fk_import_row_0` FOREIGN KEY (`tenant_id`) REFERENCES `k06_identity`.`tenant` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
@@ -2742,3 +2783,48 @@ ALTER TABLE `k06_commerce`.`order_line_tariff_snapshot` ADD CONSTRAINT `fk_order
 ALTER TABLE `k06_commerce`.`order_line_tariff_posting` ADD CONSTRAINT `fk_order_line_tariff_posting_0` FOREIGN KEY (`tenant_id`,`order_line_id`,`order_id`) REFERENCES `k06_commerce`.`order_line_tariff_snapshot` (`tenant_id`,`order_line_id`,`order_id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`order_line_tariff_posting` ADD CONSTRAINT `fk_order_line_tariff_posting_1` FOREIGN KEY (`tenant_id`,`journal_id`,`order_id`) REFERENCES `k06_commerce`.`commerce_journal` (`tenant_id`,`id`,`order_id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `k06_commerce`.`order_line_tariff_posting` ADD CONSTRAINT `fk_order_line_tariff_posting_2` FOREIGN KEY (`outbox_id`) REFERENCES `k06_ops`.`outbox_event` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_commerce`.`order_line_tariff_posting` ADD CONSTRAINT `fk_order_line_tariff_posting_3` FOREIGN KEY (`tenant_id`,`order_line_id`,`request_digest`) REFERENCES `k06_commerce`.`order_line_tariff_evidence` (`tenant_id`,`order_line_id`,`quote_digest`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `k06_commerce`.`commission` ADD CONSTRAINT `fk_commission_3` FOREIGN KEY (`tenant_id`,`order_line_id`,`order_id`,`target_app_id`,`source_category_id`,`tariff_version`,`currency`) REFERENCES `k06_commerce`.`order_line_tariff_snapshot` (`tenant_id`,`order_line_id`,`order_id`,`target_app_id`,`source_category_id`,`tariff_version`,`currency`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+
+-- K06 v0.2.9: source_sync is a right, not a synonym for an API method.
+DELIMITER //
+CREATE TRIGGER k06_erp.bi_import_grant_scope_source_sync BEFORE INSERT ON k06_erp.import_grant_scope FOR EACH ROW
+BEGIN
+  DECLARE v_capability VARCHAR(191);
+  SET v_capability = (SELECT g.capability FROM k06_erp.import_source_grant g WHERE g.tenant_id=NEW.tenant_id AND g.id=NEW.grant_id AND g.revision=NEW.revision LIMIT 1);
+  IF NEW.right_name='source_sync' AND NOT (v_capability <=> 'api_continuous') THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='source_sync requires api_continuous'; END IF;
+END//
+CREATE TRIGGER k06_erp.bu_import_grant_scope_source_sync BEFORE UPDATE ON k06_erp.import_grant_scope FOR EACH ROW
+BEGIN
+  DECLARE v_capability VARCHAR(191);
+  SET v_capability = (SELECT g.capability FROM k06_erp.import_source_grant g WHERE g.tenant_id=NEW.tenant_id AND g.id=NEW.grant_id AND g.revision=NEW.revision LIMIT 1);
+  IF NEW.right_name='source_sync' AND NOT (v_capability <=> 'api_continuous') THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='source_sync requires api_continuous'; END IF;
+END//
+CREATE TRIGGER k06_erp.bu_import_source_grant_source_sync BEFORE UPDATE ON k06_erp.import_source_grant FOR EACH ROW
+BEGIN
+  IF NOT (NEW.capability <=> 'api_continuous') AND EXISTS (SELECT 1 FROM k06_erp.import_grant_scope s WHERE s.tenant_id=OLD.tenant_id AND s.grant_id=OLD.id AND s.revision=OLD.revision AND s.right_name='source_sync') THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='cannot downgrade grant while source_sync exists'; END IF;
+END//
+DELIMITER ;
+
+
+-- New commission accruals must originate from the immutable own-order tariff snapshot.
+-- commission_rule remains historical/read-only; it is not a posting authority.
+DELIMITER //
+CREATE TRIGGER k06_commerce.bi_commission_snapshot_only BEFORE INSERT ON k06_commerce.commission FOR EACH ROW
+BEGIN
+  IF NEW.rule_id IS NOT NULL THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='legacy commission_rule cannot create new accruals'; END IF;
+  IF NEW.order_line_id IS NULL OR NEW.target_app_id IS NULL OR NEW.source_category_id IS NULL OR NEW.tariff_version IS NULL THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='commission requires immutable tariff snapshot'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM k06_commerce.order_line_tariff_snapshot s WHERE s.tenant_id=NEW.tenant_id AND s.order_line_id=NEW.order_line_id AND s.order_id=NEW.order_id AND s.target_app_id=NEW.target_app_id AND s.source_category_id=NEW.source_category_id AND s.tariff_version=NEW.tariff_version AND s.currency=NEW.currency) THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='commission snapshot scope missing'; END IF;
+  IF NEW.basis<>(SELECT s.basis FROM k06_commerce.order_line_tariff_snapshot s WHERE s.tenant_id=NEW.tenant_id AND s.order_line_id=NEW.order_line_id) OR NEW.amount<>(SELECT s.commission_amount FROM k06_commerce.order_line_tariff_snapshot s WHERE s.tenant_id=NEW.tenant_id AND s.order_line_id=NEW.order_line_id) THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='commission basis and amount must equal immutable snapshot'; END IF;
+END//
+CREATE TRIGGER k06_commerce.bu_commission_snapshot_immutable BEFORE UPDATE ON k06_commerce.commission FOR EACH ROW
+BEGIN
+  IF NOT (NEW.tenant_id <=> OLD.tenant_id) OR NOT (NEW.id <=> OLD.id) OR NOT (NEW.order_id <=> OLD.order_id) OR NOT (NEW.rule_id <=> OLD.rule_id) OR NOT (NEW.order_line_id <=> OLD.order_line_id) OR NOT (NEW.target_app_id <=> OLD.target_app_id) OR NOT (NEW.source_category_id <=> OLD.source_category_id) OR NOT (NEW.tariff_version <=> OLD.tariff_version) OR NOT (NEW.basis <=> OLD.basis) OR NOT (NEW.amount <=> OLD.amount) OR NOT (NEW.currency <=> OLD.currency) THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='commission provenance and amounts are immutable'; END IF;
+END//
+CREATE TRIGGER k06_commerce.bu_support_message_redaction BEFORE UPDATE ON k06_commerce.support_message FOR EACH ROW
+BEGIN
+  IF OLD.redacted_at IS NOT NULL OR OLD.ciphertext IS NULL THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='support message already redacted'; END IF;
+  IF NOT (NEW.id <=> OLD.id AND NEW.ticket_id <=> OLD.ticket_id AND NEW.sender_kind <=> OLD.sender_kind AND NEW.sender_ref <=> OLD.sender_ref AND NEW.nonce <=> OLD.nonce AND NEW.auth_tag <=> OLD.auth_tag AND NEW.key_ref <=> OLD.key_ref AND NEW.created_at <=> OLD.created_at AND NEW.retention_until <=> OLD.retention_until) THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='support message envelope metadata is immutable'; END IF;
+  IF NEW.ciphertext IS NOT NULL OR NEW.redacted_at IS NULL OR NEW.redacted_at < OLD.created_at THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='support message update must be one-way redaction'; END IF;
+END//
+DELIMITER ;

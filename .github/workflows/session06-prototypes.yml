@@ -1,7 +1,7 @@
 name: Session 06 architecture prototypes
 on:
   push:
-    branches: [preparation/master-specification, feature/002-architecture-acceptance, feature/002-native-reconciliation, main]
+    branches: [preparation/master-specification, feature/002-architecture-acceptance, feature/002-native-reconciliation, main, session/k06-v028-semantic-reconciliation]
 permissions:
   contents: read
 jobs:
@@ -74,6 +74,10 @@ jobs:
         env:
           PROBE_CONTAINER: ${{ job.services.mariadb.id }}
         run: python3 prototypes/session06/physical_schema_probe.py
+      - name: Verify customer cart, alert delivery and support tenant ownership
+        env:
+          PROBE_CONTAINER: ${{ job.services.mariadb.id }}
+        run: python3 prototypes/session06/ownership_scope_probe.py
       - name: Validate semantic FK ledger and recovery role fixtures
         env:
           PROBE_CONTAINER: ${{ job.services.mariadb.id }}
@@ -119,3 +123,7 @@ jobs:
         env:
           PROBE_CONTAINER: ${{ job.services.mariadb.id }}
         run: python3 prototypes/session06/model_v028_probe.py
+      - name: Verify K06 source rights remain distinct from API capability
+        env:
+          PROBE_CONTAINER: ${{ job.services.mariadb.id }}
+        run: python3 prototypes/session06/source_scope_rights_probe.py

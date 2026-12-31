@@ -1,7 +1,7 @@
-# 002/852 — I02 K06 item-level trace and candidate decision v0.2.5
-Master v1.7, exact predecessor b8c0456c96f5d8d68454f7a4efb62a01d819b2ac. Baseline 163 tables/115 operations; 5 additive candidate tables, 163 old tables retained. This is generated item-level structural coverage and domain triage, not completed human semantic review. Every entry remains subject to the indicated domain invariants; no blanket pass. All FK type/arity/unique-target and same-tenant column pairs checked in model; actual MariaDB DDL and regression CI separate.
+# 002/852 — I02 K06 item-level trace and candidate decision v0.3.3
+31 Dec 2026 current candidate v0.3.3: **177 tables / 1,222 columns / 377 FK / 112 unique / 69 CHECK / 462 indexes; OpenAPI 116 operations / 113 paths / 125 schemas**. The 168 inherited rows below are retained and nine additive rows are now represented, including the encrypted support-message relation and buyer support route. This is generated item-level structural coverage and domain triage, not completed human semantic review. Every entry remains subject to the indicated domain invariants; no blanket pass. All FK type/arity/unique-target and same-tenant column pairs checked in model; actual MariaDB DDL and regression CI separate. Historical origin: v0.2.5 baseline 163 tables and five additive candidate tables.
 
-## Table-by-table (168, including original 163)
+## Table-by-table (177 tables)
 | Table | Domain | PK | cols/FK/unique/check/index | Gate / implementation | Remaining semantic risk or change |
 |---|---|---|---|---|---|
 | tenant | identity | id | 4/0/0/0/1 | A01/A06 / K07–12 | principal lifecycle, role, tenant and revocation; structural only |
@@ -97,7 +97,7 @@ Master v1.7, exact predecessor b8c0456c96f5d8d68454f7a4efb62a01d819b2ac. Baselin
 | offer_stock | commerce | tenant_id, offer_id | 5/2/0/1/1 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
 | offer_media | commerce | tenant_id, offer_id, media_id | 4/3/0/0/3 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
 | cart | commerce | id | 4/1/1/0/2 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
-| cart_line | commerce | id | 6/3/0/0/3 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
+| cart_line | commerce | id | 7/4/0/1/3 | A01/A02/A03 / K39–48/K51 | customer_id duplicates authenticated cart owner; composite cart/customer FK; seller tenant+offer FK; one line per cart/tenant/offer |
 | checkout | commerce | id | 6/3/2/0/4 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
 | customer_address | commerce | id | 4/1/1/0/2 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
 | order_header | commerce | tenant_id, id | 8/6/1/0/7 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
@@ -108,7 +108,7 @@ Master v1.7, exact predecessor b8c0456c96f5d8d68454f7a4efb62a01d819b2ac. Baselin
 | commerce_journal | commerce | tenant_id, id | 6/3/0/0/3 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
 | commerce_journal_line | commerce | tenant_id, id | 7/2/0/1/2 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
 | commission_rule | commerce | id | 5/0/0/0/1 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
-| commission | commerce | tenant_id, id | 8/3/1/1/4 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
+| commission | commerce | tenant_id, id | 12/4/2/2/5 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
 | settlement | commerce | tenant_id, id | 9/1/1/0/2 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
 | settlement_line | commerce | tenant_id, id | 6/5/0/0/5 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
 | shipment | commerce | tenant_id, id | 6/2/0/0/3 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
@@ -133,7 +133,8 @@ Master v1.7, exact predecessor b8c0456c96f5d8d68454f7a4efb62a01d819b2ac. Baselin
 | b2b_quote | commerce | tenant_id, id | 8/2/0/0/3 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
 | b2b_award | commerce | tenant_id, id | 7/1/0/0/2 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
 | warranty_case | commerce | tenant_id, id | 6/2/0/0/3 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
-| support_ticket | commerce | id | 6/2/0/0/3 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
+| support_ticket | commerce | id | 6/2/1/0/3 | A01/A02/A03 / K39–48/K51 | customer-only, tenant-only or joint support scope; anonymous/unscoped ticket denied; buyer request now has buyer-authenticated route |
+| support_message | commerce | id | 11/1/0/4/2 | A01/A02/A03 / K39–48/K51 | ciphertext-only envelope, typed sender, ticket FK, retention chronology and irreversible redaction trigger; encryption service, retention worker and key destruction remain unimplemented |
 | idempotency_record | ops | scope_hash, key | 6/0/0/0/1 | A06/A07/A08 / K16/K36/K38/K55–60 | audit, least privilege, retention, recovery and evidence; structural only |
 | outbox_event | ops | id | 7/0/1/0/0 | A06/A07/A08 / K16/K36/K38/K55–60 | audit, least privilege, retention, recovery and evidence; structural only |
 | inbox_event | ops | source, scope_ref, event_id | 6/0/0/0/1 | A06/A07/A08 / K16/K36/K38/K55–60 | audit, least privilege, retention, recovery and evidence; structural only |
@@ -142,14 +143,14 @@ Master v1.7, exact predecessor b8c0456c96f5d8d68454f7a4efb62a01d819b2ac. Baselin
 | sync_event | ops | tenant_id, device_id, seq | 8/2/1/0/3 | A06/A07/A08 / K16/K36/K38/K55–60 | audit, least privilege, retention, recovery and evidence; structural only |
 | audit_event | ops | id | 8/0/0/0/0 | A06/A07/A08 / K16/K36/K38/K55–60 | audit, least privilege, retention, recovery and evidence; structural only |
 | release_manifest | ops | id | 6/0/0/0/1 | A06/A07/A08 / K16/K36/K38/K55–60 | audit, least privilege, retention, recovery and evidence; structural only |
-| diagnostics_event | ops | id | 6/0/0/0/0 | A06/A07/A08 / K16/K36/K38/K55–60 | audit, least privilege, retention, recovery and evidence; structural only |
+| diagnostics_event | ops | id | 6/1/0/0/1 | A06/A07/A08 / K16/K36/K38/K55–60 | tenant_ref + device_ref must resolve to the same registered device; consent, redacted payload and expiry still require service verification |
 | backup_manifest | ops | id | 7/0/0/0/1 | A06/A07/A08 / K16/K36/K38/K55–60 | audit, least privilege, retention, recovery and evidence; structural only |
 | recovery_case | ops | id | 6/0/0/0/1 | A06/A07/A08 / K16/K36/K38/K55–60 | audit, least privilege, retention, recovery and evidence; structural only |
-| support_grant | ops | id | 7/0/0/0/1 | A06/A07/A08 / K16/K36/K38/K55–60 | audit, least privilege, retention, recovery and evidence; structural only |
+| support_grant | ops | id | 7/1/0/0/2 | A06/A08 / K38/K56 | composite tenant_ref/device_ref FK binds grant to a device in the same tenant |
 | support_audit | ops | id | 5/1/0/0/1 | A06/A07/A08 / K16/K36/K38/K55–60 | audit, least privilege, retention, recovery and evidence; structural only |
 | public_offer_price_event | commerce | tenant_id, id | 9/4/1/2/5 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
-| price_alert | commerce | id | 10/3/0/2/6 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
-| alert_delivery | commerce | id | 7/1/1/0/2 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
+| price_alert | commerce | id | 10/3/0/1/7 | A01/A02/A03 / K39–48/K51 | customer-owned alert scoped to seller tenant+offer; composite unique parent scope for delivery FK |
+| alert_delivery | commerce | id | 9/1/1/0/2 | A01/A02/A03 / K39–48/K51 | customer_id+tenant_id copied from parent; composite FK prevents cross-customer or cross-seller delivery |
 | public_share_snapshot | commerce | tenant_id, id | 10/2/0/0/2 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
 | seo_page_policy | commerce | id | 9/0/0/0/1 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
 | url_redirect | commerce | id | 5/0/0/1/0 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
@@ -166,14 +167,14 @@ Master v1.7, exact predecessor b8c0456c96f5d8d68454f7a4efb62a01d819b2ac. Baselin
 | lease_close_receipt | erp | tenant_id, id | 7/2/1/0/2 | A01/A03/A04 / K17–38/K49–51 | domain invariants, exact units, offline authority and transaction; structural only |
 | category_target_projection | catalog | target_app_id, central_category_id | 8/2/1/3/3 | A01/A10 / K13–15 | A10: signed projection and ancestor/cycle validity |
 | category_tariff_version | commerce | target_app_id, central_category_id, tariff_version | 10/1/0/4/1 | A01/A02/A03 / K39–48/K51 | A03/A10: current interval overlap/withdrawal and trust |
-| order_line_tariff_snapshot | commerce | tenant_id, order_line_id | 15/3/0/2/3 | A01/A02/A03 / K39–48/K51 | A03: immutable write service, signed quote linkage and currency validation |
+| order_line_tariff_snapshot | commerce | tenant_id, order_line_id | 15/3/3/2/3 | A01/A02/A03 / K39–48/K51 | A03: immutable write service, signed quote linkage and currency validation |
 | import_source_instance | erp | tenant_id, id | 6/1/1/1/2 | A01/A03/A04 / K17–38/K49–51 | A10/11: source identity; verified registry permission remains |
 | import_source_grant | erp | tenant_id, id, revision | 10/3/1/3/3 | A01/A03/A04 / K17–38/K49–51 | A10/11: scoped grant revision; verified principal/revocation runtime |
 | import_batch_context | erp | tenant_id, batch_id | 11/2/0/1/1 | A01/A03/A04 / K17–38/K49–51 | A11: approval digest and checkpoint; atomic writer/cutover |
 | import_source_identity | erp | tenant_id, source_instance_id, data_group, source_key | 7/2/1/0/1 | A01/A03/A04 / K17–38/K49–51 | A11: immutable source identity; transactional same-digest replay |
-| order_line_tariff_evidence | commerce | tenant_id, order_line_id | 10/3/1/1/2 | A01/A02/A03 / K39–48/K51 | A03/A10: signed evidence reference and payment allocation; locked policy/ledger transaction remains |
+| order_line_tariff_evidence | commerce | tenant_id, order_line_id | 10/4/2/1/3 | A01/A02/A03 / K39–48/K51 | snapshot/order/payment allocation; quote digest is uniquely bound to this line for posting |
 
-## Operation-by-operation (all 115 preserved)
+## Operation-by-operation (all 116 candidate operations)
 | Method and path | ID | Security / permission | Request → response | Gate / review |
 |---|---|---|---|---|
 | POST /auth/buyer/login | buyerLogin | public/auth bootstrap / login | Login → Challenge | A02 K07–12/39–48; auth/public projection boundary |
@@ -258,6 +259,7 @@ Master v1.7, exact predecessor b8c0456c96f5d8d68454f7a4efb62a01d819b2ac. Baselin
 | POST /staff/integrations/projection | sendProjection | staff / integration.publish | HubProjection → Receipt | A02 K12/17–38; actor/tenant/device/permission |
 | POST /internal/hub/events | receiveHubEvent | service / hub.events | HubEvent → Receipt | A02/A10 K51; verified service scope/replay |
 | POST /staff/diagnostics | submitDiagnostics | staff / diagnostics.consent | Diagnostics → Receipt | A02 K12/17–38; actor/tenant/device/permission |
+| POST /buyer/support/requests | createBuyerSupportRequest | buyer / support.create | BuyerSupportCreateRequest → Receipt | A02 K39–48; buyer-derived customer scope and encrypted initial content |
 | POST /staff/support/requests | startSupport | staff / support.local_request | SupportRequest → Receipt | A02 K12/17–38; actor/tenant/device/permission |
 | POST /support/grants/revoke | revokeSupport | support / support.revoke | SupportRevoke → Receipt | A06 K38; consent and revoke |
 | GET /staff/releases/current | releaseManifest | staff / release.read | — → Release | A02 K12/17–38; actor/tenant/device/permission |
@@ -292,8 +294,19 @@ Master v1.7, exact predecessor b8c0456c96f5d8d68454f7a4efb62a01d819b2ac. Baselin
 | POST /internal/hub/catalog-projections | receiveCategoryTariffProjection | service / hub.catalog.projection | inline/union → Receipt | A03/A10 K44/51; signed scope and immutable evidence |
 | GET /admin/commission-snapshots | adminOrderLineTariffSnapshots | admin / online.commission | — → inline | A03/A10 K44/51; signed scope and immutable evidence |
 
+## v0.2.8 additions — eight rows appended 30 Dec 2026
+
+| equipment_profile_evidence | erp | tenant_id, equipment_id, revision | 16/1/0/3/1 | A12 / K36–38, K50–51 | hardware/firmware/driver attestation, current trust and real device/provider acceptance |
+| fiscal_operation_context | erp | tenant_id, id | 13/5/2/3/5 | A12 / K36–38, K50–51 | operation state, idempotency and provider reconciliation |
+| fiscal_inquiry_evidence | erp | tenant_id, id | 10/1/2/1/1 | A12 / K36–38, K50–51 | signed latest definitive response and trusted time |
+| fiscal_retry_authorization | erp | tenant_id, inquiry_id | 7/2/2/1/2 | A12 / K36–38, K50–51 | actor authorization digest, expiry, revocation and current inquiry |
+| import_grant_scope | erp | tenant_id, grant_id, revision, data_group, right_name | 6/1/0/1/1 | A10/A11 / K06, K07–12 | v0.2.9 source_sync-to-api_continuous fixture rule; production grant resolver remains open |
+| import_row_receipt | erp | tenant_id, batch_id, row_id | 7/2/1/1/1 | A10/A11 / K06, K07–12 | receipt atomicity with row, identity, approval and checkpoint |
+| fiscal_retry_consumption | erp | tenant_id, operation_id, attempt_no | 7/2/2/1/1 | A12 / K36–38, K50–51 | one-use transaction tested with fixture; real external effect remains open |
+| order_line_tariff_posting | commerce | tenant_id, order_line_id | 6/4/3/0/3 | A03 / K20–24, K44, K51 | snapshot/journal/outbox plus mandatory same-line quote_digest FK to evidence; service signature/current-policy transaction remains open |
+
 ## Candidate model decisions
-import_row.target_ref nullable for explicit quarantine/conflict/missing/unavailable only. A successful row cannot be NULL. Source identity namespace is stable tenant+instance+data group+source key (version tracked on source profile; revisions must be reconciled, not used to invent duplicate identities). One data group per candidate batch for scoped reconciliation. Context records grant revision/instance and manifest/preview/approval digest; authority epoch/checkpoint stored, but actual digest verification, revoke races, monotonic checkpoint and same-transaction row/receipt/ledger/outbox remain domain services. File/read-only source permission is not channel admission. No source secrets stored. order_line_tariff_evidence associates snapshot, same order line and actual order payment allocation by intent/currency; per-tenant quote digest cannot attach to another line. DB FK existence is not captured-payment proof: lock intent state, validate exact currency against snapshot, amount, current policy, signed evidence and historical immutability in K44/H05. No Kuyumcu rate approved, PZ cap not applied. Device/fiscal evidence mapping remains A12. Existing 115 operations unchanged: ImportDryRun and Approval lack signed source/preview context; candidate replacement fields to be reviewed in K12/K49, no new route in this turn. No real Hub E2E required for K06 design; K51 mandatory. 
+import_row.target_ref nullable for explicit quarantine/conflict/missing/unavailable only. A successful row cannot be NULL. Source identity namespace is stable tenant+store+instance+data group+source key (version tracked on source profile; revisions must be reconciled, not used to invent duplicate identities). One data group per candidate batch for scoped reconciliation. Context records grant revision/instance and manifest/preview/approval digest; authority epoch/checkpoint stored, but actual digest verification, revoke races, monotonic checkpoint and same-transaction row/receipt/ledger/outbox remain domain services. File/read-only source permission is not channel admission. No source secrets stored. The v0.2.9 cross-table rule requires import_grant_scope.right_name='source_sync' to reference an api_continuous grant; the MariaDB fixture triggers and source_scope_rights_probe.py test INSERT/UPDATE and capability downgrade. Production trusted grant resolution remains open. order_line_tariff_evidence associates snapshot, same order line and actual order payment allocation by intent/currency; per-tenant quote digest cannot attach to another line. DB FK existence is not captured-payment proof: lock intent state, validate exact currency against snapshot, amount, current policy, signed evidence and historical immutability in K44/H05. No Kuyumcu rate approved, PZ cap not applied. Device/fiscal evidence mapping remains A12. The original 115 operations remain; buyer support creation is candidate operation 116. ImportDryRun and Approval still lack signed source/preview context; candidate replacement fields to be reviewed in K12/K49. No production route implementation is claimed. No real Hub E2E required for K06 design; K51 mandatory. 
 ## A01–A13 finite status
 | Gate | Current evidence | Remaining design or later real implementation |
 |---|---|---|
@@ -311,3 +324,8 @@ import_row.target_ref nullable for explicit quarantine/conflict/missing/unavaila
 | A12 | prior local device unknown-result fixture | physical model evidence and real permission/device HD/K37/K50 |
 | A13 | previous exact-head CI; new CI not yet verified | 4/4 for new exact head |
 I02 remains open: this inventory covers every table/operation but not every source file/requirement line; no final K06 acceptance. K07 not started.
+
+
+## v0.3.3 — commission source gap closed at schema/fixture level
+
+The global `commission_rule` is explicitly legacy/read-only and cannot originate a new accrual. New `commission` rows must carry a composite reference to the exact `order_line_tariff_snapshot` (tenant, order, line, target, source category, tariff version and currency). MariaDB denies legacy-rule inserts and mismatched category/currency references; a second trigger prevents rewriting the commission's source, basis, amount or currency while allowing lifecycle-state progression. The exact-engine probe covers these positive and negative cases. This resolves the former unscoped-rule-to-ledger ambiguity in the design candidate; it does not approve a rate or claim a production posting service.

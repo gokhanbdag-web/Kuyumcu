@@ -1,4 +1,6 @@
 # 06/60 — teknik mimari sözleşmesi v0.1 (inceleme adayı)
+> 30.12.2026: Bu v0.1 belge mantıksal mimari temelidir; güncel fiziksel model/OpenAPI aday sürümü v0.3.0'dur (176 tablo, 1.207 kolon, 373 FK, 109 unique, 64 CHECK, 457 index; 115 operation/124 schema). Üretim kodu veya K06 nihai kabulü değildir. Güncel semantik uzlaştırma ve açık kapılar: [06-V028-RECONCILIATION.md](06-V028-RECONCILIATION.md); müşteri/satıcı/destek sahipliği: [06-OWNERSHIP-SEMANTICS.md](06-OWNERSHIP-SEMANTICS.md). K06 açık, K07 başlamadı.
+
 Durum: tasarım, üretim değil. 05 kullanıcı görsel onayı alındı. 06 gerçek prototip ve teknik kabul açık. 07 öncesi üretim kodu/migrasyon yok.
 ## Sorumluluk
 - Aynı MariaDB 10.11.19 InnoDB instance içinde ayrı şema ve DB hesabı: identity, catalog, erp, commerce, ops. Inventory Authority, erp içindeki fiziksel kayıt ve tahsislerin tek yazarı; commerce/POS/Hub istekleri dar yetkili domain port üzerinden. Kendi pazaryeri de KodPazar aracılığıyla senkronize edilir. ERP hizmeti ayrı private role; platform admin/commerce hesabında ERP tablolarına SELECT/WRITE/backup erişimi yok. Merkezi stok hareketi ve outbox aynı InnoDB transaction; commerce availability türevdir. Schema ayrılığı tek başına güvenlik değildir: yetki, servis/işlem bağlamı ve negatif test zorunlu.
