@@ -57,3 +57,11 @@ Full 176-table/115-operation semantic audit, buyer support API decision, support
 A static pass over contracts/openapi-v1.json found 115 operations with 115 unique operationId values. All 115 declare both security and x-required-permission. The 16 intentionally unauthenticated operations are the nine login/MFA/refresh entry points and seven public read endpoints. All request-body JSON schema references resolve. No request-body schema exposes tenant_id or customer_id as client-controlled input. device_id is present only in the authentication, device-sync, diagnostics and staff-support request shapes and must be verified against the authenticated session/device proof on the server.
 
 The current API contains POST /staff/support/requests and POST /support/grants/revoke, but no buyer-facing support request operation. That is a real coverage gap, not an implicit route.
+
+
+## 8. Commission source and immutable accrual
+
+- `commission_rule` is an unscoped legacy reference only. It is not a tariff authority, no default rate is enabled, and a new accrual may not be created from it.
+- Each new `commission` row must reference the exact immutable `order_line_tariff_snapshot` using a composite key over tenant, order, order line, target application, source category, tariff version and currency. This prevents cross-tenant, cross-order, cross-category, stale-version and currency substitution.
+- The database rejects new legacy-rule accruals and prevents later mutation of commission provenance, basis, amount or currency. Lifecycle state may advance without rewriting the financial facts.
+- Historical legacy rows remain readable; this is not a data migration or a production ledger implementation. No rate is approved. Only verified own online order/payment is eligible; external provider fees remain private and carry zero platform commission.
