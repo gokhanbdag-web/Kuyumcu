@@ -8658,6 +8658,11 @@
           "null": false
         },
         {
+          "n": "rule_id",
+          "t": "BINARY(16)",
+          "null": true
+        },
+        {
           "n": "order_line_id",
           "t": "BINARY(16)",
           "null": true
@@ -8675,11 +8680,6 @@
         {
           "n": "tariff_version",
           "t": "BIGINT UNSIGNED",
-          "null": true
-        },
-        {
-          "n": "rule_id",
-          "t": "BINARY(16)",
           "null": true
         },
         {
