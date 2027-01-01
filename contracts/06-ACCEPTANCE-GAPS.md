@@ -1,3 +1,19 @@
+## 01.01.2027 — K06 branch update: buyer support runtime and retention worker
+
+Current feature branch head before this documentation reconciliation: `3f262750705d98af03818ca75f1944a4613595ee`. PR #19 exact-head Push CI **3/3 success** and PR CI **3/3 success**; all six raw job logs inspected, and expected/actual checkout SHA matched. Specification and hub-contract jobs passed; PHP/MariaDB Foundation passed the complete integration sequence.
+
+New runtime increment:
+- `0013_buyer_support.sql` adds the physical `support_message` table with 6 typed FKs, 4 CHECK constraints and the composite ticket-owner FKs; the pre-existing 176-table baseline becomes 177 physical tables, and the migration history becomes 13.
+- `POST /api/v1/buyer/support/requests` derives customer identity from a customer-realm session, rejects foreign orders, encrypts subject/message/order reference with AES-256-GCM, and commits ticket + message + buyer-scoped idempotency + outbox atomically.
+- Separate database accounts are used for buyer-session verification, buyer-support creation and retention redaction. The buyer support account cannot read message ciphertext, mutate/delete messages or read password hashes.
+- `bin/support-retention.php` runs a bounded, separately privileged redaction worker. The integration test proves expiry redaction and outbox emission occur once.
+
+Production security boundary: the only executable key adapter is explicitly `local-test`; the runtime fails closed without it. No production KMS provider, key custody/rotation, key destruction or cryptographic erasure is implemented. Retention redaction deletes ciphertext, not the encryption key. Transcript read/export, support-message access audit and legal-hold policy remain open. No production route is enabled or deployed.
+
+This closes the earlier gap “buyer support handler absent” only for branch-level create-message functionality and tested retention redaction. It does **not** close the KMS/key lifecycle, read/export/access audit, A09, full 116-operation runtime authorization/state-transition review, signed production quote-to-ledger, real provider/device integration, immutable off-site recovery or measured RPO/RTO gates. K06 remains open; K07 has not started. No merge, production migration, deployment or live activation.
+
+---
+
 ## 01.01.2027 — K06 semantic ownership matrix (PR #19 candidate)
 
 Main v0.3.4 is based on merge `d63492f77d0d08fe5ed1cc720a338d7aefa76e68`: 177 tables / 1,225 columns / 382 FK / 114 unique / 69 CHECK / 465 indexes; 116 OpenAPI operations / 113 paths / 125 schemas. PR #19 branch `session/k06-final-semantic-review` adds `06-SEMANTIC-ACCEPTANCE.json`: 177/177 tables assigned to 29 domain invariant profiles; all 116 operations mapped to actor/scope/idempotency/audit/fail-closed profiles. `k06_semantic_acceptance_probe.py` validates matrix coverage, owner/domain alignment, PK/FK integrity, operation and schema coverage, and critical commission/support/import/device relations. Specification CI wiring is added; exact-head execution is pending.
