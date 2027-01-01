@@ -135,7 +135,7 @@ final class AwsKmsDataKeyProvider
             !is_string($keyId)||$keyId==='') {
             if(is_string($plain)) {
                 if(function_exists('sodium_memzero'))sodium_memzero($plain);
-                else $plain=str_repeat("\\0",strlen($plain));
+                else $plain=str_repeat("\0",strlen($plain));
             }
             throw new RuntimeException('AWS KMS returned invalid data-key material');
         }
