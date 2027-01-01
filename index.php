@@ -5,12 +5,12 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 $id=bin2hex(random_bytes(16));
+$buyerSupportRoute=($_SERVER['REQUEST_URI']??'')==='/api/v1/buyer/support/requests';
 header("X-Request-Id: $id");
 try {
     require __DIR__.'/bootstrap.php';
     require __DIR__.'/src/Http/Kernel.php';
     require __DIR__.'/src/Http/Authentication.php';
-    require __DIR__.'/src/Http/BuyerSupportService.php';
     if (($_SERVER['HTTPS']??'')!=='on') {
         [$status,$body]=[403,['error'=>'https_required']];
     } else {
@@ -18,10 +18,12 @@ try {
         $kernel=new Kuyumcu\Http\Kernel((string)getenv('KUYUMCU_DB_PREFIX'));
         [$status,$body]=$kernel->handle($_SERVER);
     }
-    $json=json_encode(['request_id'=>$id]+$body,JSON_THROW_ON_ERROR);
+    $json=json_encode($buyerSupportRoute?$body:['request_id'=>$id]+$body,JSON_THROW_ON_ERROR);
 } catch (Throwable) {
     $status=503;
-    $json=json_encode(['request_id'=>$id,'error'=>'unavailable']);
+    $json=json_encode($buyerSupportRoute
+        ?['code'=>'support_unavailable','message'=>'Support service is temporarily unavailable','correlation_id'=>sprintf('%s-%s-%s-%s-%s',substr($id,0,8),substr($id,8,4),substr($id,12,4),substr($id,16,4),substr($id,20,12)),'retryable'=>true]
+        :['request_id'=>$id,'error'=>'unavailable']);
 }
 http_response_code($status);
 echo $json;
