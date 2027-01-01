@@ -1,6 +1,6 @@
 ## 01.01.2027 — K06 v0.3.6 AWS KMS envelope key implementation · exact-head CI pending
 
-- Candidate: 179 tables / 1,238 columns / 386 FK / 115 unique / 70 CHECK / 468 indexes; OpenAPI 117 operations / 114 paths / 127 schemas.
+- Candidate: 179 tables / 1,238 columns / 386 FK / 115 unique / 71 CHECK / 468 indexes; OpenAPI 117 operations / 114 paths / 127 schemas.
 - Migration 0015_support_wrapped_data_key.sql adds nullable support_message.wrapped_key MEDIUMBLOB. Buyer support supports explicit aws-kms mode: SigV4 GenerateDataKey(AES_256), message-bound KMS EncryptionContext, key ARN-derived key_ref, plaintext DEK zeroization and wrapped-key persistence. local-test remains CI-only. Retention now deletes both ciphertext and wrapped key.
 - Added deterministic fake-transport test for fixed SigV4 signature, GenerateDataKey/Decrypt, encryption-context binding, key-reference mismatch and KMS denial fail-closed behavior. No real AWS account or KMS key is connected; live IAM/key policy/rotation/CloudTrail/backup purge remain external acceptance gates.
 - Legal-hold HTTP regression remains: denied entitlement audit, idempotent replay, duplicate hold denial, active-hold retention pause, release and one-time ciphertext+wrapped-key erasure.
