@@ -12,7 +12,7 @@
     "columns": 1238,
     "fks": 386,
     "unique": 115,
-    "checks": 70,
+    "checks": 71,
     "indexes": 468
   },
   "tables": {
@@ -15196,7 +15196,8 @@
         "(sender_kind='buyer' AND sender_customer_id IS NOT NULL AND sender_tenant_id IS NULL AND sender_staff_id IS NULL AND sender_admin_id IS NULL) OR (sender_kind='seller' AND sender_customer_id IS NULL AND sender_tenant_id IS NOT NULL AND sender_staff_id IS NOT NULL AND sender_admin_id IS NULL) OR (sender_kind='support' AND sender_customer_id IS NULL AND ((sender_tenant_id IS NOT NULL AND sender_staff_id IS NOT NULL AND sender_admin_id IS NULL) OR (sender_tenant_id IS NULL AND sender_staff_id IS NULL AND sender_admin_id IS NOT NULL)))",
         "(redacted_at IS NULL AND ciphertext IS NOT NULL AND OCTET_LENGTH(ciphertext) > 0) OR (redacted_at IS NOT NULL AND ciphertext IS NULL)",
         "retention_until > created_at",
-        "redacted_at IS NULL OR redacted_at >= created_at"
+        "redacted_at IS NULL OR redacted_at >= created_at",
+        "wrapped_key IS NULL OR OCTET_LENGTH(wrapped_key) <= 8192"
       ],
       "idx": [
         [
