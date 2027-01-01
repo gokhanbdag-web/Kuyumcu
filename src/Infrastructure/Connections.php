@@ -85,6 +85,14 @@ final class Connections
     {
         return $this->connect(Domain::Identity,'KUYUMCU_SUPPORT_GOVERNANCE_IDENTITY_');
     }
+    public function supportTranscriptReader(): PDO
+    {
+        return $this->connect(Domain::Ops,'KUYUMCU_SUPPORT_TRANSCRIPT_READER_');
+    }
+    public function supportTranscriptIdentity(): PDO
+    {
+        return $this->connect(Domain::Identity,'KUYUMCU_SUPPORT_TRANSCRIPT_IDENTITY_');
+    }
     private function connect(Domain $domain,string $key): PDO
     {
         $host = getenv('KUYUMCU_DB_HOST');
