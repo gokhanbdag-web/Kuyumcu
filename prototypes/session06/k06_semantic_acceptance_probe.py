@@ -82,9 +82,16 @@ for path, path_item in SPEC["paths"].items():
         rule = operation_rules[operation_id]
         assert rule["method"] == method.upper() and rule["path"] == path, (operation_id, rule["method"], rule["path"], method, path)
         assert rule["tags"] == operation.get("tags", []), (operation_id, rule["tags"], operation.get("tags", []))
+        assert rule["summary"] == operation.get("summary", operation_id), operation_id
+        assert rule["permission"] == operation.get("x-required-permission"), operation_id
+        assert rule["security"] == operation.get("security", []), operation_id
+        assert rule["scope_binding"] == operation.get("x-scope-binding"), operation_id
+        body_schema = operation.get("requestBody", {}).get("content", {}).get("application/json", {}).get("schema", {})
+        expected_schema = body_schema.get("$ref", "").rsplit("/", 1)[-1] or None
+        assert rule["request_schema"] == expected_schema, (operation_id, rule["request_schema"], expected_schema)
         assert rule["profile"] in profiles, (operation_id, rule["profile"])
         for field in ("actor", "scope", "idempotency", "audit", "failure"):
-            assert isinstance(rule[field], str) and len(rule[field]) >= 20, (tags[0], field)
+            assert isinstance(rule[field], str) and len(rule[field]) >= 20, (operation_id, field)
         assert operation.get("x-required-permission"), operation_id
         assert isinstance(operation.get("security"), list), operation_id
         assert operation.get("responses") and "200" in operation["responses"], operation_id
