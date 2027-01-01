@@ -59,3 +59,13 @@ try{$denied->generateDataKey($context);}
 catch(RuntimeException){$kmsDenied=true;}
 kmsCheck($kmsDenied,'KMS denial fails closed');
 kmsCheck(count($requests)===3,'KMS calls are bounded to requested generate/decrypt operations');
+
+
+$invalidPlainProvider=new AwsKmsDataKeyProvider('us-east-1','alias/kuyumcu-support-test','AKIDEXAMPLE',
+    'wJalrXUtnFEMI/K7MDENG+bPxRfiCYEXAMPLEKEY',null,null,
+    static fn():array=>[200,json_encode(['Plaintext'=>base64_encode(str_repeat('X',31)),'KeyId'=>$keyId],JSON_THROW_ON_ERROR)],
+    static fn():string=>'20150830T123600Z');
+$invalidPlainRejected=false;
+try{$invalidPlainProvider->decryptDataKey($wrapped,$context,$provider->keyReference($keyId));}
+catch(RuntimeException){$invalidPlainRejected=true;}
+kmsCheck($invalidPlainRejected,'Decrypt rejects and erases non-256-bit plaintext data keys');
