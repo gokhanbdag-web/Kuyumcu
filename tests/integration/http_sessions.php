@@ -176,17 +176,24 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
     };
     $buyerPair=$buyerLogin();
     $supportPath='/api/v1/buyer/support/requests';
-    $orderBytes=random_bytes(16);$orderBytes[6]=chr((ord($orderBytes[6])&0x0f)|0x40);$orderBytes[8]=chr((ord($orderBytes[8])&0x3f)|0x80);
-    $orderHex=bin2hex($orderBytes);
-    $orderUuid=substr($orderHex,0,8).'-'.substr($orderHex,8,4).'-'.substr($orderHex,12,4).'-'.substr($orderHex,16,4).'-'.substr($orderHex,20,12);
-    sql($root,'INSERT INTO scope011_commerce.order_header(tenant_id,id,checkout_id,customer_id,address_ref,state,currency,version) VALUES (?,?,?,?,?,?,?,1)',
-        [$t,$orderBytes,random_bytes(16),$buyer,random_bytes(16),'placed','TRY']);
+    $makeSupportOrder=function(string $customerId,string $tenantId):array use ($root) {
+        $cart=random_bytes(16);$checkout=random_bytes(16);$address=random_bytes(16);$order=random_bytes(16);
+        $order[6]=chr((ord($order[6])&0x0f)|0x40);$order[8]=chr((ord($order[8])&0x3f)|0x80);
+        sql($root,"INSERT INTO scope011_commerce.cart(id,customer_id,state,version) VALUES (?,?,'active',1)",[$cart,$customerId]);
+        sql($root,"INSERT INTO scope011_commerce.checkout(id,cart_id,customer_id,state,idempotency_ref,expires_at) VALUES (?,?,?,'confirmed',?,UTC_TIMESTAMP(6)+INTERVAL 1 DAY)",
+            [$checkout,$cart,$customerId,bin2hex(random_bytes(16))]);
+        sql($root,"INSERT INTO scope011_commerce.customer_address(id,customer_id,protected_address,state) VALUES (?,?,?,'active')",
+            [$address,$customerId,random_bytes(64)]);
+        sql($root,'INSERT INTO scope011_commerce.order_header(tenant_id,id,checkout_id,customer_id,address_ref,state,currency,version) VALUES (?,?,?,?,?,?,?,1)',
+            [$tenantId,$order,$checkout,$customerId,$address,'placed','TRY']);
+        $hex=bin2hex($order);
+        return [$order,substr($hex,0,8).'-'.substr($hex,8,4).'-'.substr($hex,12,4).'-'.substr($hex,16,4).'-'.substr($hex,20,12)];
+    };
+    [$orderBytes,$orderUuid]=$makeSupportOrder($buyer,$t);
     $foreignBuyer=random_bytes(16);
     sql($db,"INSERT INTO customer(id,login_normalized,password_hash,status) VALUES (?,?,?,'active')",
         [$foreignBuyer,'foreign-support@example.test',Credentials::hash(bin2hex(random_bytes(24)))]);
-    $foreignOrder=random_bytes(16);$foreignOrder[6]=chr((ord($foreignOrder[6])&0x0f)|0x40);$foreignOrder[8]=chr((ord($foreignOrder[8])&0x3f)|0x80);
-    sql($root,'INSERT INTO scope011_commerce.order_header(tenant_id,id,checkout_id,customer_id,address_ref,state,currency,version) VALUES (?,?,?,?,?,?,?,1)',
-        [$t,$foreignOrder,random_bytes(16),$foreignBuyer,random_bytes(16),'placed','TRY']);
+    [$foreignOrder,$foreignOrderUuid]=$makeSupportOrder($foreignBuyer,$t);
     $supportPayload=['purpose'=>'order','subject'=>'Order support request','initial_message'=>'Please check this order','order_id'=>$orderUuid];
     $supportHeaders=['Content-Type: application/json','Authorization: Bearer '.$buyerPair['access_token'],'Idempotency-Key: buyer-support-0001'];
     $supportReceipt=$hit($supportPath,200,$supportHeaders,json_encode($supportPayload,JSON_THROW_ON_ERROR));
@@ -195,8 +202,7 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
     if ($again['id']!==$supportReceipt['id']) throw new RuntimeException('Buyer support idempotent replay');
     $conflict=$supportPayload;$conflict['subject']='Different subject';
     $hit($supportPath,409,$supportHeaders,json_encode($conflict,JSON_THROW_ON_ERROR));
-    $foreignHex=bin2hex($foreignOrder);
-    $foreignPayload=$supportPayload;$foreignPayload['order_id']=substr($foreignHex,0,8).'-'.substr($foreignHex,8,4).'-'.substr($foreignHex,12,4).'-'.substr($foreignHex,16,4).'-'.substr($foreignHex,20,12);
+    $foreignPayload=$supportPayload;$foreignPayload['order_id']=$foreignOrderUuid;
     $hit($supportPath,404,['Content-Type: application/json','Authorization: Bearer '.$buyerPair['access_token'],'Idempotency-Key: buyer-support-foreign'],json_encode($foreignPayload,JSON_THROW_ON_ERROR));
     $hit($supportPath,401,['Content-Type: application/json','Idempotency-Key: buyer-support-no-auth'],json_encode($supportPayload,JSON_THROW_ON_ERROR));
     $hit($supportPath,405,[],null);
