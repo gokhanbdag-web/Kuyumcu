@@ -1,3 +1,7 @@
+## 01.01.2027 — K06 v0.3.4 semantic ownership work (PR #19 candidate)
+
+Main is `d63492f77d0d08fe5ed1cc720a338d7aefa76e68`; PR #18 merged, and v0.3.4 contains 177 tables / 1,225 columns / 382 FK / 114 unique / 69 CHECK / 465 indexes plus 116 API operations. New branch `session/k06-final-semantic-review` adds a 29-profile semantic ownership matrix covering 177/177 tables and 116/116 operations, with a Specification CI validator. Exact-head CI is pending. K06 remains open; the matrix is design traceability, not runtime/independent final acceptance. K07 has not started. No production migration, deployment or live activation.
+
 # Güncel teslimat hedefi — 31 Aralık 2026
 
 6 Ocak 2027 hedefi yalnız KodPazar + Kuyumcular Çarşısı'dır; Pazardayız kapsam dışıdır. Operasyonel kritik yol: [ONE-WEEK-DELIVERY-CRITICAL-PATH.md](ONE-WEEK-DELIVERY-CRITICAL-PATH.md). Sabit 60 oturum ve 852 ortak planın kabul kriterleri değişmemiştir. K06 açık olduğundan K07–K60 üretim kabulü başlamış sayılamaz. Kuyumcu'nun mevcut Main'inde gerçek ERP, dağıtılabilir Windows POS ve tamamlanmış web pazaryeri bulunmamaktadır. 6 Ocak hedefi korunur; tamamlanma yalnız gerçek kaynak/test/paket/harici kabul kanıtıyla ilan edilir.
