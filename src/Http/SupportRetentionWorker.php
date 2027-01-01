@@ -28,7 +28,7 @@ final class SupportRetentionWorker
         $this->db->beginTransaction();
         try {
             $select=$this->db->query("SELECT id,ticket_id FROM $commerce.support_message WHERE redacted_at IS NULL AND retention_until<=UTC_TIMESTAMP(6) ORDER BY retention_until,id LIMIT $limit FOR UPDATE SKIP LOCKED");
-            $ids=$select->fetchAll(PDO::FETCH_COLUMN);
+            $ids=$select->fetchAll(PDO::FETCH_ASSOC);
             $redact=$this->db->prepare("UPDATE $commerce.support_message SET ciphertext=NULL,redacted_at=UTC_TIMESTAMP(6) WHERE id=? AND redacted_at IS NULL AND retention_until<=UTC_TIMESTAMP(6)");
             $event=$this->db->prepare("INSERT INTO $ops.outbox_event(id,scope_ref,aggregate_ref,version,type,payload_ref,created_at) VALUES (?,'support-message',?,1,'support.message.redacted',?,UTC_TIMESTAMP(6))");
             $audit=$this->db->prepare("INSERT INTO $ops.audit_event(id,scope_ref,actor_ref,action,result,correlation,digest,at) VALUES (?,?,?, 'support.message.retention_redact','redacted',?,?,UTC_TIMESTAMP(6))");
@@ -39,7 +39,7 @@ final class SupportRetentionWorker
                 if($redact->rowCount()!==1)continue;
                 $eventId=self::randomId();
                 $event->execute([$eventId,$id,$id]);
-                $audit->execute([self::randomId(),$ticket,str_repeat("\\0",16),$eventId,hash('sha256',$id."\\0support.message.redacted",true)]);
+                $audit->execute([self::randomId(),$ticket,str_repeat("\0",16),$eventId,hash('sha256',$id."\0support.message.redacted",true)]);
                 $count++;
             }
             $this->db->commit();
