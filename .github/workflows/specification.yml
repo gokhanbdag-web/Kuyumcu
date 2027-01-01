@@ -1,4 +1,5 @@
 name: Specification checks
+# v0.3.5 exact-head gate: support legal-hold schema, operation and retention contract.
 on:
   push:
   pull_request:
