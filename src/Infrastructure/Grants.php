@@ -67,7 +67,7 @@ final class Grants
             $this->admin->exec("GRANT SELECT (id,status), REFERENCES ON $identity.tenant TO $account");
             $this->admin->exec("GRANT SELECT (tenant_id,id), REFERENCES ON $identity.staff TO $account");
             $this->admin->exec("GRANT SELECT (id), REFERENCES ON $identity.platform_admin TO $account");
-        } catch (\\Throwable $error) {
+        } catch (\Throwable $error) {
             $this->admin->exec("DROP USER $account");
             throw $error;
         }
