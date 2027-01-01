@@ -26,7 +26,7 @@ final class Kernel
         $this->db=$this->connections->http();
         $files=glob(dirname(__DIR__,2).'/database/migrations/*.sql');
         $rows=$this->db->query("SELECT name,checksum,state FROM {$prefix}_migration.history ORDER BY name")->fetchAll();
-        if (count($files?:[])!==14 || count($files)!==count($rows) || basename(end($files))!=='0014_support_legal_hold.sql') {
+        if (count($files?:[])!==15 || count($files)!==count($rows) || basename(end($files))!=='0015_support_wrapped_data_key.sql') {
             throw new \RuntimeException('Incorrect schema');
         }
         foreach ($rows as $i=>$row) {
