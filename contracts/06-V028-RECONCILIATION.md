@@ -1,3 +1,9 @@
+# K06/60 — v0.3.4 semantic reconciliation (01.01.2027)
+
+Current Main baseline: `d63492f77d0d08fe5ed1cc720a338d7aefa76e68`; model/OpenAPI v0.3.4: **177 tables / 1,225 columns / 382 FK / 114 unique / 69 CHECK / 465 indexes; 116 operations / 113 paths / 125 schemas**. PR #18 typed support sender is merged and exact-head Push 5/5 + PR 3/3 + Main 5/5 passed. Current K06 follow-up branch `session/k06-final-semantic-review` adds 29 semantic invariant profiles, explicit mapping of all 177 tables and 116 API operations, and a Specification CI probe. New branch CI is pending. This does not close runtime handler, full domain state-transition or external-provider/device/DR gates. K06 open; K07 not started.
+
+---
+
 # K06/60 — v0.3.3 semantik uzlaştırma ve açık kabul matrisi
 
 Tarih: 31 Aralık 2026 (UTC)  
