@@ -222,7 +222,16 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
     $q=$root->prepare('SELECT COUNT(*) FROM scope011_commerce.support_ticket WHERE customer_id=?');$q->execute([$buyer]);$ticketCount=(int)$q->fetchColumn();
     $q=$root->prepare("SELECT COUNT(*) FROM scope011_ops.outbox_event WHERE aggregate_ref=? AND type='support.ticket.created'");$q->execute([$ticket]);$outboxCount=(int)$q->fetchColumn();
     $check($ticketCount===1&&$outboxCount===1,'buyer support ticket and outbox committed once');
+    $q=$root->prepare('UPDATE scope011_commerce.support_message SET retention_until=UTC_TIMESTAMP(6)-INTERVAL 1 SECOND WHERE id=?');
+    $q->execute([$envelope['id']]);
+    $retentionWorker=new \\Kuyumcu\\Http\\SupportRetentionWorker($con->supportRetention(),'scope011');
+    $redacted=$retentionWorker->redactExpired(10);
+    $q=$root->prepare('SELECT ciphertext,redacted_at FROM scope011_commerce.support_message WHERE id=?');$q->execute([$envelope['id']]);$redaction=$q->fetch(PDO::FETCH_ASSOC);
+    $q=$root->prepare("SELECT COUNT(*) FROM scope011_ops.outbox_event WHERE aggregate_ref=? AND type='support.message.redacted'");$q->execute([$envelope['id']]);$redactionEvents=(int)$q->fetchColumn();
+    $check($redacted===1&&$redaction['ciphertext']===null&&$redaction['redacted_at']!==null&&$redactionEvents===1,
+        'expired buyer support ciphertext redacted once with outbox event');
     $supportDb=$con->buyerSupport();
+    $retentionDb=$con->supportRetention();
     $supportIdentity=$con->buyerSupportIdentity();
     try {$supportIdentity->query('SELECT password_hash FROM customer');throw new RuntimeException('Buyer session reader exposed password hashes');}
     catch(PDOException $e){if(!in_array((int)($e->errorInfo[1]??0),[1044,1142,1143],true))throw $e;}
@@ -230,7 +239,9 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
         try {$supportDb->query($deniedSql);throw new RuntimeException('Buyer support privilege escalation');}
         catch(PDOException $e){if(!in_array((int)($e->errorInfo[1]??0),[1044,1142,1143],true))throw $e;}
     }
-    $check(true,'buyer support runtime cannot read ciphertext or identity secrets and cannot mutate/delete messages');
+    try {$retentionDb->query('SELECT ciphertext FROM scope011_commerce.support_message');throw new RuntimeException('Retention worker can read ciphertext');}
+    catch(PDOException $e){if(!in_array((int)($e->errorInfo[1]??0),[1044,1142,1143],true))throw $e;}
+    $check(true,'buyer support and retention accounts cannot read ciphertext; session reader cannot read password hashes');
     $buyerRefresh=['refresh_token'=>$buyerPair['refresh_token']];
     $post('admin/refresh',$buyerRefresh,401);
     // Force failure after consumption but before the replacement can persist.
