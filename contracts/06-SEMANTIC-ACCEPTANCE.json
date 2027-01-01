@@ -1,0 +1,572 @@
+{
+  "version": "1.0.0",
+  "purpose": "K06 design-level semantic ownership and invariant matrix; not runtime proof or production schema.",
+  "source_model": "contracts/physical-model-v0.2.json",
+  "source_openapi": "contracts/openapi-v1.json",
+  "profiles": {
+    "identity.tenant-membership": {
+      "owner": "identity",
+      "actor": "authenticated staff or platform authority",
+      "scope": "tenant; branch and warehouse descendants",
+      "invariants": [
+        "membership and role grants are tenant-bound",
+        "role permissions resolve through active grants and role ceiling",
+        "revocation and epoch changes invalidate stale authority"
+      ],
+      "failure": "deny cross-tenant, inactive membership, stale version and privilege escalation"
+    },
+    "identity.session-device": {
+      "owner": "identity",
+      "actor": "realm-specific principal plus registered device where required",
+      "scope": "staff, buyer and admin realms are non-interchangeable",
+      "invariants": [
+        "challenge and MFA are one-use and purpose-bound",
+        "session token is hashed, expiring and revocable",
+        "device identity is proven by registered key and current epoch, not caller ID"
+      ],
+      "failure": "deny replay, stale epoch, wrong realm, expired or revoked session"
+    },
+    "identity.buyer-principal": {
+      "owner": "identity",
+      "actor": "buyer",
+      "scope": "global buyer principal; private attributes never public",
+      "invariants": [
+        "unique normalized login identity",
+        "status and authentication epoch are authoritative",
+        "commerce ownership derives from authenticated principal"
+      ],
+      "failure": "deny disabled principal and caller-supplied owner substitution"
+    },
+    "identity.seller-verification": {
+      "owner": "identity",
+      "actor": "applicant and separately authorized verifier",
+      "scope": "tenant application and private evidence",
+      "invariants": [
+        "application state transitions are explicit and audited",
+        "verification evidence is private and purpose-limited",
+        "approval does not itself publish offers or grant unrelated permissions"
+      ],
+      "failure": "deny duplicate, stale, unauthorized and cross-tenant decisions"
+    },
+    "identity.platform-admin": {
+      "owner": "identity",
+      "actor": "platform administrator",
+      "scope": "platform realm, separate from tenant staff",
+      "invariants": [
+        "admin sessions and MFA are independent",
+        "admin role membership and permission graph are explicit",
+        "platform admin never inherits tenant ERP access by realm membership"
+      ],
+      "failure": "deny staff-token substitution and inactive/overbroad admin grant"
+    },
+    "catalog.taxonomy": {
+      "owner": "catalog",
+      "actor": "central taxonomy authority via verified Hub projection",
+      "scope": "central category and target-specific projection",
+      "invariants": [
+        "category graph is acyclic and parent scoped",
+        "target projection is versioned, signed and idempotent",
+        "local presentation metadata is not overwritten by central projection"
+      ],
+      "failure": "deny stale, withdrawn, unauthorized target and malformed hierarchy"
+    },
+    "catalog.product-variant": {
+      "owner": "catalog",
+      "actor": "catalog authority",
+      "scope": "canonical product, variant and applicable attributes",
+      "invariants": [
+        "attribute applicability is category-bound",
+        "metal/purity and jewelry specification are typed, not free-form substitutions",
+        "media and certificate references are immutable evidence with controlled visibility"
+      ],
+      "failure": "deny invalid variant, attribute, purity and certificate binding"
+    },
+    "erp.product-publication": {
+      "owner": "erp",
+      "actor": "tenant staff under product/publication permission",
+      "scope": "tenant and branch-owned product",
+      "invariants": [
+        "private product facts remain ERP-owned",
+        "publication is a scoped projection, not a stock writer",
+        "suspension and publish transitions preserve audit and source version"
+      ],
+      "failure": "deny foreign tenant, ineligible product and stale publication state"
+    },
+    "erp.inventory-authority": {
+      "owner": "erp",
+      "actor": "single active stock writer with scoped staff/device authority",
+      "scope": "tenant, branch, warehouse, unit and allocation",
+      "invariants": [
+        "one writer per stock scope and epoch",
+        "movements are append-only and quantity/unit exact",
+        "reservations, allocations, transfer and count transitions lock and reconcile before commit"
+      ],
+      "failure": "deny negative/overallocated stock, stale writer, duplicate movement and cross-warehouse scope"
+    },
+    "erp.private-party-transactions": {
+      "owner": "erp",
+      "actor": "tenant staff with party and transaction permission",
+      "scope": "tenant private parties and transaction",
+      "invariants": [
+        "private customer/supplier identity is isolated from public seller projection",
+        "business transaction lines and payment legs reconcile to source transaction",
+        "historical and private data do not leak to marketplace projections"
+      ],
+      "failure": "deny cross-tenant party, unbalanced transaction and unauthorized private export"
+    },
+    "erp.ledger-cash-bank": {
+      "owner": "erp",
+      "actor": "tenant finance role",
+      "scope": "tenant and exact currency/metal unit",
+      "invariants": [
+        "posted journal is immutable and balanced per unit",
+        "cash/bank entries reconcile without mixing TRY and metal quantities",
+        "correction is append-only reversal with source reference"
+      ],
+      "failure": "deny unbalanced posting, duplicate source, cross-unit netting and mutation of posted entries"
+    },
+    "erp.metal-processing": {
+      "owner": "erp",
+      "actor": "authorized workshop/custody staff",
+      "scope": "tenant, custody, batch, recipe and work order",
+      "invariants": [
+        "custody chain is continuous and ownership is explicit",
+        "input/output mass and purity are exact and reconciled",
+        "refinery, recipe and work-step transitions retain provenance and quality evidence"
+      ],
+      "failure": "deny missing custody, impossible mass balance and unauthorized completion"
+    },
+    "erp.price-rates": {
+      "owner": "erp",
+      "actor": "trusted rate source or authorized manual-price role",
+      "scope": "tenant, unit, source and effective version",
+      "invariants": [
+        "rates are immutable time/version snapshots",
+        "price rules and state resolve to a single effective policy",
+        "manual changes are reasoned, permissioned and audited"
+      ],
+      "failure": "deny stale/ambiguous rate, float arithmetic and unapproved override"
+    },
+    "erp.integration-route": {
+      "owner": "erp",
+      "actor": "tenant integration manager and verified Hub service",
+      "scope": "app, sector, tenant, store, connection, target and capability",
+      "invariants": [
+        "only one authoritative route and writer per scope",
+        "credentials remain in external vault; mapping is versioned",
+        "inbox receipt and channel event replay are idempotent"
+      ],
+      "failure": "deny wrong app/tenant/target, revoked grant, direct bypass and stale epoch"
+    },
+    "erp.source-migration": {
+      "owner": "erp",
+      "actor": "verified source principal and tenant migration approver",
+      "scope": "tenant, source instance, store, data group, grant revision and target",
+      "invariants": [
+        "source identity is stable across replay and version changes",
+        "preview/approval digest binds manifest, mapping, source and actor",
+        "row receipt/checkpoint/reconciliation commit atomically; quarantine has no target effect"
+      ],
+      "failure": "deny stale grant, altered source, ambiguous row, duplicate historical effect and unfrozen cutover"
+    },
+    "erp.device-fiscal": {
+      "owner": "erp",
+      "actor": "registered device and authorized fiscal operator/provider",
+      "scope": "tenant, branch, device, equipment profile, original operation and amount",
+      "invariants": [
+        "equipment evidence binds model/firmware/driver/protocol and validity",
+        "unknown fiscal outcome remains pending and never auto-retries",
+        "only latest definitive failure permits one atomic retry consumption"
+      ],
+      "failure": "deny stale/foreign device, forged inquiry, changed amount and replayed retry"
+    },
+    "erp.offline-lease": {
+      "owner": "erp",
+      "actor": "registered device under a current lease",
+      "scope": "tenant, branch, device, lease epoch and contiguous cursor",
+      "invariants": [
+        "lease binds trusted key, allocation and expiry",
+        "close receipt binds exact contiguous sequence/hash and no unsettled effects",
+        "replay returns exact prior receipt and never releases uncertain allocation"
+      ],
+      "failure": "deny stale key, gaps, altered journal, expiry bypass and duplicate close"
+    },
+    "commerce.seller-offer": {
+      "owner": "commerce",
+      "actor": "verified seller staff",
+      "scope": "seller tenant and public offer projection",
+      "invariants": [
+        "seller and offer ownership are tenant-bound",
+        "offer stock is a bounded projection of ERP allocation, not a second writer",
+        "publication/media/campaign states are versioned and moderated"
+      ],
+      "failure": "deny unverified seller, foreign offer and stock over-publication"
+    },
+    "commerce.buyer-cart-order": {
+      "owner": "commerce",
+      "actor": "authenticated buyer",
+      "scope": "buyer-owned cart/order with multi-seller line scopes",
+      "invariants": [
+        "cart and line customer ownership cannot diverge",
+        "multi-seller checkout preserves per-line seller tenant and currency",
+        "order/line identity is immutable after capture except explicit lifecycle transitions"
+      ],
+      "failure": "deny caller-supplied buyer identity, foreign order and duplicate line"
+    },
+    "commerce.payment-allocation": {
+      "owner": "commerce",
+      "actor": "buyer, payment provider and commerce ledger service",
+      "scope": "own online order, payment intent, allocation and currency",
+      "invariants": [
+        "provider events are signature-verified and replay-protected",
+        "captured allocation and commerce journal/outbox commit atomically",
+        "unknown provider outcome remains pending for reconciliation"
+      ],
+      "failure": "deny forged/duplicate event, amount/currency mismatch and payout on uncertainty"
+    },
+    "commerce.commission-settlement": {
+      "owner": "commerce",
+      "actor": "verified own-order payment and trusted tariff authority",
+      "scope": "same tenant/order line/target/category/version/currency",
+      "invariants": [
+        "commission is sourced only from immutable line tariff snapshot",
+        "signed quote evidence is bound to the same order line",
+        "settlement cannot precede verified capture and reconciled ledger"
+      ],
+      "failure": "deny legacy unscoped rule, external-channel commission, stale policy and duplicate accrual"
+    },
+    "commerce.fulfillment-refund": {
+      "owner": "commerce",
+      "actor": "buyer, seller staff and verified shipping/payment provider",
+      "scope": "order line, shipment, return and confirmed payment allocation",
+      "invariants": [
+        "fulfillment state follows order and provider evidence",
+        "delivery token and provider receipts are one-use",
+        "refund is capped by confirmed refundable amount and reverses exact ledger allocation"
+      ],
+      "failure": "deny over-refund, duplicate delivery, foreign order and unverified provider state"
+    },
+    "commerce.messaging-moderation": {
+      "owner": "commerce",
+      "actor": "buyer, seller staff and moderation authority",
+      "scope": "thread participants and content object",
+      "invariants": [
+        "thread/message access is participant-bound",
+        "moderation decisions are reasoned, appealable and audited",
+        "reviews/questions/favorites and notification preferences derive owner from session"
+      ],
+      "failure": "deny cross-party read/write, spam replay and private data disclosure"
+    },
+    "commerce.support": {
+      "owner": "commerce",
+      "actor": "buyer, tenant staff or platform support principal",
+      "scope": "ticket owner/customer/tenant and typed sender identity",
+      "invariants": [
+        "sender FK binds to ticket customer or tenant, or platform admin",
+        "message content is envelope-only and redaction is irreversible",
+        "runtime session/permission and access audit are required before activation"
+      ],
+      "failure": "deny wrong ticket owner, cross-tenant sender, mixed actor shape and redacted-content restore"
+    },
+    "commerce.public-content-seo": {
+      "owner": "commerce",
+      "actor": "public reader, buyer consent or admin SEO role",
+      "scope": "publicly publishable projection only",
+      "invariants": [
+        "private/unpublished/consent-restricted content is excluded from public surfaces",
+        "sitemap, redirects and merchant projection are versioned and canonical",
+        "analytics events require purpose/consent and source attribution"
+      ],
+      "failure": "deny private ERP data, noindex/private leakage and stale projection"
+    },
+    "ops.idempotency-messaging": {
+      "owner": "ops",
+      "actor": "authenticated domain service",
+      "scope": "principal/tenant/route and bounded idempotency key",
+      "invariants": [
+        "idempotency binds request digest and scope",
+        "inbox/outbox event and queue claim are durable and replay-safe",
+        "external effects occur outside DB transaction and reconcile by stable receipt"
+      ],
+      "failure": "deny key reuse with different payload, stale lease and duplicate side effect"
+    },
+    "ops.audit-release": {
+      "owner": "ops",
+      "actor": "domain service and release authority",
+      "scope": "tenant or platform event metadata",
+      "invariants": [
+        "audit records are append-only and minimize sensitive payload",
+        "release manifest binds artifact digest, version and signer",
+        "admin audit is read-only and separately permissioned"
+      ],
+      "failure": "deny audit rewrite, secret/PII payload and unsigned/downgraded release"
+    },
+    "ops.diagnostics-support": {
+      "owner": "ops",
+      "actor": "consented tenant staff/device and independent support authority",
+      "scope": "same tenant/device, purpose, consent and expiry",
+      "invariants": [
+        "diagnostic asset is redacted and same-device",
+        "support grant has separate authority, narrow scope and expiry",
+        "revocation and expiry immediately deny further access"
+      ],
+      "failure": "deny foreign device, absent consent, broad scope and revoked grant"
+    },
+    "ops.backup-recovery": {
+      "owner": "ops",
+      "actor": "independent backup/recovery identities",
+      "scope": "immutable backup generation and recovery epoch",
+      "invariants": [
+        "manifest chain and ciphertext digest are authenticated",
+        "writer cannot delete, overwrite, shorten retention or decrypt",
+        "restore uses independent copy, verifies financial/stock invariants and advances recovery epoch"
+      ],
+      "failure": "deny tampered/gapped chain, lost/revoked key and unverified restore"
+    }
+  },
+  "table_profiles": {
+    "tenant": "identity.tenant-membership",
+    "branch": "identity.tenant-membership",
+    "warehouse": "identity.tenant-membership",
+    "staff": "identity.tenant-membership",
+    "staff_branch": "identity.tenant-membership",
+    "role": "identity.tenant-membership",
+    "permission": "identity.tenant-membership",
+    "role_permission": "identity.tenant-membership",
+    "staff_role": "identity.tenant-membership",
+    "device": "identity.session-device",
+    "staff_session": "identity.session-device",
+    "mfa_factor": "identity.session-device",
+    "customer_session": "identity.session-device",
+    "customer_mfa": "identity.session-device",
+    "admin_session": "identity.session-device",
+    "admin_mfa": "identity.session-device",
+    "customer": "identity.buyer-principal",
+    "seller_application": "identity.seller-verification",
+    "verification_document": "identity.seller-verification",
+    "platform_admin": "identity.platform-admin",
+    "admin_role": "identity.platform-admin",
+    "admin_role_member": "identity.platform-admin",
+    "admin_role_permission": "identity.platform-admin",
+    "category": "catalog.taxonomy",
+    "attribute": "catalog.taxonomy",
+    "attribute_value": "catalog.taxonomy",
+    "category_attribute": "catalog.taxonomy",
+    "metal": "catalog.taxonomy",
+    "purity": "catalog.taxonomy",
+    "category_target_projection": "catalog.taxonomy",
+    "canonical_product": "catalog.product-variant",
+    "canonical_variant": "catalog.product-variant",
+    "variant_attribute": "catalog.product-variant",
+    "sarrafiye_spec": "catalog.product-variant",
+    "media_asset": "catalog.product-variant",
+    "certificate_type": "catalog.product-variant",
+    "product": "erp.product-publication",
+    "product_certificate": "erp.product-publication",
+    "product_measurement": "erp.product-publication",
+    "product_media": "erp.product-publication",
+    "publication": "erp.product-publication",
+    "inventory_unit": "erp.inventory-authority",
+    "inventory_lot": "erp.inventory-authority",
+    "stock_bucket": "erp.inventory-authority",
+    "stock_movement": "erp.inventory-authority",
+    "stock_allocation": "erp.inventory-authority",
+    "serial_claim": "erp.inventory-authority",
+    "reservation": "erp.inventory-authority",
+    "transfer": "erp.inventory-authority",
+    "transfer_line": "erp.inventory-authority",
+    "count_session": "erp.inventory-authority",
+    "count_line": "erp.inventory-authority",
+    "private_party": "erp.private-party-transactions",
+    "business_tx": "erp.private-party-transactions",
+    "business_line": "erp.private-party-transactions",
+    "payment_leg": "erp.private-party-transactions",
+    "ledger_account": "erp.ledger-cash-bank",
+    "journal": "erp.ledger-cash-bank",
+    "journal_line": "erp.ledger-cash-bank",
+    "cash_shift": "erp.ledger-cash-bank",
+    "cash_shift_balance": "erp.ledger-cash-bank",
+    "bank_connection_ref": "erp.ledger-cash-bank",
+    "bank_entry": "erp.ledger-cash-bank",
+    "bank_match": "erp.ledger-cash-bank",
+    "deposit": "erp.ledger-cash-bank",
+    "staff_incentive": "erp.ledger-cash-bank",
+    "loyalty_event": "erp.ledger-cash-bank",
+    "custody": "erp.metal-processing",
+    "custody_movement": "erp.metal-processing",
+    "refinery_batch": "erp.metal-processing",
+    "refinery_line": "erp.metal-processing",
+    "recipe": "erp.metal-processing",
+    "recipe_line": "erp.metal-processing",
+    "work_order": "erp.metal-processing",
+    "work_step": "erp.metal-processing",
+    "work_material": "erp.metal-processing",
+    "quality_case": "erp.metal-processing",
+    "rate_snapshot": "erp.price-rates",
+    "price_rule": "erp.price-rates",
+    "price_state": "erp.price-rates",
+    "integration_binding": "erp.integration-route",
+    "integration_connection": "erp.integration-route",
+    "external_mapping": "erp.integration-route",
+    "external_order_ref": "erp.integration-route",
+    "channel_route": "erp.integration-route",
+    "channel_event_receipt": "erp.integration-route",
+    "import_batch": "erp.source-migration",
+    "import_row": "erp.source-migration",
+    "import_source_instance": "erp.source-migration",
+    "import_source_grant": "erp.source-migration",
+    "import_batch_context": "erp.source-migration",
+    "import_source_identity": "erp.source-migration",
+    "import_grant_scope": "erp.source-migration",
+    "import_row_receipt": "erp.source-migration",
+    "equipment": "erp.device-fiscal",
+    "equipment_profile_evidence": "erp.device-fiscal",
+    "fiscal_document": "erp.device-fiscal",
+    "fiscal_operation_context": "erp.device-fiscal",
+    "fiscal_inquiry_evidence": "erp.device-fiscal",
+    "fiscal_retry_authorization": "erp.device-fiscal",
+    "fiscal_retry_consumption": "erp.device-fiscal",
+    "training_session": "erp.device-fiscal",
+    "offline_lease": "erp.offline-lease",
+    "lease_close_receipt": "erp.offline-lease",
+    "seller_public": "commerce.seller-offer",
+    "offer": "commerce.seller-offer",
+    "offer_stock": "commerce.seller-offer",
+    "offer_media": "commerce.seller-offer",
+    "special_offer": "commerce.seller-offer",
+    "campaign": "commerce.seller-offer",
+    "cart": "commerce.buyer-cart-order",
+    "cart_line": "commerce.buyer-cart-order",
+    "checkout": "commerce.buyer-cart-order",
+    "customer_address": "commerce.buyer-cart-order",
+    "order_header": "commerce.buyer-cart-order",
+    "order_line": "commerce.buyer-cart-order",
+    "favorite": "commerce.buyer-cart-order",
+    "payment_intent": "commerce.payment-allocation",
+    "payment_event": "commerce.payment-allocation",
+    "payment_allocation": "commerce.payment-allocation",
+    "commerce_journal": "commerce.payment-allocation",
+    "commerce_journal_line": "commerce.payment-allocation",
+    "commission_rule": "commerce.commission-settlement",
+    "commission": "commerce.commission-settlement",
+    "settlement": "commerce.commission-settlement",
+    "settlement_line": "commerce.commission-settlement",
+    "category_tariff_version": "commerce.commission-settlement",
+    "order_line_tariff_snapshot": "commerce.commission-settlement",
+    "order_line_tariff_evidence": "commerce.commission-settlement",
+    "order_line_tariff_posting": "commerce.commission-settlement",
+    "shipment": "commerce.fulfillment-refund",
+    "delivery_token": "commerce.fulfillment-refund",
+    "return_case": "commerce.fulfillment-refund",
+    "return_line": "commerce.fulfillment-refund",
+    "refund": "commerce.fulfillment-refund",
+    "dispute": "commerce.fulfillment-refund",
+    "warranty_case": "commerce.fulfillment-refund",
+    "b2b_request": "commerce.fulfillment-refund",
+    "b2b_quote": "commerce.fulfillment-refund",
+    "b2b_award": "commerce.fulfillment-refund",
+    "thread": "commerce.messaging-moderation",
+    "message": "commerce.messaging-moderation",
+    "moderation_case": "commerce.messaging-moderation",
+    "review": "commerce.messaging-moderation",
+    "question": "commerce.messaging-moderation",
+    "notification_preference": "commerce.messaging-moderation",
+    "notification": "commerce.messaging-moderation",
+    "support_ticket": "commerce.support",
+    "support_message": "commerce.support",
+    "cms_page": "commerce.public-content-seo",
+    "cms_menu_item": "commerce.public-content-seo",
+    "public_offer_price_event": "commerce.public-content-seo",
+    "price_alert": "commerce.public-content-seo",
+    "alert_delivery": "commerce.public-content-seo",
+    "public_share_snapshot": "commerce.public-content-seo",
+    "seo_page_policy": "commerce.public-content-seo",
+    "url_redirect": "commerce.public-content-seo",
+    "sitemap_manifest": "commerce.public-content-seo",
+    "sitemap_segment": "commerce.public-content-seo",
+    "merchant_projection_status": "commerce.public-content-seo",
+    "organic_metric_daily": "commerce.public-content-seo",
+    "seo_health_issue": "commerce.public-content-seo",
+    "analytics_consent": "commerce.public-content-seo",
+    "analytics_event": "commerce.public-content-seo",
+    "idempotency_record": "ops.idempotency-messaging",
+    "outbox_event": "ops.idempotency-messaging",
+    "inbox_event": "ops.idempotency-messaging",
+    "queue_job": "ops.idempotency-messaging",
+    "sync_device_cursor": "ops.idempotency-messaging",
+    "sync_event": "ops.idempotency-messaging",
+    "audit_event": "ops.audit-release",
+    "release_manifest": "ops.audit-release",
+    "diagnostics_event": "ops.diagnostics-support",
+    "support_grant": "ops.diagnostics-support",
+    "support_audit": "ops.diagnostics-support",
+    "backup_manifest": "ops.backup-recovery",
+    "recovery_case": "ops.backup-recovery"
+  },
+  "operation_rules": {
+    "auth": {
+      "profile": "identity.session-device",
+      "actor": "realm-specific public challenge followed by authenticated principal",
+      "scope": "challenge/session/device binding",
+      "idempotency": "single-use challenge and rotation semantics; no generic idempotency cache",
+      "audit": "auth attempt, factor result, session issue/revoke metadata",
+      "failure": "deny replay, wrong realm, stale device and expired challenge"
+    },
+    "staff": {
+      "profile": "identity.tenant-membership",
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation"
+    },
+    "buyer": {
+      "profile": "commerce.buyer-cart-order",
+      "actor": "authenticated buyer principal",
+      "scope": "buyer-owned cart/order/alert/content",
+      "idempotency": "bounded key required for mutations",
+      "audit": "owner-derived operation and result metadata",
+      "failure": "deny caller-supplied ownership and foreign object access"
+    },
+    "public": {
+      "profile": "commerce.public-content-seo",
+      "actor": "anonymous public reader",
+      "scope": "published allow-listed projection only",
+      "idempotency": "read-only; no mutation",
+      "audit": "rate/abuse controls; no private payload logging",
+      "failure": "deny unpublished, private, noindex and tenant-private content"
+    },
+    "admin": {
+      "profile": "identity.platform-admin",
+      "actor": "platform admin realm",
+      "scope": "platform commerce/operations projection, never private ERP",
+      "idempotency": "bounded key required for mutations",
+      "audit": "privileged decision and minimal projection access",
+      "failure": "deny staff token, private ERP access and stale role"
+    },
+    "webhooks": {
+      "profile": "commerce.payment-allocation",
+      "actor": "cryptographically verified provider principal",
+      "scope": "configured provider/account and exact event/order/payment",
+      "idempotency": "provider event ID plus payload digest, durable inbox receipt",
+      "audit": "signature/key version, event digest and reconciliation outcome",
+      "failure": "deny invalid signature, replay, amount/currency mismatch and unknown provider binding"
+    },
+    "internal": {
+      "profile": "erp.integration-route",
+      "actor": "verified KodPazar service identity",
+      "scope": "bound app/sector/tenant/store/target/capability and writer epoch",
+      "idempotency": "durable inbox/event ID and exact payload digest",
+      "audit": "service identity, binding version, event receipt and decision",
+      "failure": "deny direct bypass, wrong target, revoked grant, replay and stale writer"
+    },
+    "support": {
+      "profile": "ops.diagnostics-support",
+      "actor": "separate support authority plus locally consented tenant principal",
+      "scope": "tenant/device/purpose/consent/expiry",
+      "idempotency": "one-use grant/proof and revocation epoch",
+      "audit": "request, approval, connect, access, denial, revoke and expiry metadata",
+      "failure": "deny remote shell, broad scope, wrong device, absent consent and revoked grant"
+    }
+  }
+}
