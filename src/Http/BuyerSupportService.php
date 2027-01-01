@@ -136,6 +136,8 @@ final class BuyerSupportService
             if(!preg_match('/\A[0-9a-f]{64}\z/D',$keyHex)||!preg_match('/\A[0-9a-f]{32}\z/D',$refHex))
                 throw new \RuntimeException('Support encryption key unavailable');
             $key=hex2bin($keyHex);$keyRef=hex2bin($refHex);
+            if(function_exists('sodium_memzero'))sodium_memzero($keyHex);
+            unset($keyHex);
         }elseif($provider==='aws-kms'){
             $kms=new AwsKmsDataKeyProvider(
                 (string)getenv('AWS_REGION'),
@@ -152,7 +154,8 @@ final class BuyerSupportService
                 'purpose'=>$purpose,
                 'schema'=>'kuyumcu.support-message.v1',
             ]);
-            $key=$material['plaintext_key'];$keyRef=$material['key_ref'];$wrappedKey=$material['wrapped_key'];
+            $key=$material['plaintext_key'];unset($material['plaintext_key']);
+            $keyRef=$material['key_ref'];$wrappedKey=$material['wrapped_key'];
         }else{
             throw new \RuntimeException('Production KMS key provider is not configured');
         }
