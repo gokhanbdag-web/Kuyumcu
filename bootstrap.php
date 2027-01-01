@@ -26,6 +26,7 @@ require_once __DIR__ . '/src/Identity/SessionStore.php';
 require_once __DIR__ . '/src/Identity/SessionRotation.php';
 require_once __DIR__ . '/src/Identity/LoginService.php';
 require_once __DIR__ . '/src/Identity/SupportService.php';
+require_once __DIR__ . '/src/Http/BuyerSupportService.php';
 
 use Kuyumcu\Application\Runtime;
 use Kuyumcu\Infrastructure\Connections;
