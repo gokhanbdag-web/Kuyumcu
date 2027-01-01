@@ -5,7 +5,7 @@
 - Commits a per-message access audit event before decrypting or returning plaintext; audit digest is envelope-bound and never contains message plaintext.
 - Connects AWS KMS `Decrypt` using the same ticket/message/customer/purpose/schema EncryptionContext as creation; redacted messages expose only a marker; bounded to 100 messages.
 - Adds HTTP regressions for missing entitlement, successful fixture decryption, audit count, wrong realm, missing ticket and post-retention redacted read. No file export.
-- Candidate contract: 179 tables / 1,238 columns / 386 FK / 115 unique / 71 CHECK / 468 indexes; 118 operations / 115 paths / 130 schemas. Final combined exact-head Push/PR CI pending; K06 remains open, K07 not started, no merge/deployment.
+- Candidate contract: 179 tables / 1,238 columns / 386 FK / 115 unique / 71 CHECK / 468 indexes; 118 operations / 115 paths / 130 schemas. Implementation SHA `df0f16e996799767580f3fe8d09fba1bd420aaa7` passed exact-head Push and PR CI: PHP/MariaDB 523 PASS, Hub-contract 29 PASS and Specification 101 PASS per event. All expected and actual checkout SHAs matched. This documentation-only follow-up is subject to its own exact-head checks; no source code changed after the passing implementation run. K06 remains open, K07 not started, no merge/deployment.
 
 ---
 ## 01.01.2027 — K06/60 v0.3.6 AWS KMS envelope data-key path
