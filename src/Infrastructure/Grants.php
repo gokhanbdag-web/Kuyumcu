@@ -61,7 +61,7 @@ final class Grants
             $this->admin->exec("GRANT SELECT, INSERT, UPDATE (result_ref,state,expires_at) ON $ops.idempotency_record TO $account");
             $this->admin->exec("GRANT INSERT ON $ops.outbox_event TO $account");
             $this->admin->exec("GRANT SELECT, INSERT ON $commerce.support_ticket TO $account");
-            $this->admin->exec("GRANT SELECT, INSERT ON $commerce.support_message TO $account");
+            $this->admin->exec("GRANT INSERT ON $commerce.support_message TO $account");
             $this->admin->exec("GRANT SELECT (tenant_id,id,customer_id,state) ON $commerce.order_header TO $account");
             $this->admin->exec("GRANT SELECT (id,status,auth_epoch), REFERENCES ON $identity.customer TO $account");
             $this->admin->exec("GRANT SELECT (id,status), REFERENCES ON $identity.tenant TO $account");
