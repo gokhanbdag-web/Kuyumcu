@@ -1029,6 +1029,16 @@
               "format": "uuid",
               "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
             }
+          },
+          {
+            "name": "X-Access-Reason-Digest",
+            "in": "header",
+            "required": true,
+            "description": "SHA-256 digest of approved access case/basis.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
           }
         ],
         "responses": {
@@ -1097,6 +1107,16 @@
           },
           "413": {
             "description": "Transcript exceeds read limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportTranscriptError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A valid access-reason digest is required",
             "content": {
               "application/json": {
                 "schema": {
@@ -1962,7 +1982,8 @@
               "forbidden",
               "ticket_unavailable",
               "transcript_too_large",
-              "support_unavailable"
+              "support_unavailable",
+              "invalid_reason_digest"
             ]
           },
           "message": {
