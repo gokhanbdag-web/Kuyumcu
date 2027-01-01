@@ -1,6 +1,6 @@
 ## 01.01.2027 — K06 v0.3.6 feature branch, exact-head CI pending
 
-Main baseline remains the v0.3.4 K06 state; PR #19 is open and unmerged. Feature branch session/k06-final-semantic-review. Candidate: 179 physical tables / 1,238 columns / 386 FK / 115 unique / 70 CHECK / 468 indexes; OpenAPI 117 operations / 114 paths / 127 schemas.
+Main baseline remains the v0.3.4 K06 state; PR #19 is open and unmerged. Feature branch session/k06-final-semantic-review. Candidate: 179 physical tables / 1,238 columns / 386 FK / 115 unique / 71 CHECK / 468 indexes; OpenAPI 117 operations / 114 paths / 127 schemas.
 
 v0.3.6 adds AWS KMS envelope data-key support: SigV4 GenerateDataKey(AES_256)/Decrypt, message-bound EncryptionContext, key ARN-derived key_ref, wrapped_key storage, plaintext DEK zeroization and retention deletion of ciphertext + wrapped DEK. Deterministic fake-transport tests validate signature, context binding, key-reference check and fail-closed KMS denial. Real AWS account/role/key policy and live credentials are not provisioned or verified.
 
