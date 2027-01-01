@@ -176,7 +176,7 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
     };
     $buyerPair=$buyerLogin();
     $supportPath='/api/v1/buyer/support/requests';
-    $makeSupportOrder=function(string $customerId,string $tenantId):array use ($root) {
+    $makeSupportOrder=function(string $customerId,string $tenantId) use ($root): array {
         $cart=random_bytes(16);$checkout=random_bytes(16);$address=random_bytes(16);$order=random_bytes(16);
         $order[6]=chr((ord($order[6])&0x0f)|0x40);$order[8]=chr((ord($order[8])&0x3f)|0x80);
         sql($root,"INSERT INTO scope011_commerce.cart(id,customer_id,state,version) VALUES (?,?,'active',1)",[$cart,$customerId]);
