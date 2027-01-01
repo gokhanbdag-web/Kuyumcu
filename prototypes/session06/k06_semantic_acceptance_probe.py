@@ -60,7 +60,7 @@ assert all(any(fk["l"] == left and fk["target"] == target and fk["r"] == right f
                (["ticket_id", "sender_customer_id"], "support_ticket", ["id", "customer_id"]),
                (["ticket_id", "sender_tenant_id"], "support_ticket", ["id", "tenant_id"]),
            ])
-assert any("sender_kind='buyer'" in check and "sender_admin_id IS NOT NULL" in check for check in support["checks"])
+assert any("sender_kind='buyer'" in check and "sender_admin_id IS NULL" in check for check in support["checks"])
 assert next(column for column in support["cols"] if column["n"] == "ciphertext")["null"] is True
 assert any("ciphertext IS NULL" in check and "redacted_at IS NOT NULL" in check for check in support["checks"])
 assert next(column for column in model_tables["import_row"]["cols"] if column["n"] == "target_ref")["null"] is True
