@@ -345,3 +345,10 @@ I02 remains open: this inventory covers every table/operation but not every sour
 ## v0.3.4 — commission source gap closed at schema/fixture level
 
 The global `commission_rule` is explicitly legacy/read-only and cannot originate a new accrual. New `commission` rows must carry a composite reference to the exact `order_line_tariff_snapshot` (tenant, order, line, target, source category, tariff version and currency). MariaDB denies legacy-rule inserts and mismatched category/currency references; a second trigger prevents rewriting the commission's source, basis, amount or currency while allowing lifecycle-state progression. The exact-engine probe covers these positive and negative cases. This resolves the former unscoped-rule-to-ledger ambiguity in the design candidate; it does not approve a rate or claim a production posting service.
+
+
+## K06 finite semantic ownership review — v0.3.4 (01.01.2027)
+
+A new machine-readable semantic ownership catalogue, `contracts/06-SEMANTIC-ACCEPTANCE.json`, assigns all **177/177** physical tables to 29 domain invariant profiles and maps all **116/116** OpenAPI operations to actor, scope, idempotency, audit and fail-closed decision rules. The new `prototypes/session06/k06_semantic_acceptance_probe.py` validates exact table coverage, profile/domain ownership, PK/FK target/type integrity, operation coverage, schema references, owner-field non-delegation, and high-consequence commission snapshot, typed support sender/ticket ownership, import quarantine and device-support scope relations. It is added to Specification CI.
+
+This closes a machine-checkable item-level design trace gap; it does **not** assert that a profile's runtime behavior is implemented or that the 177 tables/116 operations have independent domain-owner approval. A01/A02 design inventory is materially strengthened, but full domain review and runtime proof remain separately stated. No K07, production migration, route activation, deployment or user-review request.
