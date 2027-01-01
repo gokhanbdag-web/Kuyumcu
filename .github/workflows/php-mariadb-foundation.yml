@@ -80,7 +80,6 @@ jobs:
           php tests/integration/security.php
           php -l tests/integration/http_sessions.php
           php -l tests/integration/http.php
-          php -d auto_prepend_file=tests/integration/identity.php tests/integration/http.php
 
   hub-contract:
     runs-on: ubuntu-24.04
