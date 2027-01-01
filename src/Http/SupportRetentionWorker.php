@@ -27,7 +27,10 @@ final class SupportRetentionWorker
         $q=chr(96);$commerce=$q.$this->prefix.'_commerce'.$q;$ops=$q.$this->prefix.'_ops'.$q;
         $this->db->beginTransaction();
         try {
-            $select=$this->db->query("SELECT id,ticket_id FROM $commerce.support_message WHERE redacted_at IS NULL AND retention_until<=UTC_TIMESTAMP(6) ORDER BY retention_until,id LIMIT $limit FOR UPDATE SKIP LOCKED");
+            $select=$this->db->query("SELECT m.id,m.ticket_id FROM $commerce.support_message m
+                WHERE m.redacted_at IS NULL AND m.retention_until<=UTC_TIMESTAMP(6)
+                  AND NOT EXISTS (SELECT 1 FROM $ops.support_legal_hold h WHERE h.ticket_id=m.ticket_id)
+                ORDER BY m.retention_until,m.id LIMIT $limit FOR UPDATE SKIP LOCKED");
             $ids=$select->fetchAll(PDO::FETCH_ASSOC);
             $redact=$this->db->prepare("UPDATE $commerce.support_message SET ciphertext=NULL,redacted_at=UTC_TIMESTAMP(6) WHERE id=? AND redacted_at IS NULL AND retention_until<=UTC_TIMESTAMP(6)");
             $event=$this->db->prepare("INSERT INTO $ops.outbox_event(id,scope_ref,aggregate_ref,version,type,payload_ref,created_at) VALUES (?,'support-message',?,1,'support.message.redacted',?,UTC_TIMESTAMP(6))");
