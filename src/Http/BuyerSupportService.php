@@ -105,7 +105,7 @@ final class BuyerSupportService
     private function encrypt(string $ticket,string $message,string $customer,string $purpose,string $plaintext): array
     {
         if (getenv('KUYUMCU_SUPPORT_KEY_PROVIDER')!=='local-test') {
-            throw new \\RuntimeException('Production KMS key provider is not configured');
+            throw new \RuntimeException('Production KMS key provider is not configured');
         }
         $keyHex=(string)getenv('KUYUMCU_SUPPORT_ENCRYPTION_KEY_HEX');
         $refHex=(string)getenv('KUYUMCU_SUPPORT_KEY_REF_HEX');
