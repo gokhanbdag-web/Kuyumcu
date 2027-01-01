@@ -6,7 +6,7 @@ Bağlayıcı kural: K06 tek, kesintisiz çalışma olarak yürütülür; yapay a
 
 - Repo: `gokhanbdag-web/Kuyumcu`; PR #19: https://github.com/gokhanbdag-web/Kuyumcu/pull/19
 - Branch: `session/k06-final-semantic-review`; PR #19 açık ve merge edilmedi.
-- En son önceki doğrulanmış HEAD `3f262750705d98af03818ca75f1944a4613595ee`: Push 3/3 + PR 3/3 başarılı; altı ham log checkout SHA'sı bu HEAD ile eşleşmişti. Bu kanıt yeni yasal-hold değişikliklerine devredilmez. Yeni HEAD CI henüz çalıştırılmadı/doğrulanmadı.
+- Güncel kaynak HEAD `856b6e724faad1343086a55760786e164e3956aa`. Bu HEAD için Push PHP/MariaDB 2/2 başarılı (run 53132494656); migration job 164531954145 ve hub-contract job 164531954160 ham loglarında expected/actual checkout SHA eşleşti. 505 PASS satırı migration/HTTP/security regresyonlarını içerir; ayrı kontrol sayısı değildir. Legal-hold deny/audit, idempotency, active-hold exclusion, release ve redaction-resume testleri geçti. v0.3.5 Specification Push+PR 2/2 son olarak HEAD `23e24ef040706e80050b4b2e6dc8dbb56d788298` üzerinde geçti; 856b HEAD için spec ve PR PHP exact-head tekrar koşusu henüz bekleniyor. Önceki `3f2627...` CI sonuçları yeni kaynak için kullanılmaz.
 - K06 fiziksel/OpenAPI adayı v0.3.5: **179 tablo / 1.237 kolon / 386 FK / 115 unique / 70 CHECK / 468 indeks**; **117 operation / 114 path / 127 schema**.
 - Önceki buyer support handler ve retention worker korunmuştur: buyer realm session-derived ownership, foreign-order denial, AES-256-GCM local-test envelope, buyer-scoped idempotency, atomic ticket/message/outbox, bounded retention redaction. Üretim KMS yoktur; production provider dışı durumda fail-closed.
 
