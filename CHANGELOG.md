@@ -4,7 +4,7 @@
 - Buyer support aws-kms mode persists opaque wrapped DEK in support_message.wrapped_key; local-test remains fixture-only. Migration 0015_support_wrapped_data_key.sql adds the field.
 - Retention redaction now removes both ciphertext and wrapped DEK; legal hold prevents both from being erased until release.
 - Deterministic fake KMS transport tests the fixed SigV4 signature vector, GenerateDataKey/Decrypt, encryption-context binding, key-reference validation and fail-closed KMS errors.
-- Candidate: 179 tables / 1,238 columns / 386 FK / 115 unique / 70 CHECK / 468 indexes; 117 operations / 114 paths / 127 schemas. v0.3.6 exact-head CI pending.
+- Candidate: 179 tables / 1,238 columns / 386 FK / 115 unique / 71 CHECK / 468 indexes; 117 operations / 114 paths / 127 schemas. v0.3.6 exact-head CI pending.
 - Real AWS account/IAM role/key policy, short-lived credential delivery, key rotation/deletion/CloudTrail/backup purge, transcript read/export/access audit/legal approval, A09, signed ledger and external integrations remain open. No merge/deployment; K06 open, K07 not started.
 
 ---
@@ -15,7 +15,7 @@
 - Added `POST /api/v1/admin/support/legal-holds`: current admin session, distinct place/release entitlements, digest-only legal basis, bounded idempotency, atomic hold/event/audit commit.
 - Added isolated governance identity and ops DB accounts. Governance can update hold state and append event/audit metadata but cannot read support-message ciphertext.
 - Retention worker now serializes on ticket lock and rechecks active holds before redaction; active hold blocks expiry redaction, release resumes one-time redaction.
-- Candidate model/OpenAPI: 179 tables / 1,237 columns / 386 FK / 115 unique / 70 CHECK / 468 indexes; 117 operations / 114 paths / 127 schemas.
+- Candidate model/OpenAPI: 179 tables / 1,237 columns / 386 FK / 115 unique / 71 CHECK / 468 indexes; 117 operations / 114 paths / 127 schemas.
 - New migration, HTTP lifecycle, idempotency, entitlement and hold-vs-retention integration tests are wired into PHP/MariaDB CI. Exact-head Push 3/3 + PR 3/3 passed on `b32ed937e78f0419fed9709e5c913596f177db86`; all six raw logs inspected and SHA matched.
 - K06 remains open: production KMS/key lifecycle, transcript read/export/access audit/legal policy, complete runtime API semantics, A09, production signed quote-to-ledger, real provider/device and immutable off-site DR remain unproven. No merge/deployment/production activation; K07 not started.
 
