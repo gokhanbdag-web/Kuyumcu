@@ -221,7 +221,11 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
         strtotime($envelope['retention_until'])>time(),'buyer support stores only bounded authenticated ciphertext and retention metadata');
     $q=$root->prepare('SELECT COUNT(*) FROM scope011_commerce.support_ticket WHERE customer_id=?');$q->execute([$buyer]);$ticketCount=(int)$q->fetchColumn();
     $q=$root->prepare("SELECT COUNT(*) FROM scope011_ops.outbox_event WHERE aggregate_ref=? AND type='support.ticket.created'");$q->execute([$ticket]);$outboxCount=(int)$q->fetchColumn();
-    $check($ticketCount===1&&$outboxCount===1,'buyer support ticket and outbox committed once');
+    $q=$root->prepare("SELECT COUNT(*) FROM scope011_ops.audit_event WHERE scope_ref=? AND actor_ref=? AND action='buyer.support.ticket.create' AND result='created'");$q->execute([$buyer,$buyer]);$createAudit=(int)$q->fetchColumn();
+    $q=$root->prepare("SELECT COUNT(*) FROM scope011_ops.audit_event WHERE scope_ref=? AND actor_ref=? AND action='buyer.support.ticket.replay' AND result='returned'");$q->execute([$buyer,$buyer]);$replayAudit=(int)$q->fetchColumn();
+    $q=$root->prepare("SELECT COUNT(*) FROM scope011_ops.audit_event WHERE scope_ref=? AND actor_ref=? AND action='buyer.support.ticket.create' AND result='denied'");$q->execute([$buyer,$buyer]);$deniedAudit=(int)$q->fetchColumn();
+    $check($ticketCount===1&&$outboxCount===1&&$createAudit===1&&$replayAudit===1&&$deniedAudit===2,
+        'buyer support ticket, outbox and append-only create/replay/denial audit committed consistently');
     $q=$root->prepare('UPDATE scope011_commerce.support_message SET created_at=UTC_TIMESTAMP(6)-INTERVAL 2 DAY,retention_until=UTC_TIMESTAMP(6)-INTERVAL 1 SECOND WHERE id=?');
     $q->execute([$envelope['id']]);
     $retentionWorker=new \Kuyumcu\Http\SupportRetentionWorker($con->supportRetention(),'scope011');
@@ -229,7 +233,8 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
     $redactedAgain=$retentionWorker->redactExpired(10);
     $q=$root->prepare('SELECT ciphertext,redacted_at FROM scope011_commerce.support_message WHERE id=?');$q->execute([$envelope['id']]);$redaction=$q->fetch(PDO::FETCH_ASSOC);
     $q=$root->prepare("SELECT COUNT(*) FROM scope011_ops.outbox_event WHERE aggregate_ref=? AND type='support.message.redacted'");$q->execute([$envelope['id']]);$redactionEvents=(int)$q->fetchColumn();
-    $check($redacted===1&&$redactedAgain===0&&$redaction['ciphertext']===null&&$redaction['redacted_at']!==null&&$redactionEvents===1,
+    $q=$root->prepare("SELECT COUNT(*) FROM scope011_ops.audit_event WHERE scope_ref=? AND actor_ref=? AND action='support.message.retention_redact' AND result='redacted'");$q->execute([$ticket,str_repeat("\\0",16)]);$redactionAudit=(int)$q->fetchColumn();
+    $check($redacted===1&&$redactedAgain===0&&$redaction['ciphertext']===null&&$redaction['redacted_at']!==null&&$redactionEvents===1&&$redactionAudit===1,
         'expired buyer support ciphertext redacted once with outbox event');
     $supportDb=$con->buyerSupport();
     $retentionDb=$con->supportRetention();
