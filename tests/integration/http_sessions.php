@@ -202,6 +202,8 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
     if ($again['id']!==$supportReceipt['id']) throw new RuntimeException('Buyer support idempotent replay');
     $conflict=$supportPayload;$conflict['subject']='Different subject';
     $hit($supportPath,409,$supportHeaders,json_encode($conflict,JSON_THROW_ON_ERROR));
+    $duplicateJson='{"purpose":"order","subject":"first subject","subject":"second subject","initial_message":"duplicate field must fail"}';
+    $hit($supportPath,422,['Content-Type: application/json','Authorization: Bearer '.$buyerPair['access_token'],'Idempotency-Key: buyer-support-duplicate'], $duplicateJson);
     $foreignPayload=$supportPayload;$foreignPayload['order_id']=$foreignOrderUuid;
     $hit($supportPath,404,['Content-Type: application/json','Authorization: Bearer '.$buyerPair['access_token'],'Idempotency-Key: buyer-support-foreign'],json_encode($foreignPayload,JSON_THROW_ON_ERROR));
     $hit($supportPath,401,['Content-Type: application/json','Idempotency-Key: buyer-support-no-auth'],json_encode($supportPayload,JSON_THROW_ON_ERROR));
