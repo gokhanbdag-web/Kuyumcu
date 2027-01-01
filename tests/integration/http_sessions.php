@@ -340,7 +340,7 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
     $holdMessageQuery=$root->prepare('SELECT id FROM scope011_commerce.support_message WHERE ticket_id=?');
     $holdMessageQuery->execute([$holdTicketBytes]);$holdMessage=$holdMessageQuery->fetchColumn();
     if(!is_string($holdMessage)||strlen($holdMessage)!==16)throw new RuntimeException('Support legal hold test message missing');
-    $root->prepare('UPDATE scope011_commerce.support_message SET created_at=UTC_TIMESTAMP(6)-INTERVAL 2 DAY,retention_until=UTC_TIMESTAMP(6)-INTERVAL 1 SECOND WHERE id=?')->execute([$holdMessage]);
+    $root->prepare('UPDATE scope011_commerce.support_message SET created_at=UTC_TIMESTAMP(6)-INTERVAL 2 DAY,retention_until=UTC_TIMESTAMP(6)-INTERVAL 1 SECOND,wrapped_key=REPEAT(CHAR(87),48) WHERE id=?')->execute([$holdMessage]);
     $holdPath='/api/v1/admin/support/legal-holds';
     $holdCommand=['action'=>'place','ticket_id'=>$holdTicket['id'],'reason_digest'=>hash('sha256','test legal basis')];
     $holdHeaders=['Content-Type: application/json','Authorization: Bearer '.$adminPair['access_token'],'Idempotency-Key: support-legal-hold-place-0001'];
