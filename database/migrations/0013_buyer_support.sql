@@ -2,8 +2,6 @@
 ALTER TABLE __PREFIX___commerce.support_ticket
  ADD UNIQUE KEY uq_support_ticket_id_customer (id,customer_id),
  ADD UNIQUE KEY uq_support_ticket_id_tenant (id,tenant_id),
- ADD CONSTRAINT fk_support_ticket_customer FOREIGN KEY (customer_id) REFERENCES __PREFIX___identity.customer(id),
- ADD CONSTRAINT fk_support_ticket_tenant FOREIGN KEY (tenant_id) REFERENCES __PREFIX___identity.tenant(id),
  ADD CONSTRAINT ck_support_ticket_owner CHECK (customer_id IS NOT NULL OR tenant_id IS NOT NULL);
 CREATE TABLE __PREFIX___commerce.support_message (
  id BINARY(16) NOT NULL,
