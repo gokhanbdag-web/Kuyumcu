@@ -73,6 +73,10 @@ final class Connections
     {
         return $this->connect(Domain::Identity,'KUYUMCU_BUYER_SUPPORT_IDENTITY_');
     }
+    public function supportRetention(): PDO
+    {
+        return $this->connect(Domain::Ops,'KUYUMCU_SUPPORT_RETENTION_');
+    }
     private function connect(Domain $domain,string $key): PDO
     {
         $host = getenv('KUYUMCU_DB_HOST');
