@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Kuyumcular Çarşısı — 06 architecture candidate",
-    "version": "0.3.4",
+    "version": "0.3.5",
     "description": "Design only; no deployed endpoints. Scope is representative, not final implementation or legal/provider approval. Exact per-domain fields refined in planned sessions. Authentication responses and one-time challenges are never stored in general idempotency cache. Initial staff enrollment grant is purpose-bound; normal staff operations require registered device proof. All request/response contracts are candidates. EKOSISTEM-01 all channels via KodPazar, G01–G12 design routes. Actual KodPazar service implementation not verified. EKOSISTEM-02 own-target category/tariff candidate routes, central management only KodPazar; signed binding and version checks mandatory, not implemented."
   },
   "servers": [
