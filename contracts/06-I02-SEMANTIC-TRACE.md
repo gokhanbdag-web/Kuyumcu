@@ -1,5 +1,5 @@
 # 002/852 — I02 K06 item-level trace and candidate decision v0.3.6
-31 Dec 2026 current candidate v0.3.6: **179 tables / 1,238 columns / 386 FK / 115 unique / 71 CHECK / 468 indexes; OpenAPI 117 operations / 114 paths / 127 schemas**. The inherited rows below are retained with additive source/import/commission/support evidence, including encrypted support messages and legal-hold lifecycle records. This is generated item-level structural coverage and domain triage, not completed human semantic review. Every entry remains subject to the indicated domain invariants; no blanket pass. All FK type/arity/unique-target and same-tenant column pairs checked in model; actual MariaDB DDL and regression CI separate. Historical origin: v0.2.5 baseline 163 tables and five additive candidate tables.
+01 Jan 2027 current candidate v0.3.7: **179 tables / 1,238 columns / 386 FK / 115 unique / 71 CHECK / 468 indexes; OpenAPI 118 operations / 115 paths / 129 schemas**. The inherited rows below are retained with additive source/import/commission/support evidence, including encrypted support messages and legal-hold lifecycle records. This is generated item-level structural coverage and domain triage, not completed human semantic review. Every entry remains subject to the indicated domain invariants; no blanket pass. All FK type/arity/unique-target and same-tenant column pairs checked in model; actual MariaDB DDL and regression CI separate. Historical origin: v0.2.5 baseline 163 tables and five additive candidate tables.
 
 ## API operation semantic trace — principal-bound selectors (31.12.2026)
 
@@ -192,7 +192,7 @@ Remaining implementation proof: real handler-level tenant/branch/warehouse/role/
 | import_source_identity | erp | tenant_id, source_instance_id, data_group, source_key | 7/2/1/0/1 | A01/A03/A04 / K17–38/K49–51 | A11: immutable source identity; transactional same-digest replay |
 | order_line_tariff_evidence | commerce | tenant_id, order_line_id | 10/4/2/1/3 | A01/A02/A03 / K39–48/K51 | snapshot/order/payment allocation; quote digest is uniquely bound to this line for posting |
 
-## Operation-by-operation (all 117 candidate operations)
+## Operation-by-operation (all 118 candidate operations)
 | Method and path | ID | Security / permission | Request → response | Gate / review |
 |---|---|---|---|---|
 | POST /auth/buyer/login | buyerLogin | public/auth bootstrap / login | Login → Challenge | A02 K07–12/39–48; auth/public projection boundary |
@@ -312,6 +312,7 @@ Remaining implementation proof: real handler-level tenant/branch/warehouse/role/
 | POST /internal/hub/merchant-projection | merchantProjectionAck | service / hub.merchant | MerchantProjection → Receipt | A02/A10 K51; verified service scope/replay |
 | POST /internal/hub/catalog-projections | receiveCategoryTariffProjection | service / hub.catalog.projection | inline/union → Receipt | A03/A10 K44/51; signed scope and immutable evidence |
 | GET /admin/commission-snapshots | adminOrderLineTariffSnapshots | admin / online.commission | — → inline | A03/A10 K44/51; signed scope and immutable evidence |
+| GET /admin/support/tickets/{id}/messages | readSupportTranscript | admin / support.transcript.read | — → SupportTranscript | A06 K38; current admin entitlement, per-message audit before KMS decrypt, retention lock and redacted marker |
 
 ## v0.2.8 additions — eight rows appended 30 Dec 2026
 
