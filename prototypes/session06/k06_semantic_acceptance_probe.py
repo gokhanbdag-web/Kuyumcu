@@ -78,9 +78,10 @@ for path, path_item in SPEC["paths"].items():
         operation_id = operation["operationId"]
         assert operation_id not in operation_ids, operation_id
         operation_ids.add(operation_id)
-        tags = operation.get("tags", [])
-        assert len(tags) == 1 and tags[0] in operation_rules, (path, tags)
-        rule = operation_rules[tags[0]]
+        assert operation_id in operation_rules, ("unmapped operation", method, path, operation_id)
+        rule = operation_rules[operation_id]
+        assert rule["method"] == method.upper() and rule["path"] == path, (operation_id, rule["method"], rule["path"], method, path)
+        assert rule["tags"] == operation.get("tags", []), (operation_id, rule["tags"], operation.get("tags", []))
         assert rule["profile"] in profiles, (operation_id, rule["profile"])
         for field in ("actor", "scope", "idempotency", "audit", "failure"):
             assert isinstance(rule[field], str) and len(rule[field]) >= 20, (tags[0], field)
@@ -100,7 +101,7 @@ for path, path_item in SPEC["paths"].items():
             properties = SPEC["components"]["schemas"][name].get("properties", {})
             assert not ({"tenant_id", "customer_id"} & set(properties)), (operation_id, name)
 assert operation_count == 116 == len(operation_ids)
-assert set(operation_rules) == {"auth", "staff", "buyer", "public", "admin", "webhooks", "internal", "support", "seller-applications"}
+assert set(operation_rules) == operation_ids
 
 print(f"PASS K06 semantic ownership matrix: {len(table_profiles)} physical tables / {len(profiles)} invariant profiles / {operation_count} OpenAPI operations.")
 print("PASS critical relational semantics: commission snapshot, typed support sender/ticket ownership, import quarantine, diagnostics and support device scope.")
