@@ -4,7 +4,7 @@ Main baseline remains the v0.3.4 K06 state; PR #19 is open and unmerged. Feature
 
 v0.3.6 adds AWS KMS envelope data-key support: SigV4 GenerateDataKey(AES_256)/Decrypt, message-bound EncryptionContext, key ARN-derived key_ref, wrapped_key storage, plaintext DEK zeroization and retention deletion of ciphertext + wrapped DEK. Deterministic fake-transport tests validate signature, context binding, key-reference check and fail-closed KMS denial. Real AWS account/role/key policy and live credentials are not provisioned or verified.
 
-The v0.3.5 source HEAD b32ed937e78f0419fed9709e5c913596f177db86 passed exact-head Push 3/3 + PR 3/3 with six raw logs. That CI does not cover v0.3.6 KMS changes; new exact-head CI is pending.
+v0.3.6 source HEAD 51c843cb802eb1d0df8ebdf3b1bcd7a2f3cfada0 passed exact-head Push 3/3 + PR 3/3. All six raw logs checked out the same SHA and expected/actual matched. KMS SigV4, envelope GenerateDataKey/Decrypt, context binding, key-reference rejection and KMS-denial tests passed.
 
 K06 remains OPEN/accepted=false. Live AWS IAM/key policy, rotation/deletion/CloudTrail/backup purge; transcript read/export and per-message access audit/legal approval; full runtime enforcement/state transitions for all operations; A09 review; signed production quote-to-ledger; real provider/device integration; independent security review; immutable off-site recovery and measured RPO/RTO remain open. No merge, production migration, deployment or live activation. K07 has not started. Project counter unchanged.
 
