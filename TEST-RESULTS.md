@@ -1,11 +1,13 @@
-## 01.01.2027 — K06 v0.3.5 legal hold + semantic acceptance probe (PR #19; exact-head CI pending)
+## 01.01.2027 — K06 v0.3.5 legal hold + semantic acceptance probe · exact-head CI 6/6
 
-- Candidate: **179 physical tables / 1,237 columns / 386 FK / 115 unique / 70 CHECK / 468 indexes**; **117 OpenAPI operations / 114 paths / 127 schemas**.
-- Added `0014_support_legal_hold.sql`, action-specific admin legal-hold endpoint, immutable placed/released event history, least-privilege governance identities and retention worker ticket-lock/recheck.
-- HTTP integration covers admin session/entitlements, idempotent placement replay, duplicate active hold denial, retention pause while held, release and one-time redaction resume.
-- Specification probe now asserts 179 table ownership mappings and 117 operation mappings, including legal-hold schema and operation semantics.
-- Current source HEAD `856b6e724faad1343086a55760786e164e3956aa`: Push PHP/MariaDB 2/2 success (run 53132494656). Raw logs for migration job 164531954145 and hub-contract job 164531954160 both checked out the exact HEAD. Legal-hold denial/audit, entitlement, idempotent replay, duplicate hold, retention pause, release and one-time redaction resume all passed. Specification Push+PR 2/2 passed at prior HEAD `23e24ef040706e80050b4b2e6dc8dbb56d788298`; exact 856b specification and PR PHP rerun still pending. Earlier 3f2627 results are not inherited.
-- This is not K06 final acceptance. Production KMS/key custody/destruction, transcript read/export/access audit/legal-policy approval, complete runtime semantics, A09, signed production ledger, real provider/device and measured immutable DR remain open. No merge or production activation.
+- Exact source HEAD: `b32ed937e78f0419fed9709e5c913596f177db86`.
+- Push 3/3 successful: Specification run 53132823898; PHP/MariaDB run 53132823907 (migration job 164532965827, hub-contract 164532966013).
+- PR 3/3 successful: Specification run 53132828527; PHP/MariaDB run 53132828549 (hub-contract job 164532980237, migration 164532980652).
+- All six raw logs inspected. Every log checked out exact SHA b32ed937e78f0419fed9709e5c913596f177db86 and expected/actual head matched. No PHP Fatal, uncaught exception, assertion failure or Actions error marker.
+- PASS output lines: Specification 102; PHP migration/security/HTTP 505; signed Hub contract 29 per event. These are log lines, not unique test counts.
+- Regression covers migration 0014 and 204 InnoDB table stage / 14 applied migrations; semantic matrix 179 tables / 117 operations; legal-hold denied entitlement + audit, idempotent replay, duplicate active hold denial, hold blocks retention redaction, release audited and expiry redaction resumes once.
+- Candidate metrics: 179 tables / 1,237 columns / 386 FK / 115 unique / 70 CHECK / 468 indexes; OpenAPI 117 operations / 114 paths / 127 schemas.
+- This is not K06 final acceptance. Production KMS/key custody/destruction, transcript read/export/access audit/legal approval, complete runtime semantics, A09, signed production ledger, real provider/device, independent security and measured immutable DR remain open. No merge, production migration, deployment or live activation; K07 not started.
 
 
 ## K06/60 — v0.3.0 sahiplik sınırları (31.12.2026)
