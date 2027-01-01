@@ -365,7 +365,7 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
     $check($duplicateHold['code']==='hold_exists','only one active legal hold per support ticket');
     $retentionForHold=new \Kuyumcu\Http\SupportRetentionWorker($con->supportRetention(),'scope011');
     $heldRedactions=$retentionForHold->redactExpired(10);
-    $holdCipherQuery=$root->prepare('SELECT ciphertext,redacted_at FROM scope011_commerce.support_message WHERE id=?');
+    $holdCipherQuery=$root->prepare('SELECT ciphertext,wrapped_key,redacted_at FROM scope011_commerce.support_message WHERE id=?');
     $holdCipherQuery->execute([$holdMessage]);$heldCipher=$holdCipherQuery->fetch(PDO::FETCH_ASSOC);
     $check($heldRedactions===0&&$heldCipher['ciphertext']!==null&&$heldCipher['wrapped_key']!==null&&$heldCipher['redacted_at']===null,
         'active legal hold prevents expired support-message redaction');
