@@ -6,9 +6,9 @@ use Kuyumcu\Identity\{Totp,DeviceProof,SessionStore,SupportService,Realm};
 use Kuyumcu\Infrastructure\{Domain,Grants};
 
 identityCheck((int)$root->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA IN ('scope011_identity','scope011_catalog','scope011_erp','scope011_commerce','scope011_ops') AND ENGINE='InnoDB'")->fetchColumn()===204,'204 InnoDB tables including buyer support and legal hold records');
-identityCheck((int)$root->query("SELECT COUNT(*) FROM scope011_migration.history WHERE state='applied'")->fetchColumn()===14,'fourteen immutable migrations applied');
+identityCheck((int)$root->query("SELECT COUNT(*) FROM scope011_migration.history WHERE state='applied'")->fetchColumn()===15,'fifteen immutable migrations applied');
 (new \Kuyumcu\Infrastructure\Migrator($root,'scope011'))->migrate(dirname(__DIR__,2).'/database/migrations');
-identityCheck((int)$root->query('SELECT COUNT(*) FROM scope011_migration.history')->fetchColumn()===14,'security migration replay');
+identityCheck((int)$root->query('SELECT COUNT(*) FROM scope011_migration.history')->fetchColumn()===15,'security migration replay');
 $stage=sys_get_temp_dir().'/k09-stage-'.bin2hex(random_bytes(8));
 mkdir($stage,0700);
 try {
