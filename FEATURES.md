@@ -1,3 +1,7 @@
+## K06/60 — v0.3.4 semantic ownership trace · AKTİF · accepted=false
+
+01.01.2027 · Main baseline `d63492f77d0d08fe5ed1cc720a338d7aefa76e68`; PR #18 typed sender merged. PR #19 candidate adds 29 semantic invariant profiles covering 177/177 physical tables and 116/116 OpenAPI operations, with a new Specification CI validator. CI pending. This is design traceability, not handler/runtime acceptance or user architecture approval. K06 open; K07 not started.
+
 ## K06/60 — v0.3.0 sahiplik ve API kapsamı · AKTİF · accepted=false
 
 30 Aralık 2026 UTC · Sayaç **26 / 852 / 826** değişmedi. [PR #17](https://github.com/gokhanbdag-web/Kuyumcu/pull/17) açık. Güncel aday 176 fiziksel tablo / 1.207 kolon / 373 FK / 109 unique / 64 CHECK / 457 index; OpenAPI 115 operation / 124 schema. Cart/alert/support sahiplik bağları composite FK ve CHECK ile güçlendirildi. Yeni MariaDB ownership probe ve 115-operation API scope assertions eklendi. Güncel exact-head CI kuyrukta; kullanıcı mimari kabulü bekleniyor. K06 kapanmadı; K07 başlamadı. Ayrıntı: [uzlaştırma](contracts/06-V028-RECONCILIATION.md).
