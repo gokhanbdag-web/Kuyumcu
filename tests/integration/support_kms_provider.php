@@ -42,7 +42,8 @@ $generate=$requests[0];
 kmsCheck($generate['url']==='https://kms.us-east-1.amazonaws.com/','KMS uses regional HTTPS endpoint');
 kmsCheck(($generate['headers']['authorization']??'')==='AWS4-HMAC-SHA256 Credential=AKIDEXAMPLE/20150830/us-east-1/kms/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=07935ac6da9f00dc6851ff108d1e212d43f9c47c27710bcf714a592a0532907a','AWS SigV4 canonical request signature matches fixed vector');
 $decoded=json_decode($generate['body'],true,16,JSON_THROW_ON_ERROR);
-kmsCheck($decoded['KeyId']==='alias/kuyumcu-support-test'&&$decoded['KeySpec']==='AES_256'&&$decoded['EncryptionContext']===$context,'GenerateDataKey binds immutable message context');
+$expectedContext=$context;ksort($expectedContext,SORT_STRING);
+kmsCheck($decoded['KeyId']==='alias/kuyumcu-support-test'&&$decoded['KeySpec']==='AES_256'&&$decoded['EncryptionContext']===$expectedContext,'GenerateDataKey binds immutable message context');
 $recovered=$provider->decryptDataKey($wrapped,$context,$material['key_ref']);
 kmsCheck($recovered===$plain,'Decrypt restores data key under identical encryption context');
 try{$provider->decryptDataKey($wrapped,$context,str_repeat("\x00",16));kmsCheck(false,'wrong key reference rejected');}
