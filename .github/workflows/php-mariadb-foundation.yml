@@ -54,6 +54,7 @@ jobs:
           php -l src/Http/BuyerSupportService.php
           php -l src/Http/SupportRetentionWorker.php
           php -l src/Http/SupportLegalHoldService.php
+          php -l src/Http/SupportTranscriptReader.php
           php -l src/Http/AwsKmsDataKeyProvider.php
           php -l tests/integration/support_kms_provider.php
           php -l bin/support-retention.php
