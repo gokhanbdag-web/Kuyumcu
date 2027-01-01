@@ -78,6 +78,7 @@ final class Grants
         try {
             $this->admin->exec("GRANT SELECT, INSERT, UPDATE (result_ref,state,expires_at), DELETE ON $ops.idempotency_record TO $account");
             $this->admin->exec("GRANT INSERT ON $ops.outbox_event TO $account");
+            $this->admin->exec("GRANT INSERT ON $ops.audit_event TO $account");
             $this->admin->exec("GRANT SELECT, INSERT ON $commerce.support_ticket TO $account");
             $this->admin->exec("GRANT INSERT ON $commerce.support_message TO $account");
             $this->admin->exec("GRANT SELECT (tenant_id,id,customer_id,state) ON $commerce.order_header TO $account");
@@ -102,8 +103,9 @@ final class Grants
         $commerce=chr(96).$this->prefix.'_commerce'.chr(96);
         $this->admin->exec("CREATE USER $account IDENTIFIED BY ".$this->admin->quote($password));
         try {
-            $this->admin->exec("GRANT SELECT (id,retention_until,redacted_at), UPDATE (ciphertext,redacted_at) ON $commerce.support_message TO $account");
+            $this->admin->exec("GRANT SELECT (id,ticket_id,retention_until,redacted_at), UPDATE (ciphertext,redacted_at) ON $commerce.support_message TO $account");
             $this->admin->exec("GRANT INSERT ON $ops.outbox_event TO $account");
+            $this->admin->exec("GRANT INSERT ON $ops.audit_event TO $account");
         } catch (\Throwable $error) {
             $this->admin->exec("DROP USER $account");
             throw $error;
