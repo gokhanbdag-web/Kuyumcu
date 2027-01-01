@@ -1,6 +1,7 @@
-## K06/60 — v0.3.4 semantic ownership trace · AKTİF · accepted=false
+## K06/60 — v0.3.5 legal hold and semantic traceability · AKTİF · accepted=false
 
-01.01.2027 · Main baseline `d63492f77d0d08fe5ed1cc720a338d7aefa76e68`; PR #18 typed sender merged. PR #19 candidate adds 29 semantic invariant profiles covering 177/177 physical tables and 116/116 OpenAPI operations, with a new Specification CI validator. CI pending. This is design traceability, not handler/runtime acceptance or user architecture approval. K06 open; K07 not started.
+01.01.2027 · PR #19 açık, merge edilmedi. Branch `session/k06-final-semantic-review`; exact HEAD `b32ed937e78f0419fed9709e5c913596f177db86`. Candidate 179 tables / 1,237 columns / 386 FK / 115 unique / 70 CHECK / 468 indexes; 117 API operations / 114 paths / 127 schemas. Push 3/3 + PR 3/3 exact-head CI success; six raw logs SHA matched. Added admin legal-hold lifecycle, action-specific entitlement, denial audit, idempotency and retention exclusion with ticket-lock/recheck. Regression tests pass. K06 still OPEN: production KMS/key custody/destruction, transcript read/export/access audit/legal approval, all-operation runtime semantics, A09, signed production ledger, real provider/device, independent security and measured immutable DR remain open. No merge/deployment/production activation; K07 not started.
+
 
 ## K06/60 — v0.3.0 sahiplik ve API kapsamı · AKTİF · accepted=false
 
