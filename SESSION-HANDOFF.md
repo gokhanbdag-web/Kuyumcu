@@ -6,13 +6,15 @@ Bağlayıcı kural: K06 tek, kesintisiz çalışma olarak yürütülür; yapay a
 
 - Repo: `gokhanbdag-web/Kuyumcu`; PR #19: https://github.com/gokhanbdag-web/Kuyumcu/pull/19
 - Branch: `session/k06-final-semantic-review`; PR #19 açık ve merge edilmedi.
-- Güncel kaynak HEAD `b32ed937e78f0419fed9709e5c913596f177db86`. Exact-head Push 3/3 + PR 3/3 başarılı: Push Specification run 53132823898, PHP/MariaDB run 53132823907 (migration + hub-contract); PR Specification run 53132828527, PHP/MariaDB run 53132828549 (migration + hub-contract). Altı ham log indirildi; her birinde expected/actual checkout SHA b32ed937… ile eşleşti, PHP Fatal/uncaught/assertion/Actions error yok. Migration/security/HTTP 505 PASS satırı, Specification 102 ve Hub contract 29 PASS satırı benzersiz test sayısı olarak sunulmaz. Legal-hold deny/audit, idempotent replay, duplicate hold, active-hold retention exclusion, release ve one-time redaction-resume testleri geçti.
-- K06 fiziksel/OpenAPI adayı v0.3.5: **179 tablo / 1.237 kolon / 386 FK / 115 unique / 70 CHECK / 468 indeks**; **117 operation / 114 path / 127 schema**.
-- Önceki buyer support handler ve retention worker korunmuştur: buyer realm session-derived ownership, foreign-order denial, AES-256-GCM local-test envelope, buyer-scoped idempotency, atomic ticket/message/outbox, bounded retention redaction. Üretim KMS yoktur; production provider dışı durumda fail-closed.
+- Önceki v0.3.5 source HEAD b32ed937e78f0419fed9709e5c913596f177db86 için Push 3/3 + PR 3/3 exact-head CI başarılıydı; altı ham log SHA eşleşmişti. v0.3.6 KMS değişiklikleri bu kanıttan sonra eklendi; güncel kaynak için yeni CI henüz bekleniyor.
+- K06 fiziksel/OpenAPI adayı v0.3.6: **179 tablo / 1.238 kolon / 386 FK / 115 unique / 70 CHECK / 468 indeks**; **117 operation / 114 path / 127 schema**.
+- Önceki buyer support handler ve retention worker korunmuştur: buyer realm session-derived ownership, foreign-order denial, AES-256-GCM envelope: local-test fixture + AWS KMS SigV4 GenerateDataKey/Decrypt production path, buyer-scoped idempotency, atomic ticket/message/outbox, bounded retention redaction. AWS KMS adapter is implemented; actual AWS account/IAM key policy and live credentials are not provisioned/verified, so aws-kms mode fails closed until configured.
 
 ## Bu dalda eklenen legal-hold işlevi
 
 - `0014_support_legal_hold.sql`: aktif ticket başına tek legal hold ve ayrı placed/released olay geçmişi.
+- `0015_support_wrapped_data_key.sql`: support_message.wrapped_key opaque KMS DEK envelope column.
+- AwsKmsDataKeyProvider: SigV4 GenerateDataKey/Decrypt, message-bound EncryptionContext, key ARN-derived key_ref, plaintext DEK zeroization. Retention worker clears both ciphertext and wrapped_key.
 - `POST /api/v1/admin/support/legal-holds`: güncel admin session + ayrı place/release entitlement, ticket UUID ve reason digest, bounded admin-scoped idempotency; hold state, event ve audit metadata atomik.
 - Retention worker ticket satırında kilitlenir ve redaction öncesi active hold'u tekrar kontrol eder. Hold aktifken ciphertext silinmez; release sonrası süresi geçmiş mesaj bir kez redakte edilir.
 - Governance için ayrı identity/ops DB hesapları; bu hesaplar support-message ciphertext okuyamaz.
