@@ -6,6 +6,7 @@ header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 $id=bin2hex(random_bytes(16));
 $buyerSupportRoute=($_SERVER['REQUEST_URI']??'')==='/api/v1/buyer/support/requests';
+$supportTranscriptRoute=preg_match('~^/api/v1/admin/support/tickets/[0-9a-f-]{36}/messages$~D',$_SERVER['REQUEST_URI']??'')===1;
 $requestId=$id;
 if ($buyerSupportRoute) {
     $requestBytes=random_bytes(16);$requestBytes[6]=chr((ord($requestBytes[6])&0x0f)|0x40);$requestBytes[8]=chr((ord($requestBytes[8])&0x3f)|0x80);$h=bin2hex($requestBytes);
@@ -38,7 +39,9 @@ try {
     $status=503;
     $json=json_encode($buyerSupportRoute
         ?['code'=>'support_unavailable','message'=>'Support service is temporarily unavailable','correlation_id'=>$requestId,'retryable'=>true]
-        :['request_id'=>$id,'error'=>'unavailable']);
+        :($supportTranscriptRoute
+            ?['request_id'=>$id,'code'=>'support_unavailable','message'=>'Support transcript is temporarily unavailable','retryable'=>true]
+            :['request_id'=>$id,'error'=>'unavailable']));
 }
 http_response_code($status);
 echo $json;
