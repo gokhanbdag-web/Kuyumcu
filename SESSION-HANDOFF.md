@@ -6,7 +6,7 @@ Bağlayıcı kural: K06 tek, kesintisiz çalışma olarak yürütülür; yapay a
 
 - Repo: `gokhanbdag-web/Kuyumcu`; PR #19: https://github.com/gokhanbdag-web/Kuyumcu/pull/19
 - Branch: `session/k06-final-semantic-review`; PR #19 açık ve merge edilmedi.
-- Önceki v0.3.5 source HEAD b32ed937e78f0419fed9709e5c913596f177db86 için Push 3/3 + PR 3/3 exact-head CI başarılıydı; altı ham log SHA eşleşmişti. v0.3.6 KMS değişiklikleri bu kanıttan sonra eklendi; güncel kaynak için yeni CI henüz bekleniyor.
+- Güncel v0.3.6 source HEAD 51c843cb802eb1d0df8ebdf3b1bcd7a2f3cfada0 için Push 3/3 + PR 3/3 başarılı: Push Specification 53136806957, PHP/MariaDB 53136806963; PR Specification 53136812838, PHP/MariaDB 53136812813. Altı ham logun tamamında expected/actual checkout SHA eşleşti; fatal, parse, uncaught, assertion veya Actions error yok. KMS fake-transport testleri sabit SigV4 imzası, GenerateDataKey/Decrypt, EncryptionContext, key_ref uyuşmazlığı ve KMS deny fail-closed doğrulamalarını geçti.
 - K06 fiziksel/OpenAPI adayı v0.3.6: **179 tablo / 1.238 kolon / 386 FK / 115 unique / 71 CHECK / 468 indeks**; **117 operation / 114 path / 127 schema**.
 - Önceki buyer support handler ve retention worker korunmuştur: buyer realm session-derived ownership, foreign-order denial, AES-256-GCM envelope: local-test fixture + AWS KMS SigV4 GenerateDataKey/Decrypt production path, buyer-scoped idempotency, atomic ticket/message/outbox, bounded retention redaction. AWS KMS adapter is implemented; actual AWS account/IAM key policy and live credentials are not provisioned/verified, so aws-kms mode fails closed until configured.
 
@@ -21,7 +21,7 @@ Bağlayıcı kural: K06 tek, kesintisiz çalışma olarak yürütülür; yapay a
 
 ## K06 açık kabul kapıları — tamamlandı denemez
 
-- Production KMS/data-key provider, key custody/rotation/destruction/cryptographic erasure ve secret lifecycle yok; mevcut `local-test` adapter production'da fail-closed.
+- AWS KMS SigV4 envelope provider ve wrapped-key storage/retention erasure kodu var; canlı AWS account/IAM role/key policy, short-lived credentials, rotation/deletion/CloudTrail/backup purge kanıtı yok. `local-test` yalnız explicit CI opt-in ile açılır.
 - Support transcript read/export ve her mesaj için erişim audit'i henüz yok; legal hold için yasal politika/onay da dış kabul gerektirir.
 - 117 API operation'ın tamamı için runtime handler/permission/state-transition enforcement yok; yeni legal-hold route yalnız kendi action-specific entitlement'ını uygular. Tam domain-semantic review ve A09 final architecture review açık.
 - Production signed quote-to-ledger (trusted signer/key lifecycle, current policy authority, captured payment, tax/rounding, lock order, atomic journal/outbox, reversals) yok.
