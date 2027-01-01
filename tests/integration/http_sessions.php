@@ -346,8 +346,10 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
     $deniedTranscript=$hit($transcriptPath,403,['Authorization: Bearer '.$adminPair['access_token']]);
     $transcriptAudit=$root->prepare("SELECT COUNT(*) FROM scope011_ops.audit_event WHERE scope_ref=? AND action='support.transcript.message.read'");
     $transcriptAudit->execute([$transcriptMessage]);
-    $check($deniedTranscript['code']==='forbidden'&&(int)$transcriptAudit->fetchColumn()===0,
-        'support transcript read denied without explicit entitlement and no message access recorded');
+    $deniedTicketAudit=$root->prepare("SELECT COUNT(*) FROM scope011_ops.audit_event WHERE scope_ref=? AND action='support.transcript.read' AND result='denied'");
+    $deniedTicketAudit->execute([$transcriptTicketBytes]);
+    $check($deniedTranscript['code']==='forbidden'&&(int)$transcriptAudit->fetchColumn()===0&&(int)$deniedTicketAudit->fetchColumn()===1,
+        'support transcript read denied without entitlement, ticket-level denial audited and no message read recorded');
     $transcriptRole=random_bytes(16);
     sql($root,"INSERT INTO scope011_identity.admin_role(id,code,permission_version) VALUES (?,?,1)",[$transcriptRole,'support-transcript-read-test']);
     $permissionQuery=$root->prepare('SELECT id FROM scope011_identity.permission WHERE code=?');
