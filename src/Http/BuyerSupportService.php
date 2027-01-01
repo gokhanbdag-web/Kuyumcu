@@ -127,7 +127,7 @@ final class BuyerSupportService
 
     private function encrypt(string $ticket,string $message,string $customer,string $purpose,string $plaintext): array
     {
-        if(!function_exists('openssl_encrypt'))throw new \\RuntimeException('Support encryption is unavailable');
+        if(!function_exists('openssl_encrypt'))throw new \RuntimeException('Support encryption is unavailable');
         $provider=(string)getenv('KUYUMCU_SUPPORT_KEY_PROVIDER');
         $wrappedKey=null;
         if($provider==='local-test'){
@@ -156,9 +156,10 @@ final class BuyerSupportService
         }else{
             throw new \RuntimeException('Production KMS key provider is not configured');
         }
-        if(strlen($key)!==32||strlen($keyRef)!==16||($wrappedKey!==null&&strlen($wrappedKey)<32))
+        if(strlen($key)!==32||strlen($keyRef)!==16||($wrappedKey!==null&&strlen($wrappedKey)<32)) {
+            if(is_string($key)&&function_exists('sodium_memzero'))sodium_memzero($key);
             throw new \RuntimeException('Support encryption key material is invalid');
-        if(!function_exists('openssl_encrypt'))throw new \RuntimeException('Support encryption is unavailable');
+        }
         $nonce=random_bytes(12);
         $aad="kuyumcu/support-message/v1\0".$ticket.$message.$customer."\0".$purpose;
         $tag='';
