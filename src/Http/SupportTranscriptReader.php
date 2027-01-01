@@ -118,7 +118,7 @@ final class SupportTranscriptReader
         $q=chr(96);$ops=$q.$this->prefix.'_ops'.$q;$commerce=$q.$this->prefix.'_commerce'.$q;
         if(!(new AdminPolicy($this->identity))->hasEntitlement($actor,'support.transcript.read')) {
             $correlation=random_bytes(16);
-            $digest=hash('sha256',"kuyumcu/support-transcript/denied/v1\\0".$ticket.$actor->id,true);
+            $digest=hash('sha256',"kuyumcu/support-transcript/denied/v1\0".$ticket.$actor->id,true);
             $this->ops->prepare("INSERT INTO $ops.audit_event(id,scope_ref,actor_ref,action,result,correlation,digest,at)
                 VALUES (?,?,?,?,?,?,?,UTC_TIMESTAMP(6))")
                 ->execute([random_bytes(16),$ticket,$actor->id,'support.transcript.read','denied',$correlation,$digest]);
