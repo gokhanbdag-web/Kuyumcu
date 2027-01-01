@@ -10,6 +10,7 @@ try {
     require __DIR__.'/bootstrap.php';
     require __DIR__.'/src/Http/Kernel.php';
     require __DIR__.'/src/Http/Authentication.php';
+    require __DIR__.'/src/Http/BuyerSupportService.php';
     if (($_SERVER['HTTPS']??'')!=='on') {
         [$status,$body]=[403,['error'=>'https_required']];
     } else {
