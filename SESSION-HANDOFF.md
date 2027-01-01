@@ -1,5 +1,38 @@
 # K06 tek oturumlu çalışma kaydı — 01.01.2027
 
+Bağlayıcı çalışma kuralı: Bu çalışma tek ve kesintisiz oturum olarak yürütülür; aynı işi alt oturumlara bölme veya kullanıcıyı yeni oturuma yönlendirme yok. K06 bitmeden K07 yok. Gerçek kabul kanıtı olmadan tamamlandı, merge edildi veya üretime alındı denmez.
+
+## Son doğrulanmış kaynak ve CI
+
+- Main tabanı: `d63492f77d0d08fe5ed1cc720a338d7aefa76e68` (PR #18 typed support sender merge).
+- PR #19: `https://github.com/gokhanbdag-web/Kuyumcu/pull/19`, branch `session/k06-final-semantic-review`.
+- Exact source HEAD at latest completed full CI: `3f262750705d98af03818ca75f1944a4613595ee`.
+- Push CI **3/3 success**, PR CI **3/3 success**. Six raw job logs were inspected; each checkout matched the expected exact HEAD. Specification, hub-contract and PHP/MariaDB Foundation all passed.
+- Migration/integration evidence includes 202 tables / 13 immutable migrations, 177 physical-model tables, buyer support sender/ticket ownership FKs and checks, authenticated AES-256-GCM envelope test, foreign-order denial, idempotency replay/conflict, least-privilege DB account tests and one-time expired-ciphertext redaction/outbox event.
+- The exact-head results apply to the feature branch only. PR is not merged; no Main post-merge CI exists for this increment.
+
+## Implemented on this branch
+
+- `database/migrations/0013_buyer_support.sql`: adds `support_message`, typed sender refs, composite ticket-owner FKs, sender/ciphertext/retention checks.
+- `POST /api/v1/buyer/support/requests`: buyer session derived from a restricted identity reader; optional order ownership checked; AES-256-GCM encrypted initial message; buyer-scoped idempotency; atomic ticket/message/outbox transaction.
+- Dedicated database accounts for buyer support, minimal buyer session read and retention worker.
+- `src/Http/SupportRetentionWorker.php` and `bin/support-retention.php`: bounded expiry redaction, idempotent outbox event.
+- Tests verify cross-buyer order denial, no duplicate tickets, conflict on reused key/different body, duplicate JSON key rejection, ciphertext authentication, no plaintext storage, restricted read/write grants and redaction exactly once.
+
+## Remaining K06 acceptance gates — K06 is OPEN
+
+- Current crypto adapter is test-only `local-test`; production fails closed. KMS-backed key provider, custody, rotation, destruction/cryptographic erasure and production secret lifecycle are not implemented.
+- Support transcript read/export, message access audit and legal-hold/retention policy approval remain open. The redaction worker removes ciphertext; it does not destroy the key.
+- Full per-operation state-transition and current runtime authorization for all 116 OpenAPI operations, detailed owner/domain semantic audit and A09 final architecture review remain open.
+- Production signed quote-to-ledger service (signer/key lifecycle, current policy authority, captured payment, tax/rounding, lock order, atomic journal/outbox, reversals) remains open.
+- Real source/provider/device integration, independent security review, immutable off-site recovery, key custody, restore drill and measured RPO/RTO evidence remain open.
+
+No K07, no merge, no production migration, no deployment or live activation until every K06 acceptance gate is proven. Human review is reserved for whole-project completion; do not request intermediate review.
+
+---
+
+# K06 tek oturumlu çalışma kaydı — 01.01.2027
+
 Kullanıcının bağlayıcı çalışma kuralı: Her oturum gerçek anlamda tek, kesintisiz oturumdur. Aynı K06 işini yeni oturumlara bölme, alt oturum veya sonraki oturum talimatı üretme, durum mesajlarıyla gerçek çalışmanın yerine geçme. K06'nın mevcut kapsamını bu oturumda tamamlamak üzere çalış; tamamlanmayan harici/gerçek kanıtı tamamlandı diye işaretleme.
 
 ## Güncel kaynak ve çalışma dalı
