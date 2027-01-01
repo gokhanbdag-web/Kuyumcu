@@ -58,7 +58,7 @@ final class AwsKmsDataKeyProvider
     private static function erase(string &$secret): void
     {
         if(function_exists('sodium_memzero'))sodium_memzero($secret);
-        else $secret=str_repeat("\\0",strlen($secret));
+        else $secret=str_repeat("\0",strlen($secret));
     }
 
     private function curlTransport(string $url,array $headers,string $body): array
