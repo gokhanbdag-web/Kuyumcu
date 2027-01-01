@@ -91,6 +91,25 @@ final class Grants
         }
     }
 
+    public function provisionSupportRetention(string $user,#[\SensitiveParameter] string $password,string $host='localhost'): void
+    {
+        if(!preg_match('/\A[a-z][a-z0-9_]{0,31}\z/D',$user)||
+            !preg_match('/\A(?:localhost|[0-9.]+|%)\z/D',$host)||strlen($password)<24) {
+            throw new RuntimeException('Invalid support retention account');
+        }
+        $account=$this->admin->quote($user).'@'.$this->admin->quote($host);
+        $ops=chr(96).$this->prefix.'_ops'.chr(96);
+        $commerce=chr(96).$this->prefix.'_commerce'.chr(96);
+        $this->admin->exec("CREATE USER $account IDENTIFIED BY ".$this->admin->quote($password));
+        try {
+            $this->admin->exec("GRANT SELECT (id,retention_until,redacted_at), UPDATE (ciphertext,redacted_at) ON $commerce.support_message TO $account");
+            $this->admin->exec("GRANT INSERT ON $ops.outbox_event TO $account");
+        } catch (\Throwable $error) {
+            $this->admin->exec("DROP USER $account");
+            throw $error;
+        }
+    }
+
     // Dedicated support runtime: never grant schema-wide privileges or expert enrollment.
     public function provisionSupport(string $user, #[\SensitiveParameter] string $password, string $host='localhost'): void
     {
