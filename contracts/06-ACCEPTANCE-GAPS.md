@@ -3,14 +3,16 @@
 PR #19 adds `SupportTranscriptReader` and `GET /api/v1/admin/support/tickets/{id}/messages`:
 - Current admin-realm session plus explicit `support.transcript.read` entitlement; buyer/staff/anonymous and admins without that entitlement are denied.
 - Ticket/message row locks serialize the read decision with the retention worker. At most 100 messages are considered.
-- One per-message `audit_event` is committed before decryption or plaintext response. Audit records contain actor/message references and an envelope digest, never message plaintext.
+- A 64-character `X-Access-Reason-Digest` is required. One per-message `audit_event` is committed before decryption or plaintext response; its digest binds actor, case-reason digest and exact ciphertext envelope, never message plaintext.
 - AWS KMS `Decrypt` consumes the same ticket/message/customer/purpose/schema EncryptionContext as creation. The local-test adapter is permitted only in disposable CI fixtures.
 - Redacted messages return a redacted marker without plaintext. File export is not included.
 - Dedicated transcript ops and identity DB accounts receive only the SELECT/INSERT and identity columns required for this route.
 
 The OpenAPI candidate is **v0.3.7: 118 operations / 115 paths / 130 schemas**; physical model remains **179 tables / 1,238 columns / 386 FK / 115 unique / 71 CHECK / 468 indexes**. HTTP regressions cover missing entitlement, successful local envelope decryption, per-message audit, wrong realm, unknown ticket and retention-redacted transcript. The KMS provider's fake-transport test covers `Decrypt` separately.
 
-**Still open:** exact-head CI for the final combined SHA; real AWS account, IAM role/key policy and short-lived credentials; key rotation/deletion, CloudTrail and backup purge; independent legal/retention approval; file export and export-specific audit; complete runtime authorization/state-transition proof for all operations; A09 final review; production signed quote-to-ledger; real provider/device integration; independent security review; immutable off-site recovery and measured RPO/RTO. K06 remains OPEN; K07 has not started. No merge, production migration, deployment or live activation.
+**Verified implementation CI:** Implementation SHA `df0f16e996799767580f3fe8d09fba1bd420aaa7` passed exact-head Push and PR CI: PHP/MariaDB 523 PASS, Hub-contract 29 PASS and Specification 101 PASS per event. All expected and actual checkout SHAs matched. This documentation-only follow-up is subject to its own exact-head checks; no source code changed after the passing implementation run.
+
+**Still open:** real AWS account, IAM role/key policy and short-lived credentials; key rotation/deletion, CloudTrail and backup purge; independent legal/retention approval; file export and export-specific audit; complete runtime authorization/state-transition proof for all operations; A09 final review; production signed quote-to-ledger; real provider/device integration; independent security review; immutable off-site recovery and measured RPO/RTO. K06 remains OPEN; K07 has not started. No merge, production migration, deployment or live activation.
 
 ---
 ## 01.01.2027 — K06 support legal hold runtime increment (v0.3.6 candidate)
