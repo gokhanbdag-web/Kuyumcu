@@ -1,3 +1,7 @@
+## 01.01.2027 — K06 semantic ownership probe (PR #19 candidate; CI pending)
+
+Added `prototypes/session06/k06_semantic_acceptance_probe.py` and `contracts/06-SEMANTIC-ACCEPTANCE.json`. Matrix content was checked against current v0.3.4 model and OpenAPI: **177 table mappings / 29 profiles / 116 operation mappings**, no missing table or operation tag mapping; exact model metrics remain 177/1,225/382/114/69/465. The new probe is wired into Specification CI but has not yet been executed on this branch; no PASS claim is made until exact-head job logs are available. It asserts structural/profile ownership and critical commission snapshot, typed support sender, quarantine and device binding relations; it is explicitly not runtime acceptance.
+
 ## K06/60 — v0.3.0 sahiplik sınırları (31.12.2026)
 
 - Güncel HEAD current PR #17 HEAD; 176 tablo / 1.207 kolon / 373 FK / 109 unique / 64 CHECK / 457 indeks. OpenAPI 115 operation / 124 schema. Cart owner, alert delivery scope, support ticket scope ve support grant device binding için MariaDB fixture değişiklikleri eklendi.
