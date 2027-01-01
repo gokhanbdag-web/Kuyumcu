@@ -46,8 +46,10 @@ $expectedContext=$context;ksort($expectedContext,SORT_STRING);
 kmsCheck($decoded['KeyId']==='alias/kuyumcu-support-test'&&$decoded['KeySpec']==='AES_256'&&$decoded['EncryptionContext']===$expectedContext,'GenerateDataKey binds immutable message context');
 $recovered=$provider->decryptDataKey($wrapped,$context,$material['key_ref']);
 kmsCheck($recovered===$plain,'Decrypt restores data key under identical encryption context');
-try{$provider->decryptDataKey($wrapped,$context,str_repeat("\x00",16));kmsCheck(false,'wrong key reference rejected');}
-catch(RuntimeException){kmsCheck(true,'wrong key reference rejected');}
+$wrongReferenceRejected=false;
+try{$provider->decryptDataKey($wrapped,$context,str_repeat("\x00",16));}
+catch(RuntimeException){$wrongReferenceRejected=true;}
+kmsCheck($wrongReferenceRejected,'wrong key reference rejected');
 $denied=new AwsKmsDataKeyProvider('us-east-1','alias/kuyumcu-support-test','AKIDEXAMPLE',
     'wJalrXUtnFEMI/K7MDENG+bPxRfiCYEXAMPLEKEY',null,null,
     static fn():array=>[400,'{"__type":"AccessDeniedException"}'],
