@@ -127,20 +127,47 @@ final class BuyerSupportService
 
     private function encrypt(string $ticket,string $message,string $customer,string $purpose,string $plaintext): array
     {
-        if (getenv('KUYUMCU_SUPPORT_KEY_PROVIDER')!=='local-test') {
+        $provider=(string)getenv('KUYUMCU_SUPPORT_KEY_PROVIDER');
+        $wrappedKey=null;
+        if($provider==='local-test'){
+            $keyHex=(string)getenv('KUYUMCU_SUPPORT_ENCRYPTION_KEY_HEX');
+            $refHex=(string)getenv('KUYUMCU_SUPPORT_KEY_REF_HEX');
+            if(!preg_match('/\A[0-9a-f]{64}\z/D',$keyHex)||!preg_match('/\A[0-9a-f]{32}\z/D',$refHex))
+                throw new \RuntimeException('Support encryption key unavailable');
+            $key=hex2bin($keyHex);$keyRef=hex2bin($refHex);
+        }elseif($provider==='aws-kms'){
+            $kms=new AwsKmsDataKeyProvider(
+                (string)getenv('AWS_REGION'),
+                (string)getenv('KUYUMCU_SUPPORT_KMS_KEY_ID'),
+                (string)getenv('AWS_ACCESS_KEY_ID'),
+                (string)getenv('AWS_SECRET_ACCESS_KEY'),
+                (($token=getenv('AWS_SESSION_TOKEN'))!==false&&$token!=='')?(string)$token:null,
+                (($endpoint=getenv('KUYUMCU_SUPPORT_KMS_ENDPOINT'))!==false&&$endpoint!=='')?(string)$endpoint:null
+            );
+            $material=$kms->generateDataKey([
+                'ticket_id'=>bin2hex($ticket),
+                'message_id'=>bin2hex($message),
+                'customer_id'=>bin2hex($customer),
+                'purpose'=>$purpose,
+                'schema'=>'kuyumcu.support-message.v1',
+            ]);
+            $key=$material['plaintext_key'];$keyRef=$material['key_ref'];$wrappedKey=$material['wrapped_key'];
+        }else{
             throw new \RuntimeException('Production KMS key provider is not configured');
         }
-        $keyHex=(string)getenv('KUYUMCU_SUPPORT_ENCRYPTION_KEY_HEX');
-        $refHex=(string)getenv('KUYUMCU_SUPPORT_KEY_REF_HEX');
-        if (!preg_match('/\A[0-9a-f]{64}\z/D',$keyHex)||!preg_match('/\A[0-9a-f]{32}\z/D',$refHex)||!function_exists('openssl_encrypt')) {
-            throw new \RuntimeException('Support encryption key unavailable');
-        }
-        $key=hex2bin($keyHex);$keyRef=hex2bin($refHex);$nonce=random_bytes(12);
+        if(strlen($key)!==32||strlen($keyRef)!==16||($wrappedKey!==null&&strlen($wrappedKey)<32))
+            throw new \RuntimeException('Support encryption key material is invalid');
+        if(!function_exists('openssl_encrypt'))throw new \RuntimeException('Support encryption is unavailable');
+        $nonce=random_bytes(12);
         $aad="kuyumcu/support-message/v1\0".$ticket.$message.$customer."\0".$purpose;
         $tag='';
-        $cipher=openssl_encrypt($plaintext,'aes-256-gcm',$key,OPENSSL_RAW_DATA,$nonce,$tag,$aad,16);
-        if ($cipher===false||strlen($tag)!==16||$cipher==='') throw new \RuntimeException('Support encryption failed');
-        return [$cipher,$nonce,$tag,$keyRef];
+        try{$cipher=openssl_encrypt($plaintext,'aes-256-gcm',$key,OPENSSL_RAW_DATA,$nonce,$tag,$aad,16);}
+        finally{
+            if(function_exists('sodium_memzero'))sodium_memzero($key);
+            else $key=str_repeat("\0",strlen($key));
+        }
+        if($cipher===false||strlen($tag)!==16||$cipher==='')throw new \RuntimeException('Support encryption failed');
+        return [$cipher,$nonce,$tag,$keyRef,$wrappedKey];
     }
 
     public function handle(array $server): array
@@ -176,7 +203,7 @@ final class BuyerSupportService
         $payload=['subject'=>$input['subject'],'initial_message'=>$input['initial_message']];
         if (isset($input['order_id'])) $payload['order_id']=$input['order_id'];
         $plain=json_encode($payload,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
-        [$cipher,$nonce,$tag,$keyRef]=$this->encrypt($ticket,$message,$customer,$input['purpose'],$plain);
+        [$cipher,$nonce,$tag,$keyRef,$wrappedKey]=$this->encrypt($ticket,$message,$customer,$input['purpose'],$plain);
         $retentionUntil=(new \DateTimeImmutable('now',new \DateTimeZone('UTC')))
             ->modify('+'.(int)$retention.' days')->format('Y-m-d H:i:s.u');
 
@@ -217,8 +244,8 @@ final class BuyerSupportService
 
             $this->db->prepare("INSERT INTO $commerce.support_ticket(id,customer_id,tenant_id,purpose,state,protected_ref) VALUES (?, ?, NULL, ?, 'open', ?)")
                 ->execute([$ticket,$customer,$input['purpose'],$message]);
-            $this->db->prepare("INSERT INTO $commerce.support_message(id,ticket_id,sender_kind,sender_customer_id,sender_tenant_id,sender_staff_id,sender_admin_id,ciphertext,nonce,auth_tag,key_ref,created_at,retention_until,redacted_at) VALUES (?,?, 'buyer', ?,NULL,NULL,NULL,?,?,?, ?,UTC_TIMESTAMP(6),?,NULL)")
-                ->execute([$message,$ticket,$customer,$cipher,$nonce,$tag,$keyRef,$retentionUntil]);
+            $this->db->prepare("INSERT INTO $commerce.support_message(id,ticket_id,sender_kind,sender_customer_id,sender_tenant_id,sender_staff_id,sender_admin_id,ciphertext,nonce,auth_tag,key_ref,wrapped_key,created_at,retention_until,redacted_at) VALUES (?,?, 'buyer', ?,NULL,NULL,NULL,?,?,?,?,?,UTC_TIMESTAMP(6),?,NULL)")
+                ->execute([$message,$ticket,$customer,$cipher,$nonce,$tag,$keyRef,$wrappedKey,$retentionUntil]);
             $this->db->prepare("INSERT INTO $ops.outbox_event(id,scope_ref,aggregate_ref,version,type,payload_ref,created_at) VALUES (?,?,?,?,?,?,UTC_TIMESTAMP(6))")
                 ->execute([self::randomId(),'buyer',$ticket,1,'support.ticket.created',$message]);
             $correlation=$this->audit($customer,$customer,'buyer.support.ticket.create','created',hash('sha256',$requestHash.$ticket.$message,true));
