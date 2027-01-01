@@ -131,6 +131,7 @@ final class BuyerSupportService
         $provider=(string)getenv('KUYUMCU_SUPPORT_KEY_PROVIDER');
         $wrappedKey=null;
         if($provider==='local-test'){
+            if(getenv('KUYUMCU_SUPPORT_ALLOW_LOCAL_TEST')!=='1')throw new \\RuntimeException('Local-test support encryption is disabled');
             $keyHex=(string)getenv('KUYUMCU_SUPPORT_ENCRYPTION_KEY_HEX');
             $refHex=(string)getenv('KUYUMCU_SUPPORT_KEY_REF_HEX');
             if(!preg_match('/\A[0-9a-f]{64}\z/D',$keyHex)||!preg_match('/\A[0-9a-f]{32}\z/D',$refHex))
