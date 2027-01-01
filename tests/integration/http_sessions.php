@@ -175,6 +175,50 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
             'proof'=>Totp::code($secret,intdiv(time(),30))]);
     };
     $buyerPair=$buyerLogin();
+    $supportPath='/api/v1/buyer/support/requests';
+    $orderBytes=random_bytes(16);$orderBytes[6]=chr((ord($orderBytes[6])&0x0f)|0x40);$orderBytes[8]=chr((ord($orderBytes[8])&0x3f)|0x80);
+    $orderHex=bin2hex($orderBytes);
+    $orderUuid=substr($orderHex,0,8).'-'.substr($orderHex,8,4).'-'.substr($orderHex,12,4).'-'.substr($orderHex,16,4).'-'.substr($orderHex,20,12);
+    sql($root,'INSERT INTO scope011_commerce.order_header(tenant_id,id,checkout_id,customer_id,address_ref,state,currency,version) VALUES (?,?,?,?,?,?,?,1)',
+        [$t,$orderBytes,random_bytes(16),$buyer,random_bytes(16),'placed','TRY']);
+    $foreignBuyer=random_bytes(16);
+    sql($db,"INSERT INTO customer(id,login_normalized,password_hash,status) VALUES (?,?,?,'active')",
+        [$foreignBuyer,'foreign-support@example.test',Credentials::hash(bin2hex(random_bytes(24)))]);
+    $foreignOrder=random_bytes(16);
+    sql($root,'INSERT INTO scope011_commerce.order_header(tenant_id,id,checkout_id,customer_id,address_ref,state,currency,version) VALUES (?,?,?,?,?,?,?,1)',
+        [$t,$foreignOrder,random_bytes(16),$foreignBuyer,random_bytes(16),'placed','TRY']);
+    $supportPayload=['purpose'=>'order','subject'=>'Order support request','initial_message'=>'Please check this order','order_id'=>$orderUuid];
+    $supportHeaders=['Content-Type: application/json','Authorization: Bearer '.$buyerPair['access_token'],'Idempotency-Key: buyer-support-0001'];
+    $supportReceipt=$hit($supportPath,200,$supportHeaders,json_encode($supportPayload,JSON_THROW_ON_ERROR));
+    if (!preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/D',$supportReceipt['id'])) throw new RuntimeException('Buyer support ticket UUID');
+    $again=$hit($supportPath,200,$supportHeaders,json_encode($supportPayload,JSON_THROW_ON_ERROR));
+    if ($again['id']!==$supportReceipt['id']) throw new RuntimeException('Buyer support idempotent replay');
+    $conflict=$supportPayload;$conflict['subject']='Different subject';
+    $hit($supportPath,409,$supportHeaders,json_encode($conflict,JSON_THROW_ON_ERROR));
+    $foreignPayload=$supportPayload;$foreignPayload['order_id']=substr(bin2hex($foreignOrder),0,8).'-'.substr(bin2hex($foreignOrder),8,4).'-'.substr(bin2hex($foreignOrder),12,4).'-'.substr(bin2hex($foreignOrder),16,4).'-'.substr(bin2hex($foreignOrder),20,12);
+    $hit($supportPath,404,['Content-Type: application/json','Authorization: Bearer '.$buyerPair['access_token'],'Idempotency-Key: buyer-support-foreign'],json_encode($foreignPayload,JSON_THROW_ON_ERROR));
+    $hit($supportPath,401,['Content-Type: application/json','Idempotency-Key: buyer-support-no-auth'],json_encode($supportPayload,JSON_THROW_ON_ERROR));
+    $hit($supportPath,405,[],null);
+    $ticket=hex2bin(str_replace('-','',$supportReceipt['id']));
+    $q=$root->prepare('SELECT m.id,m.ciphertext,m.nonce,m.auth_tag,m.key_ref,m.retention_until,t.customer_id,t.purpose FROM scope011_commerce.support_ticket t JOIN scope011_commerce.support_message m ON m.ticket_id=t.id WHERE t.id=?');
+    $q->execute([$ticket]);$envelope=$q->fetch(PDO::FETCH_ASSOC);
+    $aad="kuyumcu/support-message/v1\0".$ticket.$envelope['id'].$buyer."\0".$envelope['purpose'];
+    $plain=openssl_decrypt($envelope['ciphertext'],'aes-256-gcm',hex2bin(getenv('KUYUMCU_SUPPORT_ENCRYPTION_KEY_HEX')),OPENSSL_RAW_DATA,$envelope['nonce'],$envelope['auth_tag'],$aad);
+    $decoded=$plain===false?null:json_decode($plain,true,8,JSON_THROW_ON_ERROR);
+    $check(is_array($decoded)&&$decoded['subject']===$supportPayload['subject']&&$decoded['initial_message']===$supportPayload['initial_message']&&$decoded['order_id']===$orderUuid,
+        'buyer support AES-256-GCM envelope authenticates ticket, message, customer and purpose');
+    $check(strlen($envelope['nonce'])===12&&strlen($envelope['auth_tag'])===16&&strlen($envelope['key_ref'])===16&&
+        $envelope['ciphertext']!==''&&!str_contains($envelope['ciphertext'],$supportPayload['initial_message'])&&
+        strtotime($envelope['retention_until'])>time(),'buyer support stores only bounded authenticated ciphertext and retention metadata');
+    $check((int)$root->query("SELECT COUNT(*) FROM scope011_commerce.support_ticket WHERE customer_id=".$root->quote($buyer))->fetchColumn()===1&&
+        (int)$root->query("SELECT COUNT(*) FROM scope011_ops.outbox_event WHERE aggregate_ref=".$root->quote($ticket)." AND type='support.ticket.created'")->fetchColumn()===1,
+        'buyer support ticket and outbox committed once');
+    $supportDb=$con->buyerSupport();
+    foreach (['SELECT ciphertext FROM scope011_commerce.support_message','UPDATE scope011_commerce.support_message SET ciphertext=NULL','DELETE FROM scope011_commerce.support_message','SELECT password_hash FROM scope011_identity.customer'] as $deniedSql) {
+        try {$supportDb->query($deniedSql);throw new RuntimeException('Buyer support privilege escalation');}
+        catch(PDOException $e){if(!in_array((int)($e->errorInfo[1]??0),[1044,1142,1143],true))throw $e;}
+    }
+    $check(true,'buyer support runtime cannot read ciphertext or identity secrets and cannot mutate/delete messages');
     $buyerRefresh=['refresh_token'=>$buyerPair['refresh_token']];
     $post('admin/refresh',$buyerRefresh,401);
     // Force failure after consumption but before the replacement can persist.
