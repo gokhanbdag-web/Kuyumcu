@@ -1,5 +1,5 @@
 {
-  "version": "0.3.5",
+  "version": "0.3.6",
   "domains": {
     "identity": "k06_identity",
     "catalog": "k06_catalog",
@@ -9,7 +9,7 @@
   },
   "metrics": {
     "tables": 179,
-    "columns": 1237,
+    "columns": 1238,
     "fks": 386,
     "unique": 115,
     "checks": 70,
@@ -15107,6 +15107,11 @@
           "n": "key_ref",
           "t": "BINARY(16)",
           "null": false
+        },
+        {
+          "n": "wrapped_key",
+          "t": "MEDIUMBLOB",
+          "null": true
         },
         {
           "n": "created_at",
