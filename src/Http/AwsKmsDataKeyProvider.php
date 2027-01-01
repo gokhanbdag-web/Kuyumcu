@@ -55,10 +55,16 @@ final class AwsKmsDataKeyProvider
         return $clean;
     }
 
+    private static function requireSecureZeroization(): void
+    {
+        if(!function_exists('sodium_memzero'))
+            throw new RuntimeException('Secure data-key zeroization is unavailable');
+    }
+
     private static function erase(string &$secret): void
     {
-        if(function_exists('sodium_memzero'))sodium_memzero($secret);
-        else $secret=str_repeat("\0",strlen($secret));
+        self::requireSecureZeroization();
+        sodium_memzero($secret);
     }
 
     private function curlTransport(string $url,array $headers,string $body): array
@@ -128,6 +134,7 @@ final class AwsKmsDataKeyProvider
 
     public function generateDataKey(array $context): array
     {
+        self::requireSecureZeroization();
         $response=$this->call('GenerateDataKey',[
             'KeyId'=>$this->keyId,
             'KeySpec'=>'AES_256',
@@ -146,6 +153,7 @@ final class AwsKmsDataKeyProvider
 
     public function decryptDataKey(string $wrappedKey,array $context,string $expectedKeyRef): string
     {
+        self::requireSecureZeroization();
         if(strlen($wrappedKey)<32||strlen($wrappedKey)>8192||strlen($expectedKeyRef)!==16)
             throw new RuntimeException('Wrapped support key is invalid');
         $response=$this->call('Decrypt',[
