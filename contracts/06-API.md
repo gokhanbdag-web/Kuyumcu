@@ -1,3 +1,12 @@
+## 01.01.2027 — audited support transcript read path (v0.3.7 candidate)
+
+`GET /api/v1/admin/support/tickets/{id}/messages` is now implemented on PR #19's K06 feature branch. It requires a current platform-admin session and the distinct `support.transcript.read` entitlement. The reader locks the ticket and message rows to serialize with retention redaction, commits one `audit_event` per message before decrypting or returning plaintext, and decrypts only non-redacted envelopes using the ticket/message/customer/purpose/schema-bound AWS KMS EncryptionContext. Redacted messages return a marker only. The route is bounded to 100 messages and is read-only; file export is not implemented.
+
+Dedicated ops and identity credentials isolate ciphertext reads, audit insertion, admin session validation and permission lookup. The HTTP integration fixture covers denial without entitlement, authorized local-test AES-GCM decryption, per-message access audit, wrong-realm denial, missing ticket and post-retention redacted reads. `AwsKmsDataKeyProvider` fake-transport tests separately cover the SigV4 `Decrypt` contract and encryption-context binding. The local-test provider remains restricted to disposable CI; production uses AWS KMS and fails closed when credentials or key access are unavailable.
+
+Candidate contract: **v0.3.7 / 179 tables / 1,238 columns / 386 FK / 115 unique / 71 CHECK / 468 indexes; 118 operations / 115 paths / 129 schemas**. Exact-head Push/PR CI for the final combined source+documentation SHA is pending. This increment does not close live AWS/IAM/key lifecycle, legal approval, export, A09, full runtime permission/state-transition coverage, production ledger, provider/device, independent security or measured DR acceptance.
+
+---
 ## 01.01.2027 — AWS KMS envelope data-key path (v0.3.6)
 
 `AwsKmsDataKeyProvider` signs regional AWS KMS JSON requests with SigV4, uses `GenerateDataKey(AES_256)` and `Decrypt`, binds the wrapped data key to ticket/message/customer/purpose/schema through KMS EncryptionContext, derives the 16-byte `key_ref` from the returned KMS key ARN, and zeroes the in-process plaintext DEK after AES-256-GCM. Buyer support persists the opaque KMS ciphertext in `support_message.wrapped_key`; the local-test provider remains explicitly separate and stores no wrapped key. Migration `0015_support_wrapped_data_key.sql` adds the nullable envelope field. Retention redaction now clears both message ciphertext and `wrapped_key`, and its DB account has only the necessary update columns.
