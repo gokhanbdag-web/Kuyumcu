@@ -90,6 +90,9 @@ for path, path_item in SPEC["paths"].items():
         assert rule["method"] == method.upper() and rule["path"] == path, (operation_id, rule["method"], rule["path"], method, path)
         assert rule["tags"] == operation.get("tags", []), (operation_id, rule["tags"], operation.get("tags", []))
         assert rule["summary"] == operation.get("summary", operation_id), operation_id
+        if operation_id == "createBuyerSupportRequest":
+            assert rule["description"] == operation.get("description"), operation_id
+            assert rule["response_statuses"] == sorted(operation.get("responses", {}).keys()), operation_id
         assert rule["permission"] == operation.get("x-required-permission"), operation_id
         assert rule["security"] == operation.get("security", []), operation_id
         assert rule["scope_binding"] == operation.get("x-scope-binding"), operation_id
