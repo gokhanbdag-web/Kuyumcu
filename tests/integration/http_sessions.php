@@ -226,7 +226,7 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
     $q=$root->prepare("SELECT COUNT(*) FROM scope011_ops.audit_event WHERE scope_ref=? AND actor_ref=? AND action='buyer.support.ticket.create' AND result='denied'");$q->execute([$buyer,$buyer]);$deniedAudit=(int)$q->fetchColumn();
     $check($ticketCount===1&&$outboxCount===1&&$createAudit===1&&$replayAudit===1&&$deniedAudit===2,
         'buyer support ticket, outbox and append-only create/replay/denial audit committed consistently');
-    $q=$root->prepare('UPDATE scope011_commerce.support_message SET created_at=UTC_TIMESTAMP(6)-INTERVAL 2 DAY,retention_until=UTC_TIMESTAMP(6)-INTERVAL 1 SECOND,wrapped_key=REPEAT('W',48) WHERE id=?');
+    $q=$root->prepare('UPDATE scope011_commerce.support_message SET created_at=UTC_TIMESTAMP(6)-INTERVAL 2 DAY,retention_until=UTC_TIMESTAMP(6)-INTERVAL 1 SECOND,wrapped_key=REPEAT(CHAR(87),48) WHERE id=?');
     $q->execute([$envelope['id']]);
     $retentionWorker=new \Kuyumcu\Http\SupportRetentionWorker($con->supportRetention(),'scope011');
     $redacted=$retentionWorker->redactExpired(10);
