@@ -17853,6 +17853,24 @@
               }
             }
           },
+          "405": {
+            "description": "Method not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Allow": {
+                "schema": {
+                  "type": "string",
+                  "const": "POST"
+                }
+              }
+            }
+          },
           "409": {
             "description": "Idempotency or state conflict",
             "content": {
@@ -17915,7 +17933,8 @@
             "order is inaccessible or deleted"
           ],
           "failure_mode": "deny"
-        }
+        },
+        "description": "Creates a support ticket for the authenticated buyer. The customer identity is resolved only from the current buyer session; caller-supplied customer or tenant identifiers are not accepted. If order_id is supplied, the service locks and rechecks an order belonging to that customer before creating the ticket. The subject, initial message and optional order reference are encrypted together with AES-256-GCM; plaintext is not stored in the commerce database or emitted to the outbox. The ticket, encrypted first message, buyer-scoped idempotency result and outbox event are committed atomically. Repeating the same key and request digest returns the original receipt; reusing the key with a different digest returns 409. Requires server-managed encryption key reference and a configured retention period; unavailable key or policy fails closed."
       }
     }
   },
