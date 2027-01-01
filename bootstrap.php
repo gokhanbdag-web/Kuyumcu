@@ -30,6 +30,7 @@ require_once __DIR__ . '/src/Http/AwsKmsDataKeyProvider.php';
 require_once __DIR__ . '/src/Http/BuyerSupportService.php';
 require_once __DIR__ . '/src/Http/SupportRetentionWorker.php';
 require_once __DIR__ . '/src/Http/SupportLegalHoldService.php';
+require_once __DIR__ . '/src/Http/SupportTranscriptReader.php';
 
 use Kuyumcu\Application\Runtime;
 use Kuyumcu\Infrastructure\Connections;
