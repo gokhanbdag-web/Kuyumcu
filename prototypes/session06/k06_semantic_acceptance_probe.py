@@ -21,7 +21,7 @@ for name, profile in profiles.items():
 
 table_profiles = MATRIX["table_profiles"]
 model_tables = MODEL["tables"]
-assert len(model_tables) == MODEL["metrics"]["tables"] == 177
+assert len(model_tables) == MODEL["metrics"]["tables"] == 179
 assert set(table_profiles) == set(model_tables), {
     "missing": sorted(set(model_tables) - set(table_profiles)),
     "unknown": sorted(set(table_profiles) - set(model_tables)),
@@ -70,6 +70,15 @@ assert all(any(fk["l"] == left and fk["target"] == target and fk["r"] == right f
 assert any("sender_kind='buyer'" in check and "sender_admin_id IS NULL" in check for check in support["checks"])
 assert next(column for column in support["cols"] if column["n"] == "ciphertext")["null"] is True
 assert any("ciphertext IS NULL" in check and "redacted_at IS NOT NULL" in check for check in support["checks"])
+legal_hold = model_tables["support_legal_hold"]
+assert ["ticket_id"] in legal_hold["u"]
+assert any(fk["l"] == ["ticket_id"] and fk["target"] == "support_ticket" for fk in legal_hold["fk"])
+assert any(fk["l"] == ["actor_admin_id"] and fk["target"] == "platform_admin" for fk in legal_hold["fk"])
+hold_events = model_tables["support_legal_hold_event"]
+assert any("action IN ('placed','released')" in check for check in hold_events["checks"])
+assert any(fk["l"] == ["ticket_id"] and fk["target"] == "support_ticket" for fk in hold_events["fk"])
+assert any(fk["l"] == ["actor_admin_id"] and fk["target"] == "platform_admin" for fk in hold_events["fk"])
+
 assert next(column for column in model_tables["import_row"]["cols"] if column["n"] == "target_ref")["null"] is True
 assert any(fk["l"] == ["tenant_ref", "device_ref"] and fk["target"] == "device" for fk in model_tables["diagnostics_event"]["fk"])
 assert any(fk["l"] == ["tenant_ref", "device_ref"] and fk["target"] == "device" for fk in model_tables["support_grant"]["fk"])
@@ -90,7 +99,7 @@ for path, path_item in SPEC["paths"].items():
         assert rule["method"] == method.upper() and rule["path"] == path, (operation_id, rule["method"], rule["path"], method, path)
         assert rule["tags"] == operation.get("tags", []), (operation_id, rule["tags"], operation.get("tags", []))
         assert rule["summary"] == operation.get("summary", operation_id), operation_id
-        if operation_id == "createBuyerSupportRequest":
+        if operation_id in {"createBuyerSupportRequest", "manageSupportLegalHold"}:
             assert rule["description"] == operation.get("description"), operation_id
             assert rule["response_statuses"] == sorted(operation.get("responses", {}).keys()), operation_id
         assert rule["permission"] == operation.get("x-required-permission"), operation_id
@@ -117,7 +126,7 @@ for path, path_item in SPEC["paths"].items():
             assert name in SPEC["components"]["schemas"], (operation_id, name)
             properties = SPEC["components"]["schemas"][name].get("properties", {})
             assert not ({"tenant_id", "customer_id"} & set(properties)), (operation_id, name)
-assert operation_count == 116 == len(operation_ids)
+assert operation_count == 117 == len(operation_ids)
 assert set(operation_rules) == operation_ids
 
 print(f"PASS K06 semantic ownership matrix: {len(table_profiles)} physical tables / {len(profiles)} invariant profiles / {operation_count} OpenAPI operations.")
