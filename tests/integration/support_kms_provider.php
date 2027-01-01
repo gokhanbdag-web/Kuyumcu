@@ -52,6 +52,8 @@ $denied=new AwsKmsDataKeyProvider('us-east-1','alias/kuyumcu-support-test','AKID
     'wJalrXUtnFEMI/K7MDENG+bPxRfiCYEXAMPLEKEY',null,null,
     static fn():array=>[400,'{"__type":"AccessDeniedException"}'],
     static fn():string=>'20150830T123600Z');
-try{$denied->generateDataKey($context);kmsCheck(false,'KMS denial fails closed');}
-catch(RuntimeException){kmsCheck(true,'KMS denial fails closed');}
+$kmsDenied=false;
+try{$denied->generateDataKey($context);}
+catch(RuntimeException){$kmsDenied=true;}
+kmsCheck($kmsDenied,'KMS denial fails closed');
 kmsCheck(count($requests)===3,'KMS calls are bounded to requested generate/decrypt operations');
