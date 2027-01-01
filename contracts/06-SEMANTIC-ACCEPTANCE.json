@@ -567,6 +567,14 @@
       "idempotency": "one-use grant/proof and revocation epoch",
       "audit": "request, approval, connect, access, denial, revoke and expiry metadata",
       "failure": "deny remote shell, broad scope, wrong device, absent consent and revoked grant"
+    },
+    "seller-applications": {
+      "profile": "identity.seller-verification",
+      "actor": "buyer applicant and separately authorized platform verifier",
+      "scope": "application identity and private verification evidence",
+      "idempotency": "bounded key required for application and decision mutations",
+      "audit": "application state, reviewer, decision and evidence reference",
+      "failure": "deny duplicate, stale, unauthorized and cross-tenant decisions"
     }
   }
 }
