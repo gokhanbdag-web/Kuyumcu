@@ -131,7 +131,8 @@ final class SupportTranscriptReader
             if(count($rows)>100){$this->ops->rollBack();return self::result(413,'transcript_too_large','Transcript exceeds the read limit');}
             $correlation=random_bytes(16);
             foreach($rows as $row){
-                $digest=hash('sha256',"kuyumcu/support-transcript/read/v1\0".$ticket.$row['id'].$actor->id.$row['key_ref'],true);
+                $cipherDigest=hash('sha256',(string)($row['ciphertext']??''),true);
+                $digest=hash('sha256',"kuyumcu/support-transcript/read/v1\0".$ticket.$row['id'].$actor->id.$row['key_ref'].$cipherDigest,true);
                 $this->ops->prepare("INSERT INTO $ops.audit_event(id,scope_ref,actor_ref,action,result,correlation,digest,at)
                     VALUES (?,?,?,?,?,?,?,UTC_TIMESTAMP(6))")
                     ->execute([random_bytes(16),$row['id'],$actor->id,'support.transcript.message.read','authorized',$correlation,$digest]);
