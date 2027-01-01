@@ -1,3 +1,13 @@
+## 01.01.2027 — K06/60 v0.3.7 audited support transcript reader candidate
+
+- Added `SupportTranscriptReader` and `GET /api/v1/admin/support/tickets/{id}/messages` with current admin session and `support.transcript.read` entitlement.
+- Dedicated transcript ops/identity DB accounts; ticket/message locks serialize the read decision with retention redaction.
+- Commits a per-message access audit event before decrypting or returning plaintext; audit digest is envelope-bound and never contains message plaintext.
+- Connects AWS KMS `Decrypt` using the same ticket/message/customer/purpose/schema EncryptionContext as creation; redacted messages expose only a marker; bounded to 100 messages.
+- Adds HTTP regressions for missing entitlement, successful fixture decryption, audit count, wrong realm, missing ticket and post-retention redacted read. No file export.
+- Candidate contract: 179 tables / 1,238 columns / 386 FK / 115 unique / 71 CHECK / 468 indexes; 118 operations / 115 paths / 129 schemas. Final combined exact-head Push/PR CI pending; K06 remains open, K07 not started, no merge/deployment.
+
+---
 ## 01.01.2027 — K06/60 v0.3.6 AWS KMS envelope data-key path
 
 - Added AwsKmsDataKeyProvider: regional AWS KMS SigV4 GenerateDataKey(AES_256) / Decrypt, message-bound EncryptionContext, KMS key ARN-derived key_ref and plaintext DEK zeroization.
