@@ -31,11 +31,18 @@ for table, profile_name in table_profiles.items():
     domain = model_tables[table]["domain"]
     assert profiles[profile_name]["owner"] == domain, (table, domain, profile_name)
     cols = {column["n"]: column for column in model_tables[table]["cols"]}
+    assert len(cols) == len(model_tables[table]["cols"]), ("duplicate column", table)
     assert all(key in cols and not cols[key]["null"] for key in model_tables[table]["keys"]), table
+    assert all(column in cols for unique in model_tables[table]["u"] for column in unique), ("unique column", table)
+    assert all(column in cols for index in model_tables[table]["idx"] for column in index), ("index column", table)
+    assert all(isinstance(check, str) and check.strip() for check in model_tables[table]["checks"]), ("empty check", table)
     for fk in model_tables[table]["fk"]:
         target = model_tables[fk["target"]]
+        assert len(fk["l"]) == len(fk["r"]) > 0, ("foreign-key arity", table, fk)
+        assert all(column in cols for column in fk["l"]), ("foreign-key source column", table, fk)
         assert fk["r"] in [target["keys"], *target["u"]], (table, fk)
         target_cols = {column["n"]: column for column in target["cols"]}
+        assert all(column in target_cols for column in fk["r"]), ("foreign-key target column", table, fk)
         assert all(cols[left]["t"] == target_cols[right]["t"] for left, right in zip(fk["l"], fk["r"])), (table, fk)
 
 # High-consequence cross-domain invariants are asserted against the actual model,
