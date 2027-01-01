@@ -4,7 +4,7 @@
 - Buyer support aws-kms mode persists opaque wrapped DEK in support_message.wrapped_key; local-test remains fixture-only. Migration 0015_support_wrapped_data_key.sql adds the field.
 - Retention redaction now removes both ciphertext and wrapped DEK; legal hold prevents both from being erased until release.
 - Deterministic fake KMS transport tests the fixed SigV4 signature vector, GenerateDataKey/Decrypt, encryption-context binding, key-reference validation and fail-closed KMS errors.
-- Candidate: 179 tables / 1,238 columns / 386 FK / 115 unique / 71 CHECK / 468 indexes; 117 operations / 114 paths / 127 schemas. v0.3.6 exact-head CI pending.
+- Candidate: 179 tables / 1,238 columns / 386 FK / 115 unique / 71 CHECK / 468 indexes; 117 operations / 114 paths / 127 schemas. Exact-head Push 3/3 + PR 3/3 passed on source SHA 51c843cb802eb1d0df8ebdf3b1bcd7a2f3cfada0; all six raw logs checked out the exact SHA.
 - Real AWS account/IAM role/key policy, short-lived credential delivery, key rotation/deletion/CloudTrail/backup purge, transcript read/export/access audit/legal approval, A09, signed ledger and external integrations remain open. No merge/deployment; K06 open, K07 not started.
 
 ---
