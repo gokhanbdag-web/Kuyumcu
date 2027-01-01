@@ -1,3 +1,5 @@
+> **01.01.2027 current design candidate:** Main physical model/OpenAPI v0.3.4 is 177 tables / 1,225 columns / 382 FK / 114 unique / 69 CHECK / 465 indexes and 116 operations / 113 paths / 125 schemas. PR #19 adds a 29-profile semantic ownership matrix covering every table and operation with a Specification CI probe. This does not constitute runtime implementation or final architecture acceptance; full domain transition review and A09 remain open. Historical notes below are retained as dated context.
+
 # 06/60 — teknik mimari sözleşmesi v0.1 (inceleme adayı)
 > 30.12.2026: Bu v0.1 belge mantıksal mimari temelidir; güncel fiziksel model/OpenAPI aday sürümü v0.3.4'tür (177 tablo, 1.225 kolon, 382 FK, 114 unique, 69 CHECK, 465 index; 116 operation/113 path/125 schema). Üretim kodu veya K06 nihai kabulü değildir. Güncel semantik uzlaştırma ve açık kapılar: [06-V028-RECONCILIATION.md](06-V028-RECONCILIATION.md); müşteri/satıcı/destek sahipliği: [06-OWNERSHIP-SEMANTICS.md](06-OWNERSHIP-SEMANTICS.md). K06 açık, K07 başlamadı.
 
