@@ -108,7 +108,7 @@ final class SupportLegalHoldService
                 $old->execute([$scope,$idempotency]);$row=$old->fetch(PDO::FETCH_ASSOC);
                 $this->ops->rollBack();
                 if($row&&hash_equals($row['request_hash'],$requestHash)&&$row['state']==='complete'&&is_string($row['result_ref'])&&strlen($row['result_ref'])===16) {
-                    $replayCorrelation=substr(hash('sha256',"kuyumcu/support-legal-hold/replay\\0".$row['result_ref'],true),0,16);
+                    $replayCorrelation=substr(hash('sha256',"kuyumcu/support-legal-hold/replay\0".$row['result_ref'],true),0,16);
                     return [200,['id'=>self::uuid($row['result_ref']),'state'=>'replayed','correlation_id'=>self::uuid($replayCorrelation)]];
                 }
                 return self::result(409,'idempotency_conflict','The idempotency key is already in use');
