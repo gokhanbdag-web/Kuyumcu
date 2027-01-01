@@ -9,6 +9,7 @@ use RuntimeException;
 final class AwsKmsDataKeyProvider
 {
     private readonly Closure $transport;
+    private readonly Closure $clock;
     private readonly string $endpoint;
 
     public function __construct(
@@ -18,7 +19,8 @@ final class AwsKmsDataKeyProvider
         private readonly string $secretKey,
         private readonly ?string $sessionToken=null,
         ?string $endpoint=null,
-        ?callable $transport=null
+        ?callable $transport=null,
+        ?callable $clock=null
     ) {
         if(!preg_match('/\A[a-z]{2}(?:-gov)?-[a-z]+-\d\z/D',$region)||trim($keyId)===''||
             !preg_match('/\A[A-Z0-9]{8,32}\z/D',$accessKey)||strlen($secretKey)<32)
@@ -29,6 +31,7 @@ final class AwsKmsDataKeyProvider
             isset($parts['user'])||isset($parts['pass'])||isset($parts['fragment'])||isset($parts['query']))
             throw new RuntimeException('AWS KMS endpoint must be an HTTPS origin');
         $this->transport=$transport!==null?Closure::fromCallable($transport):Closure::fromCallable([$this,'curlTransport']);
+        $this->clock=$clock!==null?Closure::fromCallable($clock):static fn():string=>gmdate('Ymd\\THis\\Z');
     }
 
     public function keyReference(string $keyId): string
@@ -85,6 +88,7 @@ final class AwsKmsDataKeyProvider
         if(isset($parts['port']))$host.=':'.$parts['port'];
         $uri=(string)($parts['path']??'/');
         if($uri==='')$uri='/';
+        ksort($payload,SORT_STRING);
         $body=json_encode($payload,JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
         $amzDate=gmdate('Ymd\THis\Z');
         $date=substr($amzDate,0,8);
