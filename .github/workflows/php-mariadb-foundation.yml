@@ -50,6 +50,7 @@ jobs:
           /tmp/k12check/bin/pip install -q openapi-spec-validator==0.7.2
           /tmp/k12check/bin/openapi-spec-validator contracts/k12.openapi.json
           php -l index.php
+          php -l bootstrap.php
           php -l src/Http/Kernel.php
           php -l src/Http/BuyerSupportService.php
           php -l src/Http/SupportRetentionWorker.php
