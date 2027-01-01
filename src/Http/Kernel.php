@@ -51,6 +51,7 @@ final class Kernel
         $path=$s['REQUEST_URI'];
         $buyerSupport=$path==='/api/v1/buyer/support/requests';
         $supportLegalHold=$path==='/api/v1/admin/support/legal-holds';
+        $supportTranscript=preg_match('~\\A/api/v1/admin/support/tickets/([0-9a-f-]{36})/messages\\z~D',$path,$transcript);
         if (!$this->limit($s['REMOTE_ADDR'])) {
             header('Retry-After: '.(60-time()%60));
             if ($buyerSupport) return [429,['code'=>'rate_limited','message'=>'Too many requests','correlation_id'=>self::correlationId(),'retryable'=>true]];
@@ -58,7 +59,7 @@ final class Kernel
         }
         $stock=preg_match('~^/api/v1/staff/stock/([a-f0-9]{32})/([a-f0-9]{32})/([a-f0-9]{32})/([a-f0-9]{32})$~D',$path,$ids);
         $auth=preg_match('~^/api/v1/auth/(buyer|staff|admin)/(login|mfa|refresh)$~D',$path,$route);
-        if (!$stock&&!$auth&&!$buyerSupport&&!$supportLegalHold&&!in_array($path,['/','/health',self::EVENT],true)) return [404,['error'=>'not_found']];
+        if (!$stock&&!$auth&&!$buyerSupport&&!$supportLegalHold&&!$supportTranscript&&!in_array($path,['/','/health',self::EVENT],true)) return [404,['error'=>'not_found']];
         $method=($auth||$buyerSupport||$supportLegalHold||$path===self::EVENT)?'POST':'GET';
         if ($s['REQUEST_METHOD']!==$method) {
             header("Allow: $method");
@@ -68,6 +69,7 @@ final class Kernel
         if ($auth) return (new Authentication($this->connections))->handle($s,$route[1],$route[2]);
         if ($buyerSupport) return (new BuyerSupportService($this->connections->buyerSupport(),$this->connections->buyerSupportIdentity(),$this->prefix))->handle($s);
         if ($supportLegalHold) return (new SupportLegalHoldService($this->connections->supportGovernance(),$this->connections->supportGovernanceIdentity(),$this->prefix))->handle($s);
+        if ($supportTranscript) return (new SupportTranscriptReader($this->connections->supportTranscriptReader(),$this->connections->supportTranscriptIdentity(),$this->prefix))->handle($s,$transcript[1]);
         if ($path===self::EVENT) return $this->receipt($s);
         if (!$stock) {
             (new WarehouseStockReader($this->connections->warehouseReader()))->checkConfiguration();
