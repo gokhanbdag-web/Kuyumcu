@@ -331,15 +331,6 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
     };
     $post('admin/mfa',$assertion('https://other.example.test'),401);
     $adminPair=$post('admin/mfa',$assertion('https://admin.example.test'));
-    $holdRole=random_bytes(16);
-    sql($root,"INSERT INTO scope011_identity.admin_role(id,code,permission_version) VALUES (?,?,1)",[$holdRole,'support-legal-hold-test']);
-    foreach(['support.legal_hold.place','support.legal_hold.release'] as $permissionCode){
-        $permissionQuery=$root->prepare('SELECT id FROM scope011_identity.permission WHERE code=?');
-        $permissionQuery->execute([$permissionCode]);$permissionId=$permissionQuery->fetchColumn();
-        if(!is_string($permissionId)||strlen($permissionId)!==16)throw new RuntimeException('Support legal hold permission seed missing');
-        sql($root,'INSERT INTO scope011_identity.admin_role_permission(role_id,permission_id) VALUES (?,?)',[$holdRole,$permissionId]);
-    }
-    sql($root,'INSERT INTO scope011_identity.admin_role_member(admin_id,role_id) VALUES (?,?)',[$admin,$holdRole]);
     $buyerPairForHold=$buyerLogin();
     $holdPayload=['purpose'=>'account','subject'=>'Legal hold test','initial_message'=>'Retention must pause while a legal hold is active'];
     $holdTicket=$hit('/api/v1/buyer/support/requests',200,
@@ -353,6 +344,19 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
     $holdPath='/api/v1/admin/support/legal-holds';
     $holdCommand=['action'=>'place','ticket_id'=>$holdTicket['id'],'reason_digest'=>hash('sha256','test legal basis')];
     $holdHeaders=['Content-Type: application/json','Authorization: Bearer '.$adminPair['access_token'],'Idempotency-Key: support-legal-hold-place-0001'];
+    $deniedHold=$hit($holdPath,403,['Content-Type: application/json','Authorization: Bearer '.$adminPair['access_token'],'Idempotency-Key: support-legal-hold-denied-0001'],json_encode($holdCommand,JSON_THROW_ON_ERROR));
+    $deniedAuditQuery=$root->prepare("SELECT COUNT(*) FROM scope011_ops.audit_event WHERE scope_ref=? AND actor_ref=? AND action='support.legal_hold.place' AND result='denied'");
+    $deniedAuditQuery->execute([$holdTicketBytes,$admin]);$deniedAuditCount=(int)$deniedAuditQuery->fetchColumn();
+    $check($deniedHold['code']==='forbidden'&&$deniedAuditCount===1,'missing legal-hold entitlement is denied and audited');
+    $holdRole=random_bytes(16);
+    sql($root,"INSERT INTO scope011_identity.admin_role(id,code,permission_version) VALUES (?,?,1)",[$holdRole,'support-legal-hold-test']);
+    foreach(['support.legal_hold.place','support.legal_hold.release'] as $permissionCode){
+        $permissionQuery=$root->prepare('SELECT id FROM scope011_identity.permission WHERE code=?');
+        $permissionQuery->execute([$permissionCode]);$permissionId=$permissionQuery->fetchColumn();
+        if(!is_string($permissionId)||strlen($permissionId)!==16)throw new RuntimeException('Support legal hold permission seed missing');
+        sql($root,'INSERT INTO scope011_identity.admin_role_permission(role_id,permission_id) VALUES (?,?)',[$holdRole,$permissionId]);
+    }
+    sql($root,'INSERT INTO scope011_identity.admin_role_member(admin_id,role_id) VALUES (?,?)',[$admin,$holdRole]);
     $placed=$hit($holdPath,200,$holdHeaders,json_encode($holdCommand,JSON_THROW_ON_ERROR));
     $placedReplay=$hit($holdPath,200,$holdHeaders,json_encode($holdCommand,JSON_THROW_ON_ERROR));
     $check($placed['state']==='placed'&&$placedReplay['state']==='replayed'&&$placedReplay['id']===$placed['id'],
