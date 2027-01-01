@@ -103,7 +103,7 @@ final class Grants
         $commerce=chr(96).$this->prefix.'_commerce'.chr(96);
         $this->admin->exec("CREATE USER $account IDENTIFIED BY ".$this->admin->quote($password));
         try {
-            $this->admin->exec("GRANT SELECT (id,ticket_id,retention_until,redacted_at), UPDATE (ciphertext,redacted_at) ON $commerce.support_message TO $account");
+            $this->admin->exec("GRANT SELECT (id,ticket_id,retention_until,redacted_at), UPDATE (ciphertext,wrapped_key,redacted_at) ON $commerce.support_message TO $account");
             $this->admin->exec("GRANT SELECT (id) ON $commerce.support_ticket TO $account");
             $this->admin->exec("GRANT INSERT ON $ops.outbox_event TO $account");
             $this->admin->exec("GRANT INSERT ON $ops.audit_event TO $account");
