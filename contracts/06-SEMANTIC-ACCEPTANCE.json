@@ -3191,7 +3191,7 @@
       "scope": "one support ticket; bounded maximum 100 messages; only envelope ciphertext is decrypted",
       "idempotency": "read-only; no mutation",
       "audit": "append one audit event per message before decrypting or returning plaintext; actor, message scope, decision and ciphertext-envelope digest; never plaintext",
-      "failure": "deny stale or wrong-realm session, missing entitlement, unknown ticket, redacted ciphertext, invalid authentication tag, wrong KMS encryption context and unavailable KMS",
+      "failure": "deny stale or wrong-realm session, missing entitlement, invalid access-reason digest, unknown ticket, redacted ciphertext, invalid authentication tag, wrong KMS encryption context and unavailable KMS",
       "profile": "commerce.support",
       "request_schema": null,
       "scope_binding": {
@@ -3200,12 +3200,14 @@
         ],
         "must_revalidate_against": [
           "authenticated platform-admin session",
-          "support.transcript.read entitlement"
+          "support.transcript.read entitlement",
+          "valid X-Access-Reason-Digest for the approved access case"
         ],
         "deny_if": [
           "ticket unavailable",
           "message redacted",
-          "message envelope authentication fails"
+          "message envelope authentication fails",
+          "missing or invalid access-reason digest"
         ],
         "failure_mode": "deny"
       },
