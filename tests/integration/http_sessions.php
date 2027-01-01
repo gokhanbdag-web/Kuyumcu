@@ -363,16 +363,6 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
     $check((int)$transcriptAudit->fetchColumn()===1,
         'each decrypted support message has one access audit committed before response');
     $hit($transcriptPath,401,['Authorization: Bearer '.$token]);
-    $missingTranscript='/api/v1/admin/support/tickets/'.sprintf('%08x-%04x-4%03x-8%03x-%012x',1,1,1,1,1).'/messages';
-    $hit($missingTranscript,404,['Authorization: Bearer '.$adminPair['access_token']]);
-    $root->prepare('UPDATE scope011_commerce.support_message SET created_at=UTC_TIMESTAMP(6)-INTERVAL 2 DAY,retention_until=UTC_TIMESTAMP(6)-INTERVAL 1 SECOND WHERE id=?')
-        ->execute([$transcriptMessage]);
-    $transcriptRedactedCount=$retentionForHold->redactExpired(10);
-    $redactedTranscript=$hit($transcriptPath,200,['Authorization: Bearer '.$adminPair['access_token']]);
-    $transcriptAudit->execute([$transcriptMessage]);
-    $check($transcriptRedactedCount===1&&$redactedTranscript['count']===1&&$redactedTranscript['messages'][0]['redacted']===true&&
-        !isset($redactedTranscript['messages'][0]['message'])&&(int)$transcriptAudit->fetchColumn()===2,
-        'retention-redacted transcript reveals no plaintext and records each subsequent message access');
     $buyerPairForHold=$buyerLogin();
     $holdPayload=['purpose'=>'account','subject'=>'Legal hold test','initial_message'=>'Retention must pause while a legal hold is active'];
     $holdTicket=$hit('/api/v1/buyer/support/requests',200,
@@ -419,6 +409,16 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
     $holdEventQuery->execute([$holdTicketBytes]);$holdEventCount=(int)$holdEventQuery->fetchColumn();
     $check($released['state']==='released'&&$afterRelease===1&&$releasedCipher['ciphertext']===null&&$releasedCipher['wrapped_key']===null&&$holdEventCount===2,
         'legal hold release is audited and retention resumes exactly once');
+    $missingTranscript='/api/v1/admin/support/tickets/'.sprintf('%08x-%04x-4%03x-8%03x-%012x',1,1,1,1,1).'/messages';
+    $hit($missingTranscript,404,['Authorization: Bearer '.$adminPair['access_token']]);
+    $root->prepare('UPDATE scope011_commerce.support_message SET created_at=UTC_TIMESTAMP(6)-INTERVAL 2 DAY,retention_until=UTC_TIMESTAMP(6)-INTERVAL 1 SECOND WHERE id=?')
+        ->execute([$transcriptMessage]);
+    $transcriptRedactedCount=$retentionForHold->redactExpired(10);
+    $redactedTranscript=$hit($transcriptPath,200,['Authorization: Bearer '.$adminPair['access_token']]);
+    $transcriptAudit->execute([$transcriptMessage]);
+    $check($transcriptRedactedCount===1&&$redactedTranscript['count']===1&&$redactedTranscript['messages'][0]['redacted']===true&&
+        !isset($redactedTranscript['messages'][0]['message'])&&(int)$transcriptAudit->fetchColumn()===2,
+        'retention-redacted transcript reveals no plaintext and records each subsequent message access');
     $missingRelease=$hit($holdPath,409,['Content-Type: application/json','Authorization: Bearer '.$adminPair['access_token'],'Idempotency-Key: support-legal-hold-release-0002'],json_encode($releaseCommand,JSON_THROW_ON_ERROR));
     $check($missingRelease['code']==='hold_missing','cannot release an absent legal hold');
     $hit($holdPath,401,['Content-Type: application/json','Idempotency-Key: support-legal-hold-no-auth'],json_encode($holdCommand,JSON_THROW_ON_ERROR));
