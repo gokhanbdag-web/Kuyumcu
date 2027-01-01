@@ -7,7 +7,7 @@ require_once dirname(__DIR__).'/bootstrap.php';
 try {
     $token=getenv('AWS_SESSION_TOKEN');
     $endpoint=getenv('KUYUMCU_SUPPORT_KMS_ENDPOINT');
-    $kms=new \\Kuyumcu\\Http\\AwsKmsDataKeyProvider(
+    $kms=new \Kuyumcu\Http\AwsKmsDataKeyProvider(
         (string)getenv('AWS_REGION'),
         (string)getenv('KUYUMCU_SUPPORT_KMS_KEY_ID'),
         (string)getenv('AWS_ACCESS_KEY_ID'),
