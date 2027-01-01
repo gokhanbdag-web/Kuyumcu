@@ -40,9 +40,32 @@ final class BuyerSupportService
         return $count===false?-1:$count;
     }
 
-    private static function response(int $status,string $code,string $message,bool $retryable=false): array
+    private static function response(int $status,string $code,string $message,bool $retryable=false,?string $correlation=null): array
     {
-        return [$status,['code'=>$code,'message'=>$message,'correlation_id'=>self::uuid(self::randomId()),'retryable'=>$retryable]];
+        return [$status,['code'=>$code,'message'=>$message,'correlation_id'=>self::uuid($correlation??self::randomId()),'retryable'=>$retryable]];
+    }
+
+    private function audit(string $scope,string $actor,string $action,string $result,string $digest,?string $correlation=null): string
+    {
+        $correlation??=self::randomId();
+        $ops=chr(96).$this->prefix.'_ops'.chr(96);
+        $this->db->prepare("INSERT INTO $ops.audit_event(id,scope_ref,actor_ref,action,result,correlation,digest,at) VALUES (?,?,?,?,?,?,?,UTC_TIMESTAMP(6))")
+            ->execute([self::randomId(),$scope,$actor,$action,$result,$correlation,$digest]);
+        return $correlation;
+    }
+
+    private function auditDenied(string $customer,string $action,string $digest): string
+    {
+        if($this->db->inTransaction())$this->db->rollBack();
+        $this->db->beginTransaction();
+        try {
+            $correlation=$this->audit($customer,$customer,$action,'denied',$digest);
+            $this->db->commit();
+            return $correlation;
+        } catch(Throwable $error) {
+            if($this->db->inTransaction())$this->db->rollBack();
+            throw $error;
+        }
     }
 
     private static function uniqueFlatObjectKeys(string $raw): bool
@@ -169,15 +192,16 @@ final class BuyerSupportService
                 $q=$this->db->prepare("SELECT request_hash,result_ref,state FROM $ops.idempotency_record WHERE scope_hash=? AND $quotedKey=? FOR UPDATE");
                 $q->execute([$scope,$key]);$old=$q->fetch(PDO::FETCH_ASSOC);
                 if (!$old||!hash_equals($old['request_hash'],$requestHash)) {
-                    $this->db->rollBack();
-                    return self::response(409,'idempotency_conflict','The idempotency key was already used for a different request');
+                    $correlation=$this->auditDenied($customer,'buyer.support.ticket.create',$requestHash);
+                    return self::response(409,'idempotency_conflict','The idempotency key was already used for a different request',false,$correlation);
                 }
                 if ($old['state']==='complete'&&is_string($old['result_ref'])&&strlen($old['result_ref'])===16) {
+                    $correlation=$this->audit($customer,$customer,'buyer.support.ticket.replay','returned',$requestHash);
                     $this->db->commit();
-                    return [200,['id'=>self::uuid($old['result_ref']),'state'=>'accepted','version'=>1,'correlation_id'=>self::uuid(self::randomId())]];
+                    return [200,['id'=>self::uuid($old['result_ref']),'state'=>'accepted','version'=>1,'correlation_id'=>self::uuid($correlation)]];
                 }
-                $this->db->rollBack();
-                return self::response(409,'request_in_progress','The original request has not completed');
+                $correlation=$this->auditDenied($customer,'buyer.support.ticket.create',$requestHash);
+                return self::response(409,'request_in_progress','The original request has not completed',false,$correlation);
             }
 
             if (isset($input['order_id'])) {
@@ -186,8 +210,8 @@ final class BuyerSupportService
                 $q->execute([$orderId,$customer]);
                 $orders=$q->fetchAll(PDO::FETCH_ASSOC);
                 if (count($orders)!==1||!is_string($orders[0]['state'])||$orders[0]['state']==='') {
-                    $this->db->rollBack();
-                    return self::response(404,'order_unavailable','The referenced order is not available to this buyer');
+                    $correlation=$this->auditDenied($customer,'buyer.support.ticket.create',$requestHash);
+                    return self::response(404,'order_unavailable','The referenced order is not available to this buyer',false,$correlation);
                 }
             }
 
@@ -197,11 +221,12 @@ final class BuyerSupportService
                 ->execute([$message,$ticket,$customer,$cipher,$nonce,$tag,$keyRef,$retentionUntil]);
             $this->db->prepare("INSERT INTO $ops.outbox_event(id,scope_ref,aggregate_ref,version,type,payload_ref,created_at) VALUES (?,?,?,?,?,?,UTC_TIMESTAMP(6))")
                 ->execute([self::randomId(),'buyer',$ticket,1,'support.ticket.created',$message]);
+            $correlation=$this->audit($customer,$customer,'buyer.support.ticket.create','created',hash('sha256',$requestHash.$ticket.$message,true));
             $update=$this->db->prepare("UPDATE $ops.idempotency_record SET result_ref=?,state='complete' WHERE scope_hash=? AND $quotedKey=? AND state='processing'");
             $update->execute([$ticket,$scope,$key]);
             if ($update->rowCount()!==1) throw new \RuntimeException('Idempotency completion failed');
             $this->db->commit();
-            return [200,['id'=>self::uuid($ticket),'state'=>'accepted','version'=>1,'correlation_id'=>self::uuid(self::randomId())]];
+            return [200,['id'=>self::uuid($ticket),'state'=>'accepted','version'=>1,'correlation_id'=>self::uuid($correlation)]];
         } catch (Throwable $e) {
             if ($this->db->inTransaction()) $this->db->rollBack();
             throw $e;
