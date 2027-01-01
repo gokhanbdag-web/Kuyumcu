@@ -221,6 +221,9 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
     $q=$root->prepare("SELECT COUNT(*) FROM scope011_ops.outbox_event WHERE aggregate_ref=? AND type='support.ticket.created'");$q->execute([$ticket]);$outboxCount=(int)$q->fetchColumn();
     $check($ticketCount===1&&$outboxCount===1,'buyer support ticket and outbox committed once');
     $supportDb=$con->buyerSupport();
+    $supportIdentity=$con->buyerSupportIdentity();
+    try {$supportIdentity->query('SELECT password_hash FROM customer');throw new RuntimeException('Buyer session reader exposed password hashes');}
+    catch(PDOException $e){if(!in_array((int)($e->errorInfo[1]??0),[1044,1142,1143],true))throw $e;}
     foreach (['SELECT ciphertext FROM scope011_commerce.support_message','UPDATE scope011_commerce.support_message SET ciphertext=NULL','DELETE FROM scope011_commerce.support_message','SELECT password_hash FROM scope011_identity.customer'] as $deniedSql) {
         try {$supportDb->query($deniedSql);throw new RuntimeException('Buyer support privilege escalation');}
         catch(PDOException $e){if(!in_array((int)($e->errorInfo[1]??0),[1044,1142,1143],true))throw $e;}
