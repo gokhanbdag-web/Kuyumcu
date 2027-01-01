@@ -333,6 +333,16 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
     $post('admin/mfa',$assertion('https://other.example.test'),401);
     $adminPair=$post('admin/mfa',$assertion('https://admin.example.test'));
 
+    $transcriptOpsConnection=$con->supportTranscriptReader();
+    try{$transcriptOpsConnection->query('SELECT id FROM scope011_ops.audit_event LIMIT 1');throw new RuntimeException('Transcript reader can inspect audit log');}
+    catch(PDOException $error){if(!in_array($error->errorInfo[1]??0,[1142,1143],true))throw $error;}
+    try{$transcriptOpsConnection->exec('UPDATE scope011_commerce.support_message SET ciphertext=ciphertext LIMIT 1');throw new RuntimeException('Transcript reader can mutate messages');}
+    catch(PDOException $error){if(!in_array($error->errorInfo[1]??0,[1142,1143],true))throw $error;}
+    $transcriptIdentityConnection=$con->supportTranscriptIdentity();
+    try{$transcriptIdentityConnection->exec('UPDATE scope011_identity.platform_admin SET status=status LIMIT 1');throw new RuntimeException('Transcript identity can mutate admins');}
+    catch(PDOException $error){if(!in_array($error->errorInfo[1]??0,[1142,1143],true))throw $error;}
+    $check(true,'transcript reader can only read scoped encrypted columns and append audit; identity account is read-only');
+
     $buyerPairForTranscript=$buyerLogin();
     $transcriptPayload=['purpose'=>'account','subject'=>'Transcript read test','initial_message'=>'Encrypted support message must be audited before decryption'];
     $transcriptTicket=$hit('/api/v1/buyer/support/requests',200,
