@@ -121,12 +121,12 @@ final class SupportTranscriptReader
         $q=chr(96);$ops=$q.$this->prefix.'_ops'.$q;$commerce=$q.$this->prefix.'_commerce'.$q;
         $this->ops->beginTransaction();
         try {
-            $find=$this->ops->prepare("SELECT id,customer_id,purpose FROM $commerce.support_ticket WHERE id=?");
+            $find=$this->ops->prepare("SELECT id,customer_id,purpose FROM $commerce.support_ticket WHERE id=? FOR UPDATE");
             $find->execute([$ticket]);$owner=$find->fetch(PDO::FETCH_ASSOC);
             if(!$owner||!is_string($owner['customer_id'])||strlen($owner['customer_id'])!==16)
                 {$this->ops->rollBack();return self::result(404,'ticket_unavailable','Ticket not found');}
             $query=$this->ops->prepare("SELECT id,ticket_id,sender_kind,ciphertext,nonce,auth_tag,key_ref,wrapped_key,created_at,redacted_at
-                FROM $commerce.support_message WHERE ticket_id=? ORDER BY created_at,id LIMIT 101");
+                FROM $commerce.support_message WHERE ticket_id=? ORDER BY created_at,id LIMIT 101 FOR UPDATE");
             $query->execute([$ticket]);$rows=$query->fetchAll(PDO::FETCH_ASSOC);
             if(count($rows)>100){$this->ops->rollBack();return self::result(413,'transcript_too_large','Transcript exceeds the read limit');}
             $correlation=random_bytes(16);
