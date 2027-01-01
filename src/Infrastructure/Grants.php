@@ -121,6 +121,9 @@ final class Grants
         $schema=chr(96).$this->prefix.'_identity'.chr(96);
         $this->admin->exec("CREATE USER $account IDENTIFIED BY ".$this->admin->quote($password));
         try {
+            $this->admin->exec("INSERT IGNORE INTO $schema.permission(id,code,resource,action) VALUES
+                (UNHEX('06000000000040008000000000000001'),'support.legal_hold.place','support.legal_hold','place'),
+                (UNHEX('06000000000040008000000000000002'),'support.legal_hold.release','support.legal_hold','release')");
             foreach([
                 'verified_session'=>'token_hash,realm,account_id,tenant_id,account_epoch,device_id,device_epoch,bound_branch,device_key_hash,expires_at,revoked_at',
                 'platform_admin'=>'id,status,auth_epoch',
