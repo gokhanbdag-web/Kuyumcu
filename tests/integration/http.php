@@ -40,6 +40,15 @@ putenv('KUYUMCU_SUPPORT_ALLOW_LOCAL_TEST=1');
     (new Grants($root,'scope011'))->provisionSupportGovernanceIdentity('scope011_support_gov_id',$governanceIdentityPass,'%');
     putenv('KUYUMCU_SUPPORT_GOVERNANCE_IDENTITY_USER=scope011_support_gov_id');
     putenv('KUYUMCU_SUPPORT_GOVERNANCE_IDENTITY_PASSWORD='.$governanceIdentityPass);
+
+    $transcriptPass=bin2hex(random_bytes(24));
+    (new Grants($root,'scope011'))->provisionSupportTranscriptReader('scope011_support_transcript',$transcriptPass,'%');
+    putenv('KUYUMCU_SUPPORT_TRANSCRIPT_READER_USER=scope011_support_transcript');
+    putenv('KUYUMCU_SUPPORT_TRANSCRIPT_READER_PASSWORD='.$transcriptPass);
+    $transcriptIdentityPass=bin2hex(random_bytes(24));
+    (new Grants($root,'scope011'))->provisionSupportTranscriptIdentity('scope011_support_transcript_id',$transcriptIdentityPass,'%');
+    putenv('KUYUMCU_SUPPORT_TRANSCRIPT_IDENTITY_USER=scope011_support_transcript_id');
+    putenv('KUYUMCU_SUPPORT_TRANSCRIPT_IDENTITY_PASSWORD='.$transcriptIdentityPass);
     putenv('KUYUMCU_MFA_KEY_HEX='.bin2hex($key));
     putenv('KUYUMCU_DUMMY_HASH='.\Kuyumcu\Identity\Credentials::hash(bin2hex(random_bytes(24))));
     putenv('KUYUMCU_ADMIN_RP=admin.example.test');
