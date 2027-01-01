@@ -52,6 +52,8 @@ jobs:
           php -l index.php
           php -l src/Http/Kernel.php
           php -l src/Http/BuyerSupportService.php
+          php -l src/Http/SupportRetentionWorker.php
+          php -l bin/support-retention.php
           php -l tests/integration/http.php
           echo 'PASS K12 Composer absent and OpenAPI validated'
       - name: Lint and integration
