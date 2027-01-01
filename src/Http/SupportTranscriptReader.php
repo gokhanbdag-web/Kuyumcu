@@ -114,11 +114,16 @@ final class SupportTranscriptReader
             return self::result(401,'unauthorized','Authentication required');
         $actor=(new SessionStore($this->identity))->resolve($m[1],Realm::Admin);
         if($actor===null)return self::result(401,'unauthorized','Authentication required');
-        if(!(new AdminPolicy($this->identity))->hasEntitlement($actor,'support.transcript.read'))
-            return self::result(403,'forbidden','Permission denied');
-
         $ticket=hex2bin(str_replace('-','',$ticketUuid));
         $q=chr(96);$ops=$q.$this->prefix.'_ops'.$q;$commerce=$q.$this->prefix.'_commerce'.$q;
+        if(!(new AdminPolicy($this->identity))->hasEntitlement($actor,'support.transcript.read')) {
+            $correlation=random_bytes(16);
+            $digest=hash('sha256',"kuyumcu/support-transcript/denied/v1\\0".$ticket.$actor->id,true);
+            $this->ops->prepare("INSERT INTO $ops.audit_event(id,scope_ref,actor_ref,action,result,correlation,digest,at)
+                VALUES (?,?,?,?,?,?,?,UTC_TIMESTAMP(6))")
+                ->execute([random_bytes(16),$ticket,$actor->id,'support.transcript.read','denied',$correlation,$digest]);
+            return self::result(403,'forbidden','Permission denied');
+        }
         $this->ops->beginTransaction();
         try {
             $find=$this->ops->prepare("SELECT id,customer_id,purpose FROM $commerce.support_ticket WHERE id=? FOR UPDATE");
