@@ -25,9 +25,9 @@ final class SupportTranscriptReader
         return substr($hex,0,8).'-'.substr($hex,8,4).'-'.substr($hex,12,4).'-'.substr($hex,16,4).'-'.substr($hex,20,12);
     }
 
-    private static function result(int $status,string $code,string $message): array
+    private static function result(int $status,string $code,string $message,bool $retryable=false): array
     {
-        return [$status,['code'=>$code,'message'=>$message,'retryable'=>false]];
+        return [$status,['code'=>$code,'message'=>$message,'retryable'=>$retryable]];
     }
 
     private static function erase(string &$key): void
@@ -165,7 +165,7 @@ final class SupportTranscriptReader
                     'order_id'=>isset($payload['order_id'])&&is_string($payload['order_id'])?$payload['order_id']:null];
             }
         } catch(Throwable $error) {
-            return self::result(503,'support_unavailable','Support transcript is temporarily unavailable');
+            return self::result(503,'support_unavailable','Support transcript is temporarily unavailable',true);
         }
         return [200,['ticket_id'=>$ticketUuid,'messages'=>$messages,'count'=>count($messages)]];
     }
