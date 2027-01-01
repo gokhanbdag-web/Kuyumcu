@@ -361,7 +361,7 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
     $placedReplay=$hit($holdPath,200,$holdHeaders,json_encode($holdCommand,JSON_THROW_ON_ERROR));
     $check($placed['state']==='placed'&&$placedReplay['state']==='replayed'&&$placedReplay['id']===$placed['id'],
         'admin entitlement and idempotent legal hold placement');
-    $duplicateHold=$hit($holdPath,409,array_replace($holdHeaders,['Idempotency-Key: support-legal-hold-place-0002']),json_encode($holdCommand,JSON_THROW_ON_ERROR));
+    $duplicateHold=$hit($holdPath,409,['Content-Type: application/json','Authorization: Bearer '.$adminPair['access_token'],'Idempotency-Key: support-legal-hold-place-0002'],json_encode($holdCommand,JSON_THROW_ON_ERROR));
     $check($duplicateHold['code']==='hold_exists','only one active legal hold per support ticket');
     $retentionForHold=new \Kuyumcu\Http\SupportRetentionWorker($con->supportRetention(),'scope011');
     $heldRedactions=$retentionForHold->redactExpired(10);
