@@ -1,3 +1,9 @@
+## 01.01.2027 — K06/60 v0.3.4 semantic review (PR #19 candidate)
+
+K06 scope remains the architecture/design and isolated prototype acceptance defined in `contracts/06-ARCHITECTURE.md`, `06-ERD.md`, `06-FINANCE.md`, `06-STOCK.md`, `06-SECURITY-DR.md`, `06-API.md`, `06-SOURCE-MIGRATION-HARDWARE.md` and the A01–A13 matrix. Current Main candidate v0.3.4 is 177 tables / 1,225 columns / 382 FK / 114 unique / 69 CHECK / 465 indexes and 116 operations / 113 paths / 125 schemas. PR #19 adds a 29-profile semantic ownership matrix covering 177/177 tables and 116/116 operations and a Specification CI probe. Exact-head CI is pending. This is design traceability, not independent domain approval or runtime handler proof. A01/A02 inventory is strengthened; complete endpoint transition review and A09 final design review remain open. K06 is not accepted; K07 has not started. Later actual provider/device, production key custody/offsite DR, legal and pilot acceptance remain at their designated sessions; they are not claimed as completed by K06 fixtures.
+
+---
+
 # Kabul kriterleri
 
 ## 13.12.2026 — K06/60 devam, Master v1.8 / v0.2.7 remote-based proof
