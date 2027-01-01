@@ -145,20 +145,21 @@ final class SupportTranscriptReader
         $messages=[];
         try {
             foreach($rows as $row){
+                $created=(new \\DateTimeImmutable((string)$row['created_at'],new \\DateTimeZone('UTC')))->format(DATE_ATOM);
                 if($row['redacted_at']!==null||$row['ciphertext']===null){
-                    $messages[]=['id'=>self::uuid($row['id']),'sender_kind'=>$row['sender_kind'],'created_at'=>$row['created_at'],'redacted'=>true];
+                    $messages[]=['id'=>self::uuid($row['id']),'sender_kind'=>$row['sender_kind'],'created_at'=>$created,'redacted'=>true];
                     continue;
                 }
                 if(!is_string($row['ciphertext'])||$row['ciphertext']===''||strlen($row['nonce'])!==12||strlen($row['auth_tag'])!==16)
                     throw new RuntimeException('Support message envelope is invalid');
                 $row['customer_id']=$owner['customer_id'];$row['purpose']=$owner['purpose'];
                 $payload=$this->decrypt($row);
-                $messages[]=['id'=>self::uuid($row['id']),'sender_kind'=>$row['sender_kind'],'created_at'=>$row['created_at'],
+                $messages[]=['id'=>self::uuid($row['id']),'sender_kind'=>$row['sender_kind'],'created_at'=>$created,
                     'redacted'=>false,'subject'=>$payload['subject'],'message'=>$payload['initial_message'],
                     'order_id'=>isset($payload['order_id'])&&is_string($payload['order_id'])?$payload['order_id']:null];
             }
         } catch(Throwable $error) {
-            throw new RuntimeException('Support transcript decryption failed',0,$error);
+            return self::result(503,'support_unavailable','Support transcript is temporarily unavailable');
         }
         return [200,['ticket_id'=>$ticketUuid,'messages'=>$messages,'count'=>count($messages)]];
     }
