@@ -3209,7 +3209,8 @@
         ],
         "failure_mode": "deny"
       },
-      "description": "Reads at most 100 messages for a support ticket. The current admin session and explicit support.transcript.read permission are required. A per-message audit row is committed before KMS decryption or plaintext response. No plaintext enters audit or logs; redacted messages are returned only as redacted markers."
+      "description": "Reads at most 100 messages for a support ticket. The current admin session and explicit support.transcript.read permission are required. A per-message audit row is committed before KMS decryption or plaintext response. No plaintext enters audit or logs; redacted messages are returned only as redacted markers.",
+      "summary": "Read an authorized support ticket transcript"
     }
   }
 }
