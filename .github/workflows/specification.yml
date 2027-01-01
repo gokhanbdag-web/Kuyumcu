@@ -64,7 +64,7 @@ jobs:
           spec = json.loads(Path('contracts/openapi-v1.json').read_text(encoding='utf-8'))
           assert spec['openapi'] == '3.1.0'
           physical = json.loads(Path('contracts/physical-model-v0.2.json').read_text(encoding='utf-8'))
-          assert physical['version'] == spec['info']['version'] == '0.3.6'
+          assert physical['version'] == spec['info']['version'] == '0.3.7'
           assert physical['metrics'] == {'tables':179,'columns':1238,'fks':386,'unique':115,'checks':71,'indexes':468}
           methods = {'get','post','put','patch','delete','head','options','trace'}
           ids = []
@@ -78,8 +78,8 @@ jobs:
                       assert op['security'] == [{'admin':[]}], path
                   if path.startswith('/staff/'):
                       assert op['security'] == [{'staff':[]}], path
-          assert len(ids) == len(set(ids)) == 117
-          assert len(spec['paths']) == 114
+          assert len(ids) == len(set(ids)) == 118
+          assert len(spec['paths']) == 115
           assert all('x-required-permission' in op and 'security' in op for item in spec['paths'].values() for method,op in item.items() if method in methods)
           for item in spec['paths'].values():
               for method,op in item.items():
