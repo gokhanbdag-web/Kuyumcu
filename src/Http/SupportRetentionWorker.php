@@ -33,7 +33,7 @@ final class SupportRetentionWorker
             $ids=$select->fetchAll(PDO::FETCH_ASSOC);
             $ticketLock=$this->db->prepare("SELECT id FROM $commerce.support_ticket WHERE id=? FOR UPDATE");
             $held=$this->db->prepare("SELECT 1 FROM $ops.support_legal_hold WHERE ticket_id=? LIMIT 1");
-            $redact=$this->db->prepare("UPDATE $commerce.support_message SET ciphertext=NULL,redacted_at=UTC_TIMESTAMP(6) WHERE id=? AND redacted_at IS NULL AND retention_until<=UTC_TIMESTAMP(6)");
+            $redact=$this->db->prepare("UPDATE $commerce.support_message SET ciphertext=NULL,wrapped_key=NULL,redacted_at=UTC_TIMESTAMP(6) WHERE id=? AND redacted_at IS NULL AND retention_until<=UTC_TIMESTAMP(6)");
             $event=$this->db->prepare("INSERT INTO $ops.outbox_event(id,scope_ref,aggregate_ref,version,type,payload_ref,created_at) VALUES (?,'support-message',?,1,'support.message.redacted',?,UTC_TIMESTAMP(6))");
             $audit=$this->db->prepare("INSERT INTO $ops.audit_event(id,scope_ref,actor_ref,action,result,correlation,digest,at) VALUES (?,?,?, 'support.message.retention_redact','redacted',?,?,UTC_TIMESTAMP(6))");
             $count=0;
