@@ -1,10 +1,10 @@
-## 01.01.2027 — K06 v0.3.7 transcript reader · final exact-head CI pending
+## 01.01.2027 — K06 v0.3.7 transcript reader · implementation CI verified
 
 - Added runtime route `GET /api/v1/admin/support/tickets/{id}/messages` with admin session + `support.transcript.read` permission.
 - Regression cases now cover denied access without entitlement, successful fixture envelope decryption, exactly one access audit per message with required case-reason digest, wrong-realm denial, missing ticket, retention-redacted marker and repeated read audit.
 - Transcript reads lock ticket and message rows against retention; per-message audit is committed before decryption/response; AWS KMS `Decrypt` uses the original EncryptionContext. No export.
 - Candidate OpenAPI v0.3.7: 118 operations / 115 paths / 130 schemas; physical model remains 179 / 1,238 / 386 / 115 / 71 / 468.
-- The previous exact-head Specification run exposed a stale schema-count assertion; it has been corrected to 129. The final combined source/documentation SHA must be checked afresh. Do not count prior SHA CI results as acceptance.
+- Implementation SHA `df0f16e996799767580f3fe8d09fba1bd420aaa7` passed exact-head Push and PR CI: PHP/MariaDB 523 PASS, Hub-contract 29 PASS and Specification 101 PASS per event. All expected and actual checkout SHAs matched. This documentation-only follow-up is subject to its own exact-head checks; no source code changed after the passing implementation run. Do not count earlier v0.3.6 SHA results as acceptance.
 
 ---
 ## 01.01.2027 — K06 v0.3.6 AWS KMS envelope key implementation · exact-head CI pending
