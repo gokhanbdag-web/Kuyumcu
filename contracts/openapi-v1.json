@@ -23400,6 +23400,39 @@
             "format": "uuid"
           }
         }
+      },
+      "SupportTranscriptError": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "request_id",
+          "code",
+          "message",
+          "retryable"
+        ],
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "unauthorized",
+              "forbidden",
+              "ticket_unavailable",
+              "transcript_too_large",
+              "support_unavailable",
+              "invalid_reason_digest"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "retryable": {
+            "type": "boolean"
+          }
+        }
       }
     }
   },
