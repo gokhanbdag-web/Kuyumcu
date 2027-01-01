@@ -27,15 +27,19 @@ final class SupportRetentionWorker
         $q=chr(96);$commerce=$q.$this->prefix.'_commerce'.$q;$ops=$q.$this->prefix.'_ops'.$q;
         $this->db->beginTransaction();
         try {
-            $select=$this->db->query("SELECT id FROM $commerce.support_message WHERE redacted_at IS NULL AND retention_until<=UTC_TIMESTAMP(6) ORDER BY retention_until,id LIMIT $limit FOR UPDATE SKIP LOCKED");
+            $select=$this->db->query("SELECT id,ticket_id FROM $commerce.support_message WHERE redacted_at IS NULL AND retention_until<=UTC_TIMESTAMP(6) ORDER BY retention_until,id LIMIT $limit FOR UPDATE SKIP LOCKED");
             $ids=$select->fetchAll(PDO::FETCH_COLUMN);
             $redact=$this->db->prepare("UPDATE $commerce.support_message SET ciphertext=NULL,redacted_at=UTC_TIMESTAMP(6) WHERE id=? AND redacted_at IS NULL AND retention_until<=UTC_TIMESTAMP(6)");
             $event=$this->db->prepare("INSERT INTO $ops.outbox_event(id,scope_ref,aggregate_ref,version,type,payload_ref,created_at) VALUES (?,'support-message',?,1,'support.message.redacted',?,UTC_TIMESTAMP(6))");
+            $audit=$this->db->prepare("INSERT INTO $ops.audit_event(id,scope_ref,actor_ref,action,result,correlation,digest,at) VALUES (?,?,?, 'support.message.retention_redact','redacted',?,?,UTC_TIMESTAMP(6))");
             $count=0;
-            foreach($ids as $id){
+            foreach($ids as $row){
+                $id=$row['id'];$ticket=$row['ticket_id'];
                 $redact->execute([$id]);
                 if($redact->rowCount()!==1)continue;
-                $event->execute([self::randomId(),$id,$id]);
+                $eventId=self::randomId();
+                $event->execute([$eventId,$id,$id]);
+                $audit->execute([self::randomId(),$ticket,str_repeat("\\0",16),$eventId,hash('sha256',$id."\\0support.message.redacted",true)]);
                 $count++;
             }
             $this->db->commit();
