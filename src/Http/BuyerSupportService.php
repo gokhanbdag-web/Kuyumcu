@@ -198,7 +198,7 @@ final class BuyerSupportService
             $update->execute([$ticket,$scope,$key]);
             if ($update->rowCount()!==1) throw new \RuntimeException('Idempotency completion failed');
             $this->db->commit();
-            return [200,['id'=>self::uuid($ticket),'state'=>'accepted','version'=>1,'correlation_id'=>self::uuid(random_bytes(16))]];
+            return [200,['id'=>self::uuid($ticket),'state'=>'accepted','version'=>1,'correlation_id'=>self::uuid(self::randomId())]];
         } catch (Throwable $e) {
             if ($this->db->inTransaction()) $this->db->rollBack();
             throw $e;
