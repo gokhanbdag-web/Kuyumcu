@@ -30,7 +30,8 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
     $draft=json_decode(file_get_contents($dir.'openapi-v1.json'),true,64,JSON_THROW_ON_ERROR);
     $runtime=json_decode(file_get_contents($dir.'k12.openapi.json'),true,64,JSON_THROW_ON_ERROR);
     $expected=['/'=>'get','/health'=>'get','/api/v1/staff/stock/{tenant}/{branch}/{warehouse}/{bucket}'=>'get',
-        '/api/v1/internal/hub/receipts'=>'post','/api/v1/admin/support/legal-holds'=>'post'];
+        '/api/v1/internal/hub/receipts'=>'post','/api/v1/admin/support/legal-holds'=>'post',
+        '/api/v1/admin/support/tickets/{id}/messages'=>'get'];
     foreach (['staff','buyer','admin'] as $audience) {
         foreach (['login','mfa','refresh'] as $step) {
             $url=$base.$audience.'/'.$step;
@@ -331,6 +332,37 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
     };
     $post('admin/mfa',$assertion('https://other.example.test'),401);
     $adminPair=$post('admin/mfa',$assertion('https://admin.example.test'));
+
+    $buyerPairForTranscript=$buyerLogin();
+    $transcriptPayload=['purpose'=>'account','subject'=>'Transcript read test','initial_message'=>'Encrypted support message must be audited before decryption'];
+    $transcriptTicket=$hit('/api/v1/buyer/support/requests',200,
+        ['Content-Type: application/json','Authorization: Bearer '.$buyerPairForTranscript['access_token'],'Idempotency-Key: buyer-support-transcript-read-0001'],
+        json_encode($transcriptPayload,JSON_THROW_ON_ERROR));
+    $transcriptTicketBytes=hex2bin(str_replace('-','',$transcriptTicket['id']));
+    $transcriptMessageQuery=$root->prepare('SELECT id FROM scope011_commerce.support_message WHERE ticket_id=?');
+    $transcriptMessageQuery->execute([$transcriptTicketBytes]);$transcriptMessage=$transcriptMessageQuery->fetchColumn();
+    if(!is_string($transcriptMessage)||strlen($transcriptMessage)!==16)throw new RuntimeException('Support transcript test message missing');
+    $transcriptPath='/api/v1/admin/support/tickets/'.$transcriptTicket['id'].'/messages';
+    $deniedTranscript=$hit($transcriptPath,403,['Authorization: Bearer '.$adminPair['access_token']]);
+    $transcriptAudit=$root->prepare("SELECT COUNT(*) FROM scope011_ops.audit_event WHERE scope_ref=? AND action='support.transcript.message.read'");
+    $transcriptAudit->execute([$transcriptMessage]);
+    $check($deniedTranscript['code']==='forbidden'&&(int)$transcriptAudit->fetchColumn()===0,
+        'support transcript read denied without explicit entitlement and no message access recorded');
+    $transcriptRole=random_bytes(16);
+    sql($root,"INSERT INTO scope011_identity.admin_role(id,code,permission_version) VALUES (?,?,1)",[$transcriptRole,'support-transcript-read-test']);
+    $permissionQuery=$root->prepare('SELECT id FROM scope011_identity.permission WHERE code=?');
+    $permissionQuery->execute(['support.transcript.read']);$transcriptPermission=$permissionQuery->fetchColumn();
+    if(!is_string($transcriptPermission)||strlen($transcriptPermission)!==16)throw new RuntimeException('Support transcript permission seed missing');
+    sql($root,'INSERT INTO scope011_identity.admin_role_permission(role_id,permission_id) VALUES (?,?)',[$transcriptRole,$transcriptPermission]);
+    sql($root,'INSERT INTO scope011_identity.admin_role_member(admin_id,role_id) VALUES (?,?)',[$admin,$transcriptRole]);
+    $transcriptRead=$hit($transcriptPath,200,['Authorization: Bearer '.$adminPair['access_token']]);
+    $check($transcriptRead['count']===1&&$transcriptRead['messages'][0]['subject']===$transcriptPayload['subject']&&
+        $transcriptRead['messages'][0]['message']===$transcriptPayload['initial_message']&&$transcriptRead['messages'][0]['redacted']===false,
+        'authorized transcript read decrypts the KMS-compatible AES-GCM envelope');
+    $transcriptAudit->execute([$transcriptMessage]);
+    $check((int)$transcriptAudit->fetchColumn()===1,
+        'each decrypted support message has one access audit committed before response');
+    $hit($transcriptPath,401,['Authorization: Bearer '.$token]);
     $buyerPairForHold=$buyerLogin();
     $holdPayload=['purpose'=>'account','subject'=>'Legal hold test','initial_message'=>'Retention must pause while a legal hold is active'];
     $holdTicket=$hit('/api/v1/buyer/support/requests',200,
