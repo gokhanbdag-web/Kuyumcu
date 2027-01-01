@@ -1,6 +1,13 @@
-## 01.01.2027 — K06 v0.3.4 semantic ownership work (PR #19 candidate)
+## 01.01.2027 — K06 v0.3.5 feature branch, exact-head CI 6/6
 
-Main is `d63492f77d0d08fe5ed1cc720a338d7aefa76e68`; PR #18 merged, and v0.3.4 contains 177 tables / 1,225 columns / 382 FK / 114 unique / 69 CHECK / 465 indexes plus 116 API operations. New branch `session/k06-final-semantic-review` adds a 29-profile semantic ownership matrix covering 177/177 tables and 116/116 operations, with a Specification CI validator. Exact-head CI is pending. K06 remains open; the matrix is design traceability, not runtime/independent final acceptance. K07 has not started. No production migration, deployment or live activation.
+Main baseline remains the v0.3.4 K06 state; PR #19 is open and unmerged. Feature branch `session/k06-final-semantic-review`; exact source HEAD `b32ed937e78f0419fed9709e5c913596f177db86`.
+
+Candidate: 179 physical tables / 1,237 columns / 386 FK / 115 unique / 70 CHECK / 468 indexes; OpenAPI 117 operations / 114 paths / 127 schemas. Semantic matrix and structural probe cover all table/operation entries. New runtime increment adds admin-entitled legal-hold placement/release, digest-only legal basis, append-only event records, audit denials, bounded idempotency and retention serialization against the active hold.
+
+**Exact-head Push 3/3 + PR 3/3 successful.** Six raw job logs inspected, all checked out the exact HEAD; no fatal, uncaught exception, assertion failure or Actions error marker. PHP/MariaDB regression includes buyer support, legal-hold denial/audit, placement/replay, duplicate prevention, hold retention pause and release/redaction resume. Signed Hub contract and specification checks passed on both events.
+
+K06 remains OPEN/accepted=false. Production KMS/key custody and cryptographic erasure, transcript read/export and per-message access audit/legal approval, full runtime enforcement/state transitions for all operations, A09 review, signed production quote-to-ledger, real provider/device integration, independent security review, immutable off-site recovery and measured RPO/RTO remain open. No merge, production migration, deployment or live activation. K07 has not started. Project counter unchanged; PR/CI is not an accepted session.
+
 
 # Güncel teslimat hedefi — 31 Aralık 2026
 
