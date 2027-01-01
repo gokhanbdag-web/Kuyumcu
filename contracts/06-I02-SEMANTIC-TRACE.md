@@ -1,5 +1,5 @@
 # 002/852 — I02 K06 item-level trace and candidate decision v0.3.6
-01 Jan 2027 current candidate v0.3.7: **179 tables / 1,238 columns / 386 FK / 115 unique / 71 CHECK / 468 indexes; OpenAPI 118 operations / 115 paths / 129 schemas**. The inherited rows below are retained with additive source/import/commission/support evidence, including encrypted support messages and legal-hold lifecycle records. This is generated item-level structural coverage and domain triage, not completed human semantic review. Every entry remains subject to the indicated domain invariants; no blanket pass. All FK type/arity/unique-target and same-tenant column pairs checked in model; actual MariaDB DDL and regression CI separate. Historical origin: v0.2.5 baseline 163 tables and five additive candidate tables.
+01 Jan 2027 current candidate v0.3.7: **179 tables / 1,238 columns / 386 FK / 115 unique / 71 CHECK / 468 indexes; OpenAPI 118 operations / 115 paths / 130 schemas**. The inherited rows below are retained with additive source/import/commission/support evidence, including encrypted support messages and legal-hold lifecycle records. This is generated item-level structural coverage and domain triage, not completed human semantic review. Every entry remains subject to the indicated domain invariants; no blanket pass. All FK type/arity/unique-target and same-tenant column pairs checked in model; actual MariaDB DDL and regression CI separate. Historical origin: v0.2.5 baseline 163 tables and five additive candidate tables.
 
 ## API operation semantic trace — principal-bound selectors (31.12.2026)
 
@@ -312,7 +312,7 @@ Remaining implementation proof: real handler-level tenant/branch/warehouse/role/
 | POST /internal/hub/merchant-projection | merchantProjectionAck | service / hub.merchant | MerchantProjection → Receipt | A02/A10 K51; verified service scope/replay |
 | POST /internal/hub/catalog-projections | receiveCategoryTariffProjection | service / hub.catalog.projection | inline/union → Receipt | A03/A10 K44/51; signed scope and immutable evidence |
 | GET /admin/commission-snapshots | adminOrderLineTariffSnapshots | admin / online.commission | — → inline | A03/A10 K44/51; signed scope and immutable evidence |
-| GET /admin/support/tickets/{id}/messages | readSupportTranscript | admin / support.transcript.read | — → SupportTranscript | A06 K38; current admin entitlement, per-message audit before KMS decrypt, retention lock and redacted marker |
+| GET /admin/support/tickets/{id}/messages | readSupportTranscript | admin / support.transcript.read | — → SupportTranscript | A06 K38; current admin entitlement, required case-reason digest, per-message audit before KMS decrypt, retention lock and redacted marker |
 
 ## v0.2.8 additions — eight rows appended 30 Dec 2026
 
