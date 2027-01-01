@@ -36,6 +36,12 @@ try {
             :get_class($error).':'.$error->getMessage();
         error_log('Buyer support request failed: '.$detail);
     }
+    if ($supportTranscriptRoute) {
+        $detail=$error instanceof PDOException
+            ?(string)($error->errorInfo[0]??'database').'/'.(string)($error->errorInfo[1]??'unknown')
+            :get_class($error);
+        error_log('Support transcript request failed: '.$detail);
+    }
     $status=503;
     $json=json_encode($buyerSupportRoute
         ?['code'=>'support_unavailable','message'=>'Support service is temporarily unavailable','correlation_id'=>$requestId,'retryable'=>true]
