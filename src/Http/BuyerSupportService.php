@@ -127,6 +127,7 @@ final class BuyerSupportService
 
     private function encrypt(string $ticket,string $message,string $customer,string $purpose,string $plaintext): array
     {
+        if(!function_exists('openssl_encrypt'))throw new \\RuntimeException('Support encryption is unavailable');
         $provider=(string)getenv('KUYUMCU_SUPPORT_KEY_PROVIDER');
         $wrappedKey=null;
         if($provider==='local-test'){
