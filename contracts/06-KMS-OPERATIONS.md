@@ -20,6 +20,13 @@ The provider calls only KMS `GenerateDataKey(AES_256)` and `Decrypt`. The encryp
 
 The K06 candidate exposes `GET /api/v1/admin/support/tickets/{id}/messages`. It requires a current platform-admin session and the separate `support.transcript.read` entitlement. Ticket and message rows are locked while the access decision and per-message audit rows are committed, serializing the read against retention redaction. The audit digest binds the actor, ticket/message and exact ciphertext envelope; plaintext is never written to audit. Only non-redacted envelopes are decrypted. Redacted rows return markers. The request must also supply a 64-character lowercase SHA-256 `X-Access-Reason-Digest` for the approved access case; this digest is folded into the ticket/message/ciphertext audit digest, while plaintext rationale is never stored. The digest records a claimed case reference but does not itself prove independent legal approval. The route is bounded to 100 messages and has no file-export capability.
 
+When PHP-FPM runs with `clear_env = yes` (recommended), explicitly allowlist the four transcript connection variables in the application pool:
+`env[KUYUMCU_SUPPORT_TRANSCRIPT_READER_USER] = $KUYUMCU_SUPPORT_TRANSCRIPT_READER_USER`,
+`env[KUYUMCU_SUPPORT_TRANSCRIPT_READER_PASSWORD] = $KUYUMCU_SUPPORT_TRANSCRIPT_READER_PASSWORD`,
+`env[KUYUMCU_SUPPORT_TRANSCRIPT_IDENTITY_USER] = $KUYUMCU_SUPPORT_TRANSCRIPT_IDENTITY_USER`,
+and `env[KUYUMCU_SUPPORT_TRANSCRIPT_IDENTITY_PASSWORD] = $KUYUMCU_SUPPORT_TRANSCRIPT_IDENTITY_PASSWORD`.
+Do not disable `clear_env` globally. Pass only the required DB and short-lived KMS environment variables to the application pool. The disposable CI FPM configuration explicitly tests this allowlist.
+
 The reader uses separate database accounts:
 - `KUYUMCU_SUPPORT_TRANSCRIPT_READER_USER/PASSWORD` (optional `..._HOST`, default `localhost`) — only the support-ticket/message columns needed for transcript decryption plus INSERT on `ops.audit_event`.
 - `KUYUMCU_SUPPORT_TRANSCRIPT_IDENTITY_USER/PASSWORD` (optional `..._HOST`) — only admin session, admin status/epoch, admin-role membership/permissions and permission-code SELECTs.
