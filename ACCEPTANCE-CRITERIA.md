@@ -1,10 +1,16 @@
-## 01.01.2027 — K06/60 v0.3.4 semantic + buyer support runtime increment (PR #19)
+## 01.01.2027 — K06/60 v0.3.5 support legal hold + semantic traceability (PR #19)
 
-Main candidate remains 177 tables / 1,225 columns / 382 FK / 114 unique / 69 CHECK / 465 indexes and 116 operations / 113 paths / 125 schemas. PR #19 adds the 29-profile semantic ownership matrix (177/177 tables and 116/116 operations) plus a real buyer support create-message handler and expiry redaction worker on the feature branch.
+Main baseline for PR #19 is the v0.3.4 merged state; all new v0.3.5 work is on `session/k06-final-semantic-review`, not merged. Current source HEAD: `b32ed937e78f0419fed9709e5c913596f177db86`.
 
-Latest completed functional source HEAD: `3f262750705d98af03818ca75f1944a4613595ee`. Push CI 3/3 and PR CI 3/3 passed; six raw job logs were inspected and checkout SHA matched. The PHP/MariaDB integration verifies the 13th migration, typed support-message ownership FKs/checks, buyer-session-derived identity, foreign-order denial, AES-256-GCM test envelope authentication, idempotent replay/conflict, least-privilege accounts and one-time ciphertext redaction/outbox. Documentation-only reconciliation commits follow this source HEAD and require their own exact-head CI.
+Candidate model/API: **179 physical tables / 1,237 columns / 386 FK / 115 unique / 70 CHECK / 468 indexes**; **117 OpenAPI operations / 114 paths / 127 schemas**. The semantic ownership matrix maps every table and operation to a domain/actor/scope/security/idempotency/audit/fail-closed rule. The physical-model probe checks column/key/FK arity/type/unique-target/index/check references and critical commission/support/import/device/hold relations.
 
-This does not constitute K06 final acceptance. The support key adapter is `local-test` only and production fails closed; KMS/key custody/rotation/destruction, support transcript read/export and access audit/legal hold remain open. Full runtime authorization/state-transition semantics for all 116 operations and A09 final architecture review remain open. Production signed quote-to-ledger, real provider/device integration, independent security verification, immutable off-site recovery and measured RPO/RTO remain open. K06 is not accepted; K07 has not started. No merge, production migration, deployment or live activation.
+PR #19 adds buyer support creation and bounded expiry redaction plus migration `0014_support_legal_hold.sql`, active legal-hold state and placed/released event history. `POST /api/v1/admin/support/legal-holds` requires a current admin-realm session and separate action-specific place/release entitlements, stores only a reason digest, enforces bounded admin-scoped idempotency and commits hold/event/audit atomically. The retention worker serializes on the ticket row and rechecks active holds before redaction. HTTP/MariaDB regression covers denied entitlement audit, replay, duplicate hold, retention pause, release and one-time redaction resume.
+
+**Exact-head CI:** Push 3/3 and PR 3/3 successful on `b32ed937e78f0419fed9709e5c913596f177db86`. Six raw logs inspected: Specification, migration and signed Hub contract on both events; every expected/actual checkout SHA matched. No fatal/uncaught/assertion/Actions error markers. PASS output lines are not counted as unique tests.
+
+**K06 is not accepted.** Production KMS/data-key provider and key custody/rotation/destruction/cryptographic erasure; transcript read/export and per-message access audit/legal policy approval; complete runtime permission/state-transition enforcement across all 117 operations; A09 final architecture review; production signed quote-to-ledger; real provider/device integration; independent security verification; immutable off-site recovery and measured RPO/RTO remain open. The current support cipher is `local-test` only and production fails closed. No merge, production migration, deployment or live activation. K07 has not started.
+
+
 ---
 
 # Kabul kriterleri
