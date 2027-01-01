@@ -5,7 +5,7 @@
 - Added isolated governance identity and ops DB accounts. Governance can update hold state and append event/audit metadata but cannot read support-message ciphertext.
 - Retention worker now serializes on ticket lock and rechecks active holds before redaction; active hold blocks expiry redaction, release resumes one-time redaction.
 - Candidate model/OpenAPI: 179 tables / 1,237 columns / 386 FK / 115 unique / 70 CHECK / 468 indexes; 117 operations / 114 paths / 127 schemas.
-- New migration, HTTP lifecycle, idempotency, entitlement and hold-vs-retention integration tests are wired into PHP/MariaDB CI. Latest exact-head CI is pending.
+- New migration, HTTP lifecycle, idempotency, entitlement and hold-vs-retention integration tests are wired into PHP/MariaDB CI. Exact-head Push 3/3 + PR 3/3 passed on `b32ed937e78f0419fed9709e5c913596f177db86`; all six raw logs inspected and SHA matched.
 - K06 remains open: production KMS/key lifecycle, transcript read/export/access audit/legal policy, complete runtime API semantics, A09, production signed quote-to-ledger, real provider/device and immutable off-site DR remain unproven. No merge/deployment/production activation; K07 not started.
 
 ---
