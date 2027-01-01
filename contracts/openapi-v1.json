@@ -18187,6 +18187,21 @@
               }
             }
           }
+        },
+        "x-scope-binding": {
+          "selectors": [
+            "id"
+          ],
+          "must_revalidate_against": [
+            "authenticated platform-admin session",
+            "support.transcript.read entitlement"
+          ],
+          "deny_if": [
+            "ticket unavailable",
+            "message redacted",
+            "message envelope authentication fails"
+          ],
+          "failure_mode": "deny"
         }
       }
     }
