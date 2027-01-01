@@ -57,6 +57,7 @@ jobs:
           php -l src/Http/AwsKmsDataKeyProvider.php
           php -l tests/integration/support_kms_provider.php
           php -l bin/support-retention.php
+          php -l bin/support-kms-check.php
           php -l tests/integration/http.php
           echo 'PASS K12 Composer absent and OpenAPI validated'
       - name: Lint and integration
