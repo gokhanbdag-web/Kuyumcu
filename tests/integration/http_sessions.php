@@ -353,7 +353,8 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
     $transcriptMessageQuery->execute([$transcriptTicketBytes]);$transcriptMessage=$transcriptMessageQuery->fetchColumn();
     if(!is_string($transcriptMessage)||strlen($transcriptMessage)!==16)throw new RuntimeException('Support transcript test message missing');
     $transcriptPath='/api/v1/admin/support/tickets/'.$transcriptTicket['id'].'/messages';
-    $deniedTranscript=$hit($transcriptPath,403,['Authorization: Bearer '.$adminPair['access_token']]);
+    $transcriptReasonHeader='X-Access-Reason-Digest: '.hash('sha256','approved support transcript review case 2027-01');
+    $deniedTranscript=$hit($transcriptPath,403,['Authorization: Bearer '.$adminPair['access_token'],$transcriptReasonHeader]);
     $transcriptAudit=$root->prepare("SELECT COUNT(*) FROM scope011_ops.audit_event WHERE scope_ref=? AND action='support.transcript.message.read'");
     $transcriptAudit->execute([$transcriptMessage]);
     $deniedTicketAudit=$root->prepare("SELECT COUNT(*) FROM scope011_ops.audit_event WHERE scope_ref=? AND action='support.transcript.read' AND result='denied'");
@@ -367,14 +368,16 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
     if(!is_string($transcriptPermission)||strlen($transcriptPermission)!==16)throw new RuntimeException('Support transcript permission seed missing');
     sql($root,'INSERT INTO scope011_identity.admin_role_permission(role_id,permission_id) VALUES (?,?)',[$transcriptRole,$transcriptPermission]);
     sql($root,'INSERT INTO scope011_identity.admin_role_member(admin_id,role_id) VALUES (?,?)',[$admin,$transcriptRole]);
-    $transcriptRead=$hit($transcriptPath,200,['Authorization: Bearer '.$adminPair['access_token']]);
+    $missingReason=$hit($transcriptPath,422,['Authorization: Bearer '.$adminPair['access_token']]);
+    $check($missingReason['code']==='invalid_reason_digest','transcript reader requires a case-reason digest before reading');
+    $transcriptRead=$hit($transcriptPath,200,['Authorization: Bearer '.$adminPair['access_token'],$transcriptReasonHeader]);
     $check($transcriptRead['count']===1&&$transcriptRead['messages'][0]['subject']===$transcriptPayload['subject']&&
         $transcriptRead['messages'][0]['message']===$transcriptPayload['initial_message']&&$transcriptRead['messages'][0]['redacted']===false,
         'authorized transcript read decrypts the KMS-compatible AES-GCM envelope');
     $transcriptAudit->execute([$transcriptMessage]);
     $check((int)$transcriptAudit->fetchColumn()===1,
         'each decrypted support message has one access audit committed before response');
-    $hit($transcriptPath,401,['Authorization: Bearer '.$token]);
+    $hit($transcriptPath,401,['Authorization: Bearer '.$token,$transcriptReasonHeader]);
     $buyerPairForHold=$buyerLogin();
     $holdPayload=['purpose'=>'account','subject'=>'Legal hold test','initial_message'=>'Retention must pause while a legal hold is active'];
     $holdTicket=$hit('/api/v1/buyer/support/requests',200,
@@ -422,11 +425,11 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
     $check($released['state']==='released'&&$afterRelease===1&&$releasedCipher['ciphertext']===null&&$releasedCipher['wrapped_key']===null&&$holdEventCount===2,
         'legal hold release is audited and retention resumes exactly once');
     $missingTranscript='/api/v1/admin/support/tickets/'.sprintf('%08x-%04x-4%03x-8%03x-%012x',1,1,1,1,1).'/messages';
-    $hit($missingTranscript,404,['Authorization: Bearer '.$adminPair['access_token']]);
+    $hit($missingTranscript,404,['Authorization: Bearer '.$adminPair['access_token'],$transcriptReasonHeader]);
     $root->prepare('UPDATE scope011_commerce.support_message SET created_at=UTC_TIMESTAMP(6)-INTERVAL 2 DAY,retention_until=UTC_TIMESTAMP(6)-INTERVAL 1 SECOND WHERE id=?')
         ->execute([$transcriptMessage]);
     $transcriptRedactedCount=$retentionForHold->redactExpired(10);
-    $redactedTranscript=$hit($transcriptPath,200,['Authorization: Bearer '.$adminPair['access_token']]);
+    $redactedTranscript=$hit($transcriptPath,200,['Authorization: Bearer '.$adminPair['access_token'],$transcriptReasonHeader]);
     $transcriptAudit->execute([$transcriptMessage]);
     $check($transcriptRedactedCount===1&&$redactedTranscript['count']===1&&$redactedTranscript['messages'][0]['redacted']===true&&
         !isset($redactedTranscript['messages'][0]['message'])&&(int)$transcriptAudit->fetchColumn()===2,
