@@ -226,12 +226,12 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
     $q=$root->prepare("SELECT COUNT(*) FROM scope011_ops.audit_event WHERE scope_ref=? AND actor_ref=? AND action='buyer.support.ticket.create' AND result='denied'");$q->execute([$buyer,$buyer]);$deniedAudit=(int)$q->fetchColumn();
     $check($ticketCount===1&&$outboxCount===1&&$createAudit===1&&$replayAudit===1&&$deniedAudit===2,
         'buyer support ticket, outbox and append-only create/replay/denial audit committed consistently');
-    $q=$root->prepare('UPDATE scope011_commerce.support_message SET created_at=UTC_TIMESTAMP(6)-INTERVAL 2 DAY,retention_until=UTC_TIMESTAMP(6)-INTERVAL 1 SECOND WHERE id=?');
+    $q=$root->prepare('UPDATE scope011_commerce.support_message SET created_at=UTC_TIMESTAMP(6)-INTERVAL 2 DAY,retention_until=UTC_TIMESTAMP(6)-INTERVAL 1 SECOND,wrapped_key=REPEAT('W',48) WHERE id=?');
     $q->execute([$envelope['id']]);
     $retentionWorker=new \Kuyumcu\Http\SupportRetentionWorker($con->supportRetention(),'scope011');
     $redacted=$retentionWorker->redactExpired(10);
     $redactedAgain=$retentionWorker->redactExpired(10);
-    $q=$root->prepare('SELECT ciphertext,redacted_at FROM scope011_commerce.support_message WHERE id=?');$q->execute([$envelope['id']]);$redaction=$q->fetch(PDO::FETCH_ASSOC);
+    $q=$root->prepare('SELECT ciphertext,wrapped_key,redacted_at FROM scope011_commerce.support_message WHERE id=?');$q->execute([$envelope['id']]);$redaction=$q->fetch(PDO::FETCH_ASSOC);
     $q=$root->prepare("SELECT COUNT(*) FROM scope011_ops.outbox_event WHERE aggregate_ref=? AND type='support.message.redacted'");$q->execute([$envelope['id']]);$redactionEvents=(int)$q->fetchColumn();
     $q=$root->prepare("SELECT COUNT(*) FROM scope011_ops.audit_event WHERE scope_ref=? AND actor_ref=? AND action='support.message.retention_redact' AND result='redacted'");$q->execute([$ticket,str_repeat("\0",16)]);$redactionAudit=(int)$q->fetchColumn();
     $check($redacted===1&&$redactedAgain===0&&$redaction['ciphertext']===null&&$redaction['redacted_at']!==null&&$redactionEvents===1&&$redactionAudit===1,
@@ -367,7 +367,7 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
     $heldRedactions=$retentionForHold->redactExpired(10);
     $holdCipherQuery=$root->prepare('SELECT ciphertext,redacted_at FROM scope011_commerce.support_message WHERE id=?');
     $holdCipherQuery->execute([$holdMessage]);$heldCipher=$holdCipherQuery->fetch(PDO::FETCH_ASSOC);
-    $check($heldRedactions===0&&$heldCipher['ciphertext']!==null&&$heldCipher['redacted_at']===null,
+    $check($heldRedactions===0&&$heldCipher['ciphertext']!==null&&$heldCipher['wrapped_key']!==null&&$heldCipher['redacted_at']===null,
         'active legal hold prevents expired support-message redaction');
     $releaseCommand=['action'=>'release','ticket_id'=>$holdTicket['id'],'reason_digest'=>hash('sha256','test release authority')];
     $released=$hit($holdPath,200,['Content-Type: application/json','Authorization: Bearer '.$adminPair['access_token'],'Idempotency-Key: support-legal-hold-release-0001'],json_encode($releaseCommand,JSON_THROW_ON_ERROR));
@@ -375,7 +375,7 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
     $holdCipherQuery->execute([$holdMessage]);$releasedCipher=$holdCipherQuery->fetch(PDO::FETCH_ASSOC);
     $holdEventQuery=$root->prepare("SELECT COUNT(*) FROM scope011_ops.support_legal_hold_event WHERE ticket_id=?");
     $holdEventQuery->execute([$holdTicketBytes]);$holdEventCount=(int)$holdEventQuery->fetchColumn();
-    $check($released['state']==='released'&&$afterRelease===1&&$releasedCipher['ciphertext']===null&&$holdEventCount===2,
+    $check($released['state']==='released'&&$afterRelease===1&&$releasedCipher['ciphertext']===null&&$releasedCipher['wrapped_key']===null&&$holdEventCount===2,
         'legal hold release is audited and retention resumes exactly once');
     $missingRelease=$hit($holdPath,409,['Content-Type: application/json','Authorization: Bearer '.$adminPair['access_token'],'Idempotency-Key: support-legal-hold-release-0002'],json_encode($releaseCommand,JSON_THROW_ON_ERROR));
     $check($missingRelease['code']==='hold_missing','cannot release an absent legal hold');
