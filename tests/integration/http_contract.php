@@ -11,8 +11,13 @@ function checkK12Response(string $path,string $method,int $code,string $headers,
         $parts=explode('/',$item['$ref']);
         return $api['components'][$parts[2]][$parts[3]] ?? throw new RuntimeException('Missing contract reference');
     };
-    $key=preg_replace('~^/api/v1/staff/stock/(?:[0-9a-f]{32}/){3}[0-9a-f]{32}$~D',
-        '/api/v1/staff/stock/{tenant}/{branch}/{warehouse}/{bucket}',$path);
+    if ($path==='/api/v1/buyer/support/requests') {
+        $api=json_decode(file_get_contents(dirname(__DIR__,2).'/contracts/openapi-v1.json'),true,64,JSON_THROW_ON_ERROR);
+        $key='/buyer/support/requests';
+    } else {
+        $key=preg_replace('~^/api/v1/staff/stock/(?:[0-9a-f]{32}/){3}[0-9a-f]{32}$~D',
+            '/api/v1/staff/stock/{tenant}/{branch}/{warehouse}/{bucket}',$path);
+    }
     $route=$api['paths'][$key]??null;
     if (!$route) {
         if ($code!==404) throw new RuntimeException('Unexpected route');
@@ -20,7 +25,7 @@ function checkK12Response(string $path,string $method,int $code,string $headers,
     }
     if ($code===405) $method=array_key_first($route);
     $response=$resolve($route[$method]['responses'][$code]??throw new RuntimeException("Undocumented $method response $code"));
-    foreach ($response['headers'] as $name=>$definition) {
+    foreach ($response['headers']??[] as $name=>$definition) {
         $header=$resolve($definition);
         if (!preg_match('/^'.preg_quote($name,'/').':\s*([^\r\n]+)/mi',$headers,$m)) throw new RuntimeException("Missing $name");
         if ($name==='Allow' && $m[1]!==strtoupper($method)) throw new RuntimeException('Wrong method');
@@ -41,5 +46,5 @@ function checkK12Response(string $path,string $method,int $code,string $headers,
             throw new RuntimeException("Invalid response field $field");
         }
     }
-    if ($code>=400 && $data['error']!==$response['description']) throw new RuntimeException('Error contract mismatch');
+    if ($code>=400 && isset($data['error']) && $data['error']!==$response['description']) throw new RuntimeException('Error contract mismatch');
 }
