@@ -5,10 +5,10 @@ require __DIR__.'/identity.php';
 use Kuyumcu\Identity\{Totp,DeviceProof,SessionStore,SupportService,Realm};
 use Kuyumcu\Infrastructure\{Domain,Grants};
 
-identityCheck((int)$root->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA IN ('scope011_identity','scope011_catalog','scope011_erp','scope011_commerce','scope011_ops') AND ENGINE='InnoDB'")->fetchColumn()===202,'202 InnoDB tables including buyer support message envelope');
-identityCheck((int)$root->query("SELECT COUNT(*) FROM scope011_migration.history WHERE state='applied'")->fetchColumn()===13,'thirteen immutable migrations applied');
+identityCheck((int)$root->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA IN ('scope011_identity','scope011_catalog','scope011_erp','scope011_commerce','scope011_ops') AND ENGINE='InnoDB'")->fetchColumn()===204,'204 InnoDB tables including buyer support and legal hold records');
+identityCheck((int)$root->query("SELECT COUNT(*) FROM scope011_migration.history WHERE state='applied'")->fetchColumn()===14,'fourteen immutable migrations applied');
 (new \Kuyumcu\Infrastructure\Migrator($root,'scope011'))->migrate(dirname(__DIR__,2).'/database/migrations');
-identityCheck((int)$root->query('SELECT COUNT(*) FROM scope011_migration.history')->fetchColumn()===13,'security migration replay');
+identityCheck((int)$root->query('SELECT COUNT(*) FROM scope011_migration.history')->fetchColumn()===14,'security migration replay');
 $stage=sys_get_temp_dir().'/k09-stage-'.bin2hex(random_bytes(8));
 mkdir($stage,0700);
 try {
@@ -71,6 +71,12 @@ try {
     $stageMigrator->migrate($stage);
     $stageMigrator->migrate($stage);
     identityCheck($countStage()===202 && (int)$root->query("SELECT COUNT(*) FROM stage011_migration.history WHERE state='applied'")->fetchColumn()===13,'K06 buyer support migration adds typed encrypted message envelope and replays');
+    copy($migrationDir.'/0014_support_legal_hold.sql',$stage.'/0014_support_legal_hold.sql');
+    $stageMigrator->migrate($stage);
+    $stageMigrator->migrate($stage);
+    identityCheck($countStage()===204 && (int)$root->query("SELECT COUNT(*) FROM stage011_migration.history WHERE state='applied'")->fetchColumn()===14,'K06 legal hold migration adds active hold and immutable event history and replays');
+    identityCheck((int)$root->query("SELECT COUNT(DISTINCT CONSTRAINT_NAME) FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA='stage011_ops' AND TABLE_NAME='support_legal_hold' AND REFERENCED_TABLE_NAME IS NOT NULL")->fetchColumn()===2,'legal hold ticket and admin ownership foreign keys');
+    identityCheck((int)$root->query("SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA='stage011_ops' AND TABLE_NAME='support_legal_hold_event' AND CONSTRAINT_TYPE='CHECK'")->fetchColumn()===1,'legal hold event action constrained to placed/released');
     identityCheck((int)$root->query("SELECT COUNT(DISTINCT CONSTRAINT_NAME) FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA='stage011_commerce' AND TABLE_NAME='support_message' AND REFERENCED_TABLE_NAME IS NOT NULL")->fetchColumn()===6,'buyer support sender and ticket ownership foreign keys');
     identityCheck((int)$root->query("SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA='stage011_commerce' AND TABLE_NAME='support_message' AND CONSTRAINT_TYPE='CHECK'")->fetchColumn()===4,'buyer support sender, ciphertext and retention checks');
 } finally {foreach(glob($stage.'/*')?:[] as $file)unlink($file);rmdir($stage);}
