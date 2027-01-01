@@ -55,6 +55,12 @@ final class AwsKmsDataKeyProvider
         return $clean;
     }
 
+    private static function erase(string &$secret): void
+    {
+        if(function_exists('sodium_memzero'))sodium_memzero($secret);
+        else $secret=str_repeat("\\0",strlen($secret));
+    }
+
     private function curlTransport(string $url,array $headers,string $body): array
     {
         if(!function_exists('curl_init'))throw new RuntimeException('AWS KMS transport is unavailable');
@@ -113,10 +119,9 @@ final class AwsKmsDataKeyProvider
         $signingKey=hash_hmac('sha256','aws4_request',$serviceKey,true);
         $signature=hash_hmac('sha256',$stringToSign,$signingKey);
         $headers['authorization']='AWS4-HMAC-SHA256 Credential='.$this->accessKey.'/'.$scope.', SignedHeaders='.$signedHeaders.', Signature='.$signature;
-        $url=$this->endpoint;
-        [$status,$response]=($this->transport)($url,$headers,$body);
+        [$status,$response]=($this->transport)($this->endpoint,$headers,$body);
         if(!is_int($status)||$status<200||$status>=300)throw new RuntimeException('AWS KMS '.$operation.' failed (HTTP '.(int)$status.')');
-        try{$decoded=json_decode($response,true,16,JSON_THROW_ON_ERROR);}catch(\JsonException){throw new RuntimeException('AWS KMS returned an invalid response');}
+        try{$decoded=json_decode($response,true,16,JSON_THROW_ON_ERROR);}catch(\\JsonException){throw new RuntimeException('AWS KMS returned an invalid response');}
         if(!is_array($decoded))throw new RuntimeException('AWS KMS returned an invalid response');
         return $decoded;
     }
@@ -133,10 +138,7 @@ final class AwsKmsDataKeyProvider
         $keyId=$response['KeyId']??null;
         if(!is_string($plain)||strlen($plain)!==32||!is_string($wrapped)||strlen($wrapped)<32||strlen($wrapped)>8192||
             !is_string($keyId)||$keyId==='') {
-            if(is_string($plain)) {
-                if(function_exists('sodium_memzero'))sodium_memzero($plain);
-                else $plain=str_repeat("\0",strlen($plain));
-            }
+            if(is_string($plain))self::erase($plain);
             throw new RuntimeException('AWS KMS returned invalid data-key material');
         }
         return ['plaintext_key'=>$plain,'wrapped_key'=>$wrapped,'key_id'=>$keyId,'key_ref'=>$this->keyReference($keyId)];
@@ -153,7 +155,7 @@ final class AwsKmsDataKeyProvider
         $plain=is_string($response['Plaintext']??null)?base64_decode($response['Plaintext'],true):false;
         $keyId=$response['KeyId']??null;
         if(!is_string($plain)||strlen($plain)!==32||!is_string($keyId)||!hash_equals($expectedKeyRef,$this->keyReference($keyId))){
-            if(is_string($plain)&&function_exists('sodium_memzero'))sodium_memzero($plain);
+            if(is_string($plain))self::erase($plain);
             throw new RuntimeException('AWS KMS key identity or plaintext is invalid');
         }
         return $plain;
