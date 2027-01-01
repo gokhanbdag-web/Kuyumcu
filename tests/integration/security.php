@@ -82,9 +82,8 @@ try {
     $stageMigrator->migrate($stage);
     identityCheck($countStage()===204 && (int)$root->query("SELECT COUNT(*) FROM stage011_migration.history WHERE state='applied'")->fetchColumn()===15,'K06 wrapped data-key migration replays without table-count drift');
     identityCheck((int)$root->query("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA='stage011_commerce' AND TABLE_NAME='support_message' AND COLUMN_NAME='wrapped_key' AND IS_NULLABLE='YES' AND DATA_TYPE='mediumblob'")->fetchColumn()===1,'support messages can persist an opaque KMS-wrapped data key');
-    identityCheck((int)$root->query("SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA='stage011_commerce' AND TABLE_NAME='support_message' AND CONSTRAINT_TYPE='CHECK'")->fetchColumn()===5,'support message wrapped-key envelope size is bounded by CHECK');
     identityCheck((int)$root->query("SELECT COUNT(DISTINCT CONSTRAINT_NAME) FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA='stage011_commerce' AND TABLE_NAME='support_message' AND REFERENCED_TABLE_NAME IS NOT NULL")->fetchColumn()===6,'buyer support sender and ticket ownership foreign keys');
-    identityCheck((int)$root->query("SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA='stage011_commerce' AND TABLE_NAME='support_message' AND CONSTRAINT_TYPE='CHECK'")->fetchColumn()===4,'buyer support sender, ciphertext and retention checks');
+    identityCheck((int)$root->query("SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA='stage011_commerce' AND TABLE_NAME='support_message' AND CONSTRAINT_TYPE='CHECK'")->fetchColumn()===5,'buyer support sender, ciphertext, retention and wrapped-key checks');
 } finally {foreach(glob($stage.'/*')?:[] as $file)unlink($file);rmdir($stage);}
 sql($db,"UPDATE tenant SET status='active' WHERE id=?",[$t]);
 sql($db,"UPDATE customer SET status='active' WHERE id=?",[$id]);
