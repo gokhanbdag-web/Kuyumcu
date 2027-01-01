@@ -20,6 +20,14 @@ final class BuyerSupportService
         }
     }
 
+    private static function randomId(): string
+    {
+        $bytes=random_bytes(16);
+        $bytes[6]=chr((ord($bytes[6])&0x0f)|0x40);
+        $bytes[8]=chr((ord($bytes[8])&0x3f)|0x80);
+        return $bytes;
+    }
+
     private static function uuid(string $bytes): string
     {
         $hex=bin2hex($bytes);
@@ -34,7 +42,7 @@ final class BuyerSupportService
 
     private static function response(int $status,string $code,string $message,bool $retryable=false): array
     {
-        return [$status,['code'=>$code,'message'=>$message,'correlation_id'=>self::uuid(random_bytes(16)),'retryable'=>$retryable]];
+        return [$status,['code'=>$code,'message'=>$message,'correlation_id'=>self::uuid(self::randomId()),'retryable'=>$retryable]];
     }
 
     private function parse(string $raw): ?array
@@ -101,7 +109,7 @@ final class BuyerSupportService
         $commerce=$quote.$this->prefix.'_commerce'.$quote;
         $ops=$quote.$this->prefix.'_ops'.$quote;
         $quotedKey=$quote.'key'.$quote;
-        $ticket=random_bytes(16);$message=random_bytes(16);
+        $ticket=self::randomId();$message=self::randomId();
         $payload=['subject'=>$input['subject'],'initial_message'=>$input['initial_message']];
         if (isset($input['order_id'])) $payload['order_id']=$input['order_id'];
         $plain=json_encode($payload,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
@@ -111,6 +119,8 @@ final class BuyerSupportService
 
         $this->db->beginTransaction();
         try {
+            $this->db->prepare("DELETE FROM $ops.idempotency_record WHERE scope_hash=? AND $quotedKey=? AND expires_at<=UTC_TIMESTAMP(6)")
+                ->execute([$scope,$key]);
             try {
                 $this->db->prepare("INSERT INTO $ops.idempotency_record(scope_hash,$quotedKey,request_hash,result_ref,state,expires_at) VALUES (?,?,?,NULL,'processing',UTC_TIMESTAMP(6)+INTERVAL 1 DAY)")
                     ->execute([$scope,$key,$requestHash]);
@@ -124,7 +134,7 @@ final class BuyerSupportService
                 }
                 if ($old['state']==='complete'&&is_string($old['result_ref'])&&strlen($old['result_ref'])===16) {
                     $this->db->commit();
-                    return [200,['id'=>self::uuid($old['result_ref']),'state'=>'accepted','version'=>1,'correlation_id'=>self::uuid(random_bytes(16))]];
+                    return [200,['id'=>self::uuid($old['result_ref']),'state'=>'accepted','version'=>1,'correlation_id'=>self::uuid(self::randomId())]];
                 }
                 $this->db->rollBack();
                 return self::response(409,'request_in_progress','The original request has not completed');
@@ -146,7 +156,7 @@ final class BuyerSupportService
             $this->db->prepare("INSERT INTO $commerce.support_message(id,ticket_id,sender_kind,sender_customer_id,sender_tenant_id,sender_staff_id,sender_admin_id,ciphertext,nonce,auth_tag,key_ref,created_at,retention_until,redacted_at) VALUES (?,?, 'buyer', ?,NULL,NULL,NULL,?,?,?, ?,UTC_TIMESTAMP(6),?,NULL)")
                 ->execute([$message,$ticket,$customer,$cipher,$nonce,$tag,$keyRef,$retentionUntil]);
             $this->db->prepare("INSERT INTO $ops.outbox_event(id,scope_ref,aggregate_ref,version,type,payload_ref,created_at) VALUES (?,?,?,?,?,?,UTC_TIMESTAMP(6))")
-                ->execute([random_bytes(16),'buyer',$ticket,1,'support.ticket.created',$message]);
+                ->execute([self::randomId(),'buyer',$ticket,1,'support.ticket.created',$message]);
             $update=$this->db->prepare("UPDATE $ops.idempotency_record SET result_ref=?,state='complete' WHERE scope_hash=? AND $quotedKey=? AND state='processing'");
             $update->execute([$ticket,$scope,$key]);
             if ($update->rowCount()!==1) throw new \RuntimeException('Idempotency completion failed');
