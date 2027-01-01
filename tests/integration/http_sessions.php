@@ -226,9 +226,10 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
     $q->execute([$envelope['id']]);
     $retentionWorker=new \\Kuyumcu\\Http\\SupportRetentionWorker($con->supportRetention(),'scope011');
     $redacted=$retentionWorker->redactExpired(10);
+    $redactedAgain=$retentionWorker->redactExpired(10);
     $q=$root->prepare('SELECT ciphertext,redacted_at FROM scope011_commerce.support_message WHERE id=?');$q->execute([$envelope['id']]);$redaction=$q->fetch(PDO::FETCH_ASSOC);
     $q=$root->prepare("SELECT COUNT(*) FROM scope011_ops.outbox_event WHERE aggregate_ref=? AND type='support.message.redacted'");$q->execute([$envelope['id']]);$redactionEvents=(int)$q->fetchColumn();
-    $check($redacted===1&&$redaction['ciphertext']===null&&$redaction['redacted_at']!==null&&$redactionEvents===1,
+    $check($redacted===1&&$redactedAgain===0&&$redaction['ciphertext']===null&&$redaction['redacted_at']!==null&&$redactionEvents===1,
         'expired buyer support ciphertext redacted once with outbox event');
     $supportDb=$con->buyerSupport();
     $retentionDb=$con->supportRetention();
