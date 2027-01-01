@@ -51,6 +51,7 @@ jobs:
           /tmp/k12check/bin/openapi-spec-validator contracts/k12.openapi.json
           php -l index.php
           php -l src/Http/Kernel.php
+          php -l src/Http/BuyerSupportService.php
           php -l tests/integration/http.php
           echo 'PASS K12 Composer absent and OpenAPI validated'
       - name: Lint and integration
