@@ -133,7 +133,10 @@ final class AwsKmsDataKeyProvider
         $keyId=$response['KeyId']??null;
         if(!is_string($plain)||strlen($plain)!==32||!is_string($wrapped)||strlen($wrapped)<32||strlen($wrapped)>8192||
             !is_string($keyId)||$keyId==='') {
-            if(is_string($plain)&&function_exists('sodium_memzero'))sodium_memzero($plain);
+            if(is_string($plain)) {
+                if(function_exists('sodium_memzero'))sodium_memzero($plain);
+                else $plain=str_repeat("\\0",strlen($plain));
+            }
             throw new RuntimeException('AWS KMS returned invalid data-key material');
         }
         return ['plaintext_key'=>$plain,'wrapped_key'=>$wrapped,'key_id'=>$keyId,'key_ref'=>$this->keyReference($keyId)];
