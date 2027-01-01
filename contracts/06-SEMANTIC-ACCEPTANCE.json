@@ -501,7 +501,9 @@
     "support_grant": "ops.diagnostics-support",
     "support_audit": "ops.diagnostics-support",
     "backup_manifest": "ops.backup-recovery",
-    "recovery_case": "ops.backup-recovery"
+    "recovery_case": "ops.backup-recovery",
+    "support_legal_hold": "ops.audit-release",
+    "support_legal_hold_event": "ops.audit-release"
   },
   "operation_rules": {
     "buyerLogin": {
@@ -3130,6 +3132,43 @@
         "404",
         "405",
         "409",
+        "422",
+        "429",
+        "503"
+      ]
+    },
+    "manageSupportLegalHold": {
+      "method": "POST",
+      "path": "/admin/support/legal-holds",
+      "tags": [
+        "admin",
+        "support"
+      ],
+      "summary": "Place or release a support ticket legal hold",
+      "description": "Requires a current platform-admin session and the action-specific support.legal_hold.place or support.legal_hold.release entitlement. The request contains only a ticket UUID and a SHA-256 digest of the legal basis or release authority; plaintext legal records are not accepted. Placement and release, their immutable event, audit metadata and idempotency result commit atomically. An active hold prevents retention redaction for every message on the ticket.",
+      "permission": "support.legal_hold.{action}",
+      "security": [
+        {
+          "admin": []
+        }
+      ],
+      "actor": "current platform-admin session with action-specific legal-hold entitlement",
+      "scope": "one support ticket; one active hold per ticket; only digest of legal basis or release authority is stored",
+      "idempotency": "required bounded Idempotency-Key scoped to the authenticated platform administrator",
+      "audit": "immutable placed/released event plus platform audit metadata; no legal plaintext; operation=manageSupportLegalHold",
+      "failure": "deny missing/stale admin session, absent action entitlement, foreign or missing ticket, duplicate active hold, release without hold and idempotency digest conflict",
+      "profile": "commerce.support",
+      "request_schema": "SupportLegalHoldCommand",
+      "scope_binding": null,
+      "response_statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "413",
+        "415",
         "422",
         "429",
         "503"
