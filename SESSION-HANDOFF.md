@@ -7,7 +7,7 @@ Bağlayıcı kural: K06 tek, kesintisiz çalışma olarak yürütülür; yapay a
 - Repo: `gokhanbdag-web/Kuyumcu`; PR #19: https://github.com/gokhanbdag-web/Kuyumcu/pull/19
 - Branch: `session/k06-final-semantic-review`; PR #19 açık ve merge edilmedi.
 - Önceki v0.3.5 source HEAD b32ed937e78f0419fed9709e5c913596f177db86 için Push 3/3 + PR 3/3 exact-head CI başarılıydı; altı ham log SHA eşleşmişti. v0.3.6 KMS değişiklikleri bu kanıttan sonra eklendi; güncel kaynak için yeni CI henüz bekleniyor.
-- K06 fiziksel/OpenAPI adayı v0.3.6: **179 tablo / 1.238 kolon / 386 FK / 115 unique / 70 CHECK / 468 indeks**; **117 operation / 114 path / 127 schema**.
+- K06 fiziksel/OpenAPI adayı v0.3.6: **179 tablo / 1.238 kolon / 386 FK / 115 unique / 71 CHECK / 468 indeks**; **117 operation / 114 path / 127 schema**.
 - Önceki buyer support handler ve retention worker korunmuştur: buyer realm session-derived ownership, foreign-order denial, AES-256-GCM envelope: local-test fixture + AWS KMS SigV4 GenerateDataKey/Decrypt production path, buyer-scoped idempotency, atomic ticket/message/outbox, bounded retention redaction. AWS KMS adapter is implemented; actual AWS account/IAM key policy and live credentials are not provisioned/verified, so aws-kms mode fails closed until configured.
 
 ## Bu dalda eklenen legal-hold işlevi
