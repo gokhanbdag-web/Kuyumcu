@@ -1,3 +1,14 @@
+## 01.01.2027 — K06/60 v0.3.6 AWS KMS envelope data-key path
+
+- Added AwsKmsDataKeyProvider: regional AWS KMS SigV4 GenerateDataKey(AES_256) / Decrypt, message-bound EncryptionContext, KMS key ARN-derived key_ref and plaintext DEK zeroization.
+- Buyer support aws-kms mode persists opaque wrapped DEK in support_message.wrapped_key; local-test remains fixture-only. Migration 0015_support_wrapped_data_key.sql adds the field.
+- Retention redaction now removes both ciphertext and wrapped DEK; legal hold prevents both from being erased until release.
+- Deterministic fake KMS transport tests the fixed SigV4 signature vector, GenerateDataKey/Decrypt, encryption-context binding, key-reference validation and fail-closed KMS errors.
+- Candidate: 179 tables / 1,238 columns / 386 FK / 115 unique / 70 CHECK / 468 indexes; 117 operations / 114 paths / 127 schemas. v0.3.6 exact-head CI pending.
+- Real AWS account/IAM role/key policy, short-lived credential delivery, key rotation/deletion/CloudTrail/backup purge, transcript read/export/access audit/legal approval, A09, signed ledger and external integrations remain open. No merge/deployment; K06 open, K07 not started.
+
+---
+
 ## 01.01.2027 — K06/60 v0.3.5 support legal hold lifecycle (PR #19 branch)
 
 - Added migration `0014_support_legal_hold.sql`: one active hold per support ticket plus separate placed/released event history, bound to ticket and platform-admin principals.
