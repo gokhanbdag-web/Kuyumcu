@@ -30,7 +30,7 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
     $draft=json_decode(file_get_contents($dir.'openapi-v1.json'),true,64,JSON_THROW_ON_ERROR);
     $runtime=json_decode(file_get_contents($dir.'k12.openapi.json'),true,64,JSON_THROW_ON_ERROR);
     $expected=['/'=>'get','/health'=>'get','/api/v1/staff/stock/{tenant}/{branch}/{warehouse}/{bucket}'=>'get',
-        '/api/v1/internal/hub/receipts'=>'post'];
+        '/api/v1/internal/hub/receipts'=>'post','/api/v1/admin/support/legal-holds'=>'post'];
     foreach (['staff','buyer','admin'] as $audience) {
         foreach (['login','mfa','refresh'] as $step) {
             $url=$base.$audience.'/'.$step;
@@ -331,6 +331,51 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
     };
     $post('admin/mfa',$assertion('https://other.example.test'),401);
     $adminPair=$post('admin/mfa',$assertion('https://admin.example.test'));
+    $holdRole=random_bytes(16);
+    sql($root,"INSERT INTO scope011_identity.admin_role(id,code,permission_version) VALUES (?,?,1)",[$holdRole,'support-legal-hold-test']);
+    foreach(['support.legal_hold.place','support.legal_hold.release'] as $permissionCode){
+        $permissionQuery=$root->prepare('SELECT id FROM scope011_identity.permission WHERE code=?');
+        $permissionQuery->execute([$permissionCode]);$permissionId=$permissionQuery->fetchColumn();
+        if(!is_string($permissionId)||strlen($permissionId)!==16)throw new RuntimeException('Support legal hold permission seed missing');
+        sql($root,'INSERT INTO scope011_identity.admin_role_permission(role_id,permission_id) VALUES (?,?)',[$holdRole,$permissionId]);
+    }
+    sql($root,'INSERT INTO scope011_identity.admin_role_member(admin_id,role_id) VALUES (?,?)',[$admin,$holdRole]);
+    $buyerPairForHold=$buyerLogin();
+    $holdPayload=['purpose'=>'account','subject'=>'Legal hold test','initial_message'=>'Retention must pause while a legal hold is active'];
+    $holdTicket=$hit('/api/v1/buyer/support/requests',200,
+        ['Content-Type: application/json','Authorization: Bearer '.$buyerPairForHold['access_token'],'Idempotency-Key: buyer-support-legal-hold-0001'],
+        json_encode($holdPayload,JSON_THROW_ON_ERROR));
+    $holdTicketBytes=hex2bin(str_replace('-','',$holdTicket['id']));
+    $holdMessageQuery=$root->prepare('SELECT id FROM scope011_commerce.support_message WHERE ticket_id=?');
+    $holdMessageQuery->execute([$holdTicketBytes]);$holdMessage=$holdMessageQuery->fetchColumn();
+    if(!is_string($holdMessage)||strlen($holdMessage)!==16)throw new RuntimeException('Support legal hold test message missing');
+    $root->prepare('UPDATE scope011_commerce.support_message SET created_at=UTC_TIMESTAMP(6)-INTERVAL 2 DAY,retention_until=UTC_TIMESTAMP(6)-INTERVAL 1 SECOND WHERE id=?')->execute([$holdMessage]);
+    $holdPath='/api/v1/admin/support/legal-holds';
+    $holdCommand=['action'=>'place','ticket_id'=>$holdTicket['id'],'reason_digest'=>hash('sha256','test legal basis')];
+    $holdHeaders=['Content-Type: application/json','Authorization: Bearer '.$adminPair['access_token'],'Idempotency-Key: support-legal-hold-place-0001'];
+    $placed=$hit($holdPath,200,$holdHeaders,json_encode($holdCommand,JSON_THROW_ON_ERROR));
+    $placedReplay=$hit($holdPath,200,$holdHeaders,json_encode($holdCommand,JSON_THROW_ON_ERROR));
+    $check($placed['state']==='placed'&&$placedReplay['state']==='replayed'&&$placedReplay['id']===$placed['id'],
+        'admin entitlement and idempotent legal hold placement');
+    $duplicateHold=$hit($holdPath,409,array_replace($holdHeaders,['Idempotency-Key: support-legal-hold-place-0002']),json_encode($holdCommand,JSON_THROW_ON_ERROR));
+    $check($duplicateHold['code']==='hold_exists','only one active legal hold per support ticket');
+    $retentionForHold=new \Kuyumcu\Http\SupportRetentionWorker($con->supportRetention(),'scope011');
+    $heldRedactions=$retentionForHold->redactExpired(10);
+    $holdCipherQuery=$root->prepare('SELECT ciphertext,redacted_at FROM scope011_commerce.support_message WHERE id=?');
+    $holdCipherQuery->execute([$holdMessage]);$heldCipher=$holdCipherQuery->fetch(PDO::FETCH_ASSOC);
+    $check($heldRedactions===0&&$heldCipher['ciphertext']!==null&&$heldCipher['redacted_at']===null,
+        'active legal hold prevents expired support-message redaction');
+    $releaseCommand=['action'=>'release','ticket_id'=>$holdTicket['id'],'reason_digest'=>hash('sha256','test release authority')];
+    $released=$hit($holdPath,200,['Content-Type: application/json','Authorization: Bearer '.$adminPair['access_token'],'Idempotency-Key: support-legal-hold-release-0001'],json_encode($releaseCommand,JSON_THROW_ON_ERROR));
+    $afterRelease=$retentionForHold->redactExpired(10);
+    $holdCipherQuery->execute([$holdMessage]);$releasedCipher=$holdCipherQuery->fetch(PDO::FETCH_ASSOC);
+    $holdEventQuery=$root->prepare("SELECT COUNT(*) FROM scope011_ops.support_legal_hold_event WHERE ticket_id=?");
+    $holdEventQuery->execute([$holdTicketBytes]);$holdEventCount=(int)$holdEventQuery->fetchColumn();
+    $check($released['state']==='released'&&$afterRelease===1&&$releasedCipher['ciphertext']===null&&$holdEventCount===2,
+        'legal hold release is audited and retention resumes exactly once');
+    $missingRelease=$hit($holdPath,409,['Content-Type: application/json','Authorization: Bearer '.$adminPair['access_token'],'Idempotency-Key: support-legal-hold-release-0002'],json_encode($releaseCommand,JSON_THROW_ON_ERROR));
+    $check($missingRelease['code']==='hold_missing','cannot release an absent legal hold');
+    $hit($holdPath,401,['Content-Type: application/json','Idempotency-Key: support-legal-hold-no-auth'],json_encode($holdCommand,JSON_THROW_ON_ERROR));
     $renewed=$post('admin/refresh',['refresh_token'=>$adminPair['refresh_token']]);
     $read($renewed['access_token'],404);
     $check($store->resolve($renewed['access_token'],Realm::Admin)?->id===$admin,'admin ES256 origin and separate refresh audience');
