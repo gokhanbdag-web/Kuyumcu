@@ -121,7 +121,7 @@ final class AwsKmsDataKeyProvider
         $headers['authorization']='AWS4-HMAC-SHA256 Credential='.$this->accessKey.'/'.$scope.', SignedHeaders='.$signedHeaders.', Signature='.$signature;
         [$status,$response]=($this->transport)($this->endpoint,$headers,$body);
         if(!is_int($status)||$status<200||$status>=300)throw new RuntimeException('AWS KMS '.$operation.' failed (HTTP '.(int)$status.')');
-        try{$decoded=json_decode($response,true,16,JSON_THROW_ON_ERROR);}catch(\\JsonException){throw new RuntimeException('AWS KMS returned an invalid response');}
+        try{$decoded=json_decode($response,true,16,JSON_THROW_ON_ERROR);}catch(\JsonException){throw new RuntimeException('AWS KMS returned an invalid response');}
         if(!is_array($decoded))throw new RuntimeException('AWS KMS returned an invalid response');
         return $decoded;
     }
