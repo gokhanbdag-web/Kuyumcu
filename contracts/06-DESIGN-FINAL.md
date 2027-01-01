@@ -1,3 +1,9 @@
+# K06 finite design review — current candidate v0.3.4 (01.01.2027)
+
+Main model/OpenAPI v0.3.4: 177 tables / 1,225 columns / 382 FK / 114 unique / 69 CHECK / 465 indexes; 116 operations / 113 paths / 125 schemas. PR #18 typed support sender relation is merged. PR #19 adds `contracts/06-SEMANTIC-ACCEPTANCE.json` with 29 invariant profiles, exact mapping for all 177 physical tables and 116 operations, plus a Specification CI validator. The new exact-head CI is pending. The matrix is design ownership/traceability, not runtime or independent architectural acceptance. A01/A02 item inventory strengthened; endpoint-level state-transition review and A09 final design review remain open. Later real provider/device, offsite key custody, timed DR, legal and pilot gates remain in their planned owners. No K07 or production migration.
+
+---
+
 ## 30.12.2026 — v0.2.9 source-right invariant addendum (candidate; not accepted)
 
 The physical-model candidate advances to v0.2.9 without changing the 176/1,204/372/107/63/456 structural metrics or the 115 OpenAPI operations / 124 schemas. A01/A10/A11 now explicitly persist the rule that source_sync is a right valid only for api_continuous grants. MariaDB fixture triggers reject scope INSERT/UPDATE under another capability and reject capability downgrade while a source_sync scope exists. The new exact-engine test is prototypes/session06/source_scope_rights_probe.py. Production trusted resolver and per-request grant/consent/revocation checks remain mandatory. The v0.2.9 exact-head Push/PR CI passed 8/8 at 53cfb327fdac3844649649c3c6330492549bd98c; Main CI remains unrun because the PR is open. I02 now enumerates all 176 tables, but this is still structural coverage and domain triage, not full semantic review. User architecture acceptance remains required; K06 open, K07 not started.
