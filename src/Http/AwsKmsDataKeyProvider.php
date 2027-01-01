@@ -90,7 +90,8 @@ final class AwsKmsDataKeyProvider
         if($uri==='')$uri='/';
         ksort($payload,SORT_STRING);
         $body=json_encode($payload,JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
-        $amzDate=gmdate('Ymd\THis\Z');
+        $amzDate=($this->clock)();
+        if(!is_string($amzDate)||!preg_match('/\A[0-9]{8}T[0-9]{6}Z\z/D',$amzDate))throw new RuntimeException('AWS KMS signing clock is invalid');
         $date=substr($amzDate,0,8);
         $headers=[
             'content-type'=>'application/x-amz-json-1.1',
