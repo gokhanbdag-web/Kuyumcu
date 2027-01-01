@@ -145,7 +145,7 @@ final class SupportTranscriptReader
         $messages=[];
         try {
             foreach($rows as $row){
-                $created=(new \\DateTimeImmutable((string)$row['created_at'],new \\DateTimeZone('UTC')))->format(DATE_ATOM);
+                $created=(new \DateTimeImmutable((string)$row['created_at'],new \DateTimeZone('UTC')))->format(DATE_ATOM);
                 if($row['redacted_at']!==null||$row['ciphertext']===null){
                     $messages[]=['id'=>self::uuid($row['id']),'sender_kind'=>$row['sender_kind'],'created_at'=>$created,'redacted'=>true];
                     continue;
