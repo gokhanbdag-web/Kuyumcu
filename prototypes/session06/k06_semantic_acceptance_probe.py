@@ -70,6 +70,8 @@ assert all(any(fk["l"] == left and fk["target"] == target and fk["r"] == right f
 assert any("sender_kind='buyer'" in check and "sender_admin_id IS NULL" in check for check in support["checks"])
 assert next(column for column in support["cols"] if column["n"] == "ciphertext")["null"] is True
 assert any("ciphertext IS NULL" in check and "redacted_at IS NOT NULL" in check for check in support["checks"])
+assert "wrapped_key" in {column["n"] for column in support["cols"]}
+assert any("wrapped_key IS NULL" in check and "OCTET_LENGTH(wrapped_key)" in check for check in support["checks"])
 legal_hold = model_tables["support_legal_hold"]
 assert ["ticket_id"] in legal_hold["u"]
 assert any(fk["l"] == ["ticket_id"] and fk["target"] == "support_ticket" for fk in legal_hold["fk"])
