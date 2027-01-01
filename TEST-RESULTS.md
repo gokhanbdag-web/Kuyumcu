@@ -1,6 +1,12 @@
-## 01.01.2027 — K06 semantic ownership probe (PR #19 candidate; CI pending)
+## 01.01.2027 — K06 v0.3.5 legal hold + semantic acceptance probe (PR #19; exact-head CI pending)
 
-Added `prototypes/session06/k06_semantic_acceptance_probe.py` and `contracts/06-SEMANTIC-ACCEPTANCE.json`. Matrix content was checked against current v0.3.4 model and OpenAPI: **177 table mappings / 29 profiles / 116 operation mappings**, no missing table or operation tag mapping; exact model metrics remain 177/1,225/382/114/69/465. The new probe is wired into Specification CI but has not yet been executed on this branch; no PASS claim is made until exact-head job logs are available. It asserts structural/profile ownership and critical commission snapshot, typed support sender, quarantine and device binding relations; it is explicitly not runtime acceptance.
+- Candidate: **179 physical tables / 1,237 columns / 386 FK / 115 unique / 70 CHECK / 468 indexes**; **117 OpenAPI operations / 114 paths / 127 schemas**.
+- Added `0014_support_legal_hold.sql`, action-specific admin legal-hold endpoint, immutable placed/released event history, least-privilege governance identities and retention worker ticket-lock/recheck.
+- HTTP integration covers admin session/entitlements, idempotent placement replay, duplicate active hold denial, retention pause while held, release and one-time redaction resume.
+- Specification probe now asserts 179 table ownership mappings and 117 operation mappings, including legal-hold schema and operation semantics.
+- Latest source HEAD CI has not yet been run or inspected. The previous HEAD `3f262750705d98af03818ca75f1944a4613595ee` had Push 3/3 and PR 3/3 with six matching raw logs, but those results do not apply to v0.3.5.
+- This is not K06 final acceptance. Production KMS/key custody/destruction, transcript read/export/access audit/legal-policy approval, complete runtime semantics, A09, signed production ledger, real provider/device and measured immutable DR remain open. No merge or production activation.
+
 
 ## K06/60 — v0.3.0 sahiplik sınırları (31.12.2026)
 
