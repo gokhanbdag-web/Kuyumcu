@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 
-namespace Kuyumcu\\Http;
+namespace Kuyumcu\Http;
 
-use Kuyumcu\\Identity\\{Realm,SessionStore};
+use Kuyumcu\Identity\{Realm,SessionStore};
 use PDO;
 use PDOException;
 use Throwable;
@@ -15,8 +15,8 @@ final class BuyerSupportService
         private readonly PDO $identity,
         private readonly string $prefix
     ) {
-        if (!preg_match('/\\A[a-z][a-z0-9_]{0,30}\\z/D', $prefix)) {
-            throw new \\RuntimeException('Invalid database namespace');
+        if (!preg_match('/\A[a-z][a-z0-9_]{0,30}\z/D', $prefix)) {
+            throw new \RuntimeException('Invalid database namespace');
         }
     }
 
@@ -40,9 +40,9 @@ final class BuyerSupportService
     private function parse(string $raw): ?array
     {
         try { $data=json_decode($raw,true,8,JSON_THROW_ON_ERROR); }
-        catch (\\JsonException) { return null; }
+        catch (\JsonException) { return null; }
         if (!is_array($data)||array_is_list($data)||
-            preg_match_all('/"(?:[^"\\\\]++|\\\\.)*+"\\s*:/s',$raw)!==count($data)) return null;
+            preg_match_all('/"(?:[^"\\]++|\\.)*+"\s*:/s',$raw)!==count($data)) return null;
         $allowed=['purpose','subject','initial_message','order_id'];
         if (array_diff(array_keys($data),$allowed)!==[] ||
             array_diff(['purpose','subject','initial_message'],array_keys($data))!==[]) return null;
@@ -51,7 +51,7 @@ final class BuyerSupportService
             !is_string($data['initial_message'])||self::chars($data['initial_message'])<1||self::chars($data['initial_message'])>10000) return null;
         if (array_key_exists('order_id',$data)) {
             if (!is_string($data['order_id'])||
-                !preg_match('/\\A[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}\\z/D',$data['order_id'])) return null;
+                !preg_match('/\A[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}\z/D',$data['order_id'])) return null;
             $data['order_id']=strtolower($data['order_id']);
         }
         return $data;
@@ -61,14 +61,14 @@ final class BuyerSupportService
     {
         $keyHex=(string)getenv('KUYUMCU_SUPPORT_ENCRYPTION_KEY_HEX');
         $refHex=(string)getenv('KUYUMCU_SUPPORT_KEY_REF_HEX');
-        if (!preg_match('/\\A[0-9a-f]{64}\\z/D',$keyHex)||!preg_match('/\\A[0-9a-f]{32}\\z/D',$refHex)||!function_exists('openssl_encrypt')) {
-            throw new \\RuntimeException('Support encryption key unavailable');
+        if (!preg_match('/\A[0-9a-f]{64}\z/D',$keyHex)||!preg_match('/\A[0-9a-f]{32}\z/D',$refHex)||!function_exists('openssl_encrypt')) {
+            throw new \RuntimeException('Support encryption key unavailable');
         }
         $key=hex2bin($keyHex);$keyRef=hex2bin($refHex);$nonce=random_bytes(12);
-        $aad="kuyumcu/support-message/v1\\0".$ticket.$message.$customer."\\0".$purpose;
+        $aad="kuyumcu/support-message/v1\0".$ticket.$message.$customer."\0".$purpose;
         $tag='';
         $cipher=openssl_encrypt($plaintext,'aes-256-gcm',$key,OPENSSL_RAW_DATA,$nonce,$tag,$aad,16);
-        if ($cipher===false||strlen($tag)!==16||$cipher==='') throw new \\RuntimeException('Support encryption failed');
+        if ($cipher===false||strlen($tag)!==16||$cipher==='') throw new \RuntimeException('Support encryption failed');
         return [$cipher,$nonce,$tag,$keyRef];
     }
 
@@ -80,11 +80,11 @@ final class BuyerSupportService
         $raw=file_get_contents('php://input',false,null,0,16385);
         if ($raw===false||strlen($raw)>16384) return self::response(413,'invalid_size','Request body exceeds the limit');
         $token='';
-        if (preg_match('/\\ABearer ([0-9a-f]{64})\\z/D',(string)($server['HTTP_AUTHORIZATION']??''),$m)) $token=$m[1];
+        if (preg_match('/\ABearer ([0-9a-f]{64})\z/D',(string)($server['HTTP_AUTHORIZATION']??''),$m)) $token=$m[1];
         $principal=(new SessionStore($this->identity))->resolve($token,Realm::Customer);
         if ($principal===null) return self::response(401,'unauthorized','Authentication required');
         $key=(string)($server['HTTP_IDEMPOTENCY_KEY']??'');
-        if (!preg_match('/\\A[!-~]{8,128}\\z/D',$key)) return self::response(400,'invalid_idempotency_key','A bounded Idempotency-Key is required');
+        if (!preg_match('/\A[!-~]{8,128}\z/D',$key)) return self::response(400,'invalid_idempotency_key','A bounded Idempotency-Key is required');
         $input=$this->parse($raw);
         if ($input===null) return self::response(422,'invalid_request','Request does not match the buyer support contract');
 
@@ -94,27 +94,29 @@ final class BuyerSupportService
         }
 
         $customer=$principal->id;
-        $scope=hash('sha256',"kuyumcu/idempotency/v1\\0buyer-support\\0".$customer,true);
+        $scope=hash('sha256',"kuyumcu/idempotency/v1\0buyer-support\0".$customer,true);
         ksort($input);
         $requestHash=hash('sha256',json_encode($input,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR),true);
-        $commerce='\x60'.$this->prefix.'_commerce\x60';
-        $ops='\x60'.$this->prefix.'_ops\x60';
+        $quote=chr(96);
+        $commerce=$quote.$this->prefix.'_commerce'.$quote;
+        $ops=$quote.$this->prefix.'_ops'.$quote;
+        $quotedKey=$quote.'key'.$quote;
         $ticket=random_bytes(16);$message=random_bytes(16);
         $payload=['subject'=>$input['subject'],'initial_message'=>$input['initial_message']];
         if (isset($input['order_id'])) $payload['order_id']=$input['order_id'];
         $plain=json_encode($payload,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
         [$cipher,$nonce,$tag,$keyRef]=$this->encrypt($ticket,$message,$customer,$input['purpose'],$plain);
-        $retentionUntil=(new \\DateTimeImmutable('now',new \\DateTimeZone('UTC')))
+        $retentionUntil=(new \DateTimeImmutable('now',new \DateTimeZone('UTC')))
             ->modify('+'.(int)$retention.' days')->format('Y-m-d H:i:s.u');
 
         $this->db->beginTransaction();
         try {
             try {
-                $this->db->prepare("INSERT INTO $ops.idempotency_record(scope_hash,\x60key\x60,request_hash,result_ref,state,expires_at) VALUES (?,?,?,NULL,'processing',UTC_TIMESTAMP(6)+INTERVAL 1 DAY)")
+                $this->db->prepare("INSERT INTO $ops.idempotency_record(scope_hash,$quotedKey,request_hash,result_ref,state,expires_at) VALUES (?,?,?,NULL,'processing',UTC_TIMESTAMP(6)+INTERVAL 1 DAY)")
                     ->execute([$scope,$key,$requestHash]);
             } catch (PDOException $e) {
                 if ((int)($e->errorInfo[1]??0)!==1062) throw $e;
-                $q=$this->db->prepare("SELECT request_hash,result_ref,state FROM $ops.idempotency_record WHERE scope_hash=? AND \x60key\x60=? FOR UPDATE");
+                $q=$this->db->prepare("SELECT request_hash,result_ref,state FROM $ops.idempotency_record WHERE scope_hash=? AND $quotedKey=? FOR UPDATE");
                 $q->execute([$scope,$key]);$old=$q->fetch(PDO::FETCH_ASSOC);
                 if (!$old||!hash_equals($old['request_hash'],$requestHash)) {
                     $this->db->rollBack();
@@ -145,9 +147,9 @@ final class BuyerSupportService
                 ->execute([$message,$ticket,$customer,$cipher,$nonce,$tag,$keyRef,$retentionUntil]);
             $this->db->prepare("INSERT INTO $ops.outbox_event(id,scope_ref,aggregate_ref,version,type,payload_ref,created_at) VALUES (?,?,?,?,?,?,UTC_TIMESTAMP(6))")
                 ->execute([random_bytes(16),'buyer',$ticket,1,'support.ticket.created',$message]);
-            $this->db->prepare("UPDATE $ops.idempotency_record SET result_ref=?,state='complete' WHERE scope_hash=? AND \x60key\x60=? AND state='processing'")
-                ->execute([$ticket,$scope,$key]);
-            if ($this->db->rowCount()!==1) throw new \\RuntimeException('Idempotency completion failed');
+            $update=$this->db->prepare("UPDATE $ops.idempotency_record SET result_ref=?,state='complete' WHERE scope_hash=? AND $quotedKey=? AND state='processing'");
+            $update->execute([$ticket,$scope,$key]);
+            if ($update->rowCount()!==1) throw new \RuntimeException('Idempotency completion failed');
             $this->db->commit();
             return [200,['id'=>self::uuid($ticket),'state'=>'accepted','version'=>1,'correlation_id'=>self::uuid(random_bytes(16))]];
         } catch (Throwable $e) {
