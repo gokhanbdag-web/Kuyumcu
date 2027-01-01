@@ -19,7 +19,6 @@ require_once __DIR__.'/http_contract.php';
     (new Grants($root,'scope011'))->provisionBuyerSupport('scope011_buyer_support',$buyerSupportPass,'%');
     putenv('KUYUMCU_BUYER_SUPPORT_USER=scope011_buyer_support');
     putenv('KUYUMCU_BUYER_SUPPORT_PASSWORD='.$buyerSupportPass);
-    putenv('KUYUMCU_SUPPORT_ENCRYPTION_KEY_HEX= '.bin2hex(random_bytes(32)));
     putenv('KUYUMCU_SUPPORT_ENCRYPTION_KEY_HEX='.bin2hex(random_bytes(32)));
     putenv('KUYUMCU_SUPPORT_KEY_REF_HEX='.bin2hex(random_bytes(16)));
     putenv('KUYUMCU_SUPPORT_RETENTION_DAYS=365');
@@ -43,7 +42,7 @@ require_once __DIR__.'/http_contract.php';
         if ($buyerRoute) {
             if (!preg_match('/^[0-9a-f]{32}$/D',$id=trim((string)($data['correlation_id']??''))) &&
                 !preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/D',$id)) throw new RuntimeException('buyer support correlation');
-            if (!str_contains(strtolower(substr($reply,0,$size)),'x-request-id:')) throw new RuntimeException('request header correlation');
+            if (!preg_match('/^x-request-id: [0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/mi',substr($reply,0,$size))) throw new RuntimeException('request header correlation');
         } elseif (!preg_match('/^[0-9a-f]{32}$/D',$data['request_id']??'') ||
             !str_contains(strtolower(substr($reply,0,$size)),'x-request-id: '.$data['request_id'])) throw new RuntimeException('correlation');
         if ($expected===429) $check(str_contains(strtolower($reply),'retry-after:'),'Retry-After');
