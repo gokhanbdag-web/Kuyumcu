@@ -115,14 +115,24 @@ final class SupportTranscriptReader
         $actor=(new SessionStore($this->identity))->resolve($m[1],Realm::Admin);
         if($actor===null)return self::result(401,'unauthorized','Authentication required');
         $ticket=hex2bin(str_replace('-','',$ticketUuid));
+        $reason=(string)($server['HTTP_X_ACCESS_REASON_DIGEST']??'');
+        $reasonBytes=preg_match('/\A[a-f0-9]{64}\z/D',$reason)?hex2bin($reason):'';
         $q=chr(96);$ops=$q.$this->prefix.'_ops'.$q;$commerce=$q.$this->prefix.'_commerce'.$q;
         if(!(new AdminPolicy($this->identity))->hasEntitlement($actor,'support.transcript.read')) {
             $correlation=random_bytes(16);
-            $digest=hash('sha256',"kuyumcu/support-transcript/denied/v1\0".$ticket.$actor->id,true);
+            $digest=hash('sha256',"kuyumcu/support-transcript/denied/v1\0".$ticket.$actor->id.$reasonBytes,true);
             $this->ops->prepare("INSERT INTO $ops.audit_event(id,scope_ref,actor_ref,action,result,correlation,digest,at)
                 VALUES (?,?,?,?,?,?,?,UTC_TIMESTAMP(6))")
                 ->execute([random_bytes(16),$ticket,$actor->id,'support.transcript.read','denied',$correlation,$digest]);
             return self::result(403,'forbidden','Permission denied');
+        }
+        if($reasonBytes==='') {
+            $correlation=random_bytes(16);
+            $digest=hash('sha256',"kuyumcu/support-transcript/invalid-reason/v1\0".$ticket.$actor->id.hash('sha256',$reason,true),true);
+            $this->ops->prepare("INSERT INTO $ops.audit_event(id,scope_ref,actor_ref,action,result,correlation,digest,at)
+                VALUES (?,?,?,?,?,?,?,UTC_TIMESTAMP(6))")
+                ->execute([random_bytes(16),$ticket,$actor->id,'support.transcript.read','invalid_reason_digest',$correlation,$digest]);
+            return self::result(422,'invalid_reason_digest','A valid SHA-256 access-reason digest is required');
         }
         $this->ops->beginTransaction();
         try {
@@ -137,7 +147,7 @@ final class SupportTranscriptReader
             $correlation=random_bytes(16);
             foreach($rows as $row){
                 $cipherDigest=hash('sha256',(string)($row['ciphertext']??''),true);
-                $digest=hash('sha256',"kuyumcu/support-transcript/read/v1\0".$ticket.$row['id'].$actor->id.$row['key_ref'].$cipherDigest,true);
+                $digest=hash('sha256',"kuyumcu/support-transcript/read/v1\0".$ticket.$row['id'].$actor->id.$reasonBytes.$row['key_ref'].$cipherDigest,true);
                 $this->ops->prepare("INSERT INTO $ops.audit_event(id,scope_ref,actor_ref,action,result,correlation,digest,at)
                     VALUES (?,?,?,?,?,?,?,UTC_TIMESTAMP(6))")
                     ->execute([random_bytes(16),$row['id'],$actor->id,'support.transcript.message.read','authorized',$correlation,$digest]);
