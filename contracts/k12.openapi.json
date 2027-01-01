@@ -849,15 +849,6 @@
               "maxLength": 128,
               "pattern": "^[!-~]+$"
             }
-          },
-          {
-            "name": "X-Request-Id",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$"
-            }
           }
         ],
         "x-required-permission": "support.legal_hold.{action}",
