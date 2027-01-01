@@ -8,12 +8,12 @@
     "ops": "k06_ops"
   },
   "metrics": {
-    "tables": 177,
-    "columns": 1225,
-    "fks": 382,
-    "unique": 114,
-    "checks": 69,
-    "indexes": 465
+    "tables": 179,
+    "columns": 1237,
+    "fks": 386,
+    "unique": 115,
+    "checks": 70,
+    "indexes": 468
   },
   "tables": {
     "tenant": {
@@ -15211,6 +15211,148 @@
         [
           "sender_admin_id"
         ]
+      ]
+    },
+    "support_legal_hold": {
+      "domain": "ops",
+      "keys": [
+        "id"
+      ],
+      "cols": [
+        {
+          "n": "id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "ticket_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "actor_admin_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "reason_digest",
+          "t": "BINARY(32)",
+          "null": false
+        },
+        {
+          "n": "placed_at",
+          "t": "DATETIME(6)",
+          "null": false
+        }
+      ],
+      "fk": [
+        {
+          "l": [
+            "ticket_id"
+          ],
+          "target": "support_ticket",
+          "r": [
+            "id"
+          ]
+        },
+        {
+          "l": [
+            "actor_admin_id"
+          ],
+          "target": "platform_admin",
+          "r": [
+            "id"
+          ]
+        }
+      ],
+      "u": [
+        [
+          "ticket_id"
+        ]
+      ],
+      "idx": [
+        [
+          "actor_admin_id",
+          "placed_at"
+        ]
+      ],
+      "checks": []
+    },
+    "support_legal_hold_event": {
+      "domain": "ops",
+      "keys": [
+        "id"
+      ],
+      "cols": [
+        {
+          "n": "id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "hold_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "ticket_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "actor_admin_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "action",
+          "t": "VARCHAR(32)",
+          "null": false
+        },
+        {
+          "n": "reason_digest",
+          "t": "BINARY(32)",
+          "null": false
+        },
+        {
+          "n": "created_at",
+          "t": "DATETIME(6)",
+          "null": false
+        }
+      ],
+      "fk": [
+        {
+          "l": [
+            "ticket_id"
+          ],
+          "target": "support_ticket",
+          "r": [
+            "id"
+          ]
+        },
+        {
+          "l": [
+            "actor_admin_id"
+          ],
+          "target": "platform_admin",
+          "r": [
+            "id"
+          ]
+        }
+      ],
+      "u": [],
+      "idx": [
+        [
+          "ticket_id",
+          "created_at"
+        ],
+        [
+          "actor_admin_id",
+          "created_at"
+        ]
+      ],
+      "checks": [
+        "action IN ('placed','released')"
       ]
     }
   },
