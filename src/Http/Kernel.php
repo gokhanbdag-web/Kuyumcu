@@ -65,7 +65,7 @@ final class Kernel
             return [405,['error'=>'method_not_allowed']];
         }
         if ($auth) return (new Authentication($this->connections))->handle($s,$route[1],$route[2]);
-        if ($buyerSupport) return (new BuyerSupportService($this->connections->buyerSupport(),$this->connections->httpAuth(),$this->prefix))->handle($s);
+        if ($buyerSupport) return (new BuyerSupportService($this->connections->buyerSupport(),$this->connections->buyerSupportIdentity(),$this->prefix))->handle($s);
         if ($path===self::EVENT) return $this->receipt($s);
         if (!$stock) {
             (new WarehouseStockReader($this->connections->warehouseReader()))->checkConfiguration();
