@@ -1,13 +1,11 @@
-## 01.01.2027 — K06 v0.3.5 legal hold + semantic acceptance probe · exact-head CI 6/6
+## 01.01.2027 — K06 v0.3.6 AWS KMS envelope key implementation · exact-head CI pending
 
-- Exact source HEAD: `b32ed937e78f0419fed9709e5c913596f177db86`.
-- Push 3/3 successful: Specification run 53132823898; PHP/MariaDB run 53132823907 (migration job 164532965827, hub-contract 164532966013).
-- PR 3/3 successful: Specification run 53132828527; PHP/MariaDB run 53132828549 (hub-contract job 164532980237, migration 164532980652).
-- All six raw logs inspected. Every log checked out exact SHA b32ed937e78f0419fed9709e5c913596f177db86 and expected/actual head matched. No PHP Fatal, uncaught exception, assertion failure or Actions error marker.
-- PASS output lines: Specification 102; PHP migration/security/HTTP 505; signed Hub contract 29 per event. These are log lines, not unique test counts.
-- Regression covers migration 0014 and 204 InnoDB table stage / 14 applied migrations; semantic matrix 179 tables / 117 operations; legal-hold denied entitlement + audit, idempotent replay, duplicate active hold denial, hold blocks retention redaction, release audited and expiry redaction resumes once.
-- Candidate metrics: 179 tables / 1,237 columns / 386 FK / 115 unique / 70 CHECK / 468 indexes; OpenAPI 117 operations / 114 paths / 127 schemas.
-- This is not K06 final acceptance. Production KMS/key custody/destruction, transcript read/export/access audit/legal approval, complete runtime semantics, A09, signed production ledger, real provider/device, independent security and measured immutable DR remain open. No merge, production migration, deployment or live activation; K07 not started.
+- Candidate: 179 tables / 1,238 columns / 386 FK / 115 unique / 70 CHECK / 468 indexes; OpenAPI 117 operations / 114 paths / 127 schemas.
+- Migration 0015_support_wrapped_data_key.sql adds nullable support_message.wrapped_key MEDIUMBLOB. Buyer support supports explicit aws-kms mode: SigV4 GenerateDataKey(AES_256), message-bound KMS EncryptionContext, key ARN-derived key_ref, plaintext DEK zeroization and wrapped-key persistence. local-test remains CI-only. Retention now deletes both ciphertext and wrapped key.
+- Added deterministic fake-transport test for fixed SigV4 signature, GenerateDataKey/Decrypt, encryption-context binding, key-reference mismatch and KMS denial fail-closed behavior. No real AWS account or KMS key is connected; live IAM/key policy/rotation/CloudTrail/backup purge remain external acceptance gates.
+- Legal-hold HTTP regression remains: denied entitlement audit, idempotent replay, duplicate hold denial, active-hold retention pause, release and one-time ciphertext+wrapped-key erasure.
+- v0.3.6 exact-head Push/PR CI has not yet run. v0.3.5 HEAD b32ed937e78f0419fed9709e5c913596f177db86 previously passed Push 3/3 + PR 3/3, but those results do not apply to KMS code.
+- K06 remains OPEN: live AWS key lifecycle, transcript read/export/access audit/legal approval, complete runtime semantics, A09, signed production ledger, real provider/device, independent security and measured immutable DR remain open. No merge/deployment/production activation; K07 not started.
 
 
 ## K06/60 — v0.3.0 sahiplik sınırları (31.12.2026)
