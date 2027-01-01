@@ -1,6 +1,6 @@
 ## 01.01.2027 — K06/60 v0.3.6 AWS KMS envelope + legal hold + semantic traceability (PR #19)
 
-Main baseline for PR #19 is the v0.3.4 merged state; all v0.3.6 work is on session/k06-final-semantic-review, not merged. Candidate: 179 physical tables / 1,238 columns / 386 FK / 115 unique / 70 CHECK / 468 indexes; 117 OpenAPI operations / 114 paths / 127 schemas.
+Main baseline for PR #19 is the v0.3.4 merged state; all v0.3.6 work is on session/k06-final-semantic-review, not merged. Candidate: 179 physical tables / 1,238 columns / 386 FK / 115 unique / 71 CHECK / 468 indexes; 117 OpenAPI operations / 114 paths / 127 schemas.
 
 The branch now includes buyer support creation, bounded retention redaction, admin-entitled legal-hold placement/release, immutable hold event history, denial audit and ticket-lock retention serialization. AWS KMS envelope mode uses SigV4 GenerateDataKey(AES_256)/Decrypt, binds ticket/message/customer/purpose/schema through EncryptionContext, stores wrapped DEK in support_message.wrapped_key, derives key_ref from returned KMS key ARN and zeroes plaintext DEK after AES-GCM. Migration 0015 adds wrapped_key; retention clears ciphertext and wrapped DEK. Deterministic fake-transport tests verify the SigV4 vector and KMS fail-closed behavior.
 
