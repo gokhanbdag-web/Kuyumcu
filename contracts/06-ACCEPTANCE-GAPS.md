@@ -1,3 +1,9 @@
+## 01.01.2027 — K06 semantic ownership matrix (PR #19 candidate)
+
+Main v0.3.4 is based on merge `d63492f77d0d08fe5ed1cc720a338d7aefa76e68`: 177 tables / 1,225 columns / 382 FK / 114 unique / 69 CHECK / 465 indexes; 116 OpenAPI operations / 113 paths / 125 schemas. PR #19 branch `session/k06-final-semantic-review` adds `06-SEMANTIC-ACCEPTANCE.json`: 177/177 tables assigned to 29 domain invariant profiles; all 116 operations mapped to actor/scope/idempotency/audit/fail-closed profiles. `k06_semantic_acceptance_probe.py` validates matrix coverage, owner/domain alignment, PK/FK integrity, operation and schema coverage, and critical commission/support/import/device relations. Specification CI wiring is added; exact-head execution is pending.
+
+This is stronger machine-readable design trace, **not** a claim that all 177 entities have independent domain-owner approval or that 116 handlers have runtime state/permission enforcement. A01/A02 inventory trace strengthened; detailed per-operation transition review and runtime proof remain open. A09 final design review remains open. A03/A04/A05/A06/A07/A08/A10/A11/A12 contain later real provider/device/DR/pilot dependencies and are not silently marked done. K06 remains open until its full design/technical gates are actually met; K07 has not started. No production migration, deployment or live activation.
+
 # 06/60 — technical acceptance gap matrix v0.3.4
 
 ## 31.12.2026 — current candidate status
