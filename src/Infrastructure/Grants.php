@@ -106,6 +106,7 @@ final class Grants
             $this->admin->exec("GRANT SELECT (id,ticket_id,retention_until,redacted_at), UPDATE (ciphertext,redacted_at) ON $commerce.support_message TO $account");
             $this->admin->exec("GRANT INSERT ON $ops.outbox_event TO $account");
             $this->admin->exec("GRANT INSERT ON $ops.audit_event TO $account");
+            $this->admin->exec("GRANT SELECT (ticket_id) ON $ops.support_legal_hold TO $account");
         } catch (\Throwable $error) {
             $this->admin->exec("DROP USER $account");
             throw $error;
