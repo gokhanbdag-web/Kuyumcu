@@ -28,7 +28,13 @@ try {
         [$status,$body]=$kernel->handle($_SERVER);
     }
     $json=json_encode($buyerSupportRoute?$body:['request_id'=>$id]+$body,JSON_THROW_ON_ERROR);
-} catch (Throwable) {
+} catch (Throwable $error) {
+    if ($buyerSupportRoute) {
+        $detail=$error instanceof PDOException
+            ?(string)($error->errorInfo[0]??'database').'/'.(string)($error->errorInfo[1]??'unknown')
+            :get_class($error).':'.$error->getMessage();
+        error_log('Buyer support request failed: '.$detail);
+    }
     $status=503;
     $json=json_encode($buyerSupportRoute
         ?['code'=>'support_unavailable','message'=>'Support service is temporarily unavailable','correlation_id'=>$requestId,'retryable'=>true]
