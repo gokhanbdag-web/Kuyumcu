@@ -1,6 +1,6 @@
 # K06 support-message AWS KMS operations
 
-Status: implementation on PR #19 branch; live AWS account and key policy are not provisioned or verified. This is not production activation.
+Status: v0.3.7 implementation on PR #19 branch; live AWS account and key policy are not provisioned or verified. This is not production activation.
 
 ## Runtime selection
 
@@ -15,6 +15,20 @@ Production must explicitly select:
 The provider calls only KMS `GenerateDataKey(AES_256)` and `Decrypt`. The encryption context binds the ticket, message, customer, purpose and schema. The KMS key ARN returned by AWS is hashed into the stored 16-byte key reference. The plaintext DEK is used for AES-256-GCM and zeroed in process memory; the opaque KMS ciphertext is stored in `support_message.wrapped_key`.
 
 `KUYUMCU_SUPPORT_KEY_PROVIDER=local-test` is allowed only when `KUYUMCU_SUPPORT_ALLOW_LOCAL_TEST=1` is explicitly set. CI sets this opt-in for its disposable fixture. Never set the local-test opt-in in production. With no valid provider configuration, buyer support fails closed.
+
+## Authorized transcript reader
+
+The K06 candidate exposes `GET /api/v1/admin/support/tickets/{id}/messages`. It requires a current platform-admin session and the separate `support.transcript.read` entitlement. Ticket and message rows are locked while the access decision and per-message audit rows are committed, serializing the read against retention redaction. The audit digest binds the actor, ticket/message and exact ciphertext envelope; plaintext is never written to audit. Only non-redacted envelopes are decrypted. Redacted rows return markers. The route is bounded to 100 messages and has no file-export capability.
+
+The reader uses separate database accounts:
+- `KUYUMCU_SUPPORT_TRANSCRIPT_READER_USER/PASSWORD` (optional `..._HOST`, default `localhost`) — only the support-ticket/message columns needed for transcript decryption plus INSERT on `ops.audit_event`.
+- `KUYUMCU_SUPPORT_TRANSCRIPT_IDENTITY_USER/PASSWORD` (optional `..._HOST`) — only admin session, admin status/epoch, admin-role membership/permissions and permission-code SELECTs.
+
+Provision both accounts from the protected database-administration environment with:
+`php bin/provision-support-transcript.php`
+
+The command requires `KUYUMCU_MIGRATION_DSN`, `KUYUMCU_MIGRATION_USER`, `KUYUMCU_MIGRATION_PASSWORD`, `KUYUMCU_DB_PREFIX`, both transcript account names and passwords. Passwords must be at least 24 characters; account names must be distinct. The command creates new users only and never silently reuses existing accounts. The permission is seeded, but it must be assigned only to an explicitly approved admin role through the normal role-governance process. Never give the reader DB account to a human operator or grant it KMS administration.
+
 
 ## KMS key and IAM policy
 
@@ -37,4 +51,4 @@ The check performs a GenerateDataKey/Decrypt round trip with a random context, c
 
 Migration 0015 stores the opaque wrapped key. The retention worker clears both message ciphertext and wrapped key after expiry, unless a legal hold is active. This is live-database key-envelope erasure only. Backups and replicas must follow a tested purge/expiry policy; a retained backup containing the wrapped key can still be decrypted while the KMS key remains enabled.
 
-The KMS provider's Decrypt method is implemented and tested with a deterministic fake transport, but no authorized support transcript read/export route currently consumes it. Transcript access audit, export controls, live AWS key policy/rotation/deletion evidence, CloudTrail review, backup purge and measured restore tests remain K06 acceptance gates.
+The KMS provider's Decrypt method is now consumed by the admin-entitled, per-message-audited transcript read route and tested through a disposable local envelope fixture plus deterministic fake KMS transport. File export is not implemented. Live AWS key policy/rotation/deletion evidence, CloudTrail review, legal approval, backup purge and measured restore tests remain K06 acceptance gates.
