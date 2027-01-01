@@ -12,7 +12,11 @@ try {
     require __DIR__.'/src/Http/Kernel.php';
     require __DIR__.'/src/Http/Authentication.php';
     if (($_SERVER['HTTPS']??'')!=='on') {
-        [$status,$body]=[403,['error'=>'https_required']];
+        $bytes=random_bytes(16);$bytes[6]=chr((ord($bytes[6])&0x0f)|0x40);$bytes[8]=chr((ord($bytes[8])&0x3f)|0x80);$h=bin2hex($bytes);
+        $correlation=substr($h,0,8).'-'.substr($h,8,4).'-'.substr($h,12,4).'-'.substr($h,16,4).'-'.substr($h,20,12);
+        [$status,$body]=$buyerSupportRoute
+            ?[403,['code'=>'https_required','message'=>'HTTPS is required','correlation_id'=>$correlation,'retryable'=>false]]
+            :[403,['error'=>'https_required']];
     } else {
         kuyumcu_runtime();
         $kernel=new Kuyumcu\Http\Kernel((string)getenv('KUYUMCU_DB_PREFIX'));
