@@ -1,3 +1,27 @@
+# K06 tek oturumlu çalışma kaydı — 01.01.2027
+
+Kullanıcının bağlayıcı çalışma kuralı: Her oturum gerçek anlamda tek, kesintisiz oturumdur. Aynı K06 işini yeni oturumlara bölme, alt oturum veya sonraki oturum talimatı üretme, durum mesajlarıyla gerçek çalışmanın yerine geçme. K06'nın mevcut kapsamını bu oturumda tamamlamak üzere çalış; tamamlanmayan harici/gerçek kanıtı tamamlandı diye işaretleme.
+
+## Güncel kaynak ve çalışma dalı
+
+- Main başlangıç: `d63492f77d0d08fe5ed1cc720a338d7aefa76e68`; PR #18 typed support sender merge edilmiş ve kendi exact-head Push 5/5 + PR 3/3 + Main 5/5 başarılıdır.
+- K06 aday: v0.3.4 — 177 tablo / 1.225 kolon / 382 FK / 114 unique / 69 CHECK / 465 indeks; OpenAPI 116 operation / 113 path / 125 schema.
+- PR #19 adayı: `session/k06-final-semantic-review`. 29 semantik invariant profili, 177/177 tablo eşlemesi, 116/116 API operation eşlemesi, yeni Specification CI probe'u eklendi. Yeni branch exact-head CI henüz çalıştırılmadı/doğrulanmadı.
+- Yeni dosyalar: `contracts/06-SEMANTIC-ACCEPTANCE.json`, `prototypes/session06/k06_semantic_acceptance_probe.py`. Specification workflow yeni probe'u çalıştıracak şekilde güncellendi.
+- A01/A02 tasarım envanteri ve sahiplik/semantik izlenebilirliği güçlendirildi. Profil eşlemesi bağımsız domain-owner onayı, her operation için tam state-transition review veya runtime handler kanıtı değildir.
+
+## Açık kabul kapıları — K06 açık
+
+- Tam endpoint state-transition/permission/response hata semantiği review ve A09 final architecture review henüz kapanmadı.
+- Buyer support handler/gerçek AEAD/KMS/retention worker/access audit/transcript export/legal hold; signed quote-to-ledger gerçek servis; trusted source grant resolver, gerçek okuyucu/wire/cutover; fiziksel provider/device; immutable offsite key custody ve ölçülmüş DR; bağımsız güvenlik/gerçek pilot kendi planlı oturumlarına aittir. Tasarım fixture'ı bu gerçek kanıtları ikame etmez.
+- No K07, no production migration, no deployment, no live API/provider/device activation. User review is reserved for whole-project completion; do not request intermediate review.
+
+## Sonraki teknik adım aynı K06 oturumunun içinde
+
+Branch'in yeni Specification, PHP/MariaDB Foundation, Session06 MariaDB/Windows Push ve PR CI sonuçlarını exact-head raw logs ile doğrula; başarısız adımı düzelt ve aynı branch'te yeniden test et. Sonra tüm K06 tasarım/semantik kaynaklarında çelişkili tarihsel sürüm/count/status notlarını güncel v0.3.4 ve bu branch kanıtıyla uzlaştır. A01/A02/A09 kapıları için yalnız kanıtlanan tasarım sonuçlarını kaydet. K06'nın dış/gerçek bağımlılıklarını sonraki oturuma bırakılan yapılacaklar gibi değil, planlı kabul sınırları olarak doğru sınıflandır. K06 gerçekten tamamlanmadıkça merge veya accepted=true yapma.
+
+---
+
 ## K06 typed support sender — merged and exact-head verified (31.12.2026)
 
 - PR #18 [K06/60 — v0.3.4 typed support sender integrity](https://github.com/gokhanbdag-web/Kuyumcu/pull/18) merged to Main as `d63492f77d0d08fe5ed1cc720a338d7aefa76e68`; source HEAD `af5cf66130faa079575a5f896ce98c7a3903b57b`, base `b2787839cee3b4e8f0b4544963b81dd5394c027d`.
