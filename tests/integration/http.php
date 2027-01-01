@@ -42,7 +42,7 @@ require_once __DIR__.'/http_contract.php';
         if ($buyerRoute) {
             if (!preg_match('/^[0-9a-f]{32}$/D',$id=trim((string)($data['correlation_id']??''))) &&
                 !preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/D',$id)) throw new RuntimeException('buyer support correlation');
-            if (!preg_match('/^x-request-id: [0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/mi',substr($reply,0,$size))) throw new RuntimeException('request header correlation');
+            if (!preg_match('/^x-request-id: [0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\r?$/mi',substr($reply,0,$size))) throw new RuntimeException('request header correlation');
         } elseif (!preg_match('/^[0-9a-f]{32}$/D',$data['request_id']??'') ||
             !str_contains(strtolower(substr($reply,0,$size)),'x-request-id: '.$data['request_id'])) throw new RuntimeException('correlation');
         if ($expected===429) $check(str_contains(strtolower($reply),'retry-after:'),'Retry-After');
