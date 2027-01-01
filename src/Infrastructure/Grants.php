@@ -45,6 +45,24 @@ final class Grants
         }
     }
 
+    public function provisionBuyerSupportIdentity(string $user,#[\SensitiveParameter] string $password,string $host='localhost'): void
+    {
+        if(!preg_match('/\A[a-z][a-z0-9_]{0,31}\z/D',$user)||
+            !preg_match('/\A(?:localhost|[0-9.]+|%)\z/D',$host)||strlen($password)<24) {
+            throw new RuntimeException('Invalid buyer session reader account');
+        }
+        $account=$this->admin->quote($user).'@'.$this->admin->quote($host);
+        $identity=chr(96).$this->prefix.'_identity'.chr(96);
+        $this->admin->exec("CREATE USER $account IDENTIFIED BY ".$this->admin->quote($password));
+        try {
+            $this->admin->exec("GRANT SELECT (id,status,auth_epoch) ON $identity.customer TO $account");
+            $this->admin->exec("GRANT SELECT ON $identity.verified_session TO $account");
+        } catch (\Throwable $error) {
+            $this->admin->exec("DROP USER $account");
+            throw $error;
+        }
+    }
+
     // Buyer support can write only encrypted ticket envelopes and the matching outbox/idempotency rows.
     public function provisionBuyerSupport(string $user,#[\SensitiveParameter] string $password,string $host='localhost'): void
     {
