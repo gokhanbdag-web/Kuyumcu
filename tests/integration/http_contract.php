@@ -13,6 +13,8 @@ function checkK12Response(string $path,string $method,int $code,string $headers,
         $api=$apis['k12']??=json_decode(file_get_contents(dirname(__DIR__,2).'/contracts/k12.openapi.json'),true,64,JSON_THROW_ON_ERROR);
         $key=preg_replace('~^/api/v1/staff/stock/(?:[0-9a-f]{32}/){3}[0-9a-f]{32}$~D',
             '/api/v1/staff/stock/{tenant}/{branch}/{warehouse}/{bucket}',$path);
+        $key=preg_replace('~^/api/v1/admin/support/tickets/[0-9a-f-]{36}/messages$~D',
+            '/api/v1/admin/support/tickets/{id}/messages',$key);
     }
     $resolve=static function(array $item)use($api):array {
         if (!isset($item['$ref'])) return $item;
