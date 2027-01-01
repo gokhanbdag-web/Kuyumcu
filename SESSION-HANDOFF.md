@@ -1,3 +1,14 @@
+# K06 handoff — 01.01.2027 · v0.3.7 candidate
+
+- Project/repository: Kuyumcu only — `gokhanbdag-web/Kuyumcu`. PR #19: https://github.com/gokhanbdag-web/Kuyumcu/pull/19. Branch: `session/k06-final-semantic-review`. Do not switch to QuintPrivate, Pazardayız or KodPazar; do not start K07.
+- New runtime increment: `GET /api/v1/admin/support/tickets/{id}/messages` via `SupportTranscriptReader`. Requires a current platform-admin session and `support.transcript.read`. Dedicated transcript reader and identity DB accounts; ticket/message row locks serialize with retention; one message-scoped audit event commits before decryption/response; AWS KMS `Decrypt` uses the original bound EncryptionContext; redacted messages return markers only; max 100 messages; no export.
+- Regression additions: deny without entitlement; valid admin reads and decrypts a local-test AES-GCM fixture; one access audit per message; staff/wrong-realm denial; missing ticket 404; redacted transcript does not expose plaintext and is audited again. Existing KMS fake-transport `Decrypt` tests remain.
+- Candidate: v0.3.7; 179 tables / 1,238 columns / 386 FK / 115 unique / 71 CHECK / 468 indexes; 118 operations / 115 paths / 129 schemas.
+- Exact-head Push/PR CI for the final combined source + documentation SHA is pending. Do not reuse earlier v0.3.6 results. Verify every job's expected and actual checkout SHA and inspect all raw logs before acceptance.
+- Open gates: real AWS/IAM/key policy/short-lived credentials, rotation/deletion/CloudTrail/backup purge, legal retention approval, file export + export audit, complete runtime authorization/state transitions, A09, production quote-to-ledger, real provider/device integration, independent security review, immutable off-site recovery and measured RPO/RTO. K06 OPEN, K07 NOT STARTED; no main merge, production migration, deployment or live activation. Ecosystem counter unchanged.
+
+---
+
 # K06 tek oturumlu çalışma kaydı — 01.01.2027
 
 Bağlayıcı kural: K06 tek, kesintisiz çalışma olarak yürütülür; yapay alt oturum/oturum üzerine oturum yok. K06 kapanmadan K07 yok. Tamamlanmayan dış/üretim kanıtı tamamlandı diye yazılmaz. İnsan incelemesi yalnız tüm proje bittiğinde.
