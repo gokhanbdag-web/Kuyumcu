@@ -18114,6 +18114,16 @@
               "format": "uuid",
               "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
             }
+          },
+          {
+            "name": "X-Access-Reason-Digest",
+            "in": "header",
+            "required": true,
+            "description": "SHA-256 digest of the approved access case/basis; plaintext rationale is not sent to the API or stored in audit.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
           }
         ],
         "responses": {
@@ -18167,6 +18177,16 @@
               }
             }
           },
+          "422": {
+            "description": "A valid access-reason digest is required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportTranscriptError"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Rate limit",
             "content": {
@@ -18194,12 +18214,14 @@
           ],
           "must_revalidate_against": [
             "authenticated platform-admin session",
-            "support.transcript.read entitlement"
+            "support.transcript.read entitlement",
+            "valid X-Access-Reason-Digest for the approved access case"
           ],
           "deny_if": [
             "ticket unavailable",
             "message redacted",
-            "message envelope authentication fails"
+            "message envelope authentication fails",
+            "missing or invalid access-reason digest"
           ],
           "failure_mode": "deny"
         }
