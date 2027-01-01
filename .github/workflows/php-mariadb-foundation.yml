@@ -53,6 +53,7 @@ jobs:
           php -l src/Http/Kernel.php
           php -l src/Http/BuyerSupportService.php
           php -l src/Http/SupportRetentionWorker.php
+          php -l src/Http/SupportLegalHoldService.php
           php -l bin/support-retention.php
           php -l tests/integration/http.php
           echo 'PASS K12 Composer absent and OpenAPI validated'
@@ -77,6 +78,9 @@ jobs:
           php -l tests/integration/seller_verification.php
           php -l tests/integration/security.php
           php tests/integration/security.php
+          php -l tests/integration/http_sessions.php
+          php -l tests/integration/http.php
+          php -d auto_prepend_file=tests/integration/identity.php tests/integration/http.php
 
   hub-contract:
     runs-on: ubuntu-24.04
