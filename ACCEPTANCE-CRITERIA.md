@@ -4,7 +4,7 @@ Main baseline for PR #19 is the v0.3.4 merged state; all v0.3.6 work is on sessi
 
 The branch now includes buyer support creation, bounded retention redaction, admin-entitled legal-hold placement/release, immutable hold event history, denial audit and ticket-lock retention serialization. AWS KMS envelope mode uses SigV4 GenerateDataKey(AES_256)/Decrypt, binds ticket/message/customer/purpose/schema through EncryptionContext, stores wrapped DEK in support_message.wrapped_key, derives key_ref from returned KMS key ARN and zeroes plaintext DEK after AES-GCM. Migration 0015 adds wrapped_key; retention clears ciphertext and wrapped DEK. Deterministic fake-transport tests verify the SigV4 vector and KMS fail-closed behavior.
 
-The previous v0.3.5 source HEAD b32ed937e78f0419fed9709e5c913596f177db86 passed Push 3/3 + PR 3/3 with six raw logs. This does not cover v0.3.6. Exact-head CI for KMS changes is pending.
+v0.3.6 source HEAD 51c843cb802eb1d0df8ebdf3b1bcd7a2f3cfada0 passed exact-head Push 3/3 + PR 3/3. Six raw logs were inspected and all checked out the exact SHA; KMS SigV4/envelope tests passed. No live AWS account or KMS key was available.
 
 K06 is NOT accepted. Live AWS account/IAM role/key policy, short-lived credential delivery, rotation/deletion/CloudTrail/backup purge; transcript read/export and per-message access audit/legal policy approval; complete runtime permission/state-transition enforcement across all 117 operations; A09 final architecture review; production signed quote-to-ledger; real provider/device integration; independent security verification; immutable off-site recovery and measured RPO/RTO remain open. No merge, production migration, deployment or live activation. K07 has not started.
 
