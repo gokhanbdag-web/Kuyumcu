@@ -1,8 +1,12 @@
-## 01.01.2027 — K06/60 v0.3.4 semantic ownership trace (PR #19 candidate)
+## 01.01.2027 — K06/60 v0.3.4 buyer support runtime + semantic traceability (PR #19)
 
-- Added `contracts/06-SEMANTIC-ACCEPTANCE.json`: 29 invariant profiles; exact mapping of all 177 physical tables and 116 OpenAPI operations to owner/actor/scope/invariant/idempotency/audit/fail-closed design obligations.
-- Added `prototypes/session06/k06_semantic_acceptance_probe.py` and Specification CI integration. Exact-head CI pending; no success claimed yet.
-- This is design traceability only. Runtime authorization, service handlers, real AEAD/KMS, provider/device, offsite DR and final K06 design acceptance remain open. K07 not started.
+- Added 13th migration `0013_buyer_support.sql`: encrypted `support_message`, six typed FKs and sender/ciphertext/retention CHECKs; physical schema now matches 177-table candidate.
+- Implemented `POST /api/v1/buyer/support/requests`: buyer-session-derived principal, optional order-owner lock/recheck, AES-256-GCM first-message envelope, buyer-scoped idempotency and atomic ticket/message/outbox.
+- Added separate buyer-session, buyer-support and support-retention DB accounts; support retention CLI redacts expired ciphertext and emits one outbox event.
+- Added integration coverage for foreign-order denial, idempotency replay/conflict, duplicate JSON keys, envelope authentication, least privilege and one-time retention redaction.
+- Functional source HEAD `3f262750705d98af03818ca75f1944a4613595ee`: Push 3/3 and PR 3/3 exact-head CI passed; six raw job logs inspected, checkout SHA matched.
+- The encryption provider is explicitly `local-test`; production fails closed. KMS/key custody/rotation/destruction, transcript read/export/access audit/legal hold, full 116-operation runtime semantics, A09, signed production quote-to-ledger, real provider/device, off-site immutable recovery and measured RPO/RTO remain open. K06 remains open; K07 not started. No merge or production activation.
+
 
 ## 31.12.2026 — K06/60 v0.3.0 müşteri/satıcı/destek sahipliği (açık)
 
