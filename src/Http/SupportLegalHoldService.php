@@ -34,6 +34,13 @@ final class SupportLegalHoldService
         return [$status,['code'=>$code,'message'=>$message,'retryable'=>false]];
     }
 
+    private function auditDenied(string $ticket,string $actor,string $action,string $requestHash): void
+    {
+        $q=chr(96);$ops=$q.$this->prefix.'_ops'.$q;
+        $this->ops->prepare("INSERT INTO $ops.audit_event(id,scope_ref,actor_ref,action,result,correlation,digest,at) VALUES (?,?,?,?,?,?,?,UTC_TIMESTAMP(6))")
+            ->execute([self::randomId(),$ticket,$actor,'support.legal_hold.'.$action,'denied',self::randomId(),hash('sha256',$requestHash."\0denied",true)]);
+    }
+
     private static function uniqueObjectKeys(string $raw): bool
     {
         $length=strlen($raw);$i=0;$seen=[];
@@ -86,14 +93,17 @@ final class SupportLegalHoldService
         if(!preg_match('/\ABearer ([0-9a-f]{64})\z/D',(string)($server['HTTP_AUTHORIZATION']??''),$m))return self::result(401,'unauthorized','Authentication required');
         $principal=(new SessionStore($this->identity))->resolve($m[1],Realm::Admin);
         if($principal===null)return self::result(401,'unauthorized','Authentication required');
-        $permission=$data['action']==='place'?'support.legal_hold.place':'support.legal_hold.release';
-        if(!(new AdminPolicy($this->identity))->hasEntitlement($principal,$permission))return self::result(403,'forbidden','Permission denied');
-        $idempotency=(string)($server['HTTP_IDEMPOTENCY_KEY']??'');
-        if(!preg_match('/\A[!-~]{8,128}\z/D',$idempotency))return self::result(400,'invalid_idempotency_key','A bounded Idempotency-Key is required');
-
         $ticket=hex2bin(str_replace('-','',$data['ticket_id']));
         $reason=hex2bin($data['reason_digest']);
         $requestHash=hash('sha256',json_encode(['action'=>$data['action'],'ticket_id'=>$data['ticket_id'],'reason_digest'=>$data['reason_digest']],JSON_THROW_ON_ERROR),true);
+        $permission=$data['action']==='place'?'support.legal_hold.place':'support.legal_hold.release';
+        if(!(new AdminPolicy($this->identity))->hasEntitlement($principal,$permission)) {
+            $this->auditDenied($ticket,$principal->id,$data['action'],$requestHash);
+            return self::result(403,'forbidden','Permission denied');
+        }
+        $idempotency=(string)($server['HTTP_IDEMPOTENCY_KEY']??'');
+        if(!preg_match('/\A[!-~]{8,128}\z/D',$idempotency))return self::result(400,'invalid_idempotency_key','A bounded Idempotency-Key is required');
+
         $scope=hash('sha256',"kuyumcu/idempotency/v1\0support-legal-hold\0".$principal->id,true);
         $q=chr(96);$ops=$q.$this->prefix.'_ops'.$q;$commerce=$q.$this->prefix.'_commerce'.$q;$keyCol=$q.'key'.$q;
         $this->ops->beginTransaction();
@@ -111,11 +121,12 @@ final class SupportLegalHoldService
                     $replayCorrelation=substr(hash('sha256',"kuyumcu/support-legal-hold/replay\0".$row['result_ref'],true),0,16);
                     return [200,['id'=>self::uuid($row['result_ref']),'state'=>'replayed','correlation_id'=>self::uuid($replayCorrelation)]];
                 }
+                $this->auditDenied($ticket,$principal->id,$data['action'],$requestHash);
                 return self::result(409,'idempotency_conflict','The idempotency key is already in use');
             }
             $exists=$this->ops->prepare("SELECT id FROM $commerce.support_ticket WHERE id=? FOR UPDATE");
             $exists->execute([$ticket]);
-            if(!$exists->fetchColumn()){$this->ops->rollBack();return self::result(404,'ticket_unavailable','Ticket not found');}
+            if(!$exists->fetchColumn()){$this->ops->rollBack();$this->auditDenied($ticket,$principal->id,$data['action'],$requestHash);return self::result(404,'ticket_unavailable','Ticket not found');}
 
             if($data['action']==='place'){
                 $hold=self::randomId();
@@ -123,14 +134,14 @@ final class SupportLegalHoldService
                     $this->ops->prepare("INSERT INTO $ops.support_legal_hold(id,ticket_id,actor_admin_id,reason_digest,placed_at) VALUES (?,?,?,?,UTC_TIMESTAMP(6))")
                         ->execute([$hold,$ticket,$principal->id,$reason]);
                 }catch(PDOException $error){
-                    if((int)($error->errorInfo[1]??0)===1062){$this->ops->rollBack();return self::result(409,'hold_exists','An active legal hold already exists');}
+                    if((int)($error->errorInfo[1]??0)===1062){$this->ops->rollBack();$this->auditDenied($ticket,$principal->id,$data['action'],$requestHash);return self::result(409,'hold_exists','An active legal hold already exists');}
                     throw $error;
                 }
                 $action='placed';$auditAction='support.legal_hold.place';$auditResult='created';
             }else{
                 $find=$this->ops->prepare("SELECT id FROM $ops.support_legal_hold WHERE ticket_id=? FOR UPDATE");
                 $find->execute([$ticket]);$hold=$find->fetchColumn();
-                if(!is_string($hold)||strlen($hold)!==16){$this->ops->rollBack();return self::result(409,'hold_missing','No active legal hold exists');}
+                if(!is_string($hold)||strlen($hold)!==16){$this->ops->rollBack();$this->auditDenied($ticket,$principal->id,$data['action'],$requestHash);return self::result(409,'hold_missing','No active legal hold exists');}
                 $release=$this->ops->prepare("DELETE FROM $ops.support_legal_hold WHERE id=? AND ticket_id=?");
                 $release->execute([$hold,$ticket]);
                 if($release->rowCount()!==1)throw new \RuntimeException('Legal hold release race');
