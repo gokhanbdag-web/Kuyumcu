@@ -184,7 +184,7 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
     $foreignBuyer=random_bytes(16);
     sql($db,"INSERT INTO customer(id,login_normalized,password_hash,status) VALUES (?,?,?,'active')",
         [$foreignBuyer,'foreign-support@example.test',Credentials::hash(bin2hex(random_bytes(24)))]);
-    $foreignOrder=random_bytes(16);
+    $foreignOrder=random_bytes(16);$foreignOrder[6]=chr((ord($foreignOrder[6])&0x0f)|0x40);$foreignOrder[8]=chr((ord($foreignOrder[8])&0x3f)|0x80);
     sql($root,'INSERT INTO scope011_commerce.order_header(tenant_id,id,checkout_id,customer_id,address_ref,state,currency,version) VALUES (?,?,?,?,?,?,?,1)',
         [$t,$foreignOrder,random_bytes(16),$foreignBuyer,random_bytes(16),'placed','TRY']);
     $supportPayload=['purpose'=>'order','subject'=>'Order support request','initial_message'=>'Please check this order','order_id'=>$orderUuid];
@@ -195,7 +195,8 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
     if ($again['id']!==$supportReceipt['id']) throw new RuntimeException('Buyer support idempotent replay');
     $conflict=$supportPayload;$conflict['subject']='Different subject';
     $hit($supportPath,409,$supportHeaders,json_encode($conflict,JSON_THROW_ON_ERROR));
-    $foreignPayload=$supportPayload;$foreignPayload['order_id']=substr(bin2hex($foreignOrder),0,8).'-'.substr(bin2hex($foreignOrder),8,4).'-'.substr(bin2hex($foreignOrder),12,4).'-'.substr(bin2hex($foreignOrder),16,4).'-'.substr(bin2hex($foreignOrder),20,12);
+    $foreignHex=bin2hex($foreignOrder);
+    $foreignPayload=$supportPayload;$foreignPayload['order_id']=substr($foreignHex,0,8).'-'.substr($foreignHex,8,4).'-'.substr($foreignHex,12,4).'-'.substr($foreignHex,16,4).'-'.substr($foreignHex,20,12);
     $hit($supportPath,404,['Content-Type: application/json','Authorization: Bearer '.$buyerPair['access_token'],'Idempotency-Key: buyer-support-foreign'],json_encode($foreignPayload,JSON_THROW_ON_ERROR));
     $hit($supportPath,401,['Content-Type: application/json','Idempotency-Key: buyer-support-no-auth'],json_encode($supportPayload,JSON_THROW_ON_ERROR));
     $hit($supportPath,405,[],null);
@@ -210,9 +211,9 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
     $check(strlen($envelope['nonce'])===12&&strlen($envelope['auth_tag'])===16&&strlen($envelope['key_ref'])===16&&
         $envelope['ciphertext']!==''&&!str_contains($envelope['ciphertext'],$supportPayload['initial_message'])&&
         strtotime($envelope['retention_until'])>time(),'buyer support stores only bounded authenticated ciphertext and retention metadata');
-    $check((int)$root->query("SELECT COUNT(*) FROM scope011_commerce.support_ticket WHERE customer_id=".$root->quote($buyer))->fetchColumn()===1&&
-        (int)$root->query("SELECT COUNT(*) FROM scope011_ops.outbox_event WHERE aggregate_ref=".$root->quote($ticket)." AND type='support.ticket.created'")->fetchColumn()===1,
-        'buyer support ticket and outbox committed once');
+    $q=$root->prepare('SELECT COUNT(*) FROM scope011_commerce.support_ticket WHERE customer_id=?');$q->execute([$buyer]);$ticketCount=(int)$q->fetchColumn();
+    $q=$root->prepare("SELECT COUNT(*) FROM scope011_ops.outbox_event WHERE aggregate_ref=? AND type='support.ticket.created'");$q->execute([$ticket]);$outboxCount=(int)$q->fetchColumn();
+    $check($ticketCount===1&&$outboxCount===1,'buyer support ticket and outbox committed once');
     $supportDb=$con->buyerSupport();
     foreach (['SELECT ciphertext FROM scope011_commerce.support_message','UPDATE scope011_commerce.support_message SET ciphertext=NULL','DELETE FROM scope011_commerce.support_message','SELECT password_hash FROM scope011_identity.customer'] as $deniedSql) {
         try {$supportDb->query($deniedSql);throw new RuntimeException('Buyer support privilege escalation');}
