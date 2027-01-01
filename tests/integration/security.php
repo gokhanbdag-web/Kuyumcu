@@ -77,6 +77,11 @@ try {
     identityCheck($countStage()===204 && (int)$root->query("SELECT COUNT(*) FROM stage011_migration.history WHERE state='applied'")->fetchColumn()===14,'K06 legal hold migration adds active hold and immutable event history and replays');
     identityCheck((int)$root->query("SELECT COUNT(DISTINCT CONSTRAINT_NAME) FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA='stage011_ops' AND TABLE_NAME='support_legal_hold' AND REFERENCED_TABLE_NAME IS NOT NULL")->fetchColumn()===2,'legal hold ticket and admin ownership foreign keys');
     identityCheck((int)$root->query("SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA='stage011_ops' AND TABLE_NAME='support_legal_hold_event' AND CONSTRAINT_TYPE='CHECK'")->fetchColumn()===1,'legal hold event action constrained to placed/released');
+    copy($migrationDir.'/0015_support_wrapped_data_key.sql',$stage.'/0015_support_wrapped_data_key.sql');
+    $stageMigrator->migrate($stage);
+    $stageMigrator->migrate($stage);
+    identityCheck($countStage()===204 && (int)$root->query("SELECT COUNT(*) FROM stage011_migration.history WHERE state='applied'")->fetchColumn()===15,'K06 wrapped data-key migration replays without table-count drift');
+    identityCheck((int)$root->query("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA='stage011_commerce' AND TABLE_NAME='support_message' AND COLUMN_NAME='wrapped_key' AND IS_NULLABLE='YES' AND DATA_TYPE='mediumblob'")->fetchColumn()===1,'support messages can persist an opaque KMS-wrapped data key');
     identityCheck((int)$root->query("SELECT COUNT(DISTINCT CONSTRAINT_NAME) FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA='stage011_commerce' AND TABLE_NAME='support_message' AND REFERENCED_TABLE_NAME IS NOT NULL")->fetchColumn()===6,'buyer support sender and ticket ownership foreign keys');
     identityCheck((int)$root->query("SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA='stage011_commerce' AND TABLE_NAME='support_message' AND CONSTRAINT_TYPE='CHECK'")->fetchColumn()===4,'buyer support sender, ciphertext and retention checks');
 } finally {foreach(glob($stage.'/*')?:[] as $file)unlink($file);rmdir($stage);}
