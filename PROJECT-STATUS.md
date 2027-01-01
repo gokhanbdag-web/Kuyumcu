@@ -1,3 +1,12 @@
+## 01.01.2027 — K06 v0.3.7 support transcript reader candidate
+
+PR #19 (`session/k06-final-semantic-review`) adds an admin-session + `support.transcript.read` gated transcript reader. It serializes reads against retention with ticket/message row locks, commits per-message audit before decrypting, calls the KMS `Decrypt` path with the same message-bound EncryptionContext, and returns redacted markers without plaintext. The route is read-only and bounded to 100 messages; file export is not implemented. Dedicated DB credentials isolate transcript reads and identity checks.
+
+Candidate v0.3.7: 179 physical tables / 1,238 columns / 386 FK / 115 unique / 71 CHECK / 468 indexes; OpenAPI 118 operations / 115 paths / 129 schemas. New HTTP regressions cover entitlement denial, successful fixture decryption, per-message audit, wrong realm, missing ticket and redaction. Final combined exact-head Push/PR CI is pending.
+
+K06 remains OPEN / accepted=false. Real AWS/IAM/key lifecycle, legal approval, export, A09, complete runtime authorization/state-transition review, production financial posting, real provider/device integration, independent security review and measured DR remain open. No merge, production migration, deployment or live activation. K07 has not started; ecosystem counter unchanged.
+
+---
 ## 01.01.2027 — K06 v0.3.6 feature branch, exact-head CI pending
 
 Main baseline remains the v0.3.4 K06 state; PR #19 is open and unmerged. Feature branch session/k06-final-semantic-review. Candidate: 179 physical tables / 1,238 columns / 386 FK / 115 unique / 71 CHECK / 468 indexes; OpenAPI 117 operations / 114 paths / 127 schemas.
