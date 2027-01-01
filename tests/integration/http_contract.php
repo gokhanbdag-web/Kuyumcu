@@ -35,7 +35,7 @@ function checkK12Response(string $path,string $method,int $code,string $headers,
         !preg_match('~^content-type: application/json; charset=utf-8\r?$~mi',$headers)) throw new RuntimeException('Unsafe response headers');
     $schema=$resolve($response['content']['application/json']['schema']);
     if (array_diff($schema['required'],array_keys($data)) || array_diff_key($data,$schema['properties'])) {
-        throw new RuntimeException('Response field mismatch');
+        throw new RuntimeException('Response field mismatch '.$path.' '.$code.' actual='.implode(',',array_keys($data)).' required='.implode(',',$schema['required']).' allowed='.implode(',',array_keys($schema['properties'])));
     }
     foreach ($data as $field=>$value) {
         $def=$schema['properties'][$field];
