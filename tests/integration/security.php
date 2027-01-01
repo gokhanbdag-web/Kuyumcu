@@ -71,8 +71,8 @@ try {
     $stageMigrator->migrate($stage);
     $stageMigrator->migrate($stage);
     identityCheck($countStage()===202 && (int)$root->query("SELECT COUNT(*) FROM stage011_migration.history WHERE state='applied'")->fetchColumn()===13,'K06 buyer support migration adds typed encrypted message envelope and replays');
-    identityCheck((int)$root->query("SELECT COUNT(*) FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA='stage011_commerce' AND TABLE_NAME='support_message' AND REFERENCED_TABLE_NAME IS NOT NULL")->fetchColumn()===6,'buyer support sender and ticket ownership foreign keys');
-    identityCheck((int)$root->query("SELECT COUNT(*) FROM information_schema.CHECK_CONSTRAINTS WHERE CONSTRAINT_SCHEMA='stage011_commerce' AND TABLE_NAME='support_message'")->fetchColumn()===4,'buyer support sender, ciphertext and retention checks');
+    identityCheck((int)$root->query("SELECT COUNT(DISTINCT CONSTRAINT_NAME) FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA='stage011_commerce' AND TABLE_NAME='support_message' AND REFERENCED_TABLE_NAME IS NOT NULL")->fetchColumn()===6,'buyer support sender and ticket ownership foreign keys');
+    identityCheck((int)$root->query("SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA='stage011_commerce' AND TABLE_NAME='support_message' AND CONSTRAINT_TYPE='CHECK'")->fetchColumn()===4,'buyer support sender, ciphertext and retention checks');
 } finally {foreach(glob($stage.'/*')?:[] as $file)unlink($file);rmdir($stage);}
 sql($db,"UPDATE tenant SET status='active' WHERE id=?",[$t]);
 sql($db,"UPDATE customer SET status='active' WHERE id=?",[$id]);
