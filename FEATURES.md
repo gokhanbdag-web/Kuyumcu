@@ -1,6 +1,7 @@
-## K06/60 — v0.3.5 legal hold and semantic traceability · AKTİF · accepted=false
+## K06/60 — v0.3.6 AWS KMS envelope + legal hold + semantic traceability · AKTİF · accepted=false
 
-01.01.2027 · PR #19 açık, merge edilmedi. Branch `session/k06-final-semantic-review`; exact HEAD `b32ed937e78f0419fed9709e5c913596f177db86`. Candidate 179 tables / 1,237 columns / 386 FK / 115 unique / 70 CHECK / 468 indexes; 117 API operations / 114 paths / 127 schemas. Push 3/3 + PR 3/3 exact-head CI success; six raw logs SHA matched. Added admin legal-hold lifecycle, action-specific entitlement, denial audit, idempotency and retention exclusion with ticket-lock/recheck. Regression tests pass. K06 still OPEN: production KMS/key custody/destruction, transcript read/export/access audit/legal approval, all-operation runtime semantics, A09, signed production ledger, real provider/device, independent security and measured immutable DR remain open. No merge/deployment/production activation; K07 not started.
+01.01.2027 · PR #19 açık, merge edilmedi. Branch session/k06-final-semantic-review. Candidate 179 tables / 1,238 columns / 386 FK / 115 unique / 70 CHECK / 468 indexes; 117 API operations / 114 paths / 127 schemas. Added AWS KMS SigV4 GenerateDataKey/Decrypt envelope provider, message-bound context, wrapped_key persistence, DEK zeroization and retention erasure of ciphertext+wrapped key. Deterministic KMS fake-transport tests added; live AWS key/IAM integration remains unverified. Prior v0.3.5 source HEAD b32ed937e78f0419fed9709e5c913596f177db86 had Push 3/3 + PR 3/3; v0.3.6 exact-head CI pending. K06 remains OPEN: live AWS key lifecycle, transcript read/export/access audit/legal approval, all-operation runtime semantics, A09, signed production ledger, real provider/device, independent security and measured immutable DR remain open. No merge/deployment/production activation; K07 not started.
+
 
 
 ## K06/60 — v0.3.0 sahiplik ve API kapsamı · AKTİF · accepted=false
