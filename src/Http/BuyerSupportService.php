@@ -45,12 +45,49 @@ final class BuyerSupportService
         return [$status,['code'=>$code,'message'=>$message,'correlation_id'=>self::uuid(self::randomId()),'retryable'=>$retryable]];
     }
 
+    private static function uniqueFlatObjectKeys(string $raw): bool
+    {
+        $length=strlen($raw);$i=0;$seen=[];
+        $skip=static function()use($raw,$length,&$i):void {
+            while($i<$length&&str_contains(" \t\r\n",$raw[$i]))$i++;
+        };
+        $read=static function()use($raw,$length,&$i):?string {
+            if($i>=$length||$raw[$i]!=='"')return null;
+            $start=$i++;
+            while($i<$length){
+                if($raw[$i]==='\\'){$i+=2;continue;}
+                if($raw[$i]==='"'){$i++;return substr($raw,$start,$i-$start);}
+                $i++;
+            }
+            return null;
+        };
+        $skip();
+        if($i>=$length||$raw[$i++]!=='{')return false;
+        $skip();
+        if($i<$length&&$raw[$i]==='}'){$i++;$skip();return $i===$length;}
+        while($i<$length){
+            $token=$read();
+            if($token===null)return false;
+            try{$key=json_decode($token,true,2,JSON_THROW_ON_ERROR);}catch(\JsonException){return false;}
+            if(!is_string($key)||array_key_exists($key,$seen))return false;
+            $seen[$key]=true;
+            $skip();
+            if($i>=$length||$raw[$i++]!==':')return false;
+            $skip();
+            if($read()===null)return false;
+            $skip();
+            if($i<$length&&$raw[$i]===','){$i++;$skip();continue;}
+            if($i<$length&&$raw[$i]==='}'){$i++;$skip();return $i===$length;}
+            return false;
+        }
+        return false;
+    }
+
     private function parse(string $raw): ?array
     {
         try { $data=json_decode($raw,true,8,JSON_THROW_ON_ERROR); }
         catch (\JsonException) { return null; }
-        if (!is_array($data)||array_is_list($data)||
-            preg_match_all('/"(?:[^"\\]++|\\.)*+"\s*:/s',$raw)!==count($data)) return null;
+        if (!is_array($data)||array_is_list($data)||!self::uniqueFlatObjectKeys($raw)) return null;
         $allowed=['purpose','subject','initial_message','order_id'];
         if (array_diff(array_keys($data),$allowed)!==[] ||
             array_diff(['purpose','subject','initial_message'],array_keys($data))!==[]) return null;
