@@ -3190,7 +3190,7 @@
       "actor": "current platform-admin session with support.transcript.read entitlement",
       "scope": "one support ticket; bounded maximum 100 messages; only envelope ciphertext is decrypted",
       "idempotency": "read-only; no mutation",
-      "audit": "append one audit event per message before decrypting or returning plaintext; actor, message scope, decision and ciphertext-envelope digest; never plaintext",
+      "audit": "append one audit event per message before decrypting or returning plaintext; actor, message scope, decision, approved access-reason digest and exact ciphertext-envelope digest; never plaintext",
       "failure": "deny stale or wrong-realm session, missing entitlement, invalid access-reason digest, unknown ticket, redacted ciphertext, invalid authentication tag, wrong KMS encryption context and unavailable KMS",
       "profile": "commerce.support",
       "request_schema": null,
@@ -3211,7 +3211,7 @@
         ],
         "failure_mode": "deny"
       },
-      "description": "Reads at most 100 messages for a support ticket. The current admin session and explicit support.transcript.read permission are required. A per-message audit row is committed before KMS decryption or plaintext response. No plaintext enters audit or logs; redacted messages are returned only as redacted markers.",
+      "description": "Reads at most 100 messages for one support ticket. A current admin session, explicit support.transcript.read entitlement and a valid X-Access-Reason-Digest are required. Ticket/message locks serialize with retention. A per-message audit row binds actor, reason digest and exact ciphertext envelope and is committed before KMS decryption or plaintext response. Redacted messages return markers only; no export.",
       "summary": "Read an authorized support ticket transcript"
     }
   }
