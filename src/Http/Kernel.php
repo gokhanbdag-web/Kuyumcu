@@ -17,7 +17,7 @@ final class Kernel
         $this->db=$this->connections->http();
         $files=glob(dirname(__DIR__,2).'/database/migrations/*.sql');
         $rows=$this->db->query("SELECT name,checksum,state FROM {$prefix}_migration.history ORDER BY name")->fetchAll();
-        if (count($files?:[])!==12 || count($files)!==count($rows) || basename(end($files))!=='0012_hub_catalog.sql') {
+        if (count($files?:[])!==13 || count($files)!==count($rows) || basename(end($files))!=='0013_buyer_support.sql') {
             throw new \RuntimeException('Incorrect schema');
         }
         foreach ($rows as $i=>$row) {
@@ -46,13 +46,15 @@ final class Kernel
         $path=$s['REQUEST_URI'];
         $stock=preg_match('~^/api/v1/staff/stock/([a-f0-9]{32})/([a-f0-9]{32})/([a-f0-9]{32})/([a-f0-9]{32})$~D',$path,$ids);
         $auth=preg_match('~^/api/v1/auth/(buyer|staff|admin)/(login|mfa|refresh)$~D',$path,$route);
-        if (!$stock&&!$auth&&!in_array($path,['/','/health',self::EVENT],true)) return [404,['error'=>'not_found']];
-        $method=($auth||$path===self::EVENT)?'POST':'GET';
+        $buyerSupport=$path==='/api/v1/buyer/support/requests';
+        if (!$stock&&!$auth&&!$buyerSupport&&!in_array($path,['/','/health',self::EVENT],true)) return [404,['error'=>'not_found']];
+        $method=($auth||$buyerSupport||$path===self::EVENT)?'POST':'GET';
         if ($s['REQUEST_METHOD']!==$method) {
             header("Allow: $method");
             return [405,['error'=>'method_not_allowed']];
         }
         if ($auth) return (new Authentication($this->connections))->handle($s,$route[1],$route[2]);
+        if ($buyerSupport) return (new BuyerSupportService($this->connections->buyerSupport(),$this->connections->httpAuth(),$this->prefix))->handle($s);
         if ($path===self::EVENT) return $this->receipt($s);
         if (!$stock) {
             (new WarehouseStockReader($this->connections->warehouseReader()))->checkConfiguration();
