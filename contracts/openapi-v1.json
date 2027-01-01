@@ -17936,6 +17936,158 @@
         },
         "description": "Creates a support ticket for the authenticated buyer. The customer identity is resolved only from the current buyer session; caller-supplied customer or tenant identifiers are not accepted. If order_id is supplied, the service locks and rechecks an order belonging to that customer before creating the ticket. The subject, initial message and optional order reference are encrypted together with AES-256-GCM; plaintext is not stored in the commerce database or emitted to the outbox. The ticket, encrypted first message, buyer-scoped idempotency result and outbox event are committed atomically. Repeating the same key and request digest returns the original receipt; reusing the key with a different digest returns 409. The current executable key adapter is deliberately limited to the explicit local-test provider; production remains fail-closed until a KMS-backed key provider, key custody and rotation are implemented. Retention redaction is available as a separately privileged CLI worker; it removes ciphertext but does not claim cryptographic key destruction."
       }
+    },
+    "/admin/support/legal-holds": {
+      "post": {
+        "operationId": "manageSupportLegalHold",
+        "summary": "Place or release a support ticket legal hold",
+        "description": "Requires a current platform-admin session and the action-specific support.legal_hold.place or support.legal_hold.release entitlement. The request contains only a ticket UUID and a SHA-256 digest of the legal basis or release authority; plaintext legal records are not accepted. Placement and release, their immutable event, audit metadata and idempotency result commit atomically. An active hold prevents retention redaction for every message on the ticket.",
+        "tags": [
+          "admin",
+          "support"
+        ],
+        "security": [
+          {
+            "admin": []
+          }
+        ],
+        "x-required-permission": "support.legal_hold.{action}",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[!-~]+$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupportLegalHoldCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Legal hold transition committed or idempotently replayed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportLegalHoldReceipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid idempotency key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Current admin session required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Action-specific entitlement denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ticket unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Active hold conflict, missing hold or idempotency conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request exceeds size limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "JSON media type required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid command",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependency unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -22983,6 +23135,60 @@
           "initial_message"
         ],
         "additionalProperties": false
+      },
+      "SupportLegalHoldCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action",
+          "ticket_id",
+          "reason_digest"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "place",
+              "release"
+            ]
+          },
+          "ticket_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "reason_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      },
+      "SupportLegalHoldReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "state",
+          "correlation_id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "placed",
+              "released",
+              "replayed"
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
       }
     }
   },
