@@ -1,3 +1,15 @@
+## 01.01.2027 — K06/60 v0.3.5 support legal hold lifecycle (PR #19 branch)
+
+- Added migration `0014_support_legal_hold.sql`: one active hold per support ticket plus separate placed/released event history, bound to ticket and platform-admin principals.
+- Added `POST /api/v1/admin/support/legal-holds`: current admin session, distinct place/release entitlements, digest-only legal basis, bounded idempotency, atomic hold/event/audit commit.
+- Added isolated governance identity and ops DB accounts. Governance can update hold state and append event/audit metadata but cannot read support-message ciphertext.
+- Retention worker now serializes on ticket lock and rechecks active holds before redaction; active hold blocks expiry redaction, release resumes one-time redaction.
+- Candidate model/OpenAPI: 179 tables / 1,237 columns / 386 FK / 115 unique / 70 CHECK / 468 indexes; 117 operations / 114 paths / 127 schemas.
+- New migration, HTTP lifecycle, idempotency, entitlement and hold-vs-retention integration tests are wired into PHP/MariaDB CI. Latest exact-head CI is pending.
+- K06 remains open: production KMS/key lifecycle, transcript read/export/access audit/legal policy, complete runtime API semantics, A09, production signed quote-to-ledger, real provider/device and immutable off-site DR remain unproven. No merge/deployment/production activation; K07 not started.
+
+---
+
 ## 01.01.2027 — K06/60 v0.3.4 buyer support runtime + semantic traceability (PR #19)
 
 - Added 13th migration `0013_buyer_support.sql`: encrypted `support_message`, six typed FKs and sender/ciphertext/retention CHECKs; physical schema now matches 177-table candidate.
