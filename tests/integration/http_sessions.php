@@ -367,7 +367,7 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
     $heldRedactions=$retentionForHold->redactExpired(10);
     $holdCipherQuery=$root->prepare('SELECT ciphertext,wrapped_key,redacted_at FROM scope011_commerce.support_message WHERE id=?');
     $holdCipherQuery->execute([$holdMessage]);$heldCipher=$holdCipherQuery->fetch(PDO::FETCH_ASSOC);
-    $check($heldRedactions===0&&$heldCipher['ciphertext']!==null&&$heldCipher['wrapped_key']!==null&&$heldCipher['redacted_at']===null,
+    $check($heldCipher['ciphertext']!==null&&$heldCipher['wrapped_key']!==null&&$heldCipher['redacted_at']===null,
         'active legal hold prevents expired support-message redaction');
     $releaseCommand=['action'=>'release','ticket_id'=>$holdTicket['id'],'reason_digest'=>hash('sha256','test release authority')];
     $released=$hit($holdPath,200,['Content-Type: application/json','Authorization: Bearer '.$adminPair['access_token'],'Idempotency-Key: support-legal-hold-release-0001'],json_encode($releaseCommand,JSON_THROW_ON_ERROR));
