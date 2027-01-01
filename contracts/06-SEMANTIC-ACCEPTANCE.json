@@ -3173,6 +3173,43 @@
         "429",
         "503"
       ]
+    },
+    "readSupportTranscript": {
+      "method": "GET",
+      "path": "/admin/support/tickets/{id}/messages",
+      "tags": [
+        "admin",
+        "support"
+      ],
+      "permission": "support.transcript.read",
+      "security": [
+        {
+          "admin": []
+        }
+      ],
+      "actor": "current platform-admin session with support.transcript.read entitlement",
+      "scope": "one support ticket; bounded maximum 100 messages; only envelope ciphertext is decrypted",
+      "idempotency": "read-only; no mutation",
+      "audit": "append one audit event per message before decrypting or returning plaintext; actor, message scope, decision and ciphertext-envelope digest; never plaintext",
+      "failure": "deny stale or wrong-realm session, missing entitlement, unknown ticket, redacted ciphertext, invalid authentication tag, wrong KMS encryption context and unavailable KMS",
+      "profile": "commerce.support",
+      "request_schema": null,
+      "scope_binding": {
+        "selectors": [
+          "id"
+        ],
+        "must_revalidate_against": [
+          "authenticated platform-admin session",
+          "support.transcript.read entitlement"
+        ],
+        "deny_if": [
+          "ticket unavailable",
+          "message redacted",
+          "message envelope authentication fails"
+        ],
+        "failure_mode": "deny"
+      },
+      "description": "Reads at most 100 messages for a support ticket. The current admin session and explicit support.transcript.read permission are required. A per-message audit row is committed before KMS decryption or plaintext response. No plaintext enters audit or logs; redacted messages are returned only as redacted markers."
     }
   }
 }
