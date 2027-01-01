@@ -132,8 +132,10 @@ final class AwsKmsDataKeyProvider
         $wrapped=is_string($response['CiphertextBlob']??null)?base64_decode($response['CiphertextBlob'],true):false;
         $keyId=$response['KeyId']??null;
         if(!is_string($plain)||strlen($plain)!==32||!is_string($wrapped)||strlen($wrapped)<32||strlen($wrapped)>8192||
-            !is_string($keyId)||$keyId==='')
+            !is_string($keyId)||$keyId==='') {
+            if(is_string($plain)&&function_exists('sodium_memzero'))sodium_memzero($plain);
             throw new RuntimeException('AWS KMS returned invalid data-key material');
+        }
         return ['plaintext_key'=>$plain,'wrapped_key'=>$wrapped,'key_id'=>$keyId,'key_ref'=>$this->keyReference($keyId)];
     }
 
