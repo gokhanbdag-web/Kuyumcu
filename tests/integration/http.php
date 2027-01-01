@@ -24,6 +24,7 @@ require_once __DIR__.'/http_contract.php';
     putenv('KUYUMCU_BUYER_SUPPORT_IDENTITY_USER=scope011_buyer_support_identity');
     putenv('KUYUMCU_BUYER_SUPPORT_IDENTITY_PASSWORD='.$buyerIdentityPass);
     putenv('KUYUMCU_SUPPORT_KEY_PROVIDER=local-test');
+putenv('KUYUMCU_SUPPORT_ALLOW_LOCAL_TEST=1');
     putenv('KUYUMCU_SUPPORT_ENCRYPTION_KEY_HEX='.bin2hex(random_bytes(32)));
     putenv('KUYUMCU_SUPPORT_KEY_REF_HEX='.bin2hex(random_bytes(16)));
     putenv('KUYUMCU_SUPPORT_RETENTION_DAYS=365');
