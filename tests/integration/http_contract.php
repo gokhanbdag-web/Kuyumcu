@@ -4,20 +4,21 @@ declare(strict_types=1);
 // Check the actual TLS responses, not just a second inventory of route names.
 function checkK12Response(string $path,string $method,int $code,string $headers,array $data): void
 {
-    static $api;
-    $api ??= json_decode(file_get_contents(dirname(__DIR__,2).'/contracts/k12.openapi.json'),true,64,JSON_THROW_ON_ERROR);
+    static $apis=[];
+    $buyerSupport=$path==='/api/v1/buyer/support/requests';
+    if ($buyerSupport) {
+        $api=$apis['v1']??=json_decode(file_get_contents(dirname(__DIR__,2).'/contracts/openapi-v1.json'),true,64,JSON_THROW_ON_ERROR);
+        $key='/buyer/support/requests';
+    } else {
+        $api=$apis['k12']??=json_decode(file_get_contents(dirname(__DIR__,2).'/contracts/k12.openapi.json'),true,64,JSON_THROW_ON_ERROR);
+        $key=preg_replace('~^/api/v1/staff/stock/(?:[0-9a-f]{32}/){3}[0-9a-f]{32}$~D',
+            '/api/v1/staff/stock/{tenant}/{branch}/{warehouse}/{bucket}',$path);
+    }
     $resolve=static function(array $item)use($api):array {
         if (!isset($item['$ref'])) return $item;
         $parts=explode('/',$item['$ref']);
         return $api['components'][$parts[2]][$parts[3]] ?? throw new RuntimeException('Missing contract reference');
     };
-    if ($path==='/api/v1/buyer/support/requests') {
-        $api=json_decode(file_get_contents(dirname(__DIR__,2).'/contracts/openapi-v1.json'),true,64,JSON_THROW_ON_ERROR);
-        $key='/buyer/support/requests';
-    } else {
-        $key=preg_replace('~^/api/v1/staff/stock/(?:[0-9a-f]{32}/){3}[0-9a-f]{32}$~D',
-            '/api/v1/staff/stock/{tenant}/{branch}/{warehouse}/{bucket}',$path);
-    }
     $route=$api['paths'][$key]??null;
     if (!$route) {
         if ($code!==404) throw new RuntimeException('Unexpected route');
