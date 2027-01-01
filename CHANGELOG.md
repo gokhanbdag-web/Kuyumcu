@@ -1,3 +1,9 @@
+## 01.01.2027 — K06/60 v0.3.4 semantic ownership trace (PR #19 candidate)
+
+- Added `contracts/06-SEMANTIC-ACCEPTANCE.json`: 29 invariant profiles; exact mapping of all 177 physical tables and 116 OpenAPI operations to owner/actor/scope/invariant/idempotency/audit/fail-closed design obligations.
+- Added `prototypes/session06/k06_semantic_acceptance_probe.py` and Specification CI integration. Exact-head CI pending; no success claimed yet.
+- This is design traceability only. Runtime authorization, service handlers, real AEAD/KMS, provider/device, offsite DR and final K06 design acceptance remain open. K07 not started.
+
 ## 31.12.2026 — K06/60 v0.3.0 müşteri/satıcı/destek sahipliği (açık)
 
 - Fiziksel aday: 176 tablo, 1.207 kolon, 373 FK, 109 unique, 64 CHECK, 457 index; OpenAPI 115 operation / 124 schema.
