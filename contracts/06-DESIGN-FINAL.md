@@ -1,6 +1,18 @@
-# K06 finite design review — current candidate v0.3.4 (01.01.2027)
+# K06/60 — final sonlu tasarım incelemesi · v0.3.7 · 02.01.2027
 
-Main model/OpenAPI v0.3.4: 177 tables / 1,225 columns / 382 FK / 114 unique / 69 CHECK / 465 indexes; 116 operations / 113 paths / 125 schemas. PR #18 typed support sender relation is merged. PR #19 adds `contracts/06-SEMANTIC-ACCEPTANCE.json` with 29 invariant profiles, exact mapping for all 177 physical tables and 116 operations, plus a Specification CI validator. The new exact-head CI is pending. The matrix is design ownership/traceability, not runtime or independent architectural acceptance. A01/A02 item inventory strengthened; endpoint-level state-transition review and A09 final design review remain open. Later real provider/device, offsite key custody, timed DR, legal and pilot gates remain in their planned owners. No K07 or production migration.
+**Karar:** K06'nın mimari tasarım, semantik sözleşme ve izole teknik prototip kapsamı PR #19 adayı üzerinde tamamlandı. Güncel kabul ve A01–A13 gerekçeleri [06-FINAL-ARCHITECTURE-ACCEPTANCE.md](06-FINAL-ARCHITECTURE-ACCEPTANCE.md) içindedir. Bu karar production activation, tüm runtime API handlers veya bütün programın tamamlandığı anlamına gelmez.
+
+Güncel aday: **179 tablo / 1.238 kolon / 386 FK / 115 unique / 71 CHECK / 468 indeks; OpenAPI 118 operasyon / 115 path / 130 schema**. Semantic catalogue 29 profile ile 179/179 tablo ve 118/118 operasyonu izler. A01–A13 tasarım/prototip değerlendirmesi tamamlandı. Exact source evidence SHA `41f996ef319ff6f134487c306b3c02faad624007`: Push 5/5 ve PR 5/5 başarılı job; 10 ham logun tamamında expected/actual source HEAD eşleşti.
+
+A09 kararı bağlayıcı EKOSİSTEM-01 ile uyumludur: KodPazar tek entegrasyon Hub'ıdır; pazaryerleri birbirine bağlanmaz; her store/stock scope için tek etkin yazıcı vardır; Kuyumcu private ERP ve own-online ledger sınırını korur. Proje tamamlanmadan kullanıcıdan ara mimari kabulü istenmez.
+
+Canlı AWS/IAM, gerçek provider/device, tüm operasyonların production handler/state enforcement'ı, signed production quote-to-ledger, bağımsız güvenlik denetimi, off-site DR/RPO/RTO, pilot ve production signing kendi planlı oturumlarında yürütülür. Bunlar K06'nın tasarım/fixture kapsamı tamamlandı diye yapılmış sayılmaz. PR #19 normal merge ve exact Main CI son repo entegrasyon kapısıdır; o kapı geçmeden K06 Main'e entegre/kapalı veya K07 başlamış sayılmaz.
+
+---
+
+# Historical finite-review candidates
+
+Older v0.3.4 and v0.2.x notes below are retained as history; the 02.01.2027 v0.3.7 acceptance file above is authoritative.
 
 ---
 
