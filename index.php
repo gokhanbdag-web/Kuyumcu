@@ -30,6 +30,15 @@ try {
     }
     $json=json_encode($buyerSupportRoute?$body:['request_id'=>$id]+$body,JSON_THROW_ON_ERROR);
 } catch (Throwable $error) {
+    if (getenv('KUYUMCU_HTTP_DIAGNOSTICS')==='1' &&
+        (str_starts_with((string)($_SERVER['REQUEST_URI']??''),'/api/v1/public/variants') ||
+         str_starts_with((string)($_SERVER['REQUEST_URI']??''),'/api/v1/staff/products') ||
+         str_starts_with((string)($_SERVER['REQUEST_URI']??''),'/api/v1/staff/media'))) {
+        $diagnostic=$error instanceof PDOException
+            ?' sqlstate='.(string)($error->errorInfo[0]??'unknown').' driver_code='.(string)($error->errorInfo[1]??'unknown').' driver_message='.(string)($error->errorInfo[2]??'unknown')
+            :'';
+        error_log('K14 request failed: '.get_class($error).$diagnostic);
+    }
     if ($buyerSupportRoute) {
         $detail=$error instanceof PDOException
             ?(string)($error->errorInfo[0]??'database').'/'.(string)($error->errorInfo[1]??'unknown')
