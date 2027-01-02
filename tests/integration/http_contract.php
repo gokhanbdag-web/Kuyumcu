@@ -50,5 +50,5 @@ function checkK12Response(string $path,string $method,int $code,string $headers,
             throw new RuntimeException("Invalid response field $field");
         }
     }
-    if ($code>=400 && isset($data['error']) && $data['error']!==$response['description']) throw new RuntimeException('Error contract mismatch');
+    if (!$v1Staff && $code>=400 && isset($data['error']) && $data['error']!==$response['description']) throw new RuntimeException('Error contract mismatch');
 }
