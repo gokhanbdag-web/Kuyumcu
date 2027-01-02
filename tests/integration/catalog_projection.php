@@ -48,7 +48,7 @@ $app=9001;
 $token1=hash('sha256','k14-projection-revision-1');
 $manifest1=[
     'target_app_id'=>$app,'target_app_revision'=>1,'snapshot_token'=>$token1,
-    'selected_count'=>1,'node_count'=>3,'attribute_count'=>2,'value_count'=>2
+    'selected_count'=>1,'node_count'=>3,'attribute_count'=>3,'value_count'=>3
 ];
 $db->prepare("INSERT INTO hub_catalog_state(app_id,revision,token,phase,touched_at)
     VALUES (?,0,NULL,'syncing',UTC_TIMESTAMP(6))")->execute([$app]);
@@ -57,9 +57,11 @@ snapshot($db,$app,$manifest1,[
     [200,100,'Rings',3,1,4],
     [300,100,'Bullion',2,1,null]
 ],[
+    [100,400,'Precious metal family','enum',5,0,0],
     [200,500,'Material','enum',7,1,1],
     [200,600,'Engraving','text',8,0,0]
 ],[
+    [100,400,800,'Gold family',3],
     [200,500,900,'Gold 14K',2],
     [200,500,901,'Silver',1]
 ]);
@@ -112,6 +114,11 @@ check($q->fetchColumn()==='Gold 14K','enum options use deterministic local UUIDs
 $q=$db->prepare('SELECT COUNT(*) FROM category_attribute WHERE category_id=?');
 $q->execute([$ringId]);
 check((int)$q->fetchColumn()===2,'selected category receives its exact Hub attribute set');
+$q->execute([$rootId]);
+check((int)$q->fetchColumn()===1,'selected path ancestor retains its inherited Hub attribute set');
+$q=$db->prepare('SELECT display FROM attribute_value WHERE id=? AND attribute_id=?');
+$q->execute([HubCatalogIdentity::local($app,'option',800,400),HubCatalogIdentity::local($app,'attribute',400)]);
+check($q->fetchColumn()==='Gold family','enum options attached to a structural ancestor are projected privately');
 $q=$db->prepare("SELECT COUNT(*) FROM category_target_projection WHERE target_app_id=? AND state='active'");
 $q->execute([$target]);
 check((int)$q->fetchColumn()===1,'only selected category has an active target projection');
