@@ -127,20 +127,20 @@ putenv('KUYUMCU_SUPPORT_ALLOW_LOCAL_TEST=1');
         $check($hit('/',200)['status']==='ready','root TLS ready and plaintext blocked');
         $hit('/health',200);
         $hit('/health',405,[],'x');
-        $variants=$hit('/api/v1/public/variants',200);
+        $variants=$hit('/api/v1/public/variants',200,[],null,true,'127.0.0.17');
         $check(($variants['items']??null)===[]&&array_key_exists('next_cursor',$variants),
             'K14 public variants return an empty list when no signed selectable Hub variant exists');
-        $paged=$hit('/api/v1/public/variants?limit=10',200);
+        $paged=$hit('/api/v1/public/variants?limit=10',200,[],null,true,'127.0.0.17');
         $check(($paged['items']??null)===[],'K14 public variants validate and accept bounded pagination');
-        $hit('/api/v1/public/variants?unknown=1',400);
+        $hit('/api/v1/public/variants?unknown=1',400,[],null,true,'127.0.0.17');
         $root->exec("REVOKE SELECT (display_name) ON scope011_catalog.canonical_product FROM 'scope011_variant_reader'@'%'");
         try {
-            $hit('/api/v1/public/variants',503);
+            $hit('/api/v1/public/variants',503,[],null,true,'127.0.0.17');
         } finally {
             $root->exec("GRANT SELECT (display_name) ON scope011_catalog.canonical_product TO 'scope011_variant_reader'@'%'");
         }
-        $hit('/api/v1/public/variants',200);
-        $hit('/api/v1/public/variants',405,['Content-Type: application/json'],'{}');
+        $hit('/api/v1/public/variants',200,[],null,true,'127.0.0.17');
+        $hit('/api/v1/public/variants',405,['Content-Type: application/json'],'{}',true,'127.0.0.17');
         // A live PDO connection alone cannot detect a pre-upgrade column grant.
         foreach ([
             ['scope011_warehouse_reader','scope011_identity.device','SELECT (public_key)'],
@@ -198,10 +198,10 @@ putenv('KUYUMCU_SUPPORT_ALLOW_LOCAL_TEST=1');
         $check(true,'missing installation closes root, health and authentication');
         foreach(['/index.php','/bootstrap.php','/.git/config','/src/Http/Kernel.php','/database/migrations/0010_http.sql','/tests/integration/http.php','/missing'] as $path) $hit($path,404);
         foreach(['/src/','/contracts/k12.openapi.json','/database/','/bin/migrate.php','/.env','/.git%2fconfig','/src%2fHttp%2fKernel.php','/%69ndex.php','/README.md','/health?x=1','/index.php/health','/deploy/nginx-k12.conf'] as $path) $hit($path,404);
-        $hit('/api/v1/staff/media',405);
-        $hit('/api/v1/staff/media',415,['Content-Type: text/plain'],'x');
+        $hit('/api/v1/staff/media',405,[],null,true,'127.0.0.17');
+        $hit('/api/v1/staff/media',415,['Content-Type: text/plain'],'x',true,'127.0.0.17');
         $hit('/api/v1/staff/media',401,['Content-Type: application/octet-stream','X-Asset-Kind: product_image',
-            'X-Branch-ID: 00000000-0000-4000-8000-000000000001','Idempotency-Key: media-http-test-01'],'x');
+            'X-Branch-ID: 00000000-0000-4000-8000-000000000001','Idempotency-Key: media-http-test-01'],'x',true,'127.0.0.17');
         $check(true,'private files, unknown routes and media upload guards denied safely');
         $root->exec("UPDATE scope011_migration.history SET state='running' WHERE name='0010_http.sql'");
         try {$check($hit('/health',503)['error']==='unavailable','incomplete migration fail closed');}
