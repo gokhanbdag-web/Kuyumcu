@@ -450,6 +450,49 @@ final class Grants
         }
     }
 
+    /** Product writer: tenant ERP writes plus read-only Hub catalog and identity metadata. */
+    public function provisionProductService(string $user,#[\\SensitiveParameter] string $password,string $host='localhost'): void
+    {
+        if(!preg_match('/\\A[a-z][a-z0-9_]{0,31}\\z/D',$user)||
+            !preg_match('/\\A(?:localhost|[0-9.]+|%)\\z/D',$host)||strlen($password)<24){
+            throw new RuntimeException('Invalid product service account');
+        }
+        $account=$this->admin->quote($user).'@'.$this->admin->quote($host);
+        $erp=chr(96).$this->prefix.'_erp'.chr(96);
+        $catalog=chr(96).$this->prefix.'_catalog'.chr(96);
+        $this->admin->exec("CREATE USER $account IDENTIFIED BY ".$this->admin->quote($password));
+        try{
+            $erpTables=[
+                'product'=>'SELECT, INSERT',
+                'product_measurement'=>'SELECT, INSERT',
+                'product_certificate'=>'SELECT, INSERT',
+                'product_media'=>'SELECT, INSERT',
+                'tenant_media_asset'=>'SELECT (tenant_id,id,asset_kind,access_state)',
+                'product_request'=>'SELECT, INSERT, UPDATE (state,product_id,response_json)'
+            ];
+            foreach($erpTables as $table=>$privilege){
+                $this->admin->exec("GRANT $privilege ON $erp.$table TO $account");
+            }
+            $catalogTables=[
+                'canonical_product'=>'id,category_id,sku,brand,state,display_name',
+                'canonical_variant'=>'id,product_id,variant_key,version,hub_app_id,hub_snapshot_token,hub_category_node_id,hub_scope_revision',
+                'hub_catalog_state'=>'app_id,revision,token,phase',
+                'hub_catalog_snapshot'=>'app_id,token,revision',
+                'hub_catalog_node'=>'app_id,token,node_id,selectable,scope_revision',
+                'hub_catalog_identity_map'=>'app_id,entity_kind,remote_id,local_id,snapshot_token,source_revision,scope_revision,state',
+                'category_target_projection'=>'target_app_id,central_category_id,distribution_version,schema_version,state',
+                'purity'=>'id,metal_id,karat_theoretical,commercial_milyem',
+                'certificate_type'=>'id,issuer_code,scheme,required_fields_version'
+            ];
+            foreach($catalogTables as $table=>$columns){
+                $this->admin->exec("GRANT SELECT ($columns) ON $catalog.$table TO $account");
+            }
+        }catch(\\Throwable $error){
+            $this->admin->exec("DROP USER $account");
+            throw $error;
+        }
+    }
+
     public function provisionHttp(string $user,string $password,string $host='localhost'): void
     {
         if (!preg_match('/^[a-z][a-z0-9_]{0,31}$/D',$user) || !preg_match('/^(localhost|[0-9.]+|%)$/D',$host) || strlen($password)<24) {
