@@ -376,15 +376,28 @@ final class Grants
             throw new RuntimeException('Invalid catalog account');
         }
         $account=$this->admin->quote($user).'@'.$this->admin->quote($host);
+        $catalog=chr(96).$this->prefix.'_catalog'.chr(96);
         $this->admin->exec("CREATE USER $account IDENTIFIED BY ".$this->admin->quote($password));
         try {
-            foreach (['state','snapshot','node','field','option'] as $name) {
-                $rights=$name==='state'?'SELECT, INSERT, UPDATE':'SELECT, INSERT';
-                $this->admin->exec("GRANT $rights ON {$this->prefix}_catalog.hub_catalog_$name TO $account");
+            $tables=[
+                'hub_catalog_state'=>'SELECT, INSERT, UPDATE',
+                'hub_catalog_snapshot'=>'SELECT, INSERT',
+                'hub_catalog_node'=>'SELECT, INSERT',
+                'hub_catalog_field'=>'SELECT, INSERT',
+                'hub_catalog_option'=>'SELECT, INSERT',
+                'hub_catalog_identity_map'=>'SELECT, INSERT, UPDATE (snapshot_token,source_revision,scope_revision,state)',
+                'category'=>'SELECT, INSERT, UPDATE (parent_id,name,version,state)',
+                'attribute'=>'SELECT, INSERT, UPDATE (datatype,unit,version)',
+                'attribute_value'=>'SELECT, INSERT, UPDATE (display)',
+                'category_attribute'=>'SELECT, INSERT, UPDATE (required,order_no), DELETE',
+                'category_target_projection'=>'SELECT, INSERT, UPDATE (parent_central_id,local_category_id,distribution_version,schema_version,digest,state)'
+            ];
+            foreach($tables as $table=>$privileges){
+                $this->admin->exec("GRANT $privileges ON $catalog.$table TO $account");
             }
-        } catch (\Throwable $e) {
+        } catch (\\Throwable $error) {
             $this->admin->exec("DROP USER $account");
-            throw $e;
+            throw $error;
         }
     }
 
