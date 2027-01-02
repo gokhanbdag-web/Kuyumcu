@@ -34,6 +34,11 @@ for key in KUYUMCU_DB_PREFIX KUYUMCU_DB_HOST KUYUMCU_DB_PORT KUYUMCU_WAREHOUSE_R
   printf 'env[%s] = $%s\n' "$key" "$key" >> "$work/fpm.conf"
 done
 sed "s#unix:/run/php/kuyumcu.sock#$target#; s#/etc/nginx/fastcgi_params#${K12_FASTCGI_PARAMS:-/etc/nginx/fastcgi_params}#" deploy/nginx-k12.conf > "$work/routes"
+if [[ "${KUYUMCU_HTTP_DIAGNOSTICS:-0}" == 1 ]]; then
+  params="${K12_FASTCGI_PARAMS:-/etc/nginx/fastcgi_params}"
+  echo "K14 FastCGI parameter definitions:"
+  grep -nE 'HTTP_X_DEVICE_TIMESTAMP|HTTP_X_BRANCH_ID|HTTP_X_ASSET_KIND|HTTP_IDEMPOTENCY_KEY' "$params" "$work/routes" || true
+fi
 cat > "$work/nginx.conf" <<EOF
 error_log $work/error.log;
 pid $work/nginx.pid;
