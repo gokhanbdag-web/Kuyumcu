@@ -83,10 +83,25 @@ final class PrivateMediaStore
         if(!is_array($stat)||($stat['mode']&0170000)!==0100000||$stat['size']<1||$stat['size']>self::MAX_BYTES){
             throw new RuntimeException('Media source size or type is invalid');
         }
-        $bytes=@file_get_contents($source);
-        if(!is_string($bytes)||strlen($bytes)!==$stat['size']||strlen($bytes)>self::MAX_BYTES){
-            if(is_string($bytes)&&$bytes!=='')sodium_memzero($bytes);
-            throw new RuntimeException('Media source changed or exceeded its size limit');
+        $input=@fopen($source,'rb');
+        if(!is_resource($input))throw new RuntimeException('Media source cannot be opened');
+        try{
+            $opened=fstat($input);
+            if(!is_array($opened)||($opened['mode']&0170000)!==0100000||
+                $opened['dev']!==$stat['dev']||$opened['ino']!==$stat['ino']||
+                $opened['size']!==$stat['size']){
+                throw new RuntimeException('Media source changed while opening');
+            }
+            $bytes=stream_get_contents($input,self::MAX_BYTES+1);
+            $after=fstat($input);
+            if(!is_string($bytes)||strlen($bytes)!==$stat['size']||strlen($bytes)>self::MAX_BYTES||
+                !is_array($after)||$after['size']!==$opened['size']||
+                $after['mtime']!==$opened['mtime']||$after['ctime']!==$opened['ctime']){
+                if(is_string($bytes)&&$bytes!=='')sodium_memzero($bytes);
+                throw new RuntimeException('Media source changed or exceeded its size limit');
+            }
+        }finally{
+            fclose($input);
         }
         try{
             $mime=(new finfo(FILEINFO_MIME_TYPE))->buffer($bytes);
