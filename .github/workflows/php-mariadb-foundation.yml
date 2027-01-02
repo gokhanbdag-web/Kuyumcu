@@ -63,6 +63,9 @@ jobs:
           php -l src/Catalog/CatalogProjectionWriter.php
           php -l src/Catalog/CatalogSync.php
           php -l tests/integration/catalog_projection.php
+          php -l src/Media/PrivateMediaStore.php
+          php -l tests/integration/private_media_store.php
+          php tests/integration/private_media_store.php
           php -l src/Http/BuyerSupportService.php
           php -l src/Http/SupportRetentionWorker.php
           php -l src/Http/SupportLegalHoldService.php
