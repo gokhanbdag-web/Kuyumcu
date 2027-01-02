@@ -18274,6 +18274,291 @@
           "failure_mode": "deny"
         }
       }
+    },
+    "/staff/media": {
+      "post": {
+        "operationId": "uploadStaffProductMedia",
+        "summary": "upload Staff Product Media",
+        "tags": [
+          "staff"
+        ],
+        "security": [
+          {
+            "staff": []
+          }
+        ],
+        "x-required-permission": "media.write",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-Branch-ID",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Asset-Kind",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "product_image",
+                "certificate"
+              ]
+            }
+          },
+          {
+            "name": "X-Device-Proof",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 88,
+              "maxLength": 88,
+              "pattern": "^[A-Za-z0-9+/]{86}==$"
+            },
+            "description": "Base64 Ed25519 detached signature over kuyumcu/k14/staff-request/v1, NUL, METHOD, LF, exact REQUEST_URI, LF, lowercase X-Branch-ID, LF, X-Device-Timestamp, LF, Idempotency-Key, LF, X-Asset-Kind, LF, lowercase SHA-256 hex of raw body, LF, lowercase SHA-256 hex of bearer access token."
+          },
+          {
+            "name": "X-Device-Timestamp",
+            "in": "header",
+            "required": true,
+            "description": "Unix UTC seconds; device proof expires after 90 seconds.",
+            "schema": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 10,
+              "pattern": "^[0-9]{10}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Idempotent replay of an earlier upload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "asset_kind": {
+                      "type": "string",
+                      "enum": [
+                        "product_image",
+                        "certificate"
+                      ]
+                    },
+                    "mime_type": {
+                      "type": "string",
+                      "enum": [
+                        "image/jpeg",
+                        "image/png",
+                        "image/webp",
+                        "application/pdf"
+                      ]
+                    },
+                    "byte_size": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 20971520
+                    },
+                    "access_state": {
+                      "type": "string",
+                      "enum": [
+                        "private",
+                        "pending_review"
+                      ]
+                    },
+                    "sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "asset_kind",
+                    "mime_type",
+                    "byte_size",
+                    "access_state",
+                    "sha256"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Private media stored",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "asset_kind": {
+                      "type": "string",
+                      "enum": [
+                        "product_image",
+                        "certificate"
+                      ]
+                    },
+                    "mime_type": {
+                      "type": "string",
+                      "enum": [
+                        "image/jpeg",
+                        "image/png",
+                        "image/webp",
+                        "application/pdf"
+                      ]
+                    },
+                    "byte_size": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 20971520
+                    },
+                    "access_state": {
+                      "type": "string",
+                      "enum": [
+                        "private",
+                        "pending_review"
+                      ]
+                    },
+                    "sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "asset_kind",
+                    "mime_type",
+                    "byte_size",
+                    "access_state",
+                    "sha256"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Media permission denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Media exceeds 20 MiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Binary body required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unsupported or invalid media",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependency uncertain",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
