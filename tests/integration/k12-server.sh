@@ -52,9 +52,9 @@ http {
         ssl_certificate_key $work/key;
         root $root;
         # Test-only visibility into values Nginx parsed before FastCGI.
-        add_header X-K14-Test-Timestamp $http_x_device_timestamp always;
-        add_header X-K14-Test-Branch $http_x_branch_id always;
-        add_header X-K14-Test-Asset $http_x_asset_kind always;
+        add_header X-K14-Test-Timestamp \$http_x_device_timestamp always;
+        add_header X-K14-Test-Branch \$http_x_branch_id always;
+        add_header X-K14-Test-Asset \$http_x_asset_kind always;
         include $work/routes;
     }
 }
