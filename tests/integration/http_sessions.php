@@ -94,6 +94,19 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,StaffRequestPro
     $check($verified?->id===$id,'K14 GET proof binds live staff session, device, branch and exact request target');
     $changedTarget=$getServer;$changedTarget['REQUEST_URI']='/api/v1/staff/products?limit=11';
     $check($requestProof->verify($changedTarget,'')===null,'K14 request proof rejects changed query string');
+    $mediaTarget='/api/v1/staff/media';
+    $mediaBody='private-media-proof-fixture';
+    $mediaKey='media-proof-test-01';
+    $mediaKind='product_image';
+    $mediaStamp=(string)time();
+    $mediaMessage=StaffRequestProof::canonicalMessage('POST',$mediaTarget,$branchUuid,$mediaStamp,$mediaKey,$mediaBody,$a,$mediaKind);
+    $mediaServer=['REQUEST_METHOD'=>'POST','REQUEST_URI'=>$mediaTarget,'HTTP_X_BRANCH_ID'=>$branchUuid,
+        'HTTP_X_DEVICE_TIMESTAMP'=>$mediaStamp,'HTTP_IDEMPOTENCY_KEY'=>$mediaKey,'HTTP_X_ASSET_KIND'=>$mediaKind,
+        'HTTP_AUTHORIZATION'=>'Bearer '.$a,'HTTP_X_DEVICE_PROOF'=>base64_encode(sodium_crypto_sign_detached($mediaMessage,$sk))];
+    $mediaPrincipal=$requestProof->verify($mediaServer,$mediaBody);
+    $check($mediaPrincipal?->id===$id,'K14 media proof binds staff session, branch, asset kind and exact body');
+    $changedKind=$mediaServer;$changedKind['HTTP_X_ASSET_KIND']='certificate';
+    $check($requestProof->verify($changedKind,$mediaBody)===null,'K14 media proof rejects asset kind substitution');
     $stale=$getServer;$stale['HTTP_X_DEVICE_TIMESTAMP']=(string)(time()-600);
     $staleMessage=StaffRequestProof::canonicalMessage('GET',$target,$branchUuid,$stale['HTTP_X_DEVICE_TIMESTAMP'],'','',$a);
     $stale['HTTP_X_DEVICE_PROOF']=base64_encode(sodium_crypto_sign_detached($staleMessage,$sk));
