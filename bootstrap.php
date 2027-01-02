@@ -28,6 +28,7 @@ require_once __DIR__ . '/src/Catalog/HubCatalogIdentity.php';
 require_once __DIR__ . '/src/Http/ProductService.php';
 require_once __DIR__ . '/src/Media/PrivateMediaStore.php';
 require_once __DIR__ . '/src/Http/ProductMediaUploadService.php';
+require_once __DIR__ . '/src/Http/PublicVariantReader.php';
 require_once __DIR__ . '/src/Identity/SessionRotation.php';
 require_once __DIR__ . '/src/Identity/LoginService.php';
 require_once __DIR__ . '/src/Identity/SupportService.php';
