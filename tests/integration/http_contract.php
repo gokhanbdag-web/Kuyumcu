@@ -5,15 +5,17 @@ declare(strict_types=1);
 function checkK12Response(string $path,string $method,int $code,string $headers,array $data): void
 {
     static $apis=[];
-    $buyerSupport=$path==='/api/v1/buyer/support/requests';
-    $v1Api=in_array($path,['/api/v1/staff/products','/api/v1/staff/media','/api/v1/public/variants'],true);
+    $routePath=parse_url($path,PHP_URL_PATH);
+    if(!is_string($routePath)||$routePath==='')$routePath=$path;
+    $buyerSupport=$routePath==='/api/v1/buyer/support/requests';
+    $v1Api=in_array($routePath,['/api/v1/staff/products','/api/v1/staff/media','/api/v1/public/variants'],true);
     if ($buyerSupport||$v1Api) {
         $api=$apis['v1']??=json_decode(file_get_contents(dirname(__DIR__,2).'/contracts/openapi-v1.json'),true,64,JSON_THROW_ON_ERROR);
-        $key=$buyerSupport?'/buyer/support/requests':substr($path,7);
+        $key=$buyerSupport?'/buyer/support/requests':substr($routePath,7);
     } else {
         $api=$apis['k12']??=json_decode(file_get_contents(dirname(__DIR__,2).'/contracts/k12.openapi.json'),true,64,JSON_THROW_ON_ERROR);
         $key=preg_replace('~^/api/v1/staff/stock/(?:[0-9a-f]{32}/){3}[0-9a-f]{32}$~D',
-            '/api/v1/staff/stock/{tenant}/{branch}/{warehouse}/{bucket}',$path);
+            '/api/v1/staff/stock/{tenant}/{branch}/{warehouse}/{bucket}',$routePath);
         $key=preg_replace('~^/api/v1/admin/support/tickets/[0-9a-f-]{36}/messages$~D',
             '/api/v1/admin/support/tickets/{id}/messages',$key);
     }
