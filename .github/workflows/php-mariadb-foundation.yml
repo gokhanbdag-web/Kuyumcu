@@ -55,9 +55,14 @@ jobs:
           python3 -m venv /tmp/k12check
           /tmp/k12check/bin/pip install -q openapi-spec-validator==0.7.2
           /tmp/k12check/bin/openapi-spec-validator contracts/k12.openapi.json
+          /tmp/k12check/bin/openapi-spec-validator contracts/openapi-v1.json
           php -l index.php
           php -l bootstrap.php
           php -l src/Http/Kernel.php
+          php -l src/Catalog/HubCatalogIdentity.php
+          php -l src/Catalog/CatalogProjectionWriter.php
+          php -l src/Catalog/CatalogSync.php
+          php -l tests/integration/catalog_projection.php
           php -l src/Http/BuyerSupportService.php
           php -l src/Http/SupportRetentionWorker.php
           php -l src/Http/SupportLegalHoldService.php
@@ -68,7 +73,7 @@ jobs:
           php -l bin/support-kms-check.php
           php -l bin/provision-support-transcript.php
           php -l tests/integration/http.php
-          echo 'PASS K12 Composer absent and OpenAPI validated'
+          echo 'PASS K12/K14 Composer absent and OpenAPI contracts validated'
       - name: Lint and integration
         run: |
           php -v
@@ -76,6 +81,7 @@ jobs:
           php -l bin/migrate.php
           php -l tests/integration/migrations.php
           php tests/integration/migrations.php
+          php tests/integration/catalog_projection.php
           php -l src/Infrastructure/Connections.php
           php -l src/Infrastructure/Grants.php
           php -l src/Application/Runtime.php
