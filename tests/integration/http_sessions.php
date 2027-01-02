@@ -2,7 +2,7 @@
 declare(strict_types=1);
 use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,StaffRequestProof,Totp,WebAuthnAssertion};
 
-(function()use($root,$db,$con,$hit,$check,$work,$stock,$t,$other,$b,$w,$id,$device,$sk,$key,$password,$token):void {
+(function()use($root,$db,$con,$hit,$check,$work,$stock,$t,$other,$b,$w,$id,$device,$sk,$key,$password,$token,$role):void {
     $json=['Content-Type: application/json'];
     $base='/api/v1/auth/';
     $post=fn(string $op,array $payload,int $status=200)=>$hit($base.$op,$status,$json,
