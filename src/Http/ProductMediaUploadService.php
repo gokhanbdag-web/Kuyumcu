@@ -1,10 +1,10 @@
 <?php
 declare(strict_types=1);
-namespace Kuyumcu\\Http;
+namespace Kuyumcu\Http;
 
-use Kuyumcu\\Identity\\AuthorizationGate;
-use Kuyumcu\\Identity\\Principal;
-use Kuyumcu\\Media\\PrivateMediaStore;
+use Kuyumcu\Identity\AuthorizationGate;
+use Kuyumcu\Identity\Principal;
+use Kuyumcu\Media\PrivateMediaStore;
 use PDO;
 use PDOException;
 use RuntimeException;
@@ -48,21 +48,21 @@ final class ProductMediaUploadService
         $token=$server['HTTP_AUTHORIZATION']??'';
         $kind=$server['HTTP_X_ASSET_KIND']??'';
         $key=$server['HTTP_IDEMPOTENCY_KEY']??'';
-        if(!is_string($token)||!preg_match('/\\ABearer ([0-9a-f]{64})\\z/D',$token,$match))return [401,['error'=>'unauthorized']];
+        if(!is_string($token)||!preg_match('/\ABearer ([0-9a-f]{64})\z/D',$token,$match))return [401,['error'=>'unauthorized']];
         if(!in_array($kind,['product_image','certificate'],true))return [422,['error'=>'invalid_asset_kind']];
         if($raw===''||strlen($raw)>PrivateMediaStore::MAX_BYTES)return [413,['error'=>'invalid_size']];
-        if(!is_string($key)||!preg_match('/\\A[A-Za-z0-9._:-]{8,128}\\z/D',$key))return [422,['error'=>'invalid_idempotency_key']];
+        if(!is_string($key)||!preg_match('/\A[A-Za-z0-9._:-]{8,128}\z/D',$key))return [422,['error'=>'invalid_idempotency_key']];
         if($principal->tenant===null||strlen($principal->tenant)!==16||strlen($principal->id)!==16||strlen($branch)!==16)return [401,['error'=>'unauthorized']];
         if(!(new AuthorizationGate($this->authorizationDb))->allowsStaff($match[1],$principal->tenant,$branch,'media.write'))return [403,['error'=>'forbidden']];
 
         $tenant=$principal->tenant;
         $staff=$principal->id;
         $keyHash=hash('sha256',$key,true);
-        $requestHash=hash('sha256',$kind."\\0".$raw,true);
+        $requestHash=hash('sha256',$kind."\0".$raw,true);
         try{
             $existing=$this->receipt($tenant,$staff,$branch,$keyHash,$requestHash);
             if($existing!==null)return isset($existing['conflict'])?[409,['error'=>'idempotency_conflict']]:[200,$existing];
-        }catch(\\Throwable){return [503,['error'=>'unavailable']];}
+        }catch(\Throwable){return [503,['error'=>'unavailable']];}
 
         $temp=tempnam(sys_get_temp_dir(),'kuyumcu-media-');
         if(!is_string($temp))return [503,['error'=>'unavailable']];
@@ -93,7 +93,7 @@ final class ProductMediaUploadService
                 'access_state'=>$asset['access_state'],
                 'sha256'=>bin2hex($asset['sha256'])
             ]];
-        }catch(\\Throwable){
+        }catch(\Throwable){
             if(is_array($asset))$this->store->delete($tenant,$asset['object_key']);
             return [422,['error'=>'invalid_media']];
         }finally{
