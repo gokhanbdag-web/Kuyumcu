@@ -3234,7 +3234,22 @@
       "failure": "deny missing device proof, stale session, absent media.write branch permission, cross-tenant access, MIME spoofing, oversized body and changed idempotency replay",
       "profile": "identity.tenant-membership",
       "request_schema": null,
-      "scope_binding": null
+      "scope_binding": {
+        "selectors": [
+          "branch_id"
+        ],
+        "must_revalidate_against": [
+          "authenticated staff tenant and active staff-to-branch membership",
+          "registered device proof bound to the exact raw upload body and asset kind",
+          "current media.write entitlement for the selected branch"
+        ],
+        "deny_if": [
+          "branch belongs to another tenant or staff membership is inactive",
+          "device proof is missing, stale or does not match the raw body",
+          "media.write permission is absent or expired"
+        ],
+        "failure_mode": "deny"
+      }
     }
   }
 }
