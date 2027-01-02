@@ -170,14 +170,14 @@ final class ProductService
                 AND hn.selectable=1 AND hn.scope_revision=v.hub_scope_revision
             JOIN {$this->catalog}.hub_catalog_identity_map im ON im.app_id=v.hub_app_id
                 AND im.entity_kind='category' AND im.remote_id=v.hub_category_node_id
-                AND im.owner_remote_id=0 AND im.local_id=cp.category_id
+                AND im.owner_remote_id=0 AND im.local_id=cp.category_id AND im.central_id=?
                 AND im.snapshot_token=v.hub_snapshot_token AND im.source_revision=hs.revision
                 AND im.scope_revision=v.hub_scope_revision AND im.state='active'
             JOIN {$this->catalog}.category_target_projection tp ON tp.target_app_id=?
-                AND tp.central_category_id=im.central_id AND tp.distribution_version=hs.revision
+                AND tp.central_category_id=im.central_id AND tp.central_category_id=? AND tp.distribution_version=hs.revision
                 AND tp.schema_version=v.hub_scope_revision AND tp.state='active'
             WHERE v.id=?");
-        $q->execute([$target,$variantId]);
+        $q->execute([$target,$central,$central,$variantId]);
         return $q->fetch(PDO::FETCH_ASSOC)?:null;
     }
 
