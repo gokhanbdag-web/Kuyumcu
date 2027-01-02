@@ -3249,6 +3249,15 @@
             }
           },
           {
+            "name": "X-Branch-ID",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
             "name": "X-Device-Proof",
             "in": "header",
             "required": true,
@@ -3408,6 +3417,15 @@
               "type": "string",
               "minLength": 8,
               "maxLength": 128
+            }
+          },
+          {
+            "name": "X-Branch-ID",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           },
           {
@@ -18807,7 +18825,7 @@
           "local_sku": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 256
+            "maxLength": 191
           },
           "owner_kind": {
             "type": "string",
@@ -18833,7 +18851,7 @@
           },
           "actual_milyem": {
             "type": "string",
-            "pattern": "^(0|[1-9][0-9]{0,15})(\\.[0-9]{1,8})?$"
+            "pattern": "^(0|[1-9][0-9]{0,2})(\\.[0-9]{1,4})?$|^1000(\\.0{1,4})?$"
           },
           "media_ids": {
             "type": "array",
@@ -18841,15 +18859,19 @@
               "type": "string",
               "format": "uuid"
             },
-            "maxItems": 100
+            "maxItems": 100,
+            "uniqueItems": true
           },
-          "certificate_ids": {
+          "purity_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "certificates": {
             "type": "array",
+            "maxItems": 100,
             "items": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "maxItems": 100
+              "$ref": "#/components/schemas/ProductCertificateInput"
+            }
           }
         },
         "required": [
@@ -18859,9 +18881,10 @@
           "gross_g",
           "gemstone_ct",
           "other_g",
+          "purity_id",
           "actual_milyem",
           "media_ids",
-          "certificate_ids"
+          "certificates"
         ],
         "additionalProperties": false
       },
@@ -23433,6 +23456,30 @@
             "type": "boolean"
           }
         }
+      },
+      "ProductCertificateInput": {
+        "type": "object",
+        "properties": {
+          "type_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 191
+          },
+          "media_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "type_id",
+          "number",
+          "media_id"
+        ],
+        "additionalProperties": false
       }
     }
   },
