@@ -180,7 +180,7 @@ final class ProductService
                 AND tp.central_category_id=im.central_id AND tp.central_category_id=? AND tp.distribution_version=hs.revision
                 AND tp.schema_version=v.hub_scope_revision AND tp.state='active'
             WHERE v.id=?");
-        $q->execute([$target,$central,$central,$variantId]);
+        $q->execute([$central,$target,$central,$variantId]);
         return $q->fetch(PDO::FETCH_ASSOC)?:null;
     }
 
