@@ -21,8 +21,11 @@ final class ProductService
 {
     private readonly string $catalog;
 
-    public function __construct(private readonly PDO $db, string $prefix)
-    {
+    public function __construct(
+        private readonly PDO $db,
+        private readonly PDO $authorizationDb,
+        string $prefix
+    ) {
         if (!preg_match('/\A[a-z][a-z0-9_]{0,30}\z/D', $prefix)) {
             throw new RuntimeException('Invalid product schema namespace');
         }
@@ -142,7 +145,7 @@ final class ProductService
     private function authorised(string $token,Principal $principal,string $branch,string $permission): bool
     {
         if($principal->tenant===null||strlen($principal->tenant)!==16||strlen($branch)!==16)return false;
-        return (new AuthorizationGate($this->db))->allowsStaff($token,$principal->tenant,$branch,$permission);
+        return (new AuthorizationGate($this->authorizationDb))->allowsStaff($token,$principal->tenant,$branch,$permission);
     }
 
     private function variant(string $variantId): ?array
