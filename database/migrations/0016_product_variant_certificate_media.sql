@@ -56,6 +56,10 @@ ALTER TABLE __PREFIX___catalog.canonical_variant
 CREATE TABLE __PREFIX___erp.tenant_media_asset (
     tenant_id BINARY(16) NOT NULL,
     id BINARY(16) NOT NULL,
+    uploaded_by BINARY(16) NOT NULL,
+    branch_id BINARY(16) NOT NULL,
+    idempotency_key_hash BINARY(32) NOT NULL,
+    request_hash BINARY(32) NOT NULL,
     asset_kind ENUM('product_image','certificate') NOT NULL,
     object_key CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     sha256 BINARY(32) NOT NULL,
@@ -65,9 +69,14 @@ CREATE TABLE __PREFIX___erp.tenant_media_asset (
     created_at DATETIME(6) NOT NULL,
     PRIMARY KEY (tenant_id,id),
     UNIQUE KEY u0 (tenant_id,object_key),
+    UNIQUE KEY u1 (tenant_id,uploaded_by,branch_id,idempotency_key_hash),
     KEY i0 (tenant_id,asset_kind,access_state),
     CONSTRAINT fk_tenant_media_asset_0
         FOREIGN KEY (tenant_id) REFERENCES __PREFIX___identity.tenant (id)
+        ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT fk_tenant_media_asset_1
+        FOREIGN KEY (tenant_id,uploaded_by,branch_id)
+        REFERENCES __PREFIX___identity.staff_branch (tenant_id,staff_id,branch_id)
         ON DELETE RESTRICT ON UPDATE RESTRICT,
     CONSTRAINT ck_tenant_media_asset_0
         CHECK (byte_size > 0 AND byte_size <= 20971520),
