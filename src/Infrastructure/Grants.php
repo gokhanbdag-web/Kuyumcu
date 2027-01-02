@@ -389,7 +389,7 @@ final class Grants
                 'category'=>'SELECT, INSERT, UPDATE (parent_id,name,version,state)',
                 'attribute'=>'SELECT, INSERT, UPDATE (datatype,unit,version)',
                 'attribute_value'=>'SELECT, INSERT, UPDATE (display)',
-                'category_attribute'=>'SELECT, INSERT, UPDATE (required,order_no), DELETE',
+                'category_attribute'=>'SELECT, INSERT, UPDATE (category_id,attribute_id,required,order_no), DELETE',
                 'category_target_projection'=>'SELECT, INSERT, UPDATE (target_app_id,central_category_id,parent_central_id,local_category_id,distribution_version,schema_version,digest,state)'
             ];
             foreach($tables as $table=>$privileges){
