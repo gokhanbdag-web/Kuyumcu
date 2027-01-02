@@ -93,6 +93,9 @@ final class ProductMediaUploadService
                 'access_state'=>$asset['access_state'],
                 'sha256'=>bin2hex($asset['sha256'])
             ]];
+        }catch(PDOException){
+            if(is_array($asset))$this->store->delete($tenant,$asset['object_key']);
+            return [503,['error'=>'unavailable']];
         }catch(\Throwable){
             if(is_array($asset))$this->store->delete($tenant,$asset['object_key']);
             return [422,['error'=>'invalid_media']];
