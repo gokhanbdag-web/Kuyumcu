@@ -50,6 +50,18 @@ final class Kernel
     {
         // PHP-FPM may expose custom headers inconsistently across FastCGI pools;
         // Nginx also supplies these exact values under application-scoped params.
+        if(getenv('KUYUMCU_HTTP_DIAGNOSTICS')==='1'){
+            $rawHeaders=function_exists('getallheaders')?getallheaders():[];
+            $nativeTimestamp=$s['HTTP_X_DEVICE_TIMESTAMP']??null;
+            $aliasTimestamp=$s['KUYUMCU_DEVICE_TIMESTAMP']??null;
+            $headerTimestamp=null;
+            foreach($rawHeaders as $name=>$value)if(strcasecmp((string)$name,'X-Device-Timestamp')===0)$headerTimestamp=$value;
+            error_log('K14 FastCGI timestamp inputs: native='.json_encode($nativeTimestamp,JSON_THROW_ON_ERROR).
+                ' native_present='.(array_key_exists('HTTP_X_DEVICE_TIMESTAMP',$s)?'1':'0').
+                ' alias='.json_encode($aliasTimestamp,JSON_THROW_ON_ERROR).
+                ' alias_present='.(array_key_exists('KUYUMCU_DEVICE_TIMESTAMP',$s)?'1':'0').
+                ' headers='.json_encode($headerTimestamp,JSON_THROW_ON_ERROR));
+        }
         foreach([
             'HTTP_X_BRANCH_ID'=>'KUYUMCU_REQUEST_BRANCH',
             'HTTP_X_DEVICE_TIMESTAMP'=>'KUYUMCU_DEVICE_TIMESTAMP',
