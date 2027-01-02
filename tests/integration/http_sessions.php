@@ -95,7 +95,8 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,StaffRequestPro
     $changedTarget=$getServer;$changedTarget['REQUEST_URI']='/api/v1/staff/products?limit=11';
     $check($requestProof->verify($changedTarget,'')===null,'K14 request proof rejects changed query string');
     $mediaTarget='/api/v1/staff/media';
-    $mediaBody='private-media-proof-fixture';
+    $mediaBody=base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/ldcAAAAASUVORK5CYII=',true);
+    if(!is_string($mediaBody))throw new RuntimeException('K14 media PNG fixture unavailable');
     $mediaKey='media-proof-test-01';
     $mediaKind='product_image';
     $mediaStamp=(string)time();
@@ -107,6 +108,31 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,StaffRequestPro
     $check($mediaPrincipal?->id===$id,'K14 media proof binds staff session, branch, asset kind and exact body');
     $changedKind=$mediaServer;$changedKind['HTTP_X_ASSET_KIND']='certificate';
     $check($requestProof->verify($changedKind,$mediaBody)===null,'K14 media proof rejects asset kind substitution');
+    $mediaPermission=random_bytes(16);
+    sql($db,'INSERT INTO permission(id,code,resource,action) VALUES (?,?,?,?)',[$mediaPermission,'media.write','media','write']);
+    sql($db,'INSERT INTO role_permission(tenant_id,role_id,permission_id,scope_kind) VALUES (?,?,?,?)',[$t,$role,$mediaPermission,'branch']);
+    $upload=function(string $kind,string $bytes,string $idem,int $status=201)use($hit,$branchUuid,$a,$sk):array {
+        $timestamp=(string)time();
+        $message=StaffRequestProof::canonicalMessage('POST','/api/v1/staff/media',$branchUuid,$timestamp,$idem,$bytes,$a,$kind);
+        $headers=['Content-Type: application/octet-stream','Authorization: Bearer '.$a,'X-Branch-ID: '.$branchUuid,
+            'X-Device-Timestamp: '.$timestamp,'Idempotency-Key: '.$idem,'X-Asset-Kind: '.$kind,
+            'X-Device-Proof: '.base64_encode(sodium_crypto_sign_detached($message,$sk))];
+        return $hit('/api/v1/staff/media',$status,$headers,$bytes,true,'127.0.0.9');
+    };
+    $uploaded=$upload('product_image',$mediaBody,'media-upload-0001');
+    $check($uploaded['asset_kind']==='product_image'&&$uploaded['mime_type']==='image/png'&&
+        $uploaded['access_state']==='pending_review'&&!isset($uploaded['object_key']),
+        'K14 image upload is private, content-sniffed and exposes no storage key');
+    $replayed=$upload('product_image',$mediaBody,'media-upload-0001',200);
+    $check($replayed['id']===$uploaded['id'],'K14 media idempotency returns the original asset');
+    $conflict=$upload('product_image',$mediaBody.'x','media-upload-0001',409);
+    $check(($conflict['error']??'')==='idempotency_conflict','K14 media idempotency rejects changed body');
+    $pdf="%PDF-1.4\\n1 0 obj<<>>endobj\\ntrailer<<>>\\n%%EOF\\n";
+    $certificate=$upload('certificate',$pdf,'media-cert-0001');
+    $check($certificate['asset_kind']==='certificate'&&$certificate['mime_type']==='application/pdf'&&
+        $certificate['access_state']==='private','K14 certificate upload remains private PDF');
+    $invalid=$upload('product_image','not-an-image','media-invalid-0001',422);
+    $check(($invalid['error']??'')==='invalid_media','K14 media upload rejects content-type spoofing');
     $stale=$getServer;$stale['HTTP_X_DEVICE_TIMESTAMP']=(string)(time()-600);
     $staleMessage=StaffRequestProof::canonicalMessage('GET',$target,$branchUuid,$stale['HTTP_X_DEVICE_TIMESTAMP'],'','',$a);
     $stale['HTTP_X_DEVICE_PROOF']=base64_encode(sodium_crypto_sign_detached($staleMessage,$sk));
