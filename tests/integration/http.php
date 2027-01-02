@@ -58,6 +58,7 @@ putenv('KUYUMCU_SUPPORT_ALLOW_LOCAL_TEST=1');
     putenv('KUYUMCU_PRODUCT_MEDIA_WRITER_USER=scope011_product_media');
     putenv('KUYUMCU_PRODUCT_MEDIA_WRITER_PASSWORD='.$mediaWriterPass);
     putenv('KUYUMCU_PRIVATE_MEDIA_ROOT='.$work.'/private-media');
+    putenv('KUYUMCU_HTTP_DIAGNOSTICS=1');
     putenv('KUYUMCU_MFA_KEY_HEX='.bin2hex($key));
     putenv('KUYUMCU_DUMMY_HASH='.\Kuyumcu\Identity\Credentials::hash(bin2hex(random_bytes(24))));
     putenv('KUYUMCU_ADMIN_RP=admin.example.test');
@@ -197,6 +198,10 @@ putenv('KUYUMCU_SUPPORT_ALLOW_LOCAL_TEST=1');
             if (is_file($pid) && ($number=(int)file_get_contents($pid))>1) posix_kill($number,15);
         }
         usleep(250000);
+        if (getenv('KUYUMCU_HTTP_DIAGNOSTICS')==='1' && is_file($work.'/fpm.log')) {
+            $diagnostics=array_values(array_filter(file($work.'/fpm.log')?:[],fn($line)=>str_contains($line,'K14 StaffRequestProof rejected:')));
+            if ($diagnostics) fwrite(STDERR,implode('',array_slice($diagnostics,-20)));
+        }
         exec('rm -rf -- '.escapeshellarg($work));
     }
 })();
