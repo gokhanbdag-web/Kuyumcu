@@ -128,7 +128,7 @@ for path, path_item in SPEC["paths"].items():
             assert name in SPEC["components"]["schemas"], (operation_id, name)
             properties = SPEC["components"]["schemas"][name].get("properties", {})
             assert not ({"tenant_id", "customer_id"} & set(properties)), (operation_id, name)
-assert operation_count == 118 == len(operation_ids)
+assert operation_count == 119 == len(operation_ids)
 assert set(operation_rules) == operation_ids
 
 print(f"PASS K06 semantic ownership matrix: {len(table_profiles)} physical tables / {len(profiles)} invariant profiles / {operation_count} OpenAPI operations.")
