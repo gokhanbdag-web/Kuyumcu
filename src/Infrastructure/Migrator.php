@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Kuyumcu\Infrastructure;
+namespace Kuyumcu\\Infrastructure;
 
 use PDO;
 use RuntimeException;
@@ -10,7 +10,7 @@ final class Migrator
 {
     public function __construct(private readonly PDO $db, private readonly string $prefix)
     {
-        if (!preg_match('/\A[a-z][a-z0-9_]{0,30}\z/D', $prefix)) {
+        if (!preg_match('/\\A[a-z][a-z0-9_]{0,30}\\z/D', $prefix)) {
             throw new RuntimeException('Invalid database namespace');
         }
         $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -25,7 +25,7 @@ final class Migrator
             throw new RuntimeException('PHP 8.5 required');
         }
         $version = (string)$this->db->query('SELECT VERSION()')->fetchColumn();
-        if (!preg_match('/\A10\.11\.[0-9]+.*MariaDB/i', $version)) {
+        if (!preg_match('/\\A10\\.11\\.[0-9]+.*MariaDB/i', $version)) {
             throw new RuntimeException('MariaDB 10.11 required');
         }
         $lock = 'kuyumcu:migrate:' . $this->prefix;
@@ -41,23 +41,29 @@ final class Migrator
             }
             sort($files, SORT_STRING);
             $plan = [];
+            $expectedVersion = 1;
             foreach ($files as $file) {
                 $name = basename($file);
-                if (!preg_match('/\A[0-9]{4}_[a-z0-9_]+\.sql\z/D', $name)) {
+                if (!preg_match('/\\A[0-9]{4}_[a-z0-9_]+\\.sql\\z/D', $name)) {
                     throw new RuntimeException('Invalid migration filename');
                 }
+                $fileVersion = (int)substr($name, 0, 4);
+                if ($fileVersion !== $expectedVersion) {
+                    throw new RuntimeException('Migration versions must be contiguous and unique starting at 0001');
+                }
+                $expectedVersion++;
                 $raw = file_get_contents($file);
                 if ($raw === false || trim($raw) === '') {
                     throw new RuntimeException('Unreadable migration');
                 }
                 // Initial migrations contain only reviewed, static DDL; no procedures or embedded semicolons.
                 $sql = str_replace('__PREFIX__', $this->prefix, $raw);
-                $parts = array_values(array_filter(array_map('trim', explode(';', preg_replace('/^--[^\n]*$/m', '', $sql)))));
+                $parts = array_values(array_filter(array_map('trim', explode(';', preg_replace('/^--[^\\n]*$/m', '', $sql)))));
                 if (!$parts) {
                     throw new RuntimeException('Empty migration');
                 }
                 foreach ($parts as $part) {
-                    if (!preg_match('/\A(?:CREATE DATABASE |CREATE TABLE |ALTER TABLE )/D', $part)) {
+                    if (!preg_match('/\\A(?:CREATE DATABASE |CREATE TABLE |ALTER TABLE )/D', $part)) {
                         throw new RuntimeException('Unsupported migration statement');
                     }
                 }
