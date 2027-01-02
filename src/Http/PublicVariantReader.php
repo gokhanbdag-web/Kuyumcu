@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
-namespace Kuyumcu\\Http;
+namespace Kuyumcu\Http;
 
-use Kuyumcu\\Catalog\\HubCatalogIdentity;
+use Kuyumcu\Catalog\HubCatalogIdentity;
 use PDO;
 use RuntimeException;
 
@@ -13,7 +13,7 @@ final class PublicVariantReader
 
     public function __construct(private readonly PDO $db,string $prefix)
     {
-        if(!preg_match('/\\A[a-z][a-z0-9_]{0,30}\\z/D',$prefix))throw new RuntimeException('Invalid catalog namespace');
+        if(!preg_match('/\A[a-z][a-z0-9_]{0,30}\z/D',$prefix))throw new RuntimeException('Invalid catalog namespace');
         $this->catalog=chr(96).$prefix.'_catalog'.chr(96);
     }
 
@@ -41,14 +41,14 @@ final class PublicVariantReader
         }
         $limit=30;
         if(isset($params['limit'])){
-            if(!preg_match('/\\A[0-9]{1,3}\\z/D',$params['limit']))return [400,['error'=>'invalid_limit']];
+            if(!preg_match('/\A[0-9]{1,3}\z/D',$params['limit']))return [400,['error'=>'invalid_limit']];
             $limit=(int)$params['limit'];
             if($limit<1||$limit>100)return [400,['error'=>'invalid_limit']];
         }
         $after=null;
         if(isset($params['cursor'])){
             $cursor=$params['cursor'];
-            if(!preg_match('/\\A[A-Za-z0-9_-]{22}\\z/D',$cursor))return [400,['error'=>'invalid_cursor']];
+            if(!preg_match('/\A[A-Za-z0-9_-]{22}\z/D',$cursor))return [400,['error'=>'invalid_cursor']];
             $decoded=base64_decode(strtr($cursor,'-_','+/').'==',true);
             if(!is_string($decoded)||strlen($decoded)!==16||
                 rtrim(strtr(base64_encode($decoded),'+/','-_'),'=')!==$cursor)return [400,['error'=>'invalid_cursor']];
@@ -60,7 +60,7 @@ final class PublicVariantReader
         foreach(array_unique($apps) as $appValue){
             $app=(int)$appValue;
             if($app<=0)continue;
-            try{$target=HubCatalogIdentity::targetApp($app);}catch(\\Throwable){continue;}
+            try{$target=HubCatalogIdentity::targetApp($app);}catch(\Throwable){continue;}
             $terms[]='(v.hub_app_id=? AND tp.target_app_id=?)';
             $appBindings[]=$app;
             $appBindings[]=$target;
@@ -106,7 +106,7 @@ final class PublicVariantReader
                     $app=(int)$row['hub_app_id'];$node=(int)$row['hub_category_node_id'];
                     if(!hash_equals(HubCatalogIdentity::targetApp($app),$row['target_app_id'])||
                         !hash_equals(HubCatalogIdentity::centralCategory($app,$node),$row['central_id']))continue;
-                }catch(\\Throwable){continue;}
+                }catch(\Throwable){continue;}
                 $version=(int)$row['version'];
                 if($version<1||$version>9007199254740991)continue;
                 $items[]=[
