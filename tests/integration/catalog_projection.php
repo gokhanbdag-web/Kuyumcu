@@ -92,6 +92,12 @@ $q=$db->prepare('SELECT central_category_id,parent_central_id,local_category_id,
 $q->execute([$target,$centralRing]);$projection=$q->fetch(PDO::FETCH_ASSOC);
 check($projection&&$projection['local_category_id']===$ringId&&$projection['parent_central_id']===HubCatalogIdentity::centralCategory($app,100),'central-to-local category projection is explicit and reversible');
 check((int)$projection['distribution_version']===1&&(int)$projection['schema_version']===4&&$projection['digest']===hex2bin($token1)&&$projection['state']==='active','category projection pins revision, scope and signed snapshot digest');
+$q->execute([$target,HubCatalogIdentity::centralCategory($app,100)]);
+$parentProjection=$q->fetch(PDO::FETCH_ASSOC);
+check($parentProjection&&$parentProjection['parent_central_id']===null&&$parentProjection['state']==='structural'&&(int)$parentProjection['schema_version']===0,'non-selectable ancestor is retained as a structural projection');
+$q->execute([$target,HubCatalogIdentity::centralCategory($app,300)]);
+$unselectedProjection=$q->fetch(PDO::FETCH_ASSOC);
+check($unselectedProjection&&$unselectedProjection['parent_central_id']===HubCatalogIdentity::centralCategory($app,100)&&$unselectedProjection['state']==='structural'&&(int)$unselectedProjection['schema_version']===0,'unselected category remains structural and cannot become active');
 
 $materialId=HubCatalogIdentity::local($app,'attribute',500);
 $engravingId=HubCatalogIdentity::local($app,'attribute',600);
