@@ -33,9 +33,12 @@ final class CatalogProjectionWriter
 
     private static function title(mixed $value): string
     {
-        if(!is_string($value)||trim($value)===''||strlen($value)>764||preg_match('/[\x00-\x1f\x7f]/',$value)){
+        if(!is_string($value)||trim($value)===''||strlen($value)>764||
+            preg_match('/[\\x00-\\x1f\\x7f]/',$value)||preg_match_all('/./us',$value)>191){
             throw new RuntimeException('Invalid projected catalog title');
         }
+        return $value;
+    }
         return $value;
     }
 
