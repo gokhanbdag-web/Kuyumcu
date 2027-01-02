@@ -1,3 +1,30 @@
+# Kuyumcu — güncel proje durumu · 02.01.2027
+
+## K06/60 sonlu tasarım ve prototip kabulü
+
+K06'nın kendi mimari tasarım ve izole prototip kabul kapsamı PR #19 adayı v0.3.7 üzerinde tamamlandı. Ayrıntılı A01–A13 kararı ve exact-head CI kanıtı: [K06 final architecture acceptance](contracts/06-FINAL-ARCHITECTURE-ACCEPTANCE.md).
+
+- Aday envanteri: 179 tablo / 1.238 kolon / 386 FK / 115 unique / 71 CHECK / 468 indeks; OpenAPI 118 operasyon / 115 path / 130 schema.
+- 29 invariant profile; bütün 179 tablo ve 118 API operasyonu için semantic mapping.
+- Exact source evidence: `41f996ef319ff6f134487c306b3c02faad624007`; Push 5/5 + PR 5/5, toplam 10/10 başarılı job. Specification, PHP/MariaDB Foundation ve Session 06 MariaDB/Windows workflow'ları iki event üzerinde de tamamlandı. Ham logların tamamında expected/actual checkout HEAD eşleşti.
+- PHP/MariaDB: 523 PASS; Hub contract: 29 PASS; MariaDB design/prototype job: 502 PASS output lines; Windows native/prototype job: 471 PASS output lines. Çıktı satırı sayıları benzersiz test sayısı değildir.
+- PR #19 sonrasında yalnız dokümantasyon değişiklikleri eklendi; bunların güncel HEAD üzerinde Push/PR tekrar doğrulaması ve normal merge/Main CI henüz yapılmalıdır.
+- PR merge ve Main CI başarıyla tamamlanmadan K06 entegrasyonu tamamlandı sayılmaz; K07 başlamaz.
+
+K06 kapsamının dışında, kendi numaralı oturumlarında yürütülecek işler: canlı AWS/IAM ve anahtar yaşam döngüsü; production Hub/Google/ödeme/taşıma/mali sağlayıcı ve fiziksel cihaz entegrasyonları; tüm API operasyonlarının runtime işleyicileri; üretim imzalı quote-to-ledger; production imzalama/pilot; bağımsız güvenlik değerlendirmesi; immutable off-site DR ve ölçülen RPO/RTO. Bu kayıt bunların tamamlandığını iddia etmez.
+
+Destek transcript okuma ve mesaj başına decrypt öncesi audit PR #19'da uygulanmıştır; dosya export'u yoktur. Case-reason digest bağımsız yasal onay değildir. Gerçek AWS hesabı/anahtarıyla doğrulama yapılmamıştır. Üretim migrasyonu, canlı aktivasyon veya deployment yoktur.
+
+## 6 Ocak kritik yolu
+
+6 Ocak 2027 tam proje teslim hedefi korunur. K06 tasarım/prototip kabulü bu kritik yoldaki bir kapıdır; Kuyumcu'nun tüm oturumlarının veya KodPazar + Kuyumcular Çarşısı teslimatının tamamlandığı anlamına gelmez. Diğer depolara bu çalışmada yazılmaz.
+
+---
+
+# Historical project-status records
+
+Aşağıdaki tarihli durumlar kendi yazıldıkları tarihteki adayları ve testleri kaydeder; güncel K06 kabul durumu için yukarıdaki blok ve final acceptance dosyası esas alınır.
+
 ## 01.01.2027 — K06 v0.3.7 support transcript reader candidate
 
 PR #19 (`session/k06-final-semantic-review`) adds an admin-session + `support.transcript.read` gated transcript reader. It serializes reads against retention with ticket/message row locks, commits per-message audit before decrypting, calls the KMS `Decrypt` path with the same message-bound EncryptionContext, and returns redacted markers without plaintext. The route is read-only and bounded to 100 messages; file export is not implemented. Dedicated DB credentials isolate transcript reads and identity checks.
