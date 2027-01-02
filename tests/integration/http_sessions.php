@@ -142,9 +142,9 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,StaffRequestPro
 
     // Synthetic signed-Hub fixture for the real public-variant and tenant product flows.
     $hubApp=9001;$hubNode=200;$hubToken=hash('sha256','k14-http-active-snapshot');
-    $categoryId=\\Kuyumcu\\Catalog\\HubCatalogIdentity::local($hubApp,'category',$hubNode);
-    $centralCategory=\\Kuyumcu\\Catalog\\HubCatalogIdentity::centralCategory($hubApp,$hubNode);
-    $targetApp=\\Kuyumcu\\Catalog\\HubCatalogIdentity::targetApp($hubApp);
+    $categoryId=\Kuyumcu\Catalog\HubCatalogIdentity::local($hubApp,'category',$hubNode);
+    $centralCategory=\Kuyumcu\Catalog\HubCatalogIdentity::centralCategory($hubApp,$hubNode);
+    $targetApp=\Kuyumcu\Catalog\HubCatalogIdentity::targetApp($hubApp);
     $canonicalProduct=random_bytes(16);$variantId=random_bytes(16);
     $metalId=random_bytes(16);$purityId=random_bytes(16);$certificateTypeId=random_bytes(16);
     $root->prepare("INSERT INTO scope011_catalog.hub_catalog_state(app_id,revision,token,phase,touched_at)
