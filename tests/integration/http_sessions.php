@@ -127,7 +127,7 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,StaffRequestPro
     $check($replayed['id']===$uploaded['id'],'K14 media idempotency returns the original asset');
     $conflict=$upload('product_image',$mediaBody.'x','media-upload-0001',409);
     $check(($conflict['error']??'')==='idempotency_conflict','K14 media idempotency rejects changed body');
-    $pdf="%PDF-1.4\\n1 0 obj<<>>endobj\\ntrailer<<>>\\n%%EOF\\n";
+    $pdf="%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n";
     $certificate=$upload('certificate',$pdf,'media-cert-0001');
     $check($certificate['asset_kind']==='certificate'&&$certificate['mime_type']==='application/pdf'&&
         $certificate['access_state']==='private','K14 certificate upload remains private PDF');
