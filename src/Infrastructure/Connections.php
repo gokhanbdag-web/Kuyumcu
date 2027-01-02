@@ -93,6 +93,12 @@ final class Connections
     {
         return $this->connect(Domain::Identity,'KUYUMCU_SUPPORT_TRANSCRIPT_IDENTITY_');
     }
+    /** Dedicated tenant product writer with read-only catalog authority. */
+    public function productService(): PDO
+    {
+        return $this->connect(Domain::Erp,'KUYUMCU_PRODUCT_SERVICE_');
+    }
+
     private function connect(Domain $domain,string $key): PDO
     {
         $host = getenv('KUYUMCU_DB_HOST');
