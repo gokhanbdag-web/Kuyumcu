@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
-namespace Kuyumcu\Identity;
+namespace Kuyumcuif (!preg_match('/\\A[A-Za-z0-9._:-]{8,128}\\z/D',$idempotencyKey)||
+                $rawBody===''||strlen($rawBody)>($mediaPath?self::MAX_MEDIA_BODY:self::MAX_JSON_BODY)) return null;Identity;
 
 use PDO;
 
@@ -14,6 +15,7 @@ final class StaffRequestProof
     private const MAX_CLOCK_SKEW = 90;
     private const MAX_REQUEST_TARGET = 2048;
     private const MAX_JSON_BODY = 65536;
+    private const MAX_MEDIA_BODY = 20971520;
 
     public function __construct(private readonly PDO $db) {}
 
@@ -36,7 +38,8 @@ final class StaffRequestProof
         string $timestamp,
         string $idempotencyKey,
         string $rawBody,
-        string $accessToken
+        string $accessToken,
+        string $assetKind=''
     ): string {
         return "kuyumcu/k14/staff-request/v1\0"
             .$method."\n"
@@ -44,6 +47,7 @@ final class StaffRequestProof
             .$branchUuid."\n"
             .$timestamp."\n"
             .$idempotencyKey."\n"
+            .$assetKind."\n"
             .hash('sha256', $rawBody)."\n"
             .hash('sha256', $accessToken);
     }
@@ -57,7 +61,15 @@ final class StaffRequestProof
         $requestTarget=$server['REQUEST_URI']??'';
         if (!is_string($requestTarget)||$requestTarget===''||strlen($requestTarget)>self::MAX_REQUEST_TARGET) return null;
         $parsed=parse_url($requestTarget);
-        if (!is_array($parsed)||($parsed['path']??null)!=='/api/v1/staff/products'||isset($parsed['fragment'])) return null;
+        if (!is_array($parsed)||isset($parsed['fragment'])) return null;
+        $path=$parsed['path']??null;
+        $productPath=$path==='/api/v1/staff/products';
+        $mediaPath=$path==='/api/v1/staff/media';
+        if ((!$productPath&&!$mediaPath)||($mediaPath&&$method!=='POST')||($productPath&&!in_array($method,['GET','POST'],true))) return null;
+
+        $assetKind=$server['HTTP_X_ASSET_KIND']??'';
+        if($mediaPath&&!in_array($assetKind,['product_image','certificate'],true))return null;
+        if($productPath&&$assetKind!=='')return null;
 
         $branchUuid=$server['HTTP_X_BRANCH_ID']??'';
         if (!is_string($branchUuid)||($branch=self::branch($branchUuid))===null) return null;
@@ -93,7 +105,7 @@ final class StaffRequestProof
         $device=(new DeviceProof($this->db))->current($principal->tenant,$principal->id,$session['device_id']);
         if (!DeviceProof::matches($device,$session)) return null;
 
-        $message=self::canonicalMessage($method,$requestTarget,$branchUuid,$timestamp,$idempotencyKey,$rawBody,$token);
+        $message=self::canonicalMessage($method,$requestTarget,$branchUuid,$timestamp,$idempotencyKey,$rawBody,$token,$assetKind);
         $signature=$server['HTTP_X_DEVICE_PROOF']??'';
         if (!is_string($signature)||strlen($signature)!==88||
             !DeviceProof::verify($device['public_key'],$message,$signature)) return null;
