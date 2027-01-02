@@ -114,6 +114,7 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,StaffRequestPro
     $upload=function(string $kind,string $bytes,string $idem,int $status=201)use($hit,$branchUuid,$a,$sk):array {
         $timestamp=(string)time();
         $message=StaffRequestProof::canonicalMessage('POST','/api/v1/staff/media',$branchUuid,$timestamp,$idem,$bytes,$a,$kind);
+        if(getenv('KUYUMCU_HTTP_DIAGNOSTICS')==='1')error_log('K14 upload expected: uri=/api/v1/staff/media branch='.$branchUuid.' timestamp='.$timestamp.' idem='.$idem.' kind='.$kind.' body_bytes='.strlen($bytes).' body_sha256='.hash('sha256',$bytes).' message_sha256='.hash('sha256',$message));
         $headers=['Content-Type: application/octet-stream','Authorization: Bearer '.$a,'X-Branch-ID: '.$branchUuid,
             'X-Device-Timestamp: '.$timestamp,'Idempotency-Key: '.$idem,'X-Asset-Kind: '.$kind,
             'X-Device-Proof: '.base64_encode(sodium_crypto_sign_detached($message,$sk))];
