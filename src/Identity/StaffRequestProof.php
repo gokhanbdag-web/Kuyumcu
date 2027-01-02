@@ -112,7 +112,10 @@ final class StaffRequestProof
         $message=self::canonicalMessage($method,$requestTarget,$branchUuid,$timestamp,$idempotencyKey,$rawBody,$token,$assetKind);
         $signature=$server['HTTP_X_DEVICE_PROOF']??'';
         if (!is_string($signature)||strlen($signature)!==88||
-            !DeviceProof::verify($device['public_key'],$message,$signature)) return $this->reject('signature');
+            !DeviceProof::verify($device['public_key'],$message,$signature)) {
+            if (getenv('KUYUMCU_HTTP_DIAGNOSTICS')==='1') error_log('K14 signature context: uri='.$requestTarget.' branch='.$branchUuid.' timestamp='.$timestamp.' idem='.$idempotencyKey.' kind='.$assetKind.' body_bytes='.strlen($rawBody).' body_sha256='.hash('sha256',$rawBody).' signature_bytes='.(is_string($signature)?strlen($signature):0).' message_sha256='.hash('sha256',$message));
+            return $this->reject('signature');
+        }
 
         return $principal;
     }
