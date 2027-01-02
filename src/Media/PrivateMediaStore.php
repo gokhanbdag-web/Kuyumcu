@@ -44,13 +44,16 @@ final class PrivateMediaStore
         return $bytes;
     }
 
-    private function tenantDirectory(string $tenantId): string
+    private function tenantDirectory(string $tenantId,bool $create=true): ?string
     {
         if(strlen($tenantId)!==16)throw new RuntimeException('Invalid tenant identity');
         $directory=$this->root.DIRECTORY_SEPARATOR.bin2hex($tenantId);
         if(is_link($directory))throw new RuntimeException('Tenant storage cannot be a symlink');
-        if(!is_dir($directory)&&!@mkdir($directory,0700,false)&&!is_dir($directory)){
-            throw new RuntimeException('Tenant storage cannot be created');
+        if(!is_dir($directory)){
+            if(!$create)return null;
+            if(!@mkdir($directory,0700,false)&&!is_dir($directory)){
+                throw new RuntimeException('Tenant storage cannot be created');
+            }
         }
         if(is_link($directory)||!chmod($directory,0700))throw new RuntimeException('Tenant storage permissions are unsafe');
         $real=realpath($directory);
@@ -107,7 +110,6 @@ final class PrivateMediaStore
             $destination=$directory.DIRECTORY_SEPARATOR.$objectKey;
             $out=@fopen($destination,'xb');
             if(!is_resource($out))throw new RuntimeException('Private media object cannot be created');
-            $created=true;
             try{
                 if(!chmod($destination,0600))throw new RuntimeException('Private media file permissions are unsafe');
                 for($offset=0,$length=strlen($bytes);$offset<$length;){
@@ -119,7 +121,6 @@ final class PrivateMediaStore
             }catch(\Throwable $error){
                 fclose($out);
                 if(is_file($destination))@unlink($destination);
-                $created=false;
                 throw $error;
             }
             fclose($out);
@@ -140,7 +141,8 @@ final class PrivateMediaStore
     public function delete(string $tenantId,string $objectKey): bool
     {
         if(strlen($tenantId)!==16||preg_match('/\A[a-f0-9]{64}\z/D',$objectKey)!==1)return false;
-        $directory=$this->tenantDirectory($tenantId);
+        $directory=$this->tenantDirectory($tenantId,false);
+        if($directory===null)return false;
         $path=$directory.DIRECTORY_SEPARATOR.$objectKey;
         if(is_link($path)||!is_file($path))return false;
         return @unlink($path);
@@ -149,7 +151,8 @@ final class PrivateMediaStore
     public function exists(string $tenantId,string $objectKey): bool
     {
         if(strlen($tenantId)!==16||preg_match('/\A[a-f0-9]{64}\z/D',$objectKey)!==1)return false;
-        $directory=$this->tenantDirectory($tenantId);
+        $directory=$this->tenantDirectory($tenantId,false);
+        if($directory===null)return false;
         $path=$directory.DIRECTORY_SEPARATOR.$objectKey;
         return !is_link($path)&&is_file($path);
     }
