@@ -29,6 +29,11 @@ final class Connections
     {
         return $this->connect(Domain::Catalog,'KUYUMCU_CATALOG_SYNC_');
     }
+    /** Read-only public projection of signed Hub variants. */
+    public function publicVariantReader(): PDO
+    {
+        return $this->connect(Domain::Catalog,'KUYUMCU_PUBLIC_VARIANT_READER_');
+    }
     public function support(): PDO
     {
         return $this->connect(Domain::Ops,'KUYUMCU_SUPPORT_');
