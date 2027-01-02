@@ -401,6 +401,34 @@ final class Grants
         }
     }
 
+    /** Public reader can select only active, signed Hub-backed canonical variants. */
+    public function provisionPublicVariantReader(string $user,#[\\SensitiveParameter] string $password,string $host='localhost'): void
+    {
+        if(!preg_match('/\\A[a-z][a-z0-9_]{0,31}\\z/D',$user)||
+            !preg_match('/\\A(?:localhost|[0-9.]+|%)\\z/D',$host)||strlen($password)<24){
+            throw new RuntimeException('Invalid public variant reader account');
+        }
+        $account=$this->admin->quote($user).'@'.$this->admin->quote($host);
+        $catalog=chr(96).$this->prefix.'_catalog'.chr(96);
+        $this->admin->exec("CREATE USER $account IDENTIFIED BY ".$this->admin->quote($password));
+        try{
+            foreach([
+                'canonical_product'=>'id,category_id,sku,state,display_name',
+                'canonical_variant'=>'id,product_id,version,hub_app_id,hub_snapshot_token,hub_category_node_id,hub_scope_revision',
+                'hub_catalog_state'=>'app_id,revision,token,phase',
+                'hub_catalog_snapshot'=>'app_id,token,revision',
+                'hub_catalog_node'=>'app_id,token,node_id,selectable,scope_revision',
+                'hub_catalog_identity_map'=>'app_id,entity_kind,remote_id,owner_remote_id,local_id,central_id,snapshot_token,source_revision,scope_revision,state',
+                'category_target_projection'=>'target_app_id,central_category_id,distribution_version,schema_version,state'
+            ] as $table=>$columns){
+                $this->admin->exec("GRANT SELECT ($columns) ON $catalog.$table TO $account");
+            }
+        }catch(\\Throwable $error){
+            $this->admin->exec("DROP USER $account");
+            throw $error;
+        }
+    }
+
     /** Minimal identity reader for product/media branch authorization. */
     public function provisionProductMediaIdentity(string $user,#[\SensitiveParameter] string $password,string $host='localhost'): void
     {
