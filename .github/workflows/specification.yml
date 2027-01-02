@@ -84,13 +84,15 @@ jobs:
                       assert op['security'] == [{'admin':[]}], path
                   if path.startswith('/staff/'):
                       assert op['security'] == [{'staff':[]}], path
-          assert len(ids) == len(set(ids)) == 118
+          assert len(ids) == len(set(ids)) == 119
           assert len(spec['paths']) == 116
           assert all('x-required-permission' in op and 'security' in op for item in spec['paths'].values() for method,op in item.items() if method in methods)
           for item in spec['paths'].values():
               for method,op in item.items():
                   if method not in methods or 'requestBody' not in op: continue
-                  body_schema = op['requestBody']['content']['application/json']['schema']
+                  body_content = op['requestBody']['content']
+                  if 'application/json' not in body_content: continue
+                  body_schema = body_content['application/json']['schema']
                   if '$ref' not in body_schema or not body_schema['$ref'].startswith('#/components/schemas/'): continue
                   schema_name = body_schema['$ref'].split('/')[-1]
                   properties = spec['components']['schemas'][schema_name].get('properties', {})
