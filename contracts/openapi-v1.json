@@ -3267,7 +3267,7 @@
               "maxLength": 88,
               "pattern": "^[A-Za-z0-9+/]{86}==$"
             },
-            "description": "Base64 Ed25519 detached signature. Sign UTF-8 bytes: ASCII kuyumcu/k14/staff-request/v1, NUL, METHOD, LF, exact REQUEST_URI including raw query, LF, lowercase X-Branch-ID UUID, LF, X-Device-Timestamp, LF, Idempotency-Key (empty for GET), LF, lowercase SHA-256 hex of raw body, LF, lowercase SHA-256 hex of bearer access token. Do not normalize or reorder the request target."
+            "description": "Base64 Ed25519 detached signature. Sign UTF-8 bytes: ASCII kuyumcu/k14/staff-request/v1, NUL, METHOD, LF, exact REQUEST_URI including raw query, LF, lowercase X-Branch-ID UUID, LF, X-Device-Timestamp, LF, Idempotency-Key (empty for GET), LF, X-Asset-Kind (empty for product requests), LF, lowercase SHA-256 hex of raw body, LF, lowercase SHA-256 hex of bearer access token. Do not normalize or reorder the request target."
           },
           {
             "name": "X-Device-Timestamp",
@@ -3453,7 +3453,7 @@
               "maxLength": 88,
               "pattern": "^[A-Za-z0-9+/]{86}==$"
             },
-            "description": "Base64 Ed25519 detached signature. Sign UTF-8 bytes: ASCII kuyumcu/k14/staff-request/v1, NUL, METHOD, LF, exact REQUEST_URI including raw query, LF, lowercase X-Branch-ID UUID, LF, X-Device-Timestamp, LF, Idempotency-Key (empty for GET), LF, lowercase SHA-256 hex of raw body, LF, lowercase SHA-256 hex of bearer access token. Do not normalize or reorder the request target."
+            "description": "Base64 Ed25519 detached signature. Sign UTF-8 bytes: ASCII kuyumcu/k14/staff-request/v1, NUL, METHOD, LF, exact REQUEST_URI including raw query, LF, lowercase X-Branch-ID UUID, LF, X-Device-Timestamp, LF, Idempotency-Key (empty for GET), LF, X-Asset-Kind (empty for product requests), LF, lowercase SHA-256 hex of raw body, LF, lowercase SHA-256 hex of bearer access token. Do not normalize or reorder the request target."
           },
           {
             "name": "X-Device-Timestamp",
