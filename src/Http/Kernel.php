@@ -50,6 +50,9 @@ final class Kernel
     {
         $path=$s['REQUEST_URI'];
         $routePath=parse_url($path,PHP_URL_PATH);
+        // Query strings are not part of any v1 route contract. Reject them
+        // instead of silently routing a different URI to a public endpoint.
+        if (!is_string($routePath)||$path!==$routePath) return [404,['error'=>'not_found']];
         $productRoute=$routePath==='/api/v1/staff/products';
         $buyerSupport=$path==='/api/v1/buyer/support/requests';
         $supportLegalHold=$path==='/api/v1/admin/support/legal-holds';
