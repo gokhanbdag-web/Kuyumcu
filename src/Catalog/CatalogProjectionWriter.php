@@ -39,8 +39,6 @@ final class CatalogProjectionWriter
         }
         return $value;
     }
-        return $value;
-    }
 
     private static function depth(int $id,array $nodes,array &$memo,array &$visiting): int
     {
