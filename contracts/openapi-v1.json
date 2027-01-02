@@ -3816,7 +3816,39 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Receipt"
+                  "type": "object",
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "state": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "correlation_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "id",
+                    "state",
+                    "version",
+                    "correlation_id"
+                  ],
+                  "additionalProperties": false
                 }
               }
             }
@@ -19342,14 +19374,9 @@
           "correlation_id": {
             "type": "string",
             "format": "uuid"
-          },
-          "request_id": {
-            "type": "string",
-            "pattern": "^[a-f0-9]{32}$"
           }
         },
         "required": [
-          "request_id",
           "id",
           "state",
           "version",
