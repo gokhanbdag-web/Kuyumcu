@@ -402,10 +402,10 @@ final class Grants
     }
 
     /** Public reader can select only active, signed Hub-backed canonical variants. */
-    public function provisionPublicVariantReader(string $user,#[\\SensitiveParameter] string $password,string $host='localhost'): void
+    public function provisionPublicVariantReader(string $user,#[\SensitiveParameter] string $password,string $host='localhost'): void
     {
-        if(!preg_match('/\\A[a-z][a-z0-9_]{0,31}\\z/D',$user)||
-            !preg_match('/\\A(?:localhost|[0-9.]+|%)\\z/D',$host)||strlen($password)<24){
+        if(!preg_match('/\A[a-z][a-z0-9_]{0,31}\z/D',$user)||
+            !preg_match('/\A(?:localhost|[0-9.]+|%)\z/D',$host)||strlen($password)<24){
             throw new RuntimeException('Invalid public variant reader account');
         }
         $account=$this->admin->quote($user).'@'.$this->admin->quote($host);
@@ -423,7 +423,7 @@ final class Grants
             ] as $table=>$columns){
                 $this->admin->exec("GRANT SELECT ($columns) ON $catalog.$table TO $account");
             }
-        }catch(\\Throwable $error){
+        }catch(\Throwable $error){
             $this->admin->exec("DROP USER $account");
             throw $error;
         }
