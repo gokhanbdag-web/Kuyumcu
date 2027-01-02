@@ -388,6 +388,55 @@ final class Grants
         }
     }
 
+    /** Minimal identity reader for product/media branch authorization. */
+    public function provisionProductMediaIdentity(string $user,#[\SensitiveParameter] string $password,string $host='localhost'): void
+    {
+        if(!preg_match('/\A[a-z][a-z0-9_]{0,31}\z/D',$user)||
+            !preg_match('/\A(?:localhost|[0-9.]+|%)\z/D',$host)||strlen($password)<24){
+            throw new RuntimeException('Invalid product/media identity account');
+        }
+        $account=$this->admin->quote($user).'@'.$this->admin->quote($host);
+        $schema=chr(96).$this->prefix.'_identity'.chr(96);
+        $this->admin->exec("CREATE USER $account IDENTIFIED BY ".$this->admin->quote($password));
+        try{
+            foreach([
+                'tenant'=>'id,status',
+                'branch'=>'tenant_id,id,status',
+                'staff'=>'id,tenant_id,status,auth_epoch',
+                'staff_branch'=>'tenant_id,staff_id,branch_id,status',
+                'device'=>'tenant_id,id,branch_id,epoch,status',
+                'verified_session'=>'*',
+                'staff_role'=>'tenant_id,staff_id,role_id,branch_id,valid_until',
+                'role_permission'=>'tenant_id,role_id,permission_id,scope_kind',
+                'permission'=>'id,code'
+            ] as $table=>$columns){
+                $priv=$columns==='*'?'SELECT':"SELECT ($columns)";
+                $this->admin->exec("GRANT $priv ON $schema.$table TO $account");
+            }
+        }catch(\Throwable $error){
+            $this->admin->exec("DROP USER $account");
+            throw $error;
+        }
+    }
+
+    /** Writer may only create/read tenant-scoped private media metadata. */
+    public function provisionProductMediaWriter(string $user,#[\SensitiveParameter] string $password,string $host='localhost'): void
+    {
+        if(!preg_match('/\A[a-z][a-z0-9_]{0,31}\z/D',$user)||
+            !preg_match('/\A(?:localhost|[0-9.]+|%)\z/D',$host)||strlen($password)<24){
+            throw new RuntimeException('Invalid product/media writer account');
+        }
+        $account=$this->admin->quote($user).'@'.$this->admin->quote($host);
+        $table=chr(96).$this->prefix.'_erp'.chr(96).'.'.chr(96).'tenant_media_asset'.chr(96);
+        $this->admin->exec("CREATE USER $account IDENTIFIED BY ".$this->admin->quote($password));
+        try{
+            $this->admin->exec("GRANT SELECT, INSERT ON $table TO $account");
+        }catch(\Throwable $error){
+            $this->admin->exec("DROP USER $account");
+            throw $error;
+        }
+    }
+
     public function provisionHttp(string $user,string $password,string $host='localhost'): void
     {
         if (!preg_match('/^[a-z][a-z0-9_]{0,31}$/D',$user) || !preg_match('/^(localhost|[0-9.]+|%)$/D',$host) || strlen($password)<24) {
