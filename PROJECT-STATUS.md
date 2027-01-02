@@ -1,23 +1,29 @@
-# Kuyumcu — güncel proje durumu · 02.01.2027
+# Kuyumcu — güncel proje durumu · 2 Ocak 2027
 
-## K06/60 sonlu tasarım ve prototip kabulü
+## Kabul edilen Main aşamaları
 
-K06'nın kendi mimari tasarım ve izole prototip kabul kapsamı PR #19 adayı v0.3.7 üzerinde tamamlandı. Ayrıntılı A01–A13 kararı ve exact-head CI kanıtı: [K06 final architecture acceptance](contracts/06-FINAL-ARCHITECTURE-ACCEPTANCE.md).
+| Aşama | Main / kaynak kanıtı | Exact-head CI |
+|---|---|---|
+| K06/60 — mimari ve prototip | PR [#19](https://github.com/gokhanbdag-web/Kuyumcu/pull/19), Main `831f25284e9a0ca5221368cfecc269fe2a6de116` | Main 5/5; beş ham logda exact merge SHA |
+| K07/60 — PHP 8.5 / MariaDB migrasyon bütünlüğü | PR [#20](https://github.com/gokhanbdag-web/Kuyumcu/pull/20), kaynak `714d0da85af95598f3adb8c78bd8d61dcb013b41`, Main `ce7e7151a125eb320cae31a4bd63dbf70ecff198` | Push 3/3 + PR 5/5 + Main 3/3; bütün ham loglarda exact source/merge SHA |
 
-- Aday envanteri: 179 tablo / 1.238 kolon / 386 FK / 115 unique / 71 CHECK / 468 indeks; OpenAPI 118 operasyon / 115 path / 130 schema.
-- 29 invariant profile; bütün 179 tablo ve 118 API operasyonu için semantic mapping.
-- Exact source evidence: `41f996ef319ff6f134487c306b3c02faad624007`; Push 5/5 + PR 5/5, toplam 10/10 başarılı job. Specification, PHP/MariaDB Foundation ve Session 06 MariaDB/Windows workflow'ları iki event üzerinde de tamamlandı. Ham logların tamamında expected/actual checkout HEAD eşleşti.
-- PHP/MariaDB: 523 PASS; Hub contract: 29 PASS; MariaDB design/prototype job: 502 PASS output lines; Windows native/prototype job: 471 PASS output lines. Çıktı satırı sayıları benzersiz test sayısı değildir.
-- PR #19 sonrasında yalnız dokümantasyon değişiklikleri eklendi; bunların güncel HEAD üzerinde Push/PR tekrar doğrulaması ve normal merge/Main CI henüz yapılmalıdır.
-- PR merge ve Main CI başarıyla tamamlanmadan K06 entegrasyonu tamamlandı sayılmaz; K07 başlamaz.
+K07'nin uygulaması migrasyon sürümlerini `0001` başlangıçlı, benzersiz ve kesintisiz hale getirir; boşluk, yinelenen numara veya `0001` dışı başlangıç metadata şeması ve DDL başlamadan önce reddedilir.
 
-K06 kapsamının dışında, kendi numaralı oturumlarında yürütülecek işler: canlı AWS/IAM ve anahtar yaşam döngüsü; production Hub/Google/ödeme/taşıma/mali sağlayıcı ve fiziksel cihaz entegrasyonları; tüm API operasyonlarının runtime işleyicileri; üretim imzalı quote-to-ledger; production imzalama/pilot; bağımsız güvenlik değerlendirmesi; immutable off-site DR ve ölçülen RPO/RTO. Bu kayıt bunların tamamlandığını iddia etmez.
+## Sıradaki aşama — K08/60
 
-Destek transcript okuma ve mesaj başına decrypt öncesi audit PR #19'da uygulanmıştır; dosya export'u yoktur. Case-reason digest bağımsız yasal onay değildir. Gerçek AWS hesabı/anahtarıyla doğrulama yapılmamıştır. Üretim migrasyonu, canlı aktivasyon veya deployment yoktur.
+Sabit `DEVELOPMENT-PLAN.md` sırasındaki K08 kapsamı **Kimlik mimarisi**dir. K08 bu durum kaydı hazırlanırken başlamamıştır. Önceki K06/K07 kabulü korunur; yeni K08 çalışması ayrı, tek parça oturum olarak yürütülür. K09 MFA/cihaz kapsamı erkenden K08'e alınmaz.
 
-## 6 Ocak kritik yolu
+## Ayrı kalan ürün ve üretim kapıları
 
-6 Ocak 2027 tam proje teslim hedefi korunur. K06 tasarım/prototip kabulü bu kritik yoldaki bir kapıdır; Kuyumcu'nun tüm oturumlarının veya KodPazar + Kuyumcular Çarşısı teslimatının tamamlandığı anlamına gelmez. Diğer depolara bu çalışmada yazılmaz.
+- K51: KodPazar ve harici pazaryeri SDK entegrasyonu.
+- K59: gerçek kuyumcu pilotu.
+- K60: felaket tatbikatı, nihai dağıtım ve 60/60 kabul.
+- WindowsProbe yalnızca izole CI mimari prototipidir; gerçek imzalı Windows ERP/POS ürünü değildir.
+- Gerçek AWS hesabı/IAM/anahtar politikası, sağlayıcı aktivasyonları, fiziksel mali cihaz, üretim quote-to-ledger, bağımsız güvenlik incelemesi, immutable off-site DR ve ölçülmüş RPO/RTO kanıtları tamamlanmış sayılmaz.
+
+## Teslimat odağı
+
+6 Ocak 2027 hedefi KodPazar + Kuyumcu'dur. Bu tarih tüm 60 oturumun tamamlandığına veya üretim kabul kapılarının kapandığına dair garanti değildir. Hiçbir üretim migrasyonu, canlı aktivasyon veya dağıtım bu CI kayıtlarıyla yetkilendirilmiş değildir.
 
 ---
 
