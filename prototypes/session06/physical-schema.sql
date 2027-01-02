@@ -1701,6 +1701,7 @@ CREATE TABLE `k06_commerce`.`support_message` (
   `nonce` BINARY(12) NOT NULL,
   `auth_tag` BINARY(16) NOT NULL,
   `key_ref` BINARY(16) NOT NULL,
+  `wrapped_key` MEDIUMBLOB NULL,
   `created_at` DATETIME(6) NOT NULL,
   `retention_until` DATETIME(6) NOT NULL,
   `redacted_at` DATETIME(6) NULL,
@@ -1713,7 +1714,8 @@ CREATE TABLE `k06_commerce`.`support_message` (
   CONSTRAINT `ck_support_message_0` CHECK ((sender_kind='buyer' AND sender_customer_id IS NOT NULL AND sender_tenant_id IS NULL AND sender_staff_id IS NULL AND sender_admin_id IS NULL) OR (sender_kind='seller' AND sender_customer_id IS NULL AND sender_tenant_id IS NOT NULL AND sender_staff_id IS NOT NULL AND sender_admin_id IS NULL) OR (sender_kind='support' AND sender_customer_id IS NULL AND ((sender_tenant_id IS NOT NULL AND sender_staff_id IS NOT NULL AND sender_admin_id IS NULL) OR (sender_tenant_id IS NULL AND sender_staff_id IS NULL AND sender_admin_id IS NOT NULL)))),
   CONSTRAINT `ck_support_message_1` CHECK ((redacted_at IS NULL AND ciphertext IS NOT NULL AND OCTET_LENGTH(ciphertext) > 0) OR (redacted_at IS NOT NULL AND ciphertext IS NULL)),
   CONSTRAINT `ck_support_message_2` CHECK (retention_until > created_at),
-  CONSTRAINT `ck_support_message_3` CHECK (redacted_at IS NULL OR redacted_at >= created_at)
+  CONSTRAINT `ck_support_message_3` CHECK (redacted_at IS NULL OR redacted_at >= created_at),
+  CONSTRAINT `ck_support_message_4` CHECK (wrapped_key IS NULL OR OCTET_LENGTH(wrapped_key) <= 8192)
 ) ENGINE=InnoDB;
 CREATE TABLE `k06_ops`.`idempotency_record` (
   `scope_hash` BINARY(32) NOT NULL,
@@ -2841,3 +2843,37 @@ BEGIN
   IF NEW.ciphertext IS NOT NULL OR NEW.redacted_at IS NULL OR NEW.redacted_at < OLD.created_at THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='support message update must be one-way redaction'; END IF;
 END//
 DELIMITER ;
+
+
+-- K06 v0.3.6 legal-hold records; release history remains after active hold deletion.
+CREATE TABLE `k06_ops`.`support_legal_hold` (
+  `id` BINARY(16) NOT NULL,
+  `ticket_id` BINARY(16) NOT NULL,
+  `actor_admin_id` BINARY(16) NOT NULL,
+  `reason_digest` BINARY(32) NOT NULL,
+  `placed_at` DATETIME(6) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `u0` (`ticket_id`),
+  KEY `i0` (`actor_admin_id`,`placed_at`)
+) ENGINE=InnoDB;
+CREATE TABLE `k06_ops`.`support_legal_hold_event` (
+  `id` BINARY(16) NOT NULL,
+  `hold_id` BINARY(16) NOT NULL,
+  `ticket_id` BINARY(16) NOT NULL,
+  `actor_admin_id` BINARY(16) NOT NULL,
+  `action` VARCHAR(32) NOT NULL,
+  `reason_digest` BINARY(32) NOT NULL,
+  `created_at` DATETIME(6) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `i0` (`ticket_id`,`created_at`),
+  KEY `i1` (`actor_admin_id`,`created_at`),
+  CONSTRAINT `ck_support_legal_hold_event_0` CHECK (action IN ('placed','released'))
+) ENGINE=InnoDB;
+
+
+ALTER TABLE `k06_ops`.`support_legal_hold`
+  ADD CONSTRAINT `fk_support_legal_hold_ticket` FOREIGN KEY (`ticket_id`) REFERENCES `k06_commerce`.`support_ticket` (`id`),
+  ADD CONSTRAINT `fk_support_legal_hold_actor` FOREIGN KEY (`actor_admin_id`) REFERENCES `k06_identity`.`platform_admin` (`id`);
+ALTER TABLE `k06_ops`.`support_legal_hold_event`
+  ADD CONSTRAINT `fk_support_legal_hold_event_ticket` FOREIGN KEY (`ticket_id`) REFERENCES `k06_commerce`.`support_ticket` (`id`),
+  ADD CONSTRAINT `fk_support_legal_hold_event_actor` FOREIGN KEY (`actor_admin_id`) REFERENCES `k06_identity`.`platform_admin` (`id`);
