@@ -120,7 +120,7 @@ final class Kernel
             $principal=(new \Kuyumcu\Identity\StaffRequestProof($this->connections->httpAuth()))->verify($s,$raw);
             if ($principal===null) return [401,['error'=>'unauthorized']];
             $branchHeader=$s['HTTP_X_BRANCH_ID']??'';
-            if (!is_string($branchHeader)||!preg_match('/\\\\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\\\z/D',$branchHeader)) {
+            if (!is_string($branchHeader)||!preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/D',$branchHeader)) {
                 return [401,['error'=>'unauthorized']];
             }
             $branch=hex2bin(str_replace('-','',$branchHeader));
