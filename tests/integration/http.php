@@ -80,7 +80,17 @@ putenv('KUYUMCU_SUPPORT_ALLOW_LOCAL_TEST=1');
         $reply=curl_exec($curl);
         if ($reply===false) throw new RuntimeException(curl_error($curl));
         $code=curl_getinfo($curl,CURLINFO_HTTP_CODE);
-        if ($code!==$expected) throw new RuntimeException("HTTP $code expected $expected for ".substr($path,0,20));
+        if ($code!==$expected) {
+            if (getenv('KUYUMCU_HTTP_DIAGNOSTICS')==='1') {
+                foreach ([$work.'/php-error.log',$work.'/fpm.log',$work.'/error.log'] as $diagnosticFile) {
+                    if (is_file($diagnosticFile)) {
+                        $diagnosticText=(string)file_get_contents($diagnosticFile);
+                        if ($diagnosticText!=='') echo "K14 HTTP diagnostic ".$diagnosticFile.PHP_EOL.$diagnosticText.PHP_EOL;
+                    }
+                }
+            }
+            throw new RuntimeException("HTTP $code expected $expected for ".substr($path,0,20));
+        }
         $size=curl_getinfo($curl,CURLINFO_HEADER_SIZE);
         $data=json_decode(substr($reply,$size),true,8,JSON_THROW_ON_ERROR);
         $buyerRoute=$path==='/api/v1/buyer/support/requests';
