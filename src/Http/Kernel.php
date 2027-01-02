@@ -93,7 +93,7 @@ final class Kernel
                 $raw=file_get_contents('php://input',false,null,0,$max+1);
                 if (!is_string($raw)||strlen($raw)>$max) return [413,['error'=>'invalid_size']];
             }
-            $principal=(new \\Kuyumcu\\Identity\\StaffRequestProof($this->connections->httpAuth()))->verify($s,$raw);
+            $principal=(new \Kuyumcu\Identity\StaffRequestProof($this->connections->httpAuth()))->verify($s,$raw);
             if ($principal===null) return [401,['error'=>'unauthorized']];
             $branchHeader=$s['HTTP_X_BRANCH_ID']??'';
             if (!is_string($branchHeader)||!preg_match('/\\\\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\\\z/D',$branchHeader)) {
@@ -104,8 +104,8 @@ final class Kernel
             if ($mediaRoute) {
                 $mediaRoot=getenv('KUYUMCU_PRIVATE_MEDIA_ROOT');
                 if (!is_string($mediaRoot)||$mediaRoot==='') return [503,['error'=>'unavailable']];
-                try {$store=new \\Kuyumcu\\Media\\PrivateMediaStore($mediaRoot);}
-                catch (\\Throwable) {return [503,['error'=>'unavailable']];}
+                try {$store=new \Kuyumcu\Media\PrivateMediaStore($mediaRoot);}
+                catch (\Throwable) {return [503,['error'=>'unavailable']];}
                 return (new ProductMediaUploadService(
                     $this->connections->productService(),
                     $this->connections->productMediaWriter(),
