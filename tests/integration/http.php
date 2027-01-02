@@ -140,7 +140,11 @@ putenv('KUYUMCU_SUPPORT_ALLOW_LOCAL_TEST=1');
         $check(true,'missing installation closes root, health and authentication');
         foreach(['/index.php','/bootstrap.php','/.git/config','/src/Http/Kernel.php','/database/migrations/0010_http.sql','/tests/integration/http.php','/missing'] as $path) $hit($path,404);
         foreach(['/src/','/contracts/k12.openapi.json','/database/','/bin/migrate.php','/.env','/.git%2fconfig','/src%2fHttp%2fKernel.php','/%69ndex.php','/README.md','/health?x=1','/index.php/health','/deploy/nginx-k12.conf'] as $path) $hit($path,404);
-        $check(true,'private files and unknown routes denied');
+        $hit('/api/v1/staff/media',405);
+        $hit('/api/v1/staff/media',415,['Content-Type: text/plain'],'x');
+        $hit('/api/v1/staff/media',401,['Content-Type: application/octet-stream','X-Asset-Kind: product_image',
+            'X-Branch-ID: 00000000-0000-4000-8000-000000000001','Idempotency-Key: media-http-test-01'],'x');
+        $check(true,'private files, unknown routes and media upload guards denied safely');
         $root->exec("UPDATE scope011_migration.history SET state='running' WHERE name='0010_http.sql'");
         try {$check($hit('/health',503)['error']==='unavailable','incomplete migration fail closed');}
         finally {$root->exec("UPDATE scope011_migration.history SET state='applied' WHERE name='0010_http.sql'");}
