@@ -98,6 +98,11 @@ final class Connections
     {
         return $this->connect(Domain::Erp,'KUYUMCU_PRODUCT_SERVICE_');
     }
+    /** Dedicated insert/read-only account for tenant private media metadata. */
+    public function productMediaWriter(): PDO
+    {
+        return $this->connect(Domain::Erp,'KUYUMCU_PRODUCT_MEDIA_WRITER_');
+    }
 
     private function connect(Domain $domain,string $key): PDO
     {
