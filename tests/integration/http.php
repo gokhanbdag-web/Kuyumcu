@@ -74,7 +74,7 @@ putenv('KUYUMCU_SUPPORT_ALLOW_LOCAL_TEST=1');
     $hit=function(string $path,int $expected,array $headers=[],?string $body=null,bool $tls=true,?string $peer=null)use($work,$check){
         $curl=curl_init(($tls?'https://127.0.0.1:18443':'http://127.0.0.1:18080').$path);
         curl_setopt_array($curl,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_CAINFO=>$work.'/cert',
-            CURLOPT_HTTPHEADER=>$headers,CURLOPT_TIMEOUT=>6,CURLOPT_HEADER=>true]);
+            CURLOPT_HTTPHEADER=>$headers,CURLOPT_TIMEOUT=>6,CURLOPT_HEADER=>true,CURLINFO_HEADER_OUT=>true]);
         if ($peer!==null) curl_setopt($curl,CURLOPT_INTERFACE,$peer);
         if ($body!==null) curl_setopt($curl,CURLOPT_POSTFIELDS,$body);
         $reply=curl_exec($curl);
@@ -82,6 +82,15 @@ putenv('KUYUMCU_SUPPORT_ALLOW_LOCAL_TEST=1');
         $code=curl_getinfo($curl,CURLINFO_HTTP_CODE);
         if ($code!==$expected) {
             if (getenv('KUYUMCU_HTTP_DIAGNOSTICS')==='1') {
+                $outgoing=(string)curl_getinfo($curl,CURLINFO_HEADER_OUT);
+                foreach (explode("\r\n",$outgoing) as $outgoingLine) {
+                    if (preg_match('/^(X-Device-Timestamp|X-Branch-ID|X-Asset-Kind):/i',$outgoingLine)) {
+                        echo 'K14 cURL sent header: '.$outgoingLine.PHP_EOL;
+                    }
+                    if (preg_match('/^(Authorization|X-Device-Proof):/i',$outgoingLine)) {
+                        echo 'K14 cURL sent header: '.strtok($outgoingLine,':').': [redacted]'.PHP_EOL;
+                    }
+                }
                 foreach ([$work.'/php-error.log',$work.'/fpm.log',$work.'/error.log'] as $diagnosticFile) {
                     if (is_file($diagnosticFile)) {
                         $diagnosticText=(string)file_get_contents($diagnosticFile);
