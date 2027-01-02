@@ -124,3 +124,32 @@ ALTER TABLE __PREFIX___catalog.category_target_projection
             (state <> 'active' OR schema_version > 0)),
     ADD CONSTRAINT ck_category_target_projection_1
         CHECK (state IN ('active','structural','withdrawn','pending'));
+
+
+-- Product creation is atomic with its idempotency receipt and tenant-owned rows.
+CREATE TABLE __PREFIX___erp.product_request (
+    tenant_id BINARY(16) NOT NULL,
+    branch_id BINARY(16) NOT NULL,
+    staff_id BINARY(16) NOT NULL,
+    idempotency_key_hash BINARY(32) NOT NULL,
+    request_hash BINARY(32) NOT NULL,
+    state ENUM('processing','completed') NOT NULL,
+    product_id BINARY(16) NULL,
+    response_json JSON NULL,
+    created_at DATETIME(6) NOT NULL,
+    PRIMARY KEY (tenant_id,branch_id,staff_id,idempotency_key_hash),
+    KEY i0 (tenant_id,product_id),
+    KEY i1 (tenant_id,created_at),
+    CONSTRAINT fk_product_request_0
+        FOREIGN KEY (tenant_id,staff_id,branch_id)
+        REFERENCES __PREFIX___identity.staff_branch (tenant_id,staff_id,branch_id)
+        ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT fk_product_request_1
+        FOREIGN KEY (tenant_id,product_id)
+        REFERENCES __PREFIX___erp.product (tenant_id,id)
+        ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT ck_product_request_0 CHECK (
+        (state='processing' AND product_id IS NULL AND response_json IS NULL)
+        OR (state='completed' AND product_id IS NOT NULL AND response_json IS NOT NULL)
+    )
+) ENGINE=InnoDB;
