@@ -7,6 +7,11 @@ function checkK12Response(string $path,string $method,int $code,string $headers,
     static $apis=[];
     $routePath=parse_url($path,PHP_URL_PATH);
     if(!is_string($routePath)||$routePath==='')$routePath=$path;
+    // Query aliases are rejected except for the explicitly paginated product and variant list routes.
+    if($path!==$routePath&&!in_array($routePath,['/api/v1/staff/products','/api/v1/public/variants'],true)){
+        if($code!==404)throw new RuntimeException('Unexpected query-bearing route');
+        return;
+    }
     $buyerSupport=$routePath==='/api/v1/buyer/support/requests';
     $v1Api=in_array($routePath,['/api/v1/staff/products','/api/v1/staff/media','/api/v1/public/variants'],true);
     if ($buyerSupport||$v1Api) {
