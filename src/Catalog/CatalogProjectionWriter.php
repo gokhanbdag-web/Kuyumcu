@@ -197,9 +197,12 @@ final class CatalogProjectionWriter
 
         $selected=array_filter($nodes,static fn(array $node):bool=>$node['scope']!==null);
         if(count($selected)!==$manifest['selected_count'])throw new RuntimeException('Selected category count mismatch');
-        foreach($selected as $remote=>$node){
+        foreach($ordered as $remote){
+            $node=$nodes[$remote];
             $parentCentral=$node['parent_id']===null?null:($centralCategories[$node['parent_id']]??null);
             if($node['parent_id']!==null&&$parentCentral===null)throw new RuntimeException('Hub central parent missing');
+            $state=$node['scope']===null?'structural':'active';
+            $schemaVersion=$node['scope']??0;
             $this->query('INSERT INTO category_target_projection
                 (target_app_id,central_category_id,parent_central_id,local_category_id,distribution_version,schema_version,digest,state)
                 VALUES (?,?,?,?,?,?,?,?)
@@ -207,7 +210,7 @@ final class CatalogProjectionWriter
                 local_category_id=VALUES(local_category_id),distribution_version=VALUES(distribution_version),
                 schema_version=VALUES(schema_version),digest=VALUES(digest),state=VALUES(state)',
                 [$target,$centralCategories[$remote],$parentCentral,$localCategories[$remote],
-                    $manifest['target_app_revision'],$node['scope'],hex2bin($token),'active']);
+                    $manifest['target_app_revision'],$schemaVersion,hex2bin($token),$state]);
         }
 
         $this->query('DELETE ca FROM category_attribute ca
