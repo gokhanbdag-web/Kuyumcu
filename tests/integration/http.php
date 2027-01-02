@@ -107,6 +107,13 @@ putenv('KUYUMCU_SUPPORT_ALLOW_LOCAL_TEST=1');
         $paged=$hit('/api/v1/public/variants?limit=10',200);
         $check(($paged['items']??null)===[],'K14 public variants validate and accept bounded pagination');
         $hit('/api/v1/public/variants?unknown=1',400);
+        $root->exec("REVOKE SELECT (display_name) ON scope011_catalog.canonical_product FROM 'scope011_variant_reader'@'%'");
+        try {
+            $hit('/api/v1/public/variants',503);
+        } finally {
+            $root->exec("GRANT SELECT (display_name) ON scope011_catalog.canonical_product TO 'scope011_variant_reader'@'%'");
+        }
+        $hit('/api/v1/public/variants',200);
         $hit('/api/v1/public/variants',405,['Content-Type: application/json'],'{}');
         // A live PDO connection alone cannot detect a pre-upgrade column grant.
         foreach ([
