@@ -54,6 +54,7 @@ final class Kernel
         // instead of silently routing a different URI to a public endpoint.
         if (!is_string($routePath)||($path!==$routePath&&$routePath!=='/api/v1/staff/products')) return [404,['error'=>'not_found']];
         $productRoute=$routePath==='/api/v1/staff/products';
+        $mediaRoute=$routePath==='/api/v1/staff/media';
         $buyerSupport=$path==='/api/v1/buyer/support/requests';
         $supportLegalHold=$path==='/api/v1/admin/support/legal-holds';
         $supportTranscript=preg_match('~\\A/api/v1/admin/support/tickets/([0-9a-f-]{36})/messages\\z~D',$path,$transcript);
@@ -64,36 +65,53 @@ final class Kernel
         }
         $stock=preg_match('~^/api/v1/staff/stock/([a-f0-9]{32})/([a-f0-9]{32})/([a-f0-9]{32})/([a-f0-9]{32})$~D',$routePath,$ids);
         $auth=preg_match('~^/api/v1/auth/(buyer|staff|admin)/(login|mfa|refresh)$~D',$routePath,$route);
-        if (!$stock&&!$auth&&!$buyerSupport&&!$supportLegalHold&&!$supportTranscript&&!$productRoute&&!in_array($routePath,['/','/health',self::EVENT],true)) return [404,['error'=>'not_found']];
-        $method=($auth||$buyerSupport||$supportLegalHold||$path===self::EVENT)?'POST':'GET';
-        if (!$productRoute && $s['REQUEST_METHOD']!==$method) {
+        if (!$stock&&!$auth&&!$buyerSupport&&!$supportLegalHold&&!$supportTranscript&&!$productRoute&&!$mediaRoute&&!in_array($routePath,['/','/health',self::EVENT],true)) return [404,['error'=>'not_found']];
+        $method=($auth||$buyerSupport||$supportLegalHold||$mediaRoute||$path===self::EVENT)?'POST':'GET';
+        if (!$productRoute && !$mediaRoute && $s['REQUEST_METHOD']!==$method) {
             header("Allow: $method");
             if ($buyerSupport) return [405,['code'=>'method_not_allowed','message'=>'Only POST is supported','correlation_id'=>self::correlationId(),'retryable'=>false]];
             return [405,['error'=>'method_not_allowed']];
         }
-        if ($productRoute) {
-            if (!in_array($s['REQUEST_METHOD'],['GET','POST'],true)) {
+        if ($productRoute||$mediaRoute) {
+            if ($mediaRoute && $s['REQUEST_METHOD']!=='POST') {
+                header('Allow: POST');
+                return [405,['error'=>'method_not_allowed']];
+            }
+            if ($productRoute && !in_array($s['REQUEST_METHOD'],['GET','POST'],true)) {
                 header('Allow: GET, POST');
                 return [405,['error'=>'method_not_allowed']];
             }
-            if ($s['REQUEST_METHOD']==='GET') {
+            if ($productRoute && $s['REQUEST_METHOD']==='GET') {
                 if ((int)($s['CONTENT_LENGTH']??0)>0) return [400,['error'=>'invalid_request']];
                 $raw='';
             } else {
-                if (strtolower(trim(explode(';',(string)($s['CONTENT_TYPE']??''))[0]))!=='application/json') {
-                    return [415,['error'=>'invalid_type']];
-                }
-                $raw=file_get_contents('php://input',false,null,0,65537);
-                if (!is_string($raw)||strlen($raw)>65536) return [413,['error'=>'invalid_size']];
+                $contentType=strtolower(trim(explode(';',(string)($s['CONTENT_TYPE']??''))[0]));
+                $expectedType=$mediaRoute?'application/octet-stream':'application/json';
+                if ($contentType!==$expectedType) return [415,['error'=>'invalid_type']];
+                $max=$mediaRoute?20971520:65536;
+                if ((int)($s['CONTENT_LENGTH']??0)>$max) return [413,['error'=>'invalid_size']];
+                $raw=file_get_contents('php://input',false,null,0,$max+1);
+                if (!is_string($raw)||strlen($raw)>$max) return [413,['error'=>'invalid_size']];
             }
-            $principal=(new \Kuyumcu\Identity\StaffRequestProof($this->connections->httpAuth()))->verify($s,$raw);
+            $principal=(new \\Kuyumcu\\Identity\\StaffRequestProof($this->connections->httpAuth()))->verify($s,$raw);
             if ($principal===null) return [401,['error'=>'unauthorized']];
             $branchHeader=$s['HTTP_X_BRANCH_ID']??'';
-            if (!is_string($branchHeader)||!preg_match('/\\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\z/D',$branchHeader)) {
+            if (!is_string($branchHeader)||!preg_match('/\\\\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\\\z/D',$branchHeader)) {
                 return [401,['error'=>'unauthorized']];
             }
             $branch=hex2bin(str_replace('-','',$branchHeader));
             if (!is_string($branch)||strlen($branch)!==16) return [401,['error'=>'unauthorized']];
+            if ($mediaRoute) {
+                $mediaRoot=getenv('KUYUMCU_PRIVATE_MEDIA_ROOT');
+                if (!is_string($mediaRoot)||$mediaRoot==='') return [503,['error'=>'unavailable']];
+                try {$store=new \\Kuyumcu\\Media\\PrivateMediaStore($mediaRoot);}
+                catch (\\Throwable) {return [503,['error'=>'unavailable']];}
+                return (new ProductMediaUploadService(
+                    $this->connections->productService(),
+                    $this->connections->productMediaWriter(),
+                    $store
+                ))->handle($s,$raw,$principal,$branch);
+            }
             return (new ProductService($this->connections->productService(),$this->prefix))->handle($s,$raw,$principal,$branch);
         }
         if ($auth) return (new Authentication($this->connections))->handle($s,$route[1],$route[2]);
