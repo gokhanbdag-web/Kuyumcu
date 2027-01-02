@@ -441,9 +441,12 @@ final class Grants
         }
         $account=$this->admin->quote($user).'@'.$this->admin->quote($host);
         $table=chr(96).$this->prefix.'_erp'.chr(96).'.'.chr(96).'tenant_media_asset'.chr(96);
+        $identity=chr(96).$this->prefix.'_identity'.chr(96);
         $this->admin->exec("CREATE USER $account IDENTIFIED BY ".$this->admin->quote($password));
         try{
             $this->admin->exec("GRANT SELECT, INSERT ON $table TO $account");
+            $this->admin->exec("GRANT SELECT (id), REFERENCES ON $identity.tenant TO $account");
+            $this->admin->exec("GRANT SELECT (tenant_id,staff_id,branch_id), REFERENCES ON $identity.staff_branch TO $account");
         }catch(\Throwable $error){
             $this->admin->exec("DROP USER $account");
             throw $error;
