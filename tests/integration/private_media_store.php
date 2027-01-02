@@ -21,6 +21,9 @@ $pdf=$root.'/certificate.pdf';
 $large=$root.'/large.bin';
 $link=$root.'/source-link.png';
 $storeRoot=$root.'/private';
+$publicRoot=$root.'/public';
+mkdir($publicRoot,0700);
+$originalDocumentRoot=$_SERVER['DOCUMENT_ROOT']??null;
 $t1=random_bytes(16);$t2=random_bytes(16);
 try{
     $png=base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/ldcAAAAASUVORK5CYII=',true);
@@ -52,11 +55,14 @@ try{
     mediaRejects(fn()=>$store->put($link,$t1,'product_image'),'symlink media source is rejected');
     mediaRejects(fn()=>$store->put($large,$t1,'product_image'),'media source over 20 MiB is rejected before decoding');
     mediaRejects(fn()=>$store->put($source,'short-tenant-id','product_image'),'malformed tenant identity is rejected');
-    mediaRejects(fn()=>new PrivateMediaStore($storeRoot.DIRECTORY_SEPARATOR.'missing'.DIRECTORY_SEPARATOR.'..'.DIRECTORY_SEPARATOR.'private'),'root path with unresolved traversal is handled by canonical path validation');
+    $_SERVER['DOCUMENT_ROOT']=$publicRoot;
+    mediaRejects(fn()=>new PrivateMediaStore($publicRoot.DIRECTORY_SEPARATOR.'media'),'private media root inside document root is rejected');
+    if($originalDocumentRoot===null)unset($_SERVER['DOCUMENT_ROOT']);else $_SERVER['DOCUMENT_ROOT']=$originalDocumentRoot;
 
     mediaCheck(!$store->exists($t1,str_repeat('z',64)),'invalid object key is never resolved');
     echo "Private media storage fixture completed".PHP_EOL;
 }finally{
+    if($originalDocumentRoot===null)unset($_SERVER['DOCUMENT_ROOT']);else $_SERVER['DOCUMENT_ROOT']=$originalDocumentRoot;
     foreach([$source,$pdf,$large,$link] as $file)if(is_file($file)||is_link($file))@unlink($file);
     if(is_dir($storeRoot)){
         foreach(glob($storeRoot.'/*')?:[] as $tenantDir){
@@ -67,5 +73,7 @@ try{
         }
         @rmdir($storeRoot);
     }
+    if(is_dir($publicRoot.DIRECTORY_SEPARATOR.'media'))@rmdir($publicRoot.DIRECTORY_SEPARATOR.'media');
+    @rmdir($publicRoot);
     @rmdir($root);
 }
