@@ -85,7 +85,7 @@ jobs:
                   if path.startswith('/staff/'):
                       assert op['security'] == [{'staff':[]}], path
           assert len(ids) == len(set(ids)) == 118
-          assert len(spec['paths']) == 115
+          assert len(spec['paths']) == 116
           assert all('x-required-permission' in op and 'security' in op for item in spec['paths'].values() for method,op in item.items() if method in methods)
           for item in spec['paths'].values():
               for method,op in item.items():
