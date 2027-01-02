@@ -1,16 +1,30 @@
-# K06/60 — güncel tek oturumlu kabul kaydı · 02.01.2027
+# Kuyumcu — güncel oturum devri · 2 Ocak 2027
 
-**Güncel karar:** K06'nın kendi sonlu mimari tasarım ve izole prototip kapsamı PR #19 adayı üzerinde tamamlandı. Bu karar üretim dağıtımı veya tüm Kuyumcu programının bittiği anlamına gelmez. K06 kabul belgesi: [contracts/06-FINAL-ARCHITECTURE-ACCEPTANCE.md](contracts/06-FINAL-ARCHITECTURE-ACCEPTANCE.md).
+## Doğrulanmış kimlik, izolasyon ve Hub önkoşulları
 
-- Repo: `gokhanbdag-web/Kuyumcu`; PR #19: https://github.com/gokhanbdag-web/Kuyumcu/pull/19; branch: `session/k06-final-semantic-review`.
-- Kabul edilen aday: v0.3.7 — 179 tablo, 1.238 kolon, 386 FK, 115 unique, 71 CHECK, 468 secondary index; OpenAPI 118 operation, 115 path, 130 schema; 29 semantic invariant profile, 179/179 table mapping, 118/118 operation mapping.
-- A01–A13 tasarım/prototip sınırları bir arada değerlendirildi: veri modeli ve sahiplik, API sözleşme/selector/idempotency kuralları, finans ve ledger invariants, tek stok yazarı/offline lease, Windows WPF/SQLCipher/MSI prototipi, support/consent/KMS/legal-hold/transcript-read sınırı, PITR/backup fixture, SEO/public projection, tek KodPazar Hub mimarisi, source grant/capability, migration quarantine/cutover, device/fiscal evidence, exact-head CI.
-- Exact candidate source evidence commit: `41f996ef319ff6f134487c306b3c02faad624007`. Push 5/5 ve PR 5/5 workflow/job sonuçları başarılı; toplam 10/10 job. On ham logun tamamı incelendi; her birinde expected HEAD ve actual checkout HEAD eşleşti. Run IDs: Push specification `53263800247`, PHP/MariaDB `53263800240`, Session 06 `53263800248`; PR specification `53263804790`, PHP/MariaDB `53263804769`, Session 06 `53263804923`. PASS output lines are not unique test counts.
-- Source-right MariaDB fixture and the complete 179-table design fixture passed; native Windows WPF/encrypted SQLite and isolated signed MSI install/execute/uninstall/reinstall passed. PHP/MariaDB foundation 523 PASS and Hub contract 29 PASS per event.
-- PR #19 has since received the acceptance document and this handoff synchronization; the final documentation HEAD still requires its own exact-head Push/PR rerun. Then normal PR mergeability and exact Main CI are required before recording K06 as integrated/closed.
-- Later owners remain later owners, not false K06 blockers: live AWS account/IAM/key policy and key lifecycle; production provider/Google/Hub and physical fiscal hardware; complete runtime handlers for all API operations; production quote-to-ledger; customer/pilot and production signing; independent security assessment; immutable off-site recovery and measured RPO/RTO. K06 has not claimed any of these as completed.
-- Support transcript read and per-message pre-decryption audit are implemented on PR #19. Export is not implemented. `X-Access-Reason-Digest` is only an audit case-reference digest, not independent legal approval. Fake KMS transport tests do not prove live AWS access.
-- No production migration, live activation or deployment is claimed. K07 does not start before PR #19 is normally merged and exact Main CI succeeds. The 6 January full-project target remains the governing critical path; this K06 result is one project gate, not a claim that the whole project is complete.
+K08–K13 uygulamalarının tamamı mevcut Main ağacındadır. K08'i yeniden açma veya aynı kimlik altyapısını tekrar yazma:
+
+- **K08** PR [#9](https://github.com/gokhanbdag-web/Kuyumcu/pull/9), source `f7a06af30a11272f5680fa51842a2011afbe1eb4`, Main `9194da71e271b8dd09d30ecc8ce1d7ac0cbec706`, `accepted=true`. Push 2/2 + PR 2/2 + Main 4/4, 8/8 exact-head ham log.
+- **K09** PR [#10](https://github.com/gokhanbdag-web/Kuyumcu/pull/10), source `aa97ae63e99db05e01311a7a61e0f898a102bcb5`, Main `0ad429543f913e4cabea4f878c617f90d9a4e7b3`, teknik kapsam `accepted=true`. 8/8 exact-head CI; canlı authenticator, remote transport ve pilot kabulü ayrı.
+- **K10** PR [#11](https://github.com/gokhanbdag-web/Kuyumcu/pull/11), Main `7d830b280d9d4d261d77955bdba12dddf21d4489`; tenant/branch/warehouse/personnel izolasyonu uygulaması Main'de. Main'de specification + PHP/MariaDB + Session06 MariaDB/Windows işleri 5/5 başarılı.
+- **K11** PR [#12](https://github.com/gokhanbdag-web/Kuyumcu/pull/12), Main `eadae08102c55f69bc2bdce25e6755cfbea356c2`, `accepted=true`; 8/8 exact-head CI. Gerçek hukuki uzman, canlı sağlayıcı ve pilot kanıtları değildir.
+- **K12** PR [#13](https://github.com/gokhanbdag-web/Kuyumcu/pull/13), Main `258c1bdc186c46e282014b13d32daa563ee9f69b`, `accepted=true`; Push 3/3 + PR 3/3 + Main 5/5 = 11/11.
+- **K13** PR [#14](https://github.com/gokhanbdag-web/Kuyumcu/pull/14) ve teknik kabul kaydı [#15](https://github.com/gokhanbdag-web/Kuyumcu/pull/15), Main `8583550439199e3facf661c4510059f2abc81da7`, `accepted=true`; 11/11 exact-head CI.
+
+## K06/K07 güncel Main
+
+- Main HEAD: `ce7e7151a125eb320cae31a4bd63dbf70ecff198`.
+- K06 PR #19 merge `831f25284e9a0ca5221368cfecc269fe2a6de116`; Main CI 5/5.
+- K07 PR #20 source `714d0da85af95598f3adb8c78bd8d61dcb013b41`; Push 3/3 + PR 5/5; Main merge `ce7e7151a125eb320cae31a4bd63dbf70ecff198`; Main CI 3/3.
+- K07 migration scanner `0001`-başlangıçlı, benzersiz ve ardışık dört haneli sürüm gerektirir. Gap/duplicate/başlangıç sürümü eksik fixture'ları metadata/DDL öncesinde reddedilir.
+
+## Tek sonraki planlı kapsam: K14/60
+
+`DEVELOPMENT-PLAN.md` K14 kapsamı ürün, varyasyon, sertifika ve medyadır. Branch `session/k14-product-variant-certificate-media` güncel Main ile aynı commit'te (`ce7e7151a125eb320cae31a4bd63dbf70ecff198`); ayrı K14 source değişikliği ve açık K14 PR'ı yok. K13'ün yetkili merkezi katalog ve KodPazar Hub authority sınırları korunarak K14 kapsamı gerçek kod ve pozitif/negatif testlerle ilerletilmeli.
+
+K51 tam Hub entegrasyonu, K59 pilot ve K60 final kabul daha sonraki kapılardır. WindowsProbe dağıtılabilir imzalı ERP/POS değildir. Gerçek AWS/IAM, provider/device, production quote-to-ledger, external pentest ve DR/RPO/RTO sentetik CI ile tamamlandı sayılamaz.
+
+6 Ocak hedefi KodPazar + Kuyumcu; Pazardayız bu kısa dönem hedefinin dışındadır. Üretim migrasyonu, canlı aktivasyon, credential veya deployment yapılmadı.
 
 ---
 
