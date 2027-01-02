@@ -1,5 +1,15 @@
 # Kalıcı belge indeksi
 
+## Güncel K06/60 kabul kayıtları · 02.01.2027
+- [K06 final architecture acceptance](contracts/06-FINAL-ARCHITECTURE-ACCEPTANCE.md) — A01–A13 disposition, 179-table/118-operation semantic mapping, Push/PR exact-head CI.
+- [K06 final design review](contracts/06-DESIGN-FINAL.md) — v0.3.7 finite architecture decision.
+- [K06 open-gap matrix](contracts/06-ACCEPTANCE-GAPS.md) — K06 scope closure vs later implementation/security/DR owners.
+- [I02 semantic trace](contracts/06-I02-SEMANTIC-TRACE.md) — table-by-table and operation-by-operation trace.
+- [Project status](PROJECT-STATUS.md) and [session handoff](SESSION-HANDOFF.md) — current candidate and repository integration gate.
+
+Earlier dated entries below are historical snapshots; use the current acceptance document for the latest disposition.
+
+
 ## 13.12.2026 — K06/60 devam, Master v1.8 / v0.2.7 remote-based proof
 Yetkili PR1 preparation/master-specification, başlangıç 28ed973a499f45577e4fc3b8038b1194d896108c; main 8ef00fdd47d46a920fb432485ee8370636359144 sabit. Üç ortak docs head af69cc34/7499c19a/bc2e0019, eşit Master 5e64c6f47b4c22ee9421e1a937b37620a8221287 ve plan a006f53dd510c330bc1173154c3f90a0e9b6cf5e. Önceki dört ham log exact-source 4/4: Push spec49158314503/151220983379, PR spec49158318355/151220996201 (event SHA 2d4747fa… actual 28ed973), teknik Push49158314489/151220983405 MariaDB389 ve /151220983724 Windows405 çıktı/143 farklı; 532 farklı, 794 teknik çıktı, iki spec98 tekrar. Önceki 01–05 kabul korunur.
 A01–A13 [finite review v0.2.7](https://github.com/gokhanbdag-web/Kuyumcu/blob/preparation/master-specification/contracts/06-FINITE-DESIGN-REVIEW-V027.md), [I02 current inventory](https://github.com/gokhanbdag-web/Kuyumcu/blob/preparation/master-specification/contracts/06-I02-current-inventory.json). 86 kaynak blob, 174 tablo/1184 kolon/362 FK/96 unique/447 indeks/60 CHECK, 115 API/114 schema aynen. Fiziksel import_source_identity PK mağaza kapsamı eksik; import_row CHECK quarantine ile target ve belirsiz result vocabulary'yi tam engellemiyor; tam model/API uzlaştırması açık. Yeni 10 MariaDB fixture assertion, aynı source version upgrade/approval/stale grant, replay, checkpoint, quarantine fault-injection apply/reconcile/cutover ve etkisizlik. Önceki testler korunur, test-only stage param default 0; model/DDL/OpenAPI/workflow değişmez. Cutover negatifinde freeze henüz yok, quarantine tek engel kanıtı değil. Actual new CI pending, no local execution claimed. Tariff current-policy/quote/immutable snapshot, signed close and latest fiscal proof consumption by operation/attempt, typed API and full model/native reconciliation remain open; I02 full semantic audit separate. No K07, no production/provider/device/legal/pilot acceptance. 36-file old tree 6fc98a56… 404, scratch unavailable, search found memory notes only; no fabricated/recovered bytes or merge. Retain old manifest SHA256 d2cf08a15bfada89a732c7213e1bcd98f599527333f90351abbdf1bd64f973f2.
