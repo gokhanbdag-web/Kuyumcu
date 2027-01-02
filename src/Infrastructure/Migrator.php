@@ -41,11 +41,17 @@ final class Migrator
             }
             sort($files, SORT_STRING);
             $plan = [];
+            $expectedVersion = 1;
             foreach ($files as $file) {
                 $name = basename($file);
                 if (!preg_match('/\A[0-9]{4}_[a-z0-9_]+\.sql\z/D', $name)) {
                     throw new RuntimeException('Invalid migration filename');
                 }
+                $fileVersion = (int)substr($name, 0, 4);
+                if ($fileVersion !== $expectedVersion) {
+                    throw new RuntimeException('Migration versions must be contiguous and unique starting at 0001');
+                }
+                $expectedVersion++;
                 $raw = file_get_contents($file);
                 if ($raw === false || trim($raw) === '') {
                     throw new RuntimeException('Unreadable migration');
@@ -63,7 +69,7 @@ final class Migrator
                 }
                 $plan[$name] = [hash('sha256', $raw), $parts];
             }
-            $meta = '`' . $this->prefix . '_migration`';
+            $meta = chr(96) . $this->prefix . '_migration' . chr(96);
             $this->db->exec("CREATE DATABASE IF NOT EXISTS $meta CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
             $this->db->exec("CREATE TABLE IF NOT EXISTS $meta.history (name VARCHAR(191) PRIMARY KEY, checksum CHAR(64) NOT NULL, state ENUM('running','applied') NOT NULL, applied_at DATETIME(6) NULL) ENGINE=InnoDB");
             $history = $this->db->query("SELECT name, checksum, state FROM $meta.history ORDER BY name")->fetchAll(PDO::FETCH_ASSOC);
