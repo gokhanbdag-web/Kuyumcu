@@ -1,14 +1,22 @@
-## 01.01.2027 — K06/60 v0.3.6 AWS KMS envelope + legal hold + semantic traceability (PR #19)
+# K06/60 — güncel kabul kararı · 02.01.2027
 
-Main baseline for PR #19 is the v0.3.4 merged state; all v0.3.6 work is on session/k06-final-semantic-review, not merged. Candidate: 179 physical tables / 1,238 columns / 386 FK / 115 unique / 71 CHECK / 468 indexes; 117 OpenAPI operations / 114 paths / 127 schemas.
+**K06 finite architecture/design + isolated prototype acceptance: COMPLETE ON PR #19 CANDIDATE.** This does not mean production activation or the whole Kuyumcu program is complete.
 
-The branch now includes buyer support creation, bounded retention redaction, admin-entitled legal-hold placement/release, immutable hold event history, denial audit and ticket-lock retention serialization. AWS KMS envelope mode uses SigV4 GenerateDataKey(AES_256)/Decrypt, binds ticket/message/customer/purpose/schema through EncryptionContext, stores wrapped DEK in support_message.wrapped_key, derives key_ref from returned KMS key ARN and zeroes plaintext DEK after AES-GCM. Migration 0015 adds wrapped_key; retention clears ciphertext and wrapped DEK. Deterministic fake-transport tests verify the SigV4 vector and KMS fail-closed behavior.
+Current candidate: v0.3.7, 179 tables / 1,238 columns / 386 FK / 115 unique / 71 CHECK / 468 indexes; 118 OpenAPI operations / 115 paths / 130 schemas; 29 invariant profiles, all 179 tables mapped and all 118 operations traced.
 
-v0.3.6 source HEAD 51c843cb802eb1d0df8ebdf3b1bcd7a2f3cfada0 passed exact-head Push 3/3 + PR 3/3. Six raw logs were inspected and all checked out the exact SHA; KMS SigV4/envelope tests passed. No live AWS account or KMS key was available.
+A01–A13 are reviewed at the K06 design/prototype boundary. Exact source evidence `41f996ef319ff6f134487c306b3c02faad624007` passed Push and PR: Specification, PHP/MariaDB Foundation and Session 06 MariaDB/Windows workflows; 10/10 jobs succeeded and raw logs matched expected and actual source HEAD. See [K06 final architecture acceptance](contracts/06-FINAL-ARCHITECTURE-ACCEPTANCE.md) for the gate-by-gate rationale and run IDs.
 
-K06 is NOT accepted. Live AWS account/IAM role/key policy, short-lived credential delivery, rotation/deletion/CloudTrail/backup purge; transcript read/export and per-message access audit/legal policy approval; complete runtime permission/state-transition enforcement across all 117 operations; A09 final architecture review; production signed quote-to-ledger; real provider/device integration; independent security verification; immutable off-site recovery and measured RPO/RTO remain open. No merge, production migration, deployment or live activation. K07 has not started.
+**Repository closeout still required:** rerun Push + PR on the final documentation HEAD, merge PR #19 normally, then verify every Main workflow on the exact merge SHA. K07 is not to start before this integration gate is green.
 
+The following are required in the full program but are assigned to their own later implementation/acceptance sessions; they are not falsely marked complete here and do not expand the finite K06 design task: live AWS/IAM/key lifecycle; real marketplace, financial and fiscal providers; physical device/pilot; runtime handlers/state enforcement for all routes; production signed quote-to-ledger; production signing; independent security review; immutable off-site recovery and measured RPO/RTO.
 
+Support transcript read and per-message pre-decryption audit exist on PR #19; no transcript export exists. The caller's case-reason digest is not independent legal approval. KMS tests use fake transport; no live AWS account/key-policy proof exists. No production migration, deployment or live activation is claimed.
+
+---
+
+# Historical acceptance records
+
+All dated candidate notes below are retained as history. Where their earlier wording conflicts with the 02.01.2027 decision above (for example, prior v0.3.6/v0.3.7 counts or transcript-read status), the current final acceptance record is authoritative.
 
 ---
 
