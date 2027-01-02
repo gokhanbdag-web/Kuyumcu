@@ -40,7 +40,7 @@ final class SupportRetentionWorker
             $tickets=$candidates->fetchAll(PDO::FETCH_COLUMN,0);
 
             $ticketLock=$this->db->prepare("SELECT id FROM $commerce.support_ticket WHERE id=? FOR UPDATE");
-            $held=$this->db->prepare("SELECT 1 FROM $ops.support_legal_hold WHERE ticket_id=? LIMIT 1");
+            $held=$this->db->prepare("SELECT 1 FROM $ops.support_legal_hold WHERE ticket_id=? LIMIT 1 FOR UPDATE");
             $messages=$this->db->prepare("SELECT id FROM $commerce.support_message
                 WHERE ticket_id=? AND redacted_at IS NULL AND retention_until<=UTC_TIMESTAMP(6)
                 ORDER BY retention_until,id LIMIT ? FOR UPDATE SKIP LOCKED");
