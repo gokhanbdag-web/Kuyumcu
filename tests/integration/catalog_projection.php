@@ -74,7 +74,7 @@ $ringId=HubCatalogIdentity::local($app,'category',200);
 $bullionId=HubCatalogIdentity::local($app,'category',300);
 $centralRing=HubCatalogIdentity::centralCategory($app,200);
 $target=HubCatalogIdentity::targetApp($app);
-$version=ord(HubCatalogIdentity::hex($ringId)[12]);
+$version=hexdec(HubCatalogIdentity::hex($ringId)[12]);
 $variant=hexdec(HubCatalogIdentity::hex($ringId)[16]);
 check($version===8&&$variant>=8&&$variant<=11,'local Hub identities are RFC 9562 UUIDv8 values');
 check($rootId!==$ringId&&$ringId!==$bullionId&&$ringId!==HubCatalogIdentity::local($app,'attribute',200),'local entity UUIDs are deterministic and domain separated');
