@@ -41,11 +41,16 @@ ALTER TABLE __PREFIX___catalog.canonical_variant
         FOREIGN KEY (hub_app_id,hub_snapshot_token)
         REFERENCES __PREFIX___catalog.hub_catalog_snapshot (app_id,token)
         ON DELETE RESTRICT ON UPDATE RESTRICT,
+    ADD CONSTRAINT fk_canonical_variant_hub_node
+        FOREIGN KEY (hub_app_id,hub_snapshot_token,hub_category_node_id)
+        REFERENCES __PREFIX___catalog.hub_catalog_node (app_id,token,node_id)
+        ON DELETE RESTRICT ON UPDATE RESTRICT,
     ADD CONSTRAINT ck_canonical_variant_hub_binding
         CHECK (
             (hub_app_id IS NULL AND hub_snapshot_token IS NULL AND hub_category_node_id IS NULL AND hub_scope_revision IS NULL)
             OR
-            (hub_app_id IS NOT NULL AND hub_snapshot_token IS NOT NULL AND hub_category_node_id IS NOT NULL AND hub_scope_revision > 0)
+            (hub_app_id IS NOT NULL AND hub_snapshot_token IS NOT NULL AND hub_category_node_id IS NOT NULL
+                AND hub_scope_revision IS NOT NULL AND hub_scope_revision > 0)
         );
 
 CREATE TABLE __PREFIX___erp.tenant_media_asset (
