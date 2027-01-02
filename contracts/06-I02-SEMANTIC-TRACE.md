@@ -192,7 +192,7 @@ Remaining production implementation proof belongs to the numbered runtime sessio
 | import_source_identity | erp | tenant_id, source_instance_id, data_group, source_key | 7/2/1/0/1 | A01/A03/A04 / K17–38/K49–51 | A11: immutable source identity; transactional same-digest replay |
 | order_line_tariff_evidence | commerce | tenant_id, order_line_id | 10/4/2/1/3 | A01/A02/A03 / K39–48/K51 | snapshot/order/payment allocation; quote digest is uniquely bound to this line for posting |
 
-## Operation-by-operation (all 118 candidate operations)
+## Operation-by-operation (all 119 candidate operations)
 | Method and path | ID | Security / permission | Request → response | Gate / review |
 |---|---|---|---|---|
 | POST /auth/buyer/login | buyerLogin | public/auth bootstrap / login | Login → Challenge | A02 K07–12/39–48; auth/public projection boundary |
@@ -219,6 +219,7 @@ Remaining production implementation proof belongs to the numbered runtime sessio
 | GET /public/rates | rates | public/auth bootstrap / public.read | — → inline | A02 K07–12/39–48; auth/public projection boundary |
 | GET /staff/products | staffProducts | staff / product.read | — → inline | A02 K12/17–38; actor/tenant/device/permission |
 | POST /staff/products | createProduct | staff / product.write | ProductCreate → Receipt | A02 K12/17–38; actor/tenant/device/permission |
+| POST /staff/media | uploadStaffProductMedia | staff / media.write | application/octet-stream → MediaAssetReceipt | A02 K12/17–38; device proof, branch scope, tenant-private storage, MIME sniffing, 20 MiB bound and idempotent replay |
 | POST /staff/publications | publishProduct | staff / publication.write | Publish → PublicationState | A02 K12/17–38; actor/tenant/device/permission |
 | POST /staff/publications/{id}/suspend | suspendPublication | staff / publication.write | Approval → PublicationState | A02 K12/17–38; actor/tenant/device/permission |
 | GET /staff/stock | stockBuckets | staff / stock.read | — → inline | A02 K12/17–38; actor/tenant/device/permission |
