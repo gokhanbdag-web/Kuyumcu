@@ -107,12 +107,12 @@ final class Kernel
                 try {$store=new \Kuyumcu\Media\PrivateMediaStore($mediaRoot);}
                 catch (\Throwable) {return [503,['error'=>'unavailable']];}
                 return (new ProductMediaUploadService(
-                    $this->connections->productService(),
+                    $this->connections->productMediaIdentity(),
                     $this->connections->productMediaWriter(),
                     $store
                 ))->handle($s,$raw,$principal,$branch);
             }
-            return (new ProductService($this->connections->productService(),$this->prefix))->handle($s,$raw,$principal,$branch);
+            return (new ProductService($this->connections->productService(),$this->connections->productMediaIdentity(),$this->prefix))->handle($s,$raw,$principal,$branch);
         }
         if ($auth) return (new Authentication($this->connections))->handle($s,$route[1],$route[2]);
         if ($buyerSupport) return (new BuyerSupportService($this->connections->buyerSupport(),$this->connections->buyerSupportIdentity(),$this->prefix))->handle($s);
