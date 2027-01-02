@@ -162,7 +162,7 @@ jobs:
           assert re.findall(r'^\| (G\d{2}) \|', Path('SEO-GROWTH-SPECIFICATION.md').read_text(encoding='utf-8'), re.M) == [f'G{i:02}' for i in range(1,13)]
           for name in ['MASTER-PROMPT.md','prototypes/session06/README.md','prototypes/session06/windows/WindowsProbe.csproj','prototypes/session06/windows/Program.cs','prototypes/session06/mariadb_probe.py','prototypes/session06/ownership_scope_probe.py','.github/workflows/session06-prototypes.yml']:
               assert Path(name).read_text(encoding='utf-8').strip(), name
-          assert len(spec['components']['schemas']) == 130
+          assert len(spec['components']['schemas']) == 131
           assert spec['paths']['/internal/hub/catalog-projections']['post']['security'] == [{'service':[]}]
           assert spec['paths']['/admin/commission-snapshots']['get']['security'] == [{'admin':[]}]
           for name in ['category_target_projection','category_tariff_version','order_line_tariff_snapshot']:
