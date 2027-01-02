@@ -113,3 +113,14 @@ ALTER TABLE __PREFIX___erp.product_media
     ADD CONSTRAINT fk_product_media_asset
         FOREIGN KEY (tenant_id,media_id) REFERENCES __PREFIX___erp.tenant_media_asset (tenant_id,id)
         ON DELETE RESTRICT ON UPDATE RESTRICT;
+
+-- Structural ancestors are retained in the target projection so the self-FK
+-- can preserve the full hierarchy without making an unselected node active.
+ALTER TABLE __PREFIX___catalog.category_target_projection
+    DROP CONSTRAINT ck_category_target_projection_0,
+    DROP CONSTRAINT ck_category_target_projection_1,
+    ADD CONSTRAINT ck_category_target_projection_0
+        CHECK (distribution_version > 0 AND schema_version >= 0 AND
+            (state <> 'active' OR schema_version > 0)),
+    ADD CONSTRAINT ck_category_target_projection_1
+        CHECK (state IN ('active','structural','withdrawn','pending'));
