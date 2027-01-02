@@ -52,8 +52,9 @@ final class Kernel
         $routePath=parse_url($path,PHP_URL_PATH);
         // Query strings are not part of any v1 route contract. Reject them
         // instead of silently routing a different URI to a public endpoint.
-        if (!is_string($routePath)||($path!==$routePath&&$routePath!=='/api/v1/staff/products')) return [404,['error'=>'not_found']];
+        if (!is_string($routePath)||($path!==$routePath&&!in_array($routePath,['/api/v1/staff/products','/api/v1/public/variants'],true))) return [404,['error'=>'not_found']];
         $productRoute=$routePath==='/api/v1/staff/products';
+        $variantsRoute=$routePath==='/api/v1/public/variants';
         $mediaRoute=$routePath==='/api/v1/staff/media';
         $buyerSupport=$path==='/api/v1/buyer/support/requests';
         $supportLegalHold=$path==='/api/v1/admin/support/legal-holds';
@@ -65,7 +66,7 @@ final class Kernel
         }
         $stock=preg_match('~^/api/v1/staff/stock/([a-f0-9]{32})/([a-f0-9]{32})/([a-f0-9]{32})/([a-f0-9]{32})$~D',$routePath,$ids);
         $auth=preg_match('~^/api/v1/auth/(buyer|staff|admin)/(login|mfa|refresh)$~D',$routePath,$route);
-        if (!$stock&&!$auth&&!$buyerSupport&&!$supportLegalHold&&!$supportTranscript&&!$productRoute&&!$mediaRoute&&!in_array($routePath,['/','/health',self::EVENT],true)) return [404,['error'=>'not_found']];
+        if (!$stock&&!$auth&&!$buyerSupport&&!$supportLegalHold&&!$supportTranscript&&!$productRoute&&!$mediaRoute&&!$variantsRoute&&!in_array($routePath,['/','/health',self::EVENT],true)) return [404,['error'=>'not_found']];
         $method=($auth||$buyerSupport||$supportLegalHold||$mediaRoute||$path===self::EVENT)?'POST':'GET';
         if (!$productRoute && !$mediaRoute && $s['REQUEST_METHOD']!==$method) {
             header("Allow: $method");
@@ -114,6 +115,7 @@ final class Kernel
             }
             return (new ProductService($this->connections->productService(),$this->connections->productMediaIdentity(),$this->prefix))->handle($s,$raw,$principal,$branch);
         }
+        if ($variantsRoute) return (new PublicVariantReader($this->connections->publicVariantReader(),$this->prefix))->handle($path);
         if ($auth) return (new Authentication($this->connections))->handle($s,$route[1],$route[2]);
         if ($buyerSupport) return (new BuyerSupportService($this->connections->buyerSupport(),$this->connections->buyerSupportIdentity(),$this->prefix))->handle($s);
         if ($supportLegalHold) return (new SupportLegalHoldService($this->connections->supportGovernance(),$this->connections->supportGovernanceIdentity(),$this->prefix))->handle($s);
