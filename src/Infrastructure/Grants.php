@@ -504,7 +504,7 @@ final class Grants
                 $privilege=$columns==='*'?'SELECT':"SELECT ($columns)";
                 $this->admin->exec("GRANT $privilege ON $identity.$table TO $account");
             }
-        }catch(\\Throwable $error){
+        }catch(\Throwable $error){
             $this->admin->exec("DROP USER $account");
             throw $error;
         }
