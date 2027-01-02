@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace Kuyumcuif (!preg_match('/\\A[A-Za-z0-9._:-]{8,128}\\z/D',$idempotencyKey)||
-                $rawBody===''||strlen($rawBody)>($mediaPath?self::MAX_MEDIA_BODY:self::MAX_JSON_BODY)) return null;Identity;
+namespace Kuyumcu\Identity;
 
 use PDO;
 
@@ -82,7 +81,7 @@ final class StaffRequestProof
         if (!is_string($idempotencyKey)) return null;
         if ($method==='POST') {
             if (!preg_match('/\A[A-Za-z0-9._:-]{8,128}\z/D',$idempotencyKey)||
-                $rawBody===''||strlen($rawBody)>self::MAX_JSON_BODY) return null;
+                $rawBody===''||strlen($rawBody)>($mediaPath?self::MAX_MEDIA_BODY:self::MAX_JSON_BODY)) return null;
         } elseif ($idempotencyKey!==''||$rawBody!=='') {
             return null;
         }
