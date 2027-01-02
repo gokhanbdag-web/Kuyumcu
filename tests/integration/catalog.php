@@ -5,7 +5,7 @@ use Kuyumcu\Catalog\{CatalogReader,CatalogSync,HubTransport};
 use KodPazar\Domain\HubProjectionPolicy;
 
 $base=dirname(__DIR__,2);
-foreach(['Infrastructure/Connections','Infrastructure/Migrator','Infrastructure/Grants','Catalog/HubTransport','Catalog/CatalogReader','Catalog/CatalogVerifier','Catalog/CatalogSync'] as $class)
+foreach(['Infrastructure/Connections','Infrastructure/Migrator','Infrastructure/Grants','Catalog/HubTransport','Catalog/CatalogReader','Catalog/CatalogVerifier','Catalog/HubCatalogIdentity','Catalog/CatalogProjectionWriter','Catalog/CatalogSync'] as $class)
     require_once "$base/src/$class.php";
 
 $check=static function(bool $ok,string $label):void{
