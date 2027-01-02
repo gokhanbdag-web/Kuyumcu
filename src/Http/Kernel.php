@@ -11,13 +11,22 @@ final class Kernel
     private readonly Connections $connections;
     private const EVENT='/api/v1/internal/hub/receipts';
 
+    private static function correlationId(): string
+    {
+        $bytes=random_bytes(16);
+        $bytes[6]=chr((ord($bytes[6])&0x0f)|0x40);
+        $bytes[8]=chr((ord($bytes[8])&0x3f)|0x80);
+        $hex=bin2hex($bytes);
+        return substr($hex,0,8).'-'.substr($hex,8,4).'-'.substr($hex,12,4).'-'.substr($hex,16,4).'-'.substr($hex,20,12);
+    }
+
     public function __construct(private readonly string $prefix)
     {
         $this->connections=new Connections($prefix);
         $this->db=$this->connections->http();
         $files=glob(dirname(__DIR__,2).'/database/migrations/*.sql');
         $rows=$this->db->query("SELECT name,checksum,state FROM {$prefix}_migration.history ORDER BY name")->fetchAll();
-        if (count($files?:[])!==12 || count($files)!==count($rows) || basename(end($files))!=='0012_hub_catalog.sql') {
+        if (count($files?:[])!==15 || count($files)!==count($rows) || basename(end($files))!=='0015_support_wrapped_data_key.sql') {
             throw new \RuntimeException('Incorrect schema');
         }
         foreach ($rows as $i=>$row) {
@@ -39,20 +48,28 @@ final class Kernel
 
     public function handle(array $s): array
     {
+        $path=$s['REQUEST_URI'];
+        $buyerSupport=$path==='/api/v1/buyer/support/requests';
+        $supportLegalHold=$path==='/api/v1/admin/support/legal-holds';
+        $supportTranscript=preg_match('~\\A/api/v1/admin/support/tickets/([0-9a-f-]{36})/messages\\z~D',$path,$transcript);
         if (!$this->limit($s['REMOTE_ADDR'])) {
             header('Retry-After: '.(60-time()%60));
+            if ($buyerSupport) return [429,['code'=>'rate_limited','message'=>'Too many requests','correlation_id'=>self::correlationId(),'retryable'=>true]];
             return [429,['error'=>'rate_limited']];
         }
-        $path=$s['REQUEST_URI'];
         $stock=preg_match('~^/api/v1/staff/stock/([a-f0-9]{32})/([a-f0-9]{32})/([a-f0-9]{32})/([a-f0-9]{32})$~D',$path,$ids);
         $auth=preg_match('~^/api/v1/auth/(buyer|staff|admin)/(login|mfa|refresh)$~D',$path,$route);
-        if (!$stock&&!$auth&&!in_array($path,['/','/health',self::EVENT],true)) return [404,['error'=>'not_found']];
-        $method=($auth||$path===self::EVENT)?'POST':'GET';
+        if (!$stock&&!$auth&&!$buyerSupport&&!$supportLegalHold&&!$supportTranscript&&!in_array($path,['/','/health',self::EVENT],true)) return [404,['error'=>'not_found']];
+        $method=($auth||$buyerSupport||$supportLegalHold||$path===self::EVENT)?'POST':'GET';
         if ($s['REQUEST_METHOD']!==$method) {
             header("Allow: $method");
+            if ($buyerSupport) return [405,['code'=>'method_not_allowed','message'=>'Only POST is supported','correlation_id'=>self::correlationId(),'retryable'=>false]];
             return [405,['error'=>'method_not_allowed']];
         }
         if ($auth) return (new Authentication($this->connections))->handle($s,$route[1],$route[2]);
+        if ($buyerSupport) return (new BuyerSupportService($this->connections->buyerSupport(),$this->connections->buyerSupportIdentity(),$this->prefix))->handle($s);
+        if ($supportLegalHold) return (new SupportLegalHoldService($this->connections->supportGovernance(),$this->connections->supportGovernanceIdentity(),$this->prefix))->handle($s);
+        if ($supportTranscript) return (new SupportTranscriptReader($this->connections->supportTranscriptReader(),$this->connections->supportTranscriptIdentity(),$this->prefix))->handle($s,$transcript[1]);
         if ($path===self::EVENT) return $this->receipt($s);
         if (!$stock) {
             (new WarehouseStockReader($this->connections->warehouseReader()))->checkConfiguration();

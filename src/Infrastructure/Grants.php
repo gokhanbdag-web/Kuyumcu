@@ -45,6 +45,148 @@ final class Grants
         }
     }
 
+    public function provisionBuyerSupportIdentity(string $user,#[\SensitiveParameter] string $password,string $host='localhost'): void
+    {
+        if(!preg_match('/\A[a-z][a-z0-9_]{0,31}\z/D',$user)||
+            !preg_match('/\A(?:localhost|[0-9.]+|%)\z/D',$host)||strlen($password)<24) {
+            throw new RuntimeException('Invalid buyer session reader account');
+        }
+        $account=$this->admin->quote($user).'@'.$this->admin->quote($host);
+        $identity=chr(96).$this->prefix.'_identity'.chr(96);
+        $this->admin->exec("CREATE USER $account IDENTIFIED BY ".$this->admin->quote($password));
+        try {
+            $this->admin->exec("GRANT SELECT (id,status,auth_epoch) ON $identity.customer TO $account");
+            $this->admin->exec("GRANT SELECT ON $identity.verified_session TO $account");
+        } catch (\Throwable $error) {
+            $this->admin->exec("DROP USER $account");
+            throw $error;
+        }
+    }
+
+    // Buyer support can write only encrypted ticket envelopes and the matching outbox/idempotency rows.
+    public function provisionBuyerSupport(string $user,#[\SensitiveParameter] string $password,string $host='localhost'): void
+    {
+        if(!preg_match('/\A[a-z][a-z0-9_]{0,31}\z/D',$user)||
+            !preg_match('/\A(?:localhost|[0-9.]+|%)\z/D',$host)||strlen($password)<24) {
+            throw new RuntimeException('Invalid buyer support account');
+        }
+        $account=$this->admin->quote($user).'@'.$this->admin->quote($host);
+        $ops=chr(96).$this->prefix.'_ops'.chr(96);
+        $commerce=chr(96).$this->prefix.'_commerce'.chr(96);
+        $identity=chr(96).$this->prefix.'_identity'.chr(96);
+        $this->admin->exec("CREATE USER $account IDENTIFIED BY ".$this->admin->quote($password));
+        try {
+            $this->admin->exec("GRANT SELECT, INSERT, UPDATE (result_ref,state,expires_at), DELETE ON $ops.idempotency_record TO $account");
+            $this->admin->exec("GRANT INSERT ON $ops.outbox_event TO $account");
+            $this->admin->exec("GRANT INSERT ON $ops.audit_event TO $account");
+            $this->admin->exec("GRANT SELECT, INSERT ON $commerce.support_ticket TO $account");
+            $this->admin->exec("GRANT INSERT ON $commerce.support_message TO $account");
+            $this->admin->exec("GRANT SELECT (tenant_id,id,customer_id,state) ON $commerce.order_header TO $account");
+            $this->admin->exec("GRANT SELECT (id,status,auth_epoch), REFERENCES ON $identity.customer TO $account");
+            $this->admin->exec("GRANT SELECT (id,status), REFERENCES ON $identity.tenant TO $account");
+            $this->admin->exec("GRANT SELECT (tenant_id,id), REFERENCES ON $identity.staff TO $account");
+            $this->admin->exec("GRANT SELECT (id), REFERENCES ON $identity.platform_admin TO $account");
+        } catch (\Throwable $error) {
+            $this->admin->exec("DROP USER $account");
+            throw $error;
+        }
+    }
+
+    public function provisionSupportRetention(string $user,#[\SensitiveParameter] string $password,string $host='localhost'): void
+    {
+        if(!preg_match('/\A[a-z][a-z0-9_]{0,31}\z/D',$user)||
+            !preg_match('/\A(?:localhost|[0-9.]+|%)\z/D',$host)||strlen($password)<24) {
+            throw new RuntimeException('Invalid support retention account');
+        }
+        $account=$this->admin->quote($user).'@'.$this->admin->quote($host);
+        $ops=chr(96).$this->prefix.'_ops'.chr(96);
+        $commerce=chr(96).$this->prefix.'_commerce'.chr(96);
+        $this->admin->exec("CREATE USER $account IDENTIFIED BY ".$this->admin->quote($password));
+        try {
+            $this->admin->exec("GRANT SELECT (id,ticket_id,retention_until,redacted_at), UPDATE (ciphertext,wrapped_key,redacted_at) ON $commerce.support_message TO $account");
+            $this->admin->exec("GRANT SELECT (id) ON $commerce.support_ticket TO $account");
+            $this->admin->exec("GRANT INSERT ON $ops.outbox_event TO $account");
+            $this->admin->exec("GRANT INSERT ON $ops.audit_event TO $account");
+            $this->admin->exec("GRANT SELECT (ticket_id) ON $ops.support_legal_hold TO $account");
+        } catch (\Throwable $error) {
+            $this->admin->exec("DROP USER $account");
+            throw $error;
+        }
+    }
+
+    public function provisionSupportGovernanceIdentity(string $user,#[\SensitiveParameter] string $password,string $host='localhost'): void
+    {
+        if(!preg_match('/\A[a-z][a-z0-9_]{0,31}\z/D',$user)||!preg_match('/\A(?:localhost|[0-9.]+|%)\z/D',$host)||strlen($password)<24)
+            throw new RuntimeException('Invalid support governance identity account');
+        $account=$this->admin->quote($user).'@'.$this->admin->quote($host);
+        $schema=chr(96).$this->prefix.'_identity'.chr(96);
+        $this->admin->exec("CREATE USER $account IDENTIFIED BY ".$this->admin->quote($password));
+        try {
+            $this->admin->exec("INSERT IGNORE INTO $schema.permission(id,code,resource,action) VALUES
+                (UNHEX('06000000000040008000000000000001'),'support.legal_hold.place','support.legal_hold','place'),
+                (UNHEX('06000000000040008000000000000002'),'support.legal_hold.release','support.legal_hold','release')");
+            foreach([
+                'verified_session'=>'token_hash,realm,account_id,tenant_id,account_epoch,device_id,device_epoch,bound_branch,device_key_hash,expires_at,revoked_at',
+                'platform_admin'=>'id,status,auth_epoch',
+                'admin_role_member'=>'admin_id,role_id',
+                'admin_role_permission'=>'role_id,permission_id',
+                'permission'=>'id,code'
+            ] as $table=>$columns)$this->admin->exec("GRANT SELECT ($columns) ON $schema.$table TO $account");
+        }catch(\Throwable $error){$this->admin->exec("DROP USER $account");throw $error;}
+    }
+
+    public function provisionSupportTranscriptIdentity(string $user,#[\SensitiveParameter] string $password,string $host='localhost'): void
+    {
+        if(!preg_match('/\A[a-z][a-z0-9_]{0,31}\z/D',$user)||!preg_match('/\A(?:localhost|[0-9.]+|%)\z/D',$host)||strlen($password)<24)
+            throw new RuntimeException('Invalid support transcript identity account');
+        $account=$this->admin->quote($user).'@'.$this->admin->quote($host);
+        $schema=chr(96).$this->prefix.'_identity'.chr(96);
+        $this->admin->exec("CREATE USER $account IDENTIFIED BY ".$this->admin->quote($password));
+        try {
+            $this->admin->exec("INSERT IGNORE INTO $schema.permission(id,code,resource,action) VALUES
+                (UNHEX('06000000000040008000000000000003'),'support.transcript.read','support.transcript','read')");
+            foreach([
+                'verified_session'=>'token_hash,realm,account_id,tenant_id,account_epoch,device_id,device_epoch,bound_branch,device_key_hash,expires_at,revoked_at',
+                'platform_admin'=>'id,status,auth_epoch',
+                'admin_role_member'=>'admin_id,role_id',
+                'admin_role_permission'=>'role_id,permission_id',
+                'permission'=>'id,code'
+            ] as $table=>$columns)$this->admin->exec("GRANT SELECT ($columns) ON $schema.$table TO $account");
+        }catch(\Throwable $error){$this->admin->exec("DROP USER $account");throw $error;}
+    }
+
+    public function provisionSupportTranscriptReader(string $user,#[\SensitiveParameter] string $password,string $host='localhost'): void
+    {
+        if(!preg_match('/\A[a-z][a-z0-9_]{0,31}\z/D',$user)||!preg_match('/\A(?:localhost|[0-9.]+|%)\z/D',$host)||strlen($password)<24)
+            throw new RuntimeException('Invalid support transcript reader account');
+        $account=$this->admin->quote($user).'@'.$this->admin->quote($host);
+        $ops=chr(96).$this->prefix.'_ops'.chr(96);$commerce=chr(96).$this->prefix.'_commerce'.chr(96);
+        $this->admin->exec("CREATE USER $account IDENTIFIED BY ".$this->admin->quote($password));
+        try {
+            $this->admin->exec("GRANT SELECT (id,customer_id,purpose) ON $commerce.support_ticket TO $account");
+            $this->admin->exec("GRANT SELECT (id,ticket_id,sender_kind,ciphertext,nonce,auth_tag,key_ref,wrapped_key,created_at,redacted_at) ON $commerce.support_message TO $account");
+            $this->admin->exec("GRANT INSERT ON $ops.audit_event TO $account");
+        }catch(\Throwable $error){$this->admin->exec("DROP USER $account");throw $error;}
+    }
+
+    public function provisionSupportGovernance(string $user,#[\SensitiveParameter] string $password,string $host='localhost'): void
+    {
+        if(!preg_match('/\A[a-z][a-z0-9_]{0,31}\z/D',$user)||!preg_match('/\A(?:localhost|[0-9.]+|%)\z/D',$host)||strlen($password)<24)
+            throw new RuntimeException('Invalid support governance account');
+        $account=$this->admin->quote($user).'@'.$this->admin->quote($host);
+        $ops=chr(96).$this->prefix.'_ops'.chr(96);$commerce=chr(96).$this->prefix.'_commerce'.chr(96);
+        $this->admin->exec("CREATE USER $account IDENTIFIED BY ".$this->admin->quote($password));
+        try {
+            $this->admin->exec("GRANT SELECT (id), REFERENCES ON $commerce.support_ticket TO $account");
+            $identity=chr(96).$this->prefix.'_identity'.chr(96);
+            $this->admin->exec("GRANT SELECT (id), REFERENCES ON $identity.platform_admin TO $account");
+            $this->admin->exec("GRANT SELECT, INSERT, DELETE ON $ops.support_legal_hold TO $account");
+            $this->admin->exec("GRANT INSERT ON $ops.support_legal_hold_event TO $account");
+            $this->admin->exec("GRANT INSERT ON $ops.audit_event TO $account");
+            $this->admin->exec("GRANT SELECT, INSERT, UPDATE (result_ref,state,expires_at), DELETE ON $ops.idempotency_record TO $account");
+        }catch(\Throwable $error){$this->admin->exec("DROP USER $account");throw $error;}
+    }
+
     // Dedicated support runtime: never grant schema-wide privileges or expert enrollment.
     public function provisionSupport(string $user, #[\SensitiveParameter] string $password, string $host='localhost'): void
     {

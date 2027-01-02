@@ -30,7 +30,8 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
     $draft=json_decode(file_get_contents($dir.'openapi-v1.json'),true,64,JSON_THROW_ON_ERROR);
     $runtime=json_decode(file_get_contents($dir.'k12.openapi.json'),true,64,JSON_THROW_ON_ERROR);
     $expected=['/'=>'get','/health'=>'get','/api/v1/staff/stock/{tenant}/{branch}/{warehouse}/{bucket}'=>'get',
-        '/api/v1/internal/hub/receipts'=>'post'];
+        '/api/v1/internal/hub/receipts'=>'post','/api/v1/admin/support/legal-holds'=>'post',
+        '/api/v1/admin/support/tickets/{id}/messages'=>'get'];
     foreach (['staff','buyer','admin'] as $audience) {
         foreach (['login','mfa','refresh'] as $step) {
             $url=$base.$audience.'/'.$step;
@@ -175,6 +176,79 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
             'proof'=>Totp::code($secret,intdiv(time(),30))]);
     };
     $buyerPair=$buyerLogin();
+    $supportPath='/api/v1/buyer/support/requests';
+    $makeSupportOrder=function(string $customerId,string $tenantId) use ($root): array {
+        $cart=random_bytes(16);$checkout=random_bytes(16);$address=random_bytes(16);$order=random_bytes(16);
+        $order[6]=chr((ord($order[6])&0x0f)|0x40);$order[8]=chr((ord($order[8])&0x3f)|0x80);
+        sql($root,"INSERT INTO scope011_commerce.cart(id,customer_id,state,version) VALUES (?,?,'active',1)",[$cart,$customerId]);
+        sql($root,"INSERT INTO scope011_commerce.checkout(id,cart_id,customer_id,state,idempotency_ref,expires_at) VALUES (?,?,?,'confirmed',?,UTC_TIMESTAMP(6)+INTERVAL 1 DAY)",
+            [$checkout,$cart,$customerId,bin2hex(random_bytes(16))]);
+        sql($root,"INSERT INTO scope011_commerce.customer_address(id,customer_id,protected_address,state) VALUES (?,?,?,'active')",
+            [$address,$customerId,random_bytes(64)]);
+        sql($root,'INSERT INTO scope011_commerce.order_header(tenant_id,id,checkout_id,customer_id,address_ref,state,currency,version) VALUES (?,?,?,?,?,?,?,1)',
+            [$tenantId,$order,$checkout,$customerId,$address,'placed','TRY']);
+        $hex=bin2hex($order);
+        return [$order,substr($hex,0,8).'-'.substr($hex,8,4).'-'.substr($hex,12,4).'-'.substr($hex,16,4).'-'.substr($hex,20,12)];
+    };
+    [$orderBytes,$orderUuid]=$makeSupportOrder($buyer,$t);
+    $foreignBuyer=random_bytes(16);
+    sql($db,"INSERT INTO customer(id,login_normalized,password_hash,status) VALUES (?,?,?,'active')",
+        [$foreignBuyer,'foreign-support@example.test',Credentials::hash(bin2hex(random_bytes(24)))]);
+    [$foreignOrder,$foreignOrderUuid]=$makeSupportOrder($foreignBuyer,$t);
+    $supportPayload=['purpose'=>'order','subject'=>'Order support request','initial_message'=>'Please check this order','order_id'=>$orderUuid];
+    $supportHeaders=['Content-Type: application/json','Authorization: Bearer '.$buyerPair['access_token'],'Idempotency-Key: buyer-support-0001'];
+    $supportReceipt=$hit($supportPath,200,$supportHeaders,json_encode($supportPayload,JSON_THROW_ON_ERROR));
+    if (!preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/D',$supportReceipt['id'])) throw new RuntimeException('Buyer support ticket UUID');
+    $again=$hit($supportPath,200,$supportHeaders,json_encode($supportPayload,JSON_THROW_ON_ERROR));
+    if ($again['id']!==$supportReceipt['id']) throw new RuntimeException('Buyer support idempotent replay');
+    $conflict=$supportPayload;$conflict['subject']='Different subject';
+    $hit($supportPath,409,$supportHeaders,json_encode($conflict,JSON_THROW_ON_ERROR));
+    $duplicateJson='{"purpose":"order","subject":"first subject","subject":"second subject","initial_message":"duplicate field must fail"}';
+    $hit($supportPath,422,['Content-Type: application/json','Authorization: Bearer '.$buyerPair['access_token'],'Idempotency-Key: buyer-support-duplicate'], $duplicateJson);
+    $foreignPayload=$supportPayload;$foreignPayload['order_id']=$foreignOrderUuid;
+    $hit($supportPath,404,['Content-Type: application/json','Authorization: Bearer '.$buyerPair['access_token'],'Idempotency-Key: buyer-support-foreign'],json_encode($foreignPayload,JSON_THROW_ON_ERROR));
+    $hit($supportPath,401,['Content-Type: application/json','Idempotency-Key: buyer-support-no-auth'],json_encode($supportPayload,JSON_THROW_ON_ERROR));
+    $hit($supportPath,405,[],null);
+    $ticket=hex2bin(str_replace('-','',$supportReceipt['id']));
+    $q=$root->prepare('SELECT m.id,m.ciphertext,m.nonce,m.auth_tag,m.key_ref,m.retention_until,t.customer_id,t.purpose FROM scope011_commerce.support_ticket t JOIN scope011_commerce.support_message m ON m.ticket_id=t.id WHERE t.id=?');
+    $q->execute([$ticket]);$envelope=$q->fetch(PDO::FETCH_ASSOC);
+    $aad="kuyumcu/support-message/v1\0".$ticket.$envelope['id'].$buyer."\0".$envelope['purpose'];
+    $plain=openssl_decrypt($envelope['ciphertext'],'aes-256-gcm',hex2bin(getenv('KUYUMCU_SUPPORT_ENCRYPTION_KEY_HEX')),OPENSSL_RAW_DATA,$envelope['nonce'],$envelope['auth_tag'],$aad);
+    $decoded=$plain===false?null:json_decode($plain,true,8,JSON_THROW_ON_ERROR);
+    $check(is_array($decoded)&&$decoded['subject']===$supportPayload['subject']&&$decoded['initial_message']===$supportPayload['initial_message']&&$decoded['order_id']===$orderUuid,
+        'buyer support AES-256-GCM envelope authenticates ticket, message, customer and purpose');
+    $check(strlen($envelope['nonce'])===12&&strlen($envelope['auth_tag'])===16&&strlen($envelope['key_ref'])===16&&
+        $envelope['ciphertext']!==''&&!str_contains($envelope['ciphertext'],$supportPayload['initial_message'])&&
+        strtotime($envelope['retention_until'])>time(),'buyer support stores only bounded authenticated ciphertext and retention metadata');
+    $q=$root->prepare('SELECT COUNT(*) FROM scope011_commerce.support_ticket WHERE customer_id=?');$q->execute([$buyer]);$ticketCount=(int)$q->fetchColumn();
+    $q=$root->prepare("SELECT COUNT(*) FROM scope011_ops.outbox_event WHERE aggregate_ref=? AND type='support.ticket.created'");$q->execute([$ticket]);$outboxCount=(int)$q->fetchColumn();
+    $q=$root->prepare("SELECT COUNT(*) FROM scope011_ops.audit_event WHERE scope_ref=? AND actor_ref=? AND action='buyer.support.ticket.create' AND result='created'");$q->execute([$buyer,$buyer]);$createAudit=(int)$q->fetchColumn();
+    $q=$root->prepare("SELECT COUNT(*) FROM scope011_ops.audit_event WHERE scope_ref=? AND actor_ref=? AND action='buyer.support.ticket.replay' AND result='returned'");$q->execute([$buyer,$buyer]);$replayAudit=(int)$q->fetchColumn();
+    $q=$root->prepare("SELECT COUNT(*) FROM scope011_ops.audit_event WHERE scope_ref=? AND actor_ref=? AND action='buyer.support.ticket.create' AND result='denied'");$q->execute([$buyer,$buyer]);$deniedAudit=(int)$q->fetchColumn();
+    $check($ticketCount===1&&$outboxCount===1&&$createAudit===1&&$replayAudit===1&&$deniedAudit===2,
+        'buyer support ticket, outbox and append-only create/replay/denial audit committed consistently');
+    $q=$root->prepare('UPDATE scope011_commerce.support_message SET created_at=UTC_TIMESTAMP(6)-INTERVAL 2 DAY,retention_until=UTC_TIMESTAMP(6)-INTERVAL 1 SECOND,wrapped_key=REPEAT(CHAR(87),48) WHERE id=?');
+    $q->execute([$envelope['id']]);
+    $retentionWorker=new \Kuyumcu\Http\SupportRetentionWorker($con->supportRetention(),'scope011');
+    $redacted=$retentionWorker->redactExpired(10);
+    $redactedAgain=$retentionWorker->redactExpired(10);
+    $q=$root->prepare('SELECT ciphertext,wrapped_key,redacted_at FROM scope011_commerce.support_message WHERE id=?');$q->execute([$envelope['id']]);$redaction=$q->fetch(PDO::FETCH_ASSOC);
+    $q=$root->prepare("SELECT COUNT(*) FROM scope011_ops.outbox_event WHERE aggregate_ref=? AND type='support.message.redacted'");$q->execute([$envelope['id']]);$redactionEvents=(int)$q->fetchColumn();
+    $q=$root->prepare("SELECT COUNT(*) FROM scope011_ops.audit_event WHERE scope_ref=? AND actor_ref=? AND action='support.message.retention_redact' AND result='redacted'");$q->execute([$ticket,str_repeat("\0",16)]);$redactionAudit=(int)$q->fetchColumn();
+    $check($redacted===1&&$redactedAgain===0&&$redaction['ciphertext']===null&&$redaction['redacted_at']!==null&&$redactionEvents===1&&$redactionAudit===1,
+        'expired buyer support ciphertext redacted once with outbox event');
+    $supportDb=$con->buyerSupport();
+    $retentionDb=$con->supportRetention();
+    $supportIdentity=$con->buyerSupportIdentity();
+    try {$supportIdentity->query('SELECT password_hash FROM customer');throw new RuntimeException('Buyer session reader exposed password hashes');}
+    catch(PDOException $e){if(!in_array((int)($e->errorInfo[1]??0),[1044,1142,1143],true))throw $e;}
+    foreach (['SELECT ciphertext FROM scope011_commerce.support_message','UPDATE scope011_commerce.support_message SET ciphertext=NULL','DELETE FROM scope011_commerce.support_message','SELECT password_hash FROM scope011_identity.customer'] as $deniedSql) {
+        try {$supportDb->query($deniedSql);throw new RuntimeException('Buyer support privilege escalation');}
+        catch(PDOException $e){if(!in_array((int)($e->errorInfo[1]??0),[1044,1142,1143],true))throw $e;}
+    }
+    try {$retentionDb->query('SELECT ciphertext FROM scope011_commerce.support_message');throw new RuntimeException('Retention worker can read ciphertext');}
+    catch(PDOException $e){if(!in_array((int)($e->errorInfo[1]??0),[1044,1142,1143],true))throw $e;}
+    $check(true,'buyer support and retention accounts cannot read ciphertext; session reader cannot read password hashes');
     $buyerRefresh=['refresh_token'=>$buyerPair['refresh_token']];
     $post('admin/refresh',$buyerRefresh,401);
     // Force failure after consumption but before the replacement can persist.
@@ -258,6 +332,127 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
     };
     $post('admin/mfa',$assertion('https://other.example.test'),401);
     $adminPair=$post('admin/mfa',$assertion('https://admin.example.test'));
+
+    $transcriptOpsConnection=$con->supportTranscriptReader();
+    try{$transcriptOpsConnection->query('SELECT id FROM scope011_ops.audit_event LIMIT 1');throw new RuntimeException('Transcript reader can inspect audit log');}
+    catch(PDOException $error){if(!in_array($error->errorInfo[1]??0,[1142,1143],true))throw $error;}
+    try{$transcriptOpsConnection->exec('UPDATE scope011_commerce.support_message SET ciphertext=ciphertext LIMIT 1');throw new RuntimeException('Transcript reader can mutate messages');}
+    catch(PDOException $error){if(!in_array($error->errorInfo[1]??0,[1142,1143],true))throw $error;}
+    $transcriptIdentityConnection=$con->supportTranscriptIdentity();
+    try{$transcriptIdentityConnection->exec('UPDATE scope011_identity.platform_admin SET status=status LIMIT 1');throw new RuntimeException('Transcript identity can mutate admins');}
+    catch(PDOException $error){if(!in_array($error->errorInfo[1]??0,[1142,1143],true))throw $error;}
+    $check(true,'transcript reader can only read scoped encrypted columns and append audit; identity account is read-only');
+
+    $buyerPairForTranscript=$buyerLogin();
+    $transcriptPayload=['purpose'=>'account','subject'=>'Transcript read test','initial_message'=>'Encrypted support message must be audited before decryption'];
+    $transcriptTicket=$hit('/api/v1/buyer/support/requests',200,
+        ['Content-Type: application/json','Authorization: Bearer '.$buyerPairForTranscript['access_token'],'Idempotency-Key: buyer-support-transcript-read-0001'],
+        json_encode($transcriptPayload,JSON_THROW_ON_ERROR));
+    $transcriptTicketBytes=hex2bin(str_replace('-','',$transcriptTicket['id']));
+    $transcriptMessageQuery=$root->prepare('SELECT id FROM scope011_commerce.support_message WHERE ticket_id=?');
+    $transcriptMessageQuery->execute([$transcriptTicketBytes]);$transcriptMessage=$transcriptMessageQuery->fetchColumn();
+    if(!is_string($transcriptMessage)||strlen($transcriptMessage)!==16)throw new RuntimeException('Support transcript test message missing');
+    $transcriptPath='/api/v1/admin/support/tickets/'.$transcriptTicket['id'].'/messages';
+    $transcriptReasonDigest=hash('sha256','approved support transcript review case 2027-01');
+    $transcriptReasonBytes=hex2bin($transcriptReasonDigest);
+    $transcriptReasonHeader='X-Access-Reason-Digest: '.$transcriptReasonDigest;
+    $deniedTranscript=$hit($transcriptPath,403,['Authorization: Bearer '.$adminPair['access_token'],$transcriptReasonHeader],null,true,'127.0.0.11');
+    $transcriptAudit=$root->prepare("SELECT COUNT(*) FROM scope011_ops.audit_event WHERE scope_ref=? AND action='support.transcript.message.read'");
+    $transcriptAudit->execute([$transcriptMessage]);
+    $deniedTicketAudit=$root->prepare("SELECT COUNT(*) FROM scope011_ops.audit_event WHERE scope_ref=? AND action='support.transcript.read' AND result='denied'");
+    $deniedTicketAudit->execute([$transcriptTicketBytes]);
+    $check($deniedTranscript['code']==='forbidden'&&(int)$transcriptAudit->fetchColumn()===0&&(int)$deniedTicketAudit->fetchColumn()===1,
+        'support transcript read denied without entitlement, ticket-level denial audited and no message read recorded');
+    $transcriptRole=random_bytes(16);
+    sql($root,"INSERT INTO scope011_identity.admin_role(id,code,permission_version) VALUES (?,?,1)",[$transcriptRole,'support-transcript-read-test']);
+    $permissionQuery=$root->prepare('SELECT id FROM scope011_identity.permission WHERE code=?');
+    $permissionQuery->execute(['support.transcript.read']);$transcriptPermission=$permissionQuery->fetchColumn();
+    if(!is_string($transcriptPermission)||strlen($transcriptPermission)!==16)throw new RuntimeException('Support transcript permission seed missing');
+    sql($root,'INSERT INTO scope011_identity.admin_role_permission(role_id,permission_id) VALUES (?,?)',[$transcriptRole,$transcriptPermission]);
+    sql($root,'INSERT INTO scope011_identity.admin_role_member(admin_id,role_id) VALUES (?,?)',[$admin,$transcriptRole]);
+    $missingReason=$hit($transcriptPath,422,['Authorization: Bearer '.$adminPair['access_token']],null,true,'127.0.0.12');
+    $check($missingReason['code']==='invalid_reason_digest','transcript reader requires a case-reason digest before reading');
+    $transcriptRead=$hit($transcriptPath,200,['Authorization: Bearer '.$adminPair['access_token'],$transcriptReasonHeader],null,true,'127.0.0.13');
+    $check($transcriptRead['count']===1&&$transcriptRead['messages'][0]['subject']===$transcriptPayload['subject']&&
+        $transcriptRead['messages'][0]['message']===$transcriptPayload['initial_message']&&$transcriptRead['messages'][0]['redacted']===false,
+        'authorized transcript read decrypts the KMS-compatible AES-GCM envelope');
+    $transcriptAudit->execute([$transcriptMessage]);
+    $check((int)$transcriptAudit->fetchColumn()===1,
+        'each decrypted support message has one access audit committed before response');
+    $envelopeQuery=$root->prepare('SELECT ciphertext,nonce,auth_tag,key_ref,wrapped_key FROM scope011_commerce.support_message WHERE id=?');
+    $envelopeQuery->execute([$transcriptMessage]);$auditEnvelope=$envelopeQuery->fetch(PDO::FETCH_ASSOC);
+    $envelopeAuditBytes="kuyumcu/support-envelope-audit/v1\0";
+    foreach(['ciphertext','nonce','auth_tag','key_ref','wrapped_key'] as $field){
+        $value=$auditEnvelope[$field]??'';
+        if(!is_string($value))throw new RuntimeException('Support envelope audit fixture is invalid');
+        $envelopeAuditBytes.=pack('N',strlen($value)).$value;
+    }
+    $envelopeAuditDigest=hash('sha256',$envelopeAuditBytes,true);
+    $expectedTranscriptAudit=hash('sha256',"kuyumcu/support-transcript/read/v2\0".$transcriptTicketBytes.$transcriptMessage.$admin.$transcriptReasonBytes.$envelopeAuditDigest,true);
+    $auditDigestQuery=$root->prepare("SELECT digest FROM scope011_ops.audit_event WHERE scope_ref=? AND actor_ref=? AND action='support.transcript.message.read' AND result='authorized'");
+    $auditDigestQuery->execute([$transcriptMessage,$admin]);$storedTranscriptAudit=$auditDigestQuery->fetchColumn();
+    $check(is_string($storedTranscriptAudit)&&hash_equals($expectedTranscriptAudit,$storedTranscriptAudit),
+        'transcript access audit binds ciphertext, nonce, tag, key reference and wrapped-key envelope');
+    $hit($transcriptPath,401,['Authorization: Bearer '.$token,$transcriptReasonHeader],null,true,'127.0.0.14');
+    $buyerPairForHold=$buyerLogin();
+    $holdPayload=['purpose'=>'account','subject'=>'Legal hold test','initial_message'=>'Retention must pause while a legal hold is active'];
+    $holdTicket=$hit('/api/v1/buyer/support/requests',200,
+        ['Content-Type: application/json','Authorization: Bearer '.$buyerPairForHold['access_token'],'Idempotency-Key: buyer-support-legal-hold-0001'],
+        json_encode($holdPayload,JSON_THROW_ON_ERROR));
+    $holdTicketBytes=hex2bin(str_replace('-','',$holdTicket['id']));
+    $holdMessageQuery=$root->prepare('SELECT id FROM scope011_commerce.support_message WHERE ticket_id=?');
+    $holdMessageQuery->execute([$holdTicketBytes]);$holdMessage=$holdMessageQuery->fetchColumn();
+    if(!is_string($holdMessage)||strlen($holdMessage)!==16)throw new RuntimeException('Support legal hold test message missing');
+    $root->prepare('UPDATE scope011_commerce.support_message SET created_at=UTC_TIMESTAMP(6)-INTERVAL 2 DAY,retention_until=UTC_TIMESTAMP(6)-INTERVAL 1 SECOND,wrapped_key=REPEAT(CHAR(87),48) WHERE id=?')->execute([$holdMessage]);
+    $holdPath='/api/v1/admin/support/legal-holds';
+    $holdCommand=['action'=>'place','ticket_id'=>$holdTicket['id'],'reason_digest'=>hash('sha256','test legal basis')];
+    $holdHeaders=['Content-Type: application/json','Authorization: Bearer '.$adminPair['access_token'],'Idempotency-Key: support-legal-hold-place-0001'];
+    $deniedHold=$hit($holdPath,403,['Content-Type: application/json','Authorization: Bearer '.$adminPair['access_token'],'Idempotency-Key: support-legal-hold-denied-0001'],json_encode($holdCommand,JSON_THROW_ON_ERROR));
+    $deniedAuditQuery=$root->prepare("SELECT COUNT(*) FROM scope011_ops.audit_event WHERE scope_ref=? AND actor_ref=? AND action='support.legal_hold.place' AND result='denied'");
+    $deniedAuditQuery->execute([$holdTicketBytes,$admin]);$deniedAuditCount=(int)$deniedAuditQuery->fetchColumn();
+    $check($deniedHold['code']==='forbidden'&&$deniedAuditCount===1,'missing legal-hold entitlement is denied and audited');
+    $holdRole=random_bytes(16);
+    sql($root,"INSERT INTO scope011_identity.admin_role(id,code,permission_version) VALUES (?,?,1)",[$holdRole,'support-legal-hold-test']);
+    foreach(['support.legal_hold.place','support.legal_hold.release'] as $permissionCode){
+        $permissionQuery=$root->prepare('SELECT id FROM scope011_identity.permission WHERE code=?');
+        $permissionQuery->execute([$permissionCode]);$permissionId=$permissionQuery->fetchColumn();
+        if(!is_string($permissionId)||strlen($permissionId)!==16)throw new RuntimeException('Support legal hold permission seed missing');
+        sql($root,'INSERT INTO scope011_identity.admin_role_permission(role_id,permission_id) VALUES (?,?)',[$holdRole,$permissionId]);
+    }
+    sql($root,'INSERT INTO scope011_identity.admin_role_member(admin_id,role_id) VALUES (?,?)',[$admin,$holdRole]);
+    $placed=$hit($holdPath,200,$holdHeaders,json_encode($holdCommand,JSON_THROW_ON_ERROR));
+    $placedReplay=$hit($holdPath,200,$holdHeaders,json_encode($holdCommand,JSON_THROW_ON_ERROR));
+    $check($placed['state']==='placed'&&$placedReplay['state']==='replayed'&&$placedReplay['id']===$placed['id'],
+        'admin entitlement and idempotent legal hold placement');
+    $duplicateHold=$hit($holdPath,409,['Content-Type: application/json','Authorization: Bearer '.$adminPair['access_token'],'Idempotency-Key: support-legal-hold-place-0002'],json_encode($holdCommand,JSON_THROW_ON_ERROR));
+    $check($duplicateHold['code']==='hold_exists','only one active legal hold per support ticket');
+    $retentionForHold=new \Kuyumcu\Http\SupportRetentionWorker($con->supportRetention(),'scope011');
+    $heldRedactions=$retentionForHold->redactExpired(10);
+    $holdCipherQuery=$root->prepare('SELECT ciphertext,wrapped_key,redacted_at FROM scope011_commerce.support_message WHERE id=?');
+    $holdCipherQuery->execute([$holdMessage]);$heldCipher=$holdCipherQuery->fetch(PDO::FETCH_ASSOC);
+    $check($heldCipher['ciphertext']!==null&&$heldCipher['wrapped_key']!==null&&$heldCipher['redacted_at']===null,
+        'active legal hold prevents expired support-message redaction');
+    $releaseCommand=['action'=>'release','ticket_id'=>$holdTicket['id'],'reason_digest'=>hash('sha256','test release authority')];
+    $released=$hit($holdPath,200,['Content-Type: application/json','Authorization: Bearer '.$adminPair['access_token'],'Idempotency-Key: support-legal-hold-release-0001'],json_encode($releaseCommand,JSON_THROW_ON_ERROR));
+    $afterRelease=$retentionForHold->redactExpired(10);
+    $holdCipherQuery->execute([$holdMessage]);$releasedCipher=$holdCipherQuery->fetch(PDO::FETCH_ASSOC);
+    $holdEventQuery=$root->prepare("SELECT COUNT(*) FROM scope011_ops.support_legal_hold_event WHERE ticket_id=?");
+    $holdEventQuery->execute([$holdTicketBytes]);$holdEventCount=(int)$holdEventQuery->fetchColumn();
+    $check($released['state']==='released'&&$afterRelease===1&&$releasedCipher['ciphertext']===null&&$releasedCipher['wrapped_key']===null&&$holdEventCount===2,
+        'legal hold release is audited and retention resumes exactly once');
+    $missingTranscript='/api/v1/admin/support/tickets/'.sprintf('%08x-%04x-4%03x-8%03x-%012x',1,1,1,1,1).'/messages';
+    $hit($missingTranscript,404,['Authorization: Bearer '.$adminPair['access_token'],$transcriptReasonHeader],null,true,'127.0.0.15');
+    $root->prepare('UPDATE scope011_commerce.support_message SET created_at=UTC_TIMESTAMP(6)-INTERVAL 2 DAY,retention_until=UTC_TIMESTAMP(6)-INTERVAL 1 SECOND WHERE id=?')
+        ->execute([$transcriptMessage]);
+    $transcriptRedactedCount=$retentionForHold->redactExpired(10);
+    $redactedTranscript=$hit($transcriptPath,200,['Authorization: Bearer '.$adminPair['access_token'],$transcriptReasonHeader],null,true,'127.0.0.16');
+    $transcriptAudit->execute([$transcriptMessage]);
+    $check($transcriptRedactedCount===1&&$redactedTranscript['count']===1&&$redactedTranscript['messages'][0]['redacted']===true&&
+        !isset($redactedTranscript['messages'][0]['message'])&&(int)$transcriptAudit->fetchColumn()===2,
+        'retention-redacted transcript reveals no plaintext and records each subsequent message access');
+    $missingRelease=$hit($holdPath,409,['Content-Type: application/json','Authorization: Bearer '.$adminPair['access_token'],'Idempotency-Key: support-legal-hold-release-0002'],json_encode($releaseCommand,JSON_THROW_ON_ERROR));
+    $check($missingRelease['code']==='hold_missing','cannot release an absent legal hold');
+    $hit($holdPath,401,['Content-Type: application/json','Idempotency-Key: support-legal-hold-no-auth'],json_encode($holdCommand,JSON_THROW_ON_ERROR));
     $renewed=$post('admin/refresh',['refresh_token'=>$adminPair['refresh_token']]);
     $read($renewed['access_token'],404);
     $check($store->resolve($renewed['access_token'],Realm::Admin)?->id===$admin,'admin ES256 origin and separate refresh audience');

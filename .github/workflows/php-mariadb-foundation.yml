@@ -1,4 +1,10 @@
 name: PHP MariaDB foundation
+# Keep only the newest run for each workflow, event and branch.
+# Push and pull_request remain independent so both acceptance gates execute.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
+
 on:
   push:
   pull_request:
@@ -50,7 +56,17 @@ jobs:
           /tmp/k12check/bin/pip install -q openapi-spec-validator==0.7.2
           /tmp/k12check/bin/openapi-spec-validator contracts/k12.openapi.json
           php -l index.php
+          php -l bootstrap.php
           php -l src/Http/Kernel.php
+          php -l src/Http/BuyerSupportService.php
+          php -l src/Http/SupportRetentionWorker.php
+          php -l src/Http/SupportLegalHoldService.php
+          php -l src/Http/SupportTranscriptReader.php
+          php -l src/Http/AwsKmsDataKeyProvider.php
+          php -l tests/integration/support_kms_provider.php
+          php -l bin/support-retention.php
+          php -l bin/support-kms-check.php
+          php -l bin/provision-support-transcript.php
           php -l tests/integration/http.php
           echo 'PASS K12 Composer absent and OpenAPI validated'
       - name: Lint and integration
@@ -74,6 +90,9 @@ jobs:
           php -l tests/integration/seller_verification.php
           php -l tests/integration/security.php
           php tests/integration/security.php
+          php tests/integration/support_kms_provider.php
+          php -l tests/integration/http_sessions.php
+          php -l tests/integration/http.php
 
   hub-contract:
     runs-on: ubuntu-24.04

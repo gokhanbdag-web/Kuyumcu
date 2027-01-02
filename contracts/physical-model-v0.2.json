@@ -1,5 +1,5 @@
 {
-  "version": "0.3.4",
+  "version": "0.3.7",
   "domains": {
     "identity": "k06_identity",
     "catalog": "k06_catalog",
@@ -8,12 +8,12 @@
     "ops": "k06_ops"
   },
   "metrics": {
-    "tables": 177,
-    "columns": 1225,
-    "fks": 382,
-    "unique": 114,
-    "checks": 69,
-    "indexes": 465
+    "tables": 179,
+    "columns": 1238,
+    "fks": 386,
+    "unique": 115,
+    "checks": 71,
+    "indexes": 468
   },
   "tables": {
     "tenant": {
@@ -15109,6 +15109,11 @@
           "null": false
         },
         {
+          "n": "wrapped_key",
+          "t": "MEDIUMBLOB",
+          "null": true
+        },
+        {
           "n": "created_at",
           "t": "DATETIME(6)",
           "null": false
@@ -15191,7 +15196,8 @@
         "(sender_kind='buyer' AND sender_customer_id IS NOT NULL AND sender_tenant_id IS NULL AND sender_staff_id IS NULL AND sender_admin_id IS NULL) OR (sender_kind='seller' AND sender_customer_id IS NULL AND sender_tenant_id IS NOT NULL AND sender_staff_id IS NOT NULL AND sender_admin_id IS NULL) OR (sender_kind='support' AND sender_customer_id IS NULL AND ((sender_tenant_id IS NOT NULL AND sender_staff_id IS NOT NULL AND sender_admin_id IS NULL) OR (sender_tenant_id IS NULL AND sender_staff_id IS NULL AND sender_admin_id IS NOT NULL)))",
         "(redacted_at IS NULL AND ciphertext IS NOT NULL AND OCTET_LENGTH(ciphertext) > 0) OR (redacted_at IS NOT NULL AND ciphertext IS NULL)",
         "retention_until > created_at",
-        "redacted_at IS NULL OR redacted_at >= created_at"
+        "redacted_at IS NULL OR redacted_at >= created_at",
+        "wrapped_key IS NULL OR OCTET_LENGTH(wrapped_key) <= 8192"
       ],
       "idx": [
         [
@@ -15211,6 +15217,148 @@
         [
           "sender_admin_id"
         ]
+      ]
+    },
+    "support_legal_hold": {
+      "domain": "ops",
+      "keys": [
+        "id"
+      ],
+      "cols": [
+        {
+          "n": "id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "ticket_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "actor_admin_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "reason_digest",
+          "t": "BINARY(32)",
+          "null": false
+        },
+        {
+          "n": "placed_at",
+          "t": "DATETIME(6)",
+          "null": false
+        }
+      ],
+      "fk": [
+        {
+          "l": [
+            "ticket_id"
+          ],
+          "target": "support_ticket",
+          "r": [
+            "id"
+          ]
+        },
+        {
+          "l": [
+            "actor_admin_id"
+          ],
+          "target": "platform_admin",
+          "r": [
+            "id"
+          ]
+        }
+      ],
+      "u": [
+        [
+          "ticket_id"
+        ]
+      ],
+      "idx": [
+        [
+          "actor_admin_id",
+          "placed_at"
+        ]
+      ],
+      "checks": []
+    },
+    "support_legal_hold_event": {
+      "domain": "ops",
+      "keys": [
+        "id"
+      ],
+      "cols": [
+        {
+          "n": "id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "hold_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "ticket_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "actor_admin_id",
+          "t": "BINARY(16)",
+          "null": false
+        },
+        {
+          "n": "action",
+          "t": "VARCHAR(32)",
+          "null": false
+        },
+        {
+          "n": "reason_digest",
+          "t": "BINARY(32)",
+          "null": false
+        },
+        {
+          "n": "created_at",
+          "t": "DATETIME(6)",
+          "null": false
+        }
+      ],
+      "fk": [
+        {
+          "l": [
+            "ticket_id"
+          ],
+          "target": "support_ticket",
+          "r": [
+            "id"
+          ]
+        },
+        {
+          "l": [
+            "actor_admin_id"
+          ],
+          "target": "platform_admin",
+          "r": [
+            "id"
+          ]
+        }
+      ],
+      "u": [],
+      "idx": [
+        [
+          "ticket_id",
+          "created_at"
+        ],
+        [
+          "actor_admin_id",
+          "created_at"
+        ]
+      ],
+      "checks": [
+        "action IN ('placed','released')"
       ]
     }
   },

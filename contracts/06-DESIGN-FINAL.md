@@ -1,3 +1,21 @@
+# K06/60 — final sonlu tasarım incelemesi · v0.3.7 · 02.01.2027
+
+**Karar:** K06'nın mimari tasarım, semantik sözleşme ve izole teknik prototip kapsamı PR #19 adayı üzerinde tamamlandı. Güncel kabul ve A01–A13 gerekçeleri [06-FINAL-ARCHITECTURE-ACCEPTANCE.md](06-FINAL-ARCHITECTURE-ACCEPTANCE.md) içindedir. Bu karar production activation, tüm runtime API handlers veya bütün programın tamamlandığı anlamına gelmez.
+
+Güncel aday: **179 tablo / 1.238 kolon / 386 FK / 115 unique / 71 CHECK / 468 indeks; OpenAPI 118 operasyon / 115 path / 130 schema**. Semantic catalogue 29 profile ile 179/179 tablo ve 118/118 operasyonu izler. A01–A13 tasarım/prototip değerlendirmesi tamamlandı. Exact source evidence SHA `41f996ef319ff6f134487c306b3c02faad624007`: Push 5/5 ve PR 5/5 başarılı job; 10 ham logun tamamında expected/actual source HEAD eşleşti.
+
+A09 kararı bağlayıcı EKOSİSTEM-01 ile uyumludur: KodPazar tek entegrasyon Hub'ıdır; pazaryerleri birbirine bağlanmaz; her store/stock scope için tek etkin yazıcı vardır; Kuyumcu private ERP ve own-online ledger sınırını korur. Proje tamamlanmadan kullanıcıdan ara mimari kabulü istenmez.
+
+Canlı AWS/IAM, gerçek provider/device, tüm operasyonların production handler/state enforcement'ı, signed production quote-to-ledger, bağımsız güvenlik denetimi, off-site DR/RPO/RTO, pilot ve production signing kendi planlı oturumlarında yürütülür. Bunlar K06'nın tasarım/fixture kapsamı tamamlandı diye yapılmış sayılmaz. PR #19 normal merge ve exact Main CI son repo entegrasyon kapısıdır; o kapı geçmeden K06 Main'e entegre/kapalı veya K07 başlamış sayılmaz.
+
+---
+
+# Historical finite-review candidates
+
+Older v0.3.4 and v0.2.x notes below are retained as history; the 02.01.2027 v0.3.7 acceptance file above is authoritative.
+
+---
+
 ## 30.12.2026 — v0.2.9 source-right invariant addendum (candidate; not accepted)
 
 The physical-model candidate advances to v0.2.9 without changing the 176/1,204/372/107/63/456 structural metrics or the 115 OpenAPI operations / 124 schemas. A01/A10/A11 now explicitly persist the rule that source_sync is a right valid only for api_continuous grants. MariaDB fixture triggers reject scope INSERT/UPDATE under another capability and reject capability downgrade while a source_sync scope exists. The new exact-engine test is prototypes/session06/source_scope_rights_probe.py. Production trusted resolver and per-request grant/consent/revocation checks remain mandatory. The v0.2.9 exact-head Push/PR CI passed 8/8 at 53cfb327fdac3844649649c3c6330492549bd98c; Main CI remains unrun because the PR is open. I02 now enumerates all 176 tables, but this is still structural coverage and domain triage, not full semantic review. User architecture acceptance remains required; K06 open, K07 not started.

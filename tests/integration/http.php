@@ -15,6 +15,40 @@ require_once __DIR__.'/http_contract.php';
     (new Grants($root,'scope011'))->provisionHttpAuth('scope011_http_auth',$authPass,'%');
     putenv('KUYUMCU_HTTP_AUTH_USER=scope011_http_auth');
     putenv('KUYUMCU_HTTP_AUTH_PASSWORD='.$authPass);
+    $buyerSupportPass=bin2hex(random_bytes(24));
+    (new Grants($root,'scope011'))->provisionBuyerSupport('scope011_buyer_support',$buyerSupportPass,'%');
+    putenv('KUYUMCU_BUYER_SUPPORT_USER=scope011_buyer_support');
+    putenv('KUYUMCU_BUYER_SUPPORT_PASSWORD='.$buyerSupportPass);
+    $buyerIdentityPass=bin2hex(random_bytes(24));
+    (new Grants($root,'scope011'))->provisionBuyerSupportIdentity('scope011_buyer_support_identity',$buyerIdentityPass,'%');
+    putenv('KUYUMCU_BUYER_SUPPORT_IDENTITY_USER=scope011_buyer_support_identity');
+    putenv('KUYUMCU_BUYER_SUPPORT_IDENTITY_PASSWORD='.$buyerIdentityPass);
+    putenv('KUYUMCU_SUPPORT_KEY_PROVIDER=local-test');
+putenv('KUYUMCU_SUPPORT_ALLOW_LOCAL_TEST=1');
+    putenv('KUYUMCU_SUPPORT_ENCRYPTION_KEY_HEX='.bin2hex(random_bytes(32)));
+    putenv('KUYUMCU_SUPPORT_KEY_REF_HEX='.bin2hex(random_bytes(16)));
+    putenv('KUYUMCU_SUPPORT_RETENTION_DAYS=365');
+    $retentionPass=bin2hex(random_bytes(24));
+    (new Grants($root,'scope011'))->provisionSupportRetention('scope011_support_retention',$retentionPass,'%');
+    putenv('KUYUMCU_SUPPORT_RETENTION_USER=scope011_support_retention');
+    putenv('KUYUMCU_SUPPORT_RETENTION_PASSWORD='.$retentionPass);
+    $governancePass=bin2hex(random_bytes(24));
+    (new Grants($root,'scope011'))->provisionSupportGovernance('scope011_support_governance',$governancePass,'%');
+    putenv('KUYUMCU_SUPPORT_GOVERNANCE_USER=scope011_support_governance');
+    putenv('KUYUMCU_SUPPORT_GOVERNANCE_PASSWORD='.$governancePass);
+    $governanceIdentityPass=bin2hex(random_bytes(24));
+    (new Grants($root,'scope011'))->provisionSupportGovernanceIdentity('scope011_support_gov_id',$governanceIdentityPass,'%');
+    putenv('KUYUMCU_SUPPORT_GOVERNANCE_IDENTITY_USER=scope011_support_gov_id');
+    putenv('KUYUMCU_SUPPORT_GOVERNANCE_IDENTITY_PASSWORD='.$governanceIdentityPass);
+
+    $transcriptPass=bin2hex(random_bytes(24));
+    (new Grants($root,'scope011'))->provisionSupportTranscriptReader('scope011_support_transcript',$transcriptPass,'%');
+    putenv('KUYUMCU_SUPPORT_TRANSCRIPT_READER_USER=scope011_support_transcript');
+    putenv('KUYUMCU_SUPPORT_TRANSCRIPT_READER_PASSWORD='.$transcriptPass);
+    $transcriptIdentityPass=bin2hex(random_bytes(24));
+    (new Grants($root,'scope011'))->provisionSupportTranscriptIdentity('scope011_support_transcript_id',$transcriptIdentityPass,'%');
+    putenv('KUYUMCU_SUPPORT_TRANSCRIPT_IDENTITY_USER=scope011_support_transcript_id');
+    putenv('KUYUMCU_SUPPORT_TRANSCRIPT_IDENTITY_PASSWORD='.$transcriptIdentityPass);
     putenv('KUYUMCU_MFA_KEY_HEX='.bin2hex($key));
     putenv('KUYUMCU_DUMMY_HASH='.\Kuyumcu\Identity\Credentials::hash(bin2hex(random_bytes(24))));
     putenv('KUYUMCU_ADMIN_RP=admin.example.test');
@@ -31,7 +65,12 @@ require_once __DIR__.'/http_contract.php';
         if ($code!==$expected) throw new RuntimeException("HTTP $code expected $expected for ".substr($path,0,20));
         $size=curl_getinfo($curl,CURLINFO_HEADER_SIZE);
         $data=json_decode(substr($reply,$size),true,8,JSON_THROW_ON_ERROR);
-        if (!preg_match('/^[0-9a-f]{32}$/D',$data['request_id']??'') ||
+        $buyerRoute=$path==='/api/v1/buyer/support/requests';
+        if ($buyerRoute) {
+            if (!preg_match('/^[0-9a-f]{32}$/D',$id=trim((string)($data['correlation_id']??''))) &&
+                !preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/D',$id)) throw new RuntimeException('buyer support correlation');
+            if (!preg_match('/^x-request-id: [0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\r?$/mi',substr($reply,0,$size))) throw new RuntimeException('request header correlation');
+        } elseif (!preg_match('/^[0-9a-f]{32}$/D',$data['request_id']??'') ||
             !str_contains(strtolower(substr($reply,0,$size)),'x-request-id: '.$data['request_id'])) throw new RuntimeException('correlation');
         if ($expected===429) $check(str_contains(strtolower($reply),'retry-after:'),'Retry-After');
         checkK12Response($path,$body===null?'get':'post',$code,substr($reply,0,$size),$data);

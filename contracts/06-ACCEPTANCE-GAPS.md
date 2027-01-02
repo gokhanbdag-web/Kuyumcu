@@ -1,7 +1,75 @@
+# K06/60 — güncel kabul ayrımı · 02.01.2027
+
+**K06 sonlu tasarım/prototip kapsamı PR #19 v0.3.7 adayında tamamlandı.** A01–A13 kabul disposition, semantik kararlar ve exact-head log kanıtı [final architecture acceptance](06-FINAL-ARCHITECTURE-ACCEPTANCE.md) içinde kayıtlıdır. Current model: 179 tables / 1,238 columns / 386 FK / 115 unique / 71 CHECK / 468 indexes; OpenAPI 118 operations / 115 paths / 130 schemas.
+
+## K06 scope: completed on candidate
+
+- A01/A02: 29 invariant profile, 179/179 table and 118/118 operation mapping; explicit owner, actor, scope, idempotency, audit and fail-closed contract rules; selector binding and anonymous/public allow-list.
+- A03/A04: decimal/unit and immutable journal rules; captured-payment/own-order quote evidence; sole-writer stock, bounded allocations, offline lease epoch/cursor and replay/close boundaries.
+- A05: native Windows WPF + encrypted SQLite/SQLCipher/DPAPI probe and isolated signed test MSI installation lifecycle.
+- A06: typed buyer support, KMS adapter contract, retention and legal-hold serialization, admin transcript read, message-scoped audit before decrypt, redaction marker, least-privilege DB identities.
+- A07/A08: isolated MariaDB PITR/encrypted backup fixtures; G01–G12 public projection/SEO/consent contracts.
+- A09/A10/A11/A12: binding single-Hub/one-stock-writer architecture; source grant/capability distinction; migration identity/quarantine/cutover model; device/fiscal evidence and one-use retry contract.
+- A13: exact-head Push/PR evidence commit `41f996ef319ff6f134487c306b3c02faad624007`, six workflow runs, ten successful jobs and ten inspected raw logs with matching expected/actual source SHA.
+
+## Later-session delivery gates (not K06 blockers)
+
+These remain mandatory project work, but do not reopen the finite K06 design task: live AWS/IAM/KMS account and key lifecycle; transcript file export if/when required by product/legal policy; production route handlers and state transitions for all APIs; signed quote-to-ledger service; real KodPazar/Google/payment/shipping/bank/fiscal/ERP providers; actual hardware and customer pilot; production signing/updater; independent penetration/security assessment; immutable off-site backups, independent key custody and measured RPO/RTO. Their owners remain the numbered implementation/security/pilot/DR sessions cited in the final acceptance record.
+
+## Explicit limitations that remain true
+
+No live AWS account/key policy was used; fake-transport tests are not live KMS proof. Transcript read is implemented but file export is not. The caller-provided case-reason digest is not independent legal approval. MariaDB and Windows proofs are disposable/isolated technical prototypes, not production migrations or certifications. No production activation or deployment has occurred.
+
+PR #19 must pass its final documentation HEAD Push/PR CI, be merged normally, and pass exact Main CI before the K06 repository integration is recorded as closed. K07 does not start before that gate.
+
+---
+# Historical acceptance-gap snapshots
+
+Dated snapshots below record earlier candidates; their prior "K06 open" statements and pre-v0.3.7 counts are superseded by the current disposition above.
+
+---
+## 01.01.2027 — K06 support legal hold runtime increment (v0.3.6 candidate)
+
+PR #19 branch `session/k06-final-semantic-review` now adds migration `0014_support_legal_hold.sql` and `SupportLegalHoldService`:
+- `support_legal_hold` stores at most one active hold per ticket; `support_legal_hold_event` stores placed/released events separately. Event rows are append-only for the runtime account.
+- `POST /api/v1/admin/support/legal-holds` requires a current admin-realm session and distinct place/release entitlements. It accepts only ticket UUID + SHA-256 digest, enforces a bounded admin-scoped idempotency key, and atomically commits hold state, event and audit metadata.
+- The retention worker serializes on the support ticket and rechecks the active-hold table before deleting ciphertext. A held ticket is skipped; after release, expired ciphertext becomes eligible exactly once.
+- Dedicated ops and identity credentials separate governance authority. The governance ops account cannot read support-message ciphertext; the retention account can read only message/ticket retention fields.
+
+The candidate is now v0.3.6: **179 physical tables / 1,238 columns / 386 FK / 115 unique / 71 CHECK / 468 indexes**; OpenAPI **117 operations / 114 paths / 127 schemas**. Specification and PHP/MariaDB workflows have been extended for the new counts and HTTP/retention regression test. Exact source HEAD `51c843cb802eb1d0df8ebdf3b1bcd7a2f3cfada0` Push 3/3 + PR 3/3 passed. All six raw logs checked out the exact SHA and expected/actual matched; no fatal/uncaught/assertion/Actions errors. Legal-hold HTTP/security/retention scenarios and KMS SigV4/envelope tests passed.
+
+AWS KMS envelope data-key support is now implemented on this branch: `AwsKmsDataKeyProvider` signs `GenerateDataKey`/`Decrypt` with SigV4, uses AES-256 data keys and an encryption context bound to ticket/message/customer/purpose/schema, stores the opaque KMS ciphertext in `support_message.wrapped_key`, derives `key_ref` from the returned key ARN, and zeroes the plaintext DEK after message encryption. Migration `0015_support_wrapped_data_key.sql` adds the envelope column; retention redaction deletes both message ciphertext and the wrapped DEK. Deterministic tests validate the SigV4 vector, context binding, key-reference check and fail-closed KMS denial. No real AWS account or KMS key was available to verify live credentials/permissions, IAM role/key policy, rotation, deletion, CloudTrail or backup purge; those remain deployment/security acceptance gates. The decrypt method is not yet wired to a transcript reader/export service.
+
+This closes only the legal-hold placement/release and retention-exclusion implementation gap on the feature branch. It does **not** implement support transcript read/export or per-message access audit, does not approve the legal retention policy, and does not prove live AWS account/IAM key policy, key custody/rotation/destruction, CloudTrail or backup purge. A09, full runtime authorization/state-transition proof for the remaining API operations, signed production quote-to-ledger, real provider/device integration, immutable off-site recovery and measured RPO/RTO remain open. K06 remains OPEN; K07 has not started. No merge, production migration, deployment or live activation.
+
+---
+
+## 01.01.2027 — K06 branch update: buyer support runtime and retention worker
+
+Current feature branch head before this documentation reconciliation: `3f262750705d98af03818ca75f1944a4613595ee`. PR #19 exact-head Push CI **3/3 success** and PR CI **3/3 success**; all six raw job logs inspected, and expected/actual checkout SHA matched. Specification and hub-contract jobs passed; PHP/MariaDB Foundation passed the complete integration sequence.
+
+New runtime increment:
+- `0013_buyer_support.sql` adds the physical `support_message` table with 6 typed FKs, 4 CHECK constraints and the composite ticket-owner FKs; the pre-existing 176-table baseline becomes 177 physical tables, and the migration history becomes 13.
+- `POST /api/v1/buyer/support/requests` derives customer identity from a customer-realm session, rejects foreign orders, encrypts subject/message/order reference with AES-256-GCM, and commits ticket + message + buyer-scoped idempotency + outbox atomically.
+- Separate database accounts are used for buyer-session verification, buyer-support creation and retention redaction. The buyer support account cannot read message ciphertext, mutate/delete messages or read password hashes.
+- `bin/support-retention.php` runs a bounded, separately privileged redaction worker. The integration test proves expiry redaction and outbox emission occur once.
+
+Production security boundary: the only executable key adapter is explicitly `local-test`; the runtime fails closed without it. No production KMS provider, key custody/rotation, key destruction or cryptographic erasure is implemented. Retention redaction deletes ciphertext, not the encryption key. Transcript read/export, support-message access audit and legal-hold policy remain open. No production route is enabled or deployed.
+
+This closes the earlier gap “buyer support handler absent” only for branch-level create-message functionality and tested retention redaction. It does **not** close the KMS/key lifecycle, read/export/access audit, A09, full 116-operation runtime authorization/state-transition review, signed production quote-to-ledger, real provider/device integration, immutable off-site recovery or measured RPO/RTO gates. K06 remains open; K07 has not started. No merge, production migration, deployment or live activation.
+
+---
+
+## 01.01.2027 — K06 semantic ownership matrix (PR #19 candidate)
+
+Main v0.3.4 is based on merge `d63492f77d0d08fe5ed1cc720a338d7aefa76e68`: 177 tables / 1,225 columns / 382 FK / 114 unique / 69 CHECK / 465 indexes; 116 OpenAPI operations / 113 paths / 125 schemas. PR #19 branch `session/k06-final-semantic-review` adds `06-SEMANTIC-ACCEPTANCE.json`: 177/177 tables assigned to 29 domain invariant profiles; all 116 operations mapped to actor/scope/idempotency/audit/fail-closed profiles. `k06_semantic_acceptance_probe.py` validates matrix coverage, owner/domain alignment, PK/FK integrity, operation and schema coverage, and critical commission/support/import/device relations. Specification CI wiring is added; exact-head execution is pending.
+
+This is stronger machine-readable design trace, **not** a claim that all 177 entities have independent domain-owner approval or that 116 handlers have runtime state/permission enforcement. A01/A02 inventory trace strengthened; detailed per-operation transition review and runtime proof remain open. A09 final design review remains open. A03/A04/A05/A06/A07/A08/A10/A11/A12 contain later real provider/device/DR/pilot dependencies and are not silently marked done. K06 remains open until its full design/technical gates are actually met; K07 has not started. No production migration, deployment or live activation.
+
 # 06/60 — technical acceptance gap matrix v0.3.4
 
 ## 31.12.2026 — current candidate status
-Current physical model and OpenAPI candidate **v0.3.4**: 177 tables / 1,225 columns / 382 FK / 114 unique / 69 CHECK / 465 indexes; 116 operations / 113 paths / 125 schemas. Specification CI asserts version/metrics and the 177 table + 116 operation structural trace. These checks are not full domain-semantic acceptance. v0.3.4 adds snapshot-only commission accrual provenance: composite FK to the immutable order-line tariff snapshot, legacy commission_rule insert denial, exact snapshot basis/amount match, duplicate-accrual denial, immutable financial facts and MariaDB regression cases; v0.3.2 ownership/diagnostics constraints and same-line quote-evidence FK remain. PR #17 source HEAD `683d4756f7cc74131749ac0a105af305e6dad468` passed Push + PR **8/8 jobs**; merged Main commit `3757888a456b4c27145300a6bc0ea23fc229444b` passed **5/5 jobs**. All five Main raw logs were inspected and exact checkout SHA matched the merge commit. Expected constraint failures and rejected mTLS peers are negative-test evidence, not workflow failures. The API scope guard added on source commit `5c9425ed626439dde82319f6c198c559d6b86e90` verifies 16 explicit anonymous auth/public operations, eight principal-bound selector declarations and bounded idempotency keys on all 77 business mutations; its exact-head Specification CI passed. This is static contract evidence, not runtime authorization. `support_message.sender_ref` has been replaced on the K06 branch by typed customer, tenant+staff and platform-admin references with composite ticket-owner/tenant FKs and disposable MariaDB negative probes. Runtime current-session, membership, permission and access-audit enforcement remain open. PR #17 is merged. K06 remains open: buyer support route handler, actual AEAD encryption service, KMS/key lifecycle, retention/redaction worker and key-destruction evidence, support access audit/transcript read-export/legal-hold policy, production signed quote-to-ledger service, full domain-semantic audit, real source/provider/device/DR evidence and final user review after the whole project is complete remain open. User review is not an intermediate PR/module gate. Legacy commission_rule is historical/read-only for new accruals; all new accruals must be snapshot-bound. **K07 not started.** No production migration, deployment or live activation.
+Current physical model and OpenAPI candidate **v0.3.4**: 177 tables / 1,225 columns / 382 FK / 114 unique / 69 CHECK / 465 indexes; 116 operations / 113 paths / 125 schemas. Specification CI asserts version/metrics and the 177 table + 116 operation structural trace. These checks are not full domain-semantic acceptance. v0.3.4 adds snapshot-only commission accrual provenance: composite FK to the immutable order-line tariff snapshot, legacy commission_rule insert denial, exact snapshot basis/amount match, duplicate-accrual denial, immutable financial facts and MariaDB regression cases; v0.3.2 ownership/diagnostics constraints and same-line quote-evidence FK remain. PR #17 source HEAD `683d4756f7cc74131749ac0a105af305e6dad468` passed Push + PR **8/8 jobs**; merged Main commit `3757888a456b4c27145300a6bc0ea23fc229444b` passed **5/5 jobs**. All five Main raw logs were inspected and exact checkout SHA matched the merge commit. Expected constraint failures and rejected mTLS peers are negative-test evidence, not workflow failures. The API scope guard added on source commit `5c9425ed626439dde82319f6c198c559d6b86e90` verifies 16 explicit anonymous auth/public operations, eight principal-bound selector declarations and bounded idempotency keys on all 78 business mutations; its exact-head Specification CI passed. This is static contract evidence, not runtime authorization. `support_message.sender_ref` has been replaced on the K06 branch by typed customer, tenant+staff and platform-admin references with composite ticket-owner/tenant FKs and disposable MariaDB negative probes. Runtime current-session, membership, permission and access-audit enforcement remain open. PR #17 is merged. K06 remains open: production AEAD/KMS/key lifecycle and key-destruction evidence, support transcript read/export and per-message access audit/legal policy approval, production signed quote-to-ledger service, full domain-semantic audit, real source/provider/device/DR evidence and final user review after the whole project is complete remain open. User review is not an intermediate PR/module gate. Legacy commission_rule is historical/read-only for new accruals; all new accruals must be snapshot-bound. **K07 not started.** No production migration, deployment or live activation.
 
 > Historical v0.2.1–v0.2.8 notes follow; do not read their counts as current.
 

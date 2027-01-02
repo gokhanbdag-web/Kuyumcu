@@ -1,3 +1,25 @@
+# K06/60 — güncel kabul kararı · 02.01.2027
+
+**K06 finite architecture/design + isolated prototype acceptance: COMPLETE ON PR #19 CANDIDATE.** This does not mean production activation or the whole Kuyumcu program is complete.
+
+Current candidate: v0.3.7, 179 tables / 1,238 columns / 386 FK / 115 unique / 71 CHECK / 468 indexes; 118 OpenAPI operations / 115 paths / 130 schemas; 29 invariant profiles, all 179 tables mapped and all 118 operations traced.
+
+A01–A13 are reviewed at the K06 design/prototype boundary. Exact source evidence `41f996ef319ff6f134487c306b3c02faad624007` passed Push and PR: Specification, PHP/MariaDB Foundation and Session 06 MariaDB/Windows workflows; 10/10 jobs succeeded and raw logs matched expected and actual source HEAD. See [K06 final architecture acceptance](contracts/06-FINAL-ARCHITECTURE-ACCEPTANCE.md) for the gate-by-gate rationale and run IDs.
+
+**Repository closeout still required:** rerun Push + PR on the final documentation HEAD, merge PR #19 normally, then verify every Main workflow on the exact merge SHA. K07 is not to start before this integration gate is green.
+
+The following are required in the full program but are assigned to their own later implementation/acceptance sessions; they are not falsely marked complete here and do not expand the finite K06 design task: live AWS/IAM/key lifecycle; real marketplace, financial and fiscal providers; physical device/pilot; runtime handlers/state enforcement for all routes; production signed quote-to-ledger; production signing; independent security review; immutable off-site recovery and measured RPO/RTO.
+
+Support transcript read and per-message pre-decryption audit exist on PR #19; no transcript export exists. The caller's case-reason digest is not independent legal approval. KMS tests use fake transport; no live AWS account/key-policy proof exists. No production migration, deployment or live activation is claimed.
+
+---
+
+# Historical acceptance records
+
+All dated candidate notes below are retained as history. Where their earlier wording conflicts with the 02.01.2027 decision above (for example, prior v0.3.6/v0.3.7 counts or transcript-read status), the current final acceptance record is authoritative.
+
+---
+
 # Kabul kriterleri
 
 ## 13.12.2026 — K06/60 devam, Master v1.8 / v0.2.7 remote-based proof

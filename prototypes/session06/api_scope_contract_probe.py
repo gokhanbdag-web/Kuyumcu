@@ -74,7 +74,7 @@ for (method, path), operation in operations.items():
     schema = headers[0].get("schema", {})
     assert schema.get("type") == "string" and schema.get("minLength", 0) >= 8
     assert schema.get("maxLength", 10**9) <= 128
-assert mutations == 77, mutations
+assert mutations == 78, mutations
 
 for path, expected_selectors in EXPECTED_BINDINGS.items():
     operation = SPEC["paths"][path]["post"]

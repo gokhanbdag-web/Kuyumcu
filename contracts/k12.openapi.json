@@ -827,6 +827,335 @@
         },
         "x-required-permission": "refresh"
       }
+    },
+    "/api/v1/admin/support/legal-holds": {
+      "post": {
+        "operationId": "manageSupportLegalHold",
+        "summary": "Place or release a support ticket legal hold",
+        "description": "Requires a current platform-admin session and action-specific entitlement. Only a ticket UUID and SHA-256 reason digest are accepted. Placement/release, immutable event, audit metadata and idempotency result commit atomically. Active holds suspend message retention redaction.",
+        "security": [
+          {
+            "admin": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[!-~]+$"
+            }
+          }
+        ],
+        "x-required-permission": "support.legal_hold.{action}",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupportLegalHoldCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Legal hold transition or idempotent replay",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportLegalHoldEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid idempotency key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportLegalHoldError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Current platform-admin session required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportLegalHoldError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Action-specific entitlement denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportLegalHoldError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ticket unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportLegalHoldError"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "POST required",
+            "headers": {
+              "Allow": {
+                "schema": {
+                  "type": "string",
+                  "const": "POST"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Hold or idempotency conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportLegalHoldError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportLegalHoldError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "JSON media type required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportLegalHoldError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid command",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportLegalHoldError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependency unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/support/tickets/{id}/messages": {
+      "get": {
+        "operationId": "readSupportTranscript",
+        "summary": "Read an authorized support ticket transcript",
+        "description": "Current admin session plus support.transcript.read entitlement. Each message access is appended to audit_event before decryption or plaintext response. Decrypt uses the ticket/message/customer/purpose/schema-bound KMS encryption context. Read-only; no file export.",
+        "security": [
+          {
+            "admin": []
+          }
+        ],
+        "x-required-permission": "support.transcript.read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          },
+          {
+            "name": "X-Access-Reason-Digest",
+            "in": "header",
+            "required": true,
+            "description": "SHA-256 digest of approved access case/basis.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Audited transcript",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportTranscriptEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Current admin session required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportTranscriptError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Transcript entitlement denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportTranscriptError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ticket unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportTranscriptError"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "GET required",
+            "headers": {
+              "Allow": {
+                "schema": {
+                  "type": "string",
+                  "const": "GET"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Transcript exceeds read limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportTranscriptError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A valid access-reason digest is required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportTranscriptError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Transcript key service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportTranscriptError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -840,6 +1169,11 @@
         "in": "header",
         "name": "X-Signature",
         "description": "Ed25519 lowercase hex (128 characters). LF-joined K12-V1, POST, exact path, X-Source, X-Event-Timestamp (Unix seconds within 300 s), Idempotency-Key, lowercase SHA-256 hex of raw body. No final LF."
+      },
+      "admin": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "platform-admin session"
       }
     },
     "schemas": {
@@ -1448,6 +1782,217 @@
           }
         },
         "additionalProperties": false
+      },
+      "SupportLegalHoldCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action",
+          "ticket_id",
+          "reason_digest"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "place",
+              "release"
+            ]
+          },
+          "ticket_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "reason_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      },
+      "SupportLegalHoldEnvelope": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "request_id",
+          "id",
+          "state",
+          "correlation_id"
+        ],
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "placed",
+              "released",
+              "replayed"
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "SupportLegalHoldError": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "request_id",
+          "code",
+          "message",
+          "retryable"
+        ],
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "invalid_type",
+              "invalid_size",
+              "invalid_request",
+              "unauthorized",
+              "forbidden",
+              "invalid_idempotency_key",
+              "ticket_unavailable",
+              "hold_exists",
+              "hold_missing",
+              "idempotency_conflict",
+              "rate_limited",
+              "method_not_allowed",
+              "https_required",
+              "unavailable"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "retryable": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SupportTranscriptEnvelope": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "request_id",
+          "ticket_id",
+          "messages",
+          "count"
+        ],
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "ticket_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "messages": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/SupportTranscriptMessage"
+            }
+          }
+        }
+      },
+      "SupportTranscriptMessage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "sender_kind",
+          "created_at",
+          "redacted"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sender_kind": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller",
+              "support"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "redacted": {
+            "type": "boolean"
+          },
+          "subject": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "order_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "SupportTranscriptError": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "request_id",
+          "code",
+          "message",
+          "retryable"
+        ],
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "unauthorized",
+              "forbidden",
+              "ticket_unavailable",
+              "transcript_too_large",
+              "support_unavailable",
+              "invalid_reason_digest"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "retryable": {
+            "type": "boolean"
+          }
+        }
       }
     },
     "headers": {

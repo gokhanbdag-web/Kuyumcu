@@ -1,3 +1,9 @@
+## K06/60 — v0.3.6 AWS KMS envelope + legal hold + semantic traceability · AKTİF · accepted=false
+
+01.01.2027 · PR #19 açık, merge edilmedi. Branch session/k06-final-semantic-review. Candidate 179 tables / 1,238 columns / 386 FK / 115 unique / 71 CHECK / 468 indexes; 117 API operations / 114 paths / 127 schemas. Added AWS KMS SigV4 GenerateDataKey/Decrypt envelope provider, message-bound context, wrapped_key persistence, DEK zeroization and retention erasure of ciphertext+wrapped key. Deterministic KMS fake-transport tests added; live AWS key/IAM integration remains unverified. v0.3.6 source HEAD 51c843cb802eb1d0df8ebdf3b1bcd7a2f3cfada0 passed Push 3/3 + PR 3/3; six raw logs SHA matched and KMS envelope tests passed. K06 remains OPEN: live AWS key lifecycle, transcript read/export/access audit/legal approval, all-operation runtime semantics, A09, signed production ledger, real provider/device, independent security and measured immutable DR remain open. No merge/deployment/production activation; K07 not started.
+
+
+
 ## K06/60 — v0.3.0 sahiplik ve API kapsamı · AKTİF · accepted=false
 
 30 Aralık 2026 UTC · Sayaç **26 / 852 / 826** değişmedi. [PR #17](https://github.com/gokhanbdag-web/Kuyumcu/pull/17) açık. Güncel aday 176 fiziksel tablo / 1.207 kolon / 373 FK / 109 unique / 64 CHECK / 457 index; OpenAPI 115 operation / 124 schema. Cart/alert/support sahiplik bağları composite FK ve CHECK ile güçlendirildi. Yeni MariaDB ownership probe ve 115-operation API scope assertions eklendi. Güncel exact-head CI kuyrukta; kullanıcı mimari kabulü bekleniyor. K06 kapanmadı; K07 başlamadı. Ayrıntı: [uzlaştırma](contracts/06-V028-RECONCILIATION.md).

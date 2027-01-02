@@ -1,3 +1,51 @@
+# Kuyumcu — güncel proje durumu · 02.01.2027
+
+## K06/60 sonlu tasarım ve prototip kabulü
+
+K06'nın kendi mimari tasarım ve izole prototip kabul kapsamı PR #19 adayı v0.3.7 üzerinde tamamlandı. Ayrıntılı A01–A13 kararı ve exact-head CI kanıtı: [K06 final architecture acceptance](contracts/06-FINAL-ARCHITECTURE-ACCEPTANCE.md).
+
+- Aday envanteri: 179 tablo / 1.238 kolon / 386 FK / 115 unique / 71 CHECK / 468 indeks; OpenAPI 118 operasyon / 115 path / 130 schema.
+- 29 invariant profile; bütün 179 tablo ve 118 API operasyonu için semantic mapping.
+- Exact source evidence: `41f996ef319ff6f134487c306b3c02faad624007`; Push 5/5 + PR 5/5, toplam 10/10 başarılı job. Specification, PHP/MariaDB Foundation ve Session 06 MariaDB/Windows workflow'ları iki event üzerinde de tamamlandı. Ham logların tamamında expected/actual checkout HEAD eşleşti.
+- PHP/MariaDB: 523 PASS; Hub contract: 29 PASS; MariaDB design/prototype job: 502 PASS output lines; Windows native/prototype job: 471 PASS output lines. Çıktı satırı sayıları benzersiz test sayısı değildir.
+- PR #19 sonrasında yalnız dokümantasyon değişiklikleri eklendi; bunların güncel HEAD üzerinde Push/PR tekrar doğrulaması ve normal merge/Main CI henüz yapılmalıdır.
+- PR merge ve Main CI başarıyla tamamlanmadan K06 entegrasyonu tamamlandı sayılmaz; K07 başlamaz.
+
+K06 kapsamının dışında, kendi numaralı oturumlarında yürütülecek işler: canlı AWS/IAM ve anahtar yaşam döngüsü; production Hub/Google/ödeme/taşıma/mali sağlayıcı ve fiziksel cihaz entegrasyonları; tüm API operasyonlarının runtime işleyicileri; üretim imzalı quote-to-ledger; production imzalama/pilot; bağımsız güvenlik değerlendirmesi; immutable off-site DR ve ölçülen RPO/RTO. Bu kayıt bunların tamamlandığını iddia etmez.
+
+Destek transcript okuma ve mesaj başına decrypt öncesi audit PR #19'da uygulanmıştır; dosya export'u yoktur. Case-reason digest bağımsız yasal onay değildir. Gerçek AWS hesabı/anahtarıyla doğrulama yapılmamıştır. Üretim migrasyonu, canlı aktivasyon veya deployment yoktur.
+
+## 6 Ocak kritik yolu
+
+6 Ocak 2027 tam proje teslim hedefi korunur. K06 tasarım/prototip kabulü bu kritik yoldaki bir kapıdır; Kuyumcu'nun tüm oturumlarının veya KodPazar + Kuyumcular Çarşısı teslimatının tamamlandığı anlamına gelmez. Diğer depolara bu çalışmada yazılmaz.
+
+---
+
+# Historical project-status records
+
+Aşağıdaki tarihli durumlar kendi yazıldıkları tarihteki adayları ve testleri kaydeder; güncel K06 kabul durumu için yukarıdaki blok ve final acceptance dosyası esas alınır.
+
+## 01.01.2027 — K06 v0.3.7 support transcript reader candidate
+
+PR #19 (`session/k06-final-semantic-review`) adds an admin-session + `support.transcript.read` gated transcript reader. It serializes reads against retention with ticket/message row locks, commits per-message audit before decrypting, calls the KMS `Decrypt` path with the same message-bound EncryptionContext, and returns redacted markers without plaintext. The route is read-only and bounded to 100 messages; file export is not implemented. Dedicated DB credentials isolate transcript reads and identity checks.
+
+Candidate v0.3.7: 179 physical tables / 1,238 columns / 386 FK / 115 unique / 71 CHECK / 468 indexes; OpenAPI 118 operations / 115 paths / 130 schemas. New HTTP regressions cover entitlement denial, successful fixture decryption, per-message audit, wrong realm, missing ticket and redaction. Implementation SHA `df0f16e996799767580f3fe8d09fba1bd420aaa7` passed exact-head Push and PR CI: PHP/MariaDB 523 PASS, Hub-contract 29 PASS and Specification 101 PASS per event. All expected and actual checkout SHAs matched. This documentation-only follow-up is subject to its own exact-head checks; no source code changed after the passing implementation run.
+
+K06 remains OPEN / accepted=false. Real AWS/IAM/key lifecycle, legal approval, export, A09, complete runtime authorization/state-transition review, production financial posting, real provider/device integration, independent security review and measured DR remain open. No merge, production migration, deployment or live activation. K07 has not started; ecosystem counter unchanged.
+
+---
+## 01.01.2027 — K06 v0.3.6 feature branch, exact-head CI pending
+
+Main baseline remains the v0.3.4 K06 state; PR #19 is open and unmerged. Feature branch session/k06-final-semantic-review. Candidate: 179 physical tables / 1,238 columns / 386 FK / 115 unique / 71 CHECK / 468 indexes; OpenAPI 117 operations / 114 paths / 127 schemas.
+
+v0.3.6 adds AWS KMS envelope data-key support: SigV4 GenerateDataKey(AES_256)/Decrypt, message-bound EncryptionContext, key ARN-derived key_ref, wrapped_key storage, plaintext DEK zeroization and retention deletion of ciphertext + wrapped DEK. Deterministic fake-transport tests validate signature, context binding, key-reference check and fail-closed KMS denial. Real AWS account/role/key policy and live credentials are not provisioned or verified.
+
+v0.3.6 source HEAD 51c843cb802eb1d0df8ebdf3b1bcd7a2f3cfada0 passed exact-head Push 3/3 + PR 3/3. All six raw logs checked out the same SHA and expected/actual matched. KMS SigV4, envelope GenerateDataKey/Decrypt, context binding, key-reference rejection and KMS-denial tests passed.
+
+K06 remains OPEN/accepted=false. Live AWS IAM/key policy, rotation/deletion/CloudTrail/backup purge; transcript read/export and per-message access audit/legal approval; full runtime enforcement/state transitions for all operations; A09 review; signed production quote-to-ledger; real provider/device integration; independent security review; immutable off-site recovery and measured RPO/RTO remain open. No merge, production migration, deployment or live activation. K07 has not started. Project counter unchanged.
+
+
+
 # Güncel teslimat hedefi — 31 Aralık 2026
 
 6 Ocak 2027 hedefi yalnız KodPazar + Kuyumcular Çarşısı'dır; Pazardayız kapsam dışıdır. Operasyonel kritik yol: [ONE-WEEK-DELIVERY-CRITICAL-PATH.md](ONE-WEEK-DELIVERY-CRITICAL-PATH.md). Sabit 60 oturum ve 852 ortak planın kabul kriterleri değişmemiştir. K06 açık olduğundan K07–K60 üretim kabulü başlamış sayılamaz. Kuyumcu'nun mevcut Main'inde gerçek ERP, dağıtılabilir Windows POS ve tamamlanmış web pazaryeri bulunmamaktadır. 6 Ocak hedefi korunur; tamamlanma yalnız gerçek kaynak/test/paket/harici kabul kanıtıyla ilan edilir.

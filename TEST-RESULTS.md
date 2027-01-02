@@ -1,3 +1,22 @@
+## 01.01.2027 — K06 v0.3.7 transcript reader · implementation CI verified
+
+- Added runtime route `GET /api/v1/admin/support/tickets/{id}/messages` with admin session + `support.transcript.read` permission.
+- Regression cases now cover denied access without entitlement, successful fixture envelope decryption, exactly one access audit per message with required case-reason digest, wrong-realm denial, missing ticket, retention-redacted marker and repeated read audit.
+- Transcript reads lock ticket and message rows against retention; per-message audit is committed before decryption/response; AWS KMS `Decrypt` uses the original EncryptionContext. No export.
+- Candidate OpenAPI v0.3.7: 118 operations / 115 paths / 130 schemas; physical model remains 179 / 1,238 / 386 / 115 / 71 / 468.
+- Implementation SHA `df0f16e996799767580f3fe8d09fba1bd420aaa7` passed exact-head Push and PR CI: PHP/MariaDB 523 PASS, Hub-contract 29 PASS and Specification 101 PASS per event. All expected and actual checkout SHAs matched. This documentation-only follow-up is subject to its own exact-head checks; no source code changed after the passing implementation run. Do not count earlier v0.3.6 SHA results as acceptance.
+
+---
+## 01.01.2027 — K06 v0.3.6 AWS KMS envelope key implementation · exact-head CI pending
+
+- Candidate: 179 tables / 1,238 columns / 386 FK / 115 unique / 71 CHECK / 468 indexes; OpenAPI 117 operations / 114 paths / 127 schemas.
+- Migration 0015_support_wrapped_data_key.sql adds nullable support_message.wrapped_key MEDIUMBLOB. Buyer support supports explicit aws-kms mode: SigV4 GenerateDataKey(AES_256), message-bound KMS EncryptionContext, key ARN-derived key_ref, plaintext DEK zeroization and wrapped-key persistence. local-test remains CI-only. Retention now deletes both ciphertext and wrapped key.
+- Added deterministic fake-transport test for fixed SigV4 signature, GenerateDataKey/Decrypt, encryption-context binding, key-reference mismatch and KMS denial fail-closed behavior. No real AWS account or KMS key is connected; live IAM/key policy/rotation/CloudTrail/backup purge remain external acceptance gates.
+- Legal-hold HTTP regression remains: denied entitlement audit, idempotent replay, duplicate hold denial, active-hold retention pause, release and one-time ciphertext+wrapped-key erasure.
+- Exact source HEAD 51c843cb802eb1d0df8ebdf3b1bcd7a2f3cfada0 passed Push 3/3 + PR 3/3. Runs: Push Specification 53136806957, PHP/MariaDB 53136806963; PR Specification 53136812838, PHP/MariaDB 53136812813. All six raw logs inspected; each checked out exact SHA and expected/actual matched. No PHP fatal, parse error, uncaught exception, assertion failure or Actions error. KMS tests passed: fixed SigV4 vector, GenerateDataKey/Decrypt, EncryptionContext binding, key_ref mismatch rejection and KMS denial fail-closed. Migration/security/HTTP job emitted 516 PASS lines, Specification 102, Hub contract 29; these are log lines, not unique test counts.
+- K06 remains OPEN: live AWS key lifecycle, transcript read/export/access audit/legal approval, complete runtime semantics, A09, signed production ledger, real provider/device, independent security and measured immutable DR remain open. No merge/deployment/production activation; K07 not started.
+
+
 ## K06/60 — v0.3.0 sahiplik sınırları (31.12.2026)
 
 - Güncel HEAD current PR #17 HEAD; 176 tablo / 1.207 kolon / 373 FK / 109 unique / 64 CHECK / 457 indeks. OpenAPI 115 operation / 124 schema. Cart owner, alert delivery scope, support ticket scope ve support grant device binding için MariaDB fixture değişiklikleri eklendi.

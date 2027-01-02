@@ -1,3 +1,46 @@
+## 01.01.2027 — K06/60 v0.3.7 audited support transcript reader candidate
+
+- Added `SupportTranscriptReader` and `GET /api/v1/admin/support/tickets/{id}/messages` with current admin session and `support.transcript.read` entitlement.
+- Dedicated transcript ops/identity DB accounts; ticket/message locks serialize the read decision with retention redaction.
+- Commits a per-message access audit event before decrypting or returning plaintext; audit digest is envelope-bound and never contains message plaintext.
+- Connects AWS KMS `Decrypt` using the same ticket/message/customer/purpose/schema EncryptionContext as creation; redacted messages expose only a marker; bounded to 100 messages.
+- Adds HTTP regressions for missing entitlement, successful fixture decryption, audit count, wrong realm, missing ticket and post-retention redacted read. No file export.
+- Candidate contract: 179 tables / 1,238 columns / 386 FK / 115 unique / 71 CHECK / 468 indexes; 118 operations / 115 paths / 130 schemas. Implementation SHA `df0f16e996799767580f3fe8d09fba1bd420aaa7` passed exact-head Push and PR CI: PHP/MariaDB 523 PASS, Hub-contract 29 PASS and Specification 101 PASS per event. All expected and actual checkout SHAs matched. This documentation-only follow-up is subject to its own exact-head checks; no source code changed after the passing implementation run. K06 remains open, K07 not started, no merge/deployment.
+
+---
+## 01.01.2027 — K06/60 v0.3.6 AWS KMS envelope data-key path
+
+- Added AwsKmsDataKeyProvider: regional AWS KMS SigV4 GenerateDataKey(AES_256) / Decrypt, message-bound EncryptionContext, KMS key ARN-derived key_ref and plaintext DEK zeroization.
+- Buyer support aws-kms mode persists opaque wrapped DEK in support_message.wrapped_key; local-test remains fixture-only. Migration 0015_support_wrapped_data_key.sql adds the field.
+- Retention redaction now removes both ciphertext and wrapped DEK; legal hold prevents both from being erased until release.
+- Deterministic fake KMS transport tests the fixed SigV4 signature vector, GenerateDataKey/Decrypt, encryption-context binding, key-reference validation and fail-closed KMS errors.
+- Candidate: 179 tables / 1,238 columns / 386 FK / 115 unique / 71 CHECK / 468 indexes; 117 operations / 114 paths / 127 schemas. Exact-head Push 3/3 + PR 3/3 passed on source SHA 51c843cb802eb1d0df8ebdf3b1bcd7a2f3cfada0; all six raw logs checked out the exact SHA.
+- Real AWS account/IAM role/key policy, short-lived credential delivery, key rotation/deletion/CloudTrail/backup purge, transcript read/export/access audit/legal approval, A09, signed ledger and external integrations remain open. No merge/deployment; K06 open, K07 not started.
+
+---
+
+## 01.01.2027 — K06/60 v0.3.5 support legal hold lifecycle (PR #19 branch)
+
+- Added migration `0014_support_legal_hold.sql`: one active hold per support ticket plus separate placed/released event history, bound to ticket and platform-admin principals.
+- Added `POST /api/v1/admin/support/legal-holds`: current admin session, distinct place/release entitlements, digest-only legal basis, bounded idempotency, atomic hold/event/audit commit.
+- Added isolated governance identity and ops DB accounts. Governance can update hold state and append event/audit metadata but cannot read support-message ciphertext.
+- Retention worker now serializes on ticket lock and rechecks active holds before redaction; active hold blocks expiry redaction, release resumes one-time redaction.
+- Candidate model/OpenAPI: 179 tables / 1,237 columns / 386 FK / 115 unique / 71 CHECK / 468 indexes; 117 operations / 114 paths / 127 schemas.
+- New migration, HTTP lifecycle, idempotency, entitlement and hold-vs-retention integration tests are wired into PHP/MariaDB CI. Exact-head Push 3/3 + PR 3/3 passed on `b32ed937e78f0419fed9709e5c913596f177db86`; all six raw logs inspected and SHA matched.
+- K06 remains open: production KMS/key lifecycle, transcript read/export/access audit/legal policy, complete runtime API semantics, A09, production signed quote-to-ledger, real provider/device and immutable off-site DR remain unproven. No merge/deployment/production activation; K07 not started.
+
+---
+
+## 01.01.2027 — K06/60 v0.3.4 buyer support runtime + semantic traceability (PR #19)
+
+- Added 13th migration `0013_buyer_support.sql`: encrypted `support_message`, six typed FKs and sender/ciphertext/retention CHECKs; physical schema now matches 177-table candidate.
+- Implemented `POST /api/v1/buyer/support/requests`: buyer-session-derived principal, optional order-owner lock/recheck, AES-256-GCM first-message envelope, buyer-scoped idempotency and atomic ticket/message/outbox.
+- Added separate buyer-session, buyer-support and support-retention DB accounts; support retention CLI redacts expired ciphertext and emits one outbox event.
+- Added integration coverage for foreign-order denial, idempotency replay/conflict, duplicate JSON keys, envelope authentication, least privilege and one-time retention redaction.
+- Functional source HEAD `3f262750705d98af03818ca75f1944a4613595ee`: Push 3/3 and PR 3/3 exact-head CI passed; six raw job logs inspected, checkout SHA matched.
+- The encryption provider is explicitly `local-test`; production fails closed. KMS/key custody/rotation/destruction, transcript read/export/access audit/legal hold, full 116-operation runtime semantics, A09, signed production quote-to-ledger, real provider/device, off-site immutable recovery and measured RPO/RTO remain open. K06 remains open; K07 not started. No merge or production activation.
+
+
 ## 31.12.2026 — K06/60 v0.3.0 müşteri/satıcı/destek sahipliği (açık)
 
 - Fiziksel aday: 176 tablo, 1.207 kolon, 373 FK, 109 unique, 64 CHECK, 457 index; OpenAPI 115 operation / 124 schema.

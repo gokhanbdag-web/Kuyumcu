@@ -1,9 +1,9 @@
-# 002/852 — I02 K06 item-level trace and candidate decision v0.3.4
-31 Dec 2026 current candidate v0.3.4: **177 tables / 1,225 columns / 382 FK / 114 unique / 69 CHECK / 465 indexes; OpenAPI 116 operations / 113 paths / 125 schemas**. The 168 inherited rows below are retained and nine additive rows are now represented, including the encrypted support-message relation and buyer support route. This is generated item-level structural coverage and domain triage, not completed human semantic review. Every entry remains subject to the indicated domain invariants; no blanket pass. All FK type/arity/unique-target and same-tenant column pairs checked in model; actual MariaDB DDL and regression CI separate. Historical origin: v0.2.5 baseline 163 tables and five additive candidate tables.
+# 002/852 — I02 K06 item-level trace and candidate decision v0.3.6
+02 Jan 2027 current candidate v0.3.7: **179 tables / 1,238 columns / 386 FK / 115 unique / 71 CHECK / 468 indexes; OpenAPI 118 operations / 115 paths / 130 schemas**. The table/operation inventory below is retained as the trace source. The finite K06 semantic design review is now complete on PR #19 and is summarized in [06-FINAL-ARCHITECTURE-ACCEPTANCE.md](06-FINAL-ARCHITECTURE-ACCEPTANCE.md): 29 invariant profiles, exact 179/179 table mapping, exact 118/118 operation contract mapping, and A01–A13 design/prototype dispositions. This is not a claim that every route has a production handler or that every later domain implementation is complete. Runtime proofs stay with their owning implementation sessions. The historical generated-inventory wording from earlier candidate notes is superseded. All FK type/arity/unique-target and same-tenant column pairs are checked in the model; exact-engine MariaDB DDL and regression CI are separate evidence. Historical origin: v0.2.5 baseline 163 tables and five additive candidate tables.
 
 ## API operation semantic trace — principal-bound selectors (31.12.2026)
 
-The 116-operation structural trace is not a security-semantic pass. A separate API contract audit identified 16 deliberately anonymous operations (nine login/MFA/refresh operations and seven public read operations); all other operations must carry an explicit security scheme and `x-required-permission`. The anonymous set is allow-listed in `prototypes/session06/api_scope_contract_probe.py`; an accidental new anonymous route fails Specification CI.
+The original 117-operation trace was a structural inventory; the current v0.3.7 candidate contains 118 operations and the final K06 design/security contract review is recorded in the final acceptance document. This contract-level review does not substitute for later runtime handler tests. A separate API contract audit identified 16 deliberately anonymous operations (nine login/MFA/refresh operations and seven public read operations); all other operations must carry an explicit security scheme and `x-required-permission`. The anonymous set is allow-listed in `prototypes/session06/api_scope_contract_probe.py`; an accidental new anonymous route fails Specification CI.
 
 Eight request operations accept client-selected object identifiers that must be treated only as lookup selectors, never as authority:
 - `POST /staff/devices`: branch must be re-derived against staff tenant/membership; enrollment grant and new-key possession must be current and one-use.
@@ -15,9 +15,9 @@ Eight request operations accept client-selected object identifiers that must be 
 
 The OpenAPI operations now carry `x-scope-binding` declarations listing selectors, server-side revalidation requirements, deny conditions and fail-closed behavior. Specification CI checks these declarations, explicit anonymous routes, buyer support idempotency and the role-assignment privilege ceiling. This is a contract guardrail only: it does not implement handlers or prove runtime authorization. Auth login/MFA `device_id` fields are likewise untrusted selectors and must be bound to the issued challenge and registered device record; they cannot establish device identity by themselves.
 
-Remaining implementation proof: real handler-level tenant/branch/warehouse/role/device/consent binding, concurrency-safe role version and idempotency, audit of denials, and negative integration tests against live service repositories. K06 remains open; no K07 or production activation.
+Remaining production implementation proof belongs to the numbered runtime sessions: real handler-level tenant/branch/warehouse/role/device/consent binding, concurrency-safe role version and idempotency, denial audit, and negative integration tests against live service repositories. The K06 finite design review is complete on PR #19 candidate; this is not production route activation and does not start K07 before normal PR/Main integration.
 
-## Table-by-table (177 tables)
+## Table-by-table (179 tables)
 | Table | Domain | PK | cols/FK/unique/check/index | Gate / implementation | Remaining semantic risk or change |
 |---|---|---|---|---|---|
 | tenant | identity | id | 4/0/0/0/1 | A01/A06 / K07–12 | principal lifecycle, role, tenant and revocation; structural only |
@@ -150,7 +150,9 @@ Remaining implementation proof: real handler-level tenant/branch/warehouse/role/
 | b2b_award | commerce | tenant_id, id | 7/1/0/0/2 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
 | warranty_case | commerce | tenant_id, id | 6/2/0/0/3 | A01/A02/A03 / K39–48/K51 | own-order/customer/settlement scopes and transaction; structural only |
 | support_ticket | commerce | id | 6/2/1/0/3 | A01/A02/A03 / K39–48/K51 | customer-only, tenant-only or joint support scope; anonymous/unscoped ticket denied; buyer request now has buyer-authenticated route |
-| support_message | commerce | id | 14/6/0/4/5 | A01/A02/A03 / K39–48/K51 | typed sender columns: buyer customer, seller/support staff (tenant+staff), platform support admin; composite ticket-owner/tenant FKs, exact-kind CHECK, immutable sender identity during one-way redaction; disposable MariaDB negative probes; runtime permission/session/audit still open |
+| support_message | commerce | id | 15/6/0/5/5 | A01/A02/A03 / K39–48/K51 | typed sender columns: buyer customer, seller/support staff (tenant+staff), platform support admin; composite ticket-owner/tenant FKs, exact-kind CHECK, immutable sender identity during one-way redaction; disposable MariaDB negative probes; runtime permission/session/audit still open |
+| support_legal_hold | ops | id | 5/2/1/0/1 | A06/A07 / K38/K55–60 | one active legal hold per support ticket; admin principal and ticket FKs; runtime service requires action-specific entitlement |
+| support_legal_hold_event | ops | id | 7/2/0/1/2 | A06/A07 / K38/K55–60 | placed/released digest-only history; INSERT-only runtime account; ticket and admin ownership FKs |
 | idempotency_record | ops | scope_hash, key | 6/0/0/0/1 | A06/A07/A08 / K16/K36/K38/K55–60 | audit, least privilege, retention, recovery and evidence; structural only |
 | outbox_event | ops | id | 7/0/1/0/0 | A06/A07/A08 / K16/K36/K38/K55–60 | audit, least privilege, retention, recovery and evidence; structural only |
 | inbox_event | ops | source, scope_ref, event_id | 6/0/0/0/1 | A06/A07/A08 / K16/K36/K38/K55–60 | audit, least privilege, retention, recovery and evidence; structural only |
@@ -190,7 +192,7 @@ Remaining implementation proof: real handler-level tenant/branch/warehouse/role/
 | import_source_identity | erp | tenant_id, source_instance_id, data_group, source_key | 7/2/1/0/1 | A01/A03/A04 / K17–38/K49–51 | A11: immutable source identity; transactional same-digest replay |
 | order_line_tariff_evidence | commerce | tenant_id, order_line_id | 10/4/2/1/3 | A01/A02/A03 / K39–48/K51 | snapshot/order/payment allocation; quote digest is uniquely bound to this line for posting |
 
-## Operation-by-operation (all 116 candidate operations)
+## Operation-by-operation (all 118 candidate operations)
 | Method and path | ID | Security / permission | Request → response | Gate / review |
 |---|---|---|---|---|
 | POST /auth/buyer/login | buyerLogin | public/auth bootstrap / login | Login → Challenge | A02 K07–12/39–48; auth/public projection boundary |
@@ -276,6 +278,7 @@ Remaining implementation proof: real handler-level tenant/branch/warehouse/role/
 | POST /internal/hub/events | receiveHubEvent | service / hub.events | HubEvent → Receipt | A02/A10 K51; verified service scope/replay |
 | POST /staff/diagnostics | submitDiagnostics | staff / diagnostics.consent | Diagnostics → Receipt | A02 K12/17–38; actor/tenant/device/permission |
 | POST /buyer/support/requests | createBuyerSupportRequest | buyer / support.create | BuyerSupportCreateRequest → Receipt | A02 K39–48; buyer-derived customer scope and encrypted initial content |
+| POST /admin/support/legal-holds | manageSupportLegalHold | admin / support.legal_hold.{action} | SupportLegalHoldCommand → SupportLegalHoldReceipt | A06 K38; current admin realm, action-specific entitlement, ticket lock, digest-only legal basis and idempotent audit |
 | POST /staff/support/requests | startSupport | staff / support.local_request | SupportRequest → Receipt | A02 K12/17–38; actor/tenant/device/permission |
 | POST /support/grants/revoke | revokeSupport | support / support.revoke | SupportRevoke → Receipt | A06 K38; consent and revoke |
 | GET /staff/releases/current | releaseManifest | staff / release.read | — → Release | A02 K12/17–38; actor/tenant/device/permission |
@@ -309,6 +312,7 @@ Remaining implementation proof: real handler-level tenant/branch/warehouse/role/
 | POST /internal/hub/merchant-projection | merchantProjectionAck | service / hub.merchant | MerchantProjection → Receipt | A02/A10 K51; verified service scope/replay |
 | POST /internal/hub/catalog-projections | receiveCategoryTariffProjection | service / hub.catalog.projection | inline/union → Receipt | A03/A10 K44/51; signed scope and immutable evidence |
 | GET /admin/commission-snapshots | adminOrderLineTariffSnapshots | admin / online.commission | — → inline | A03/A10 K44/51; signed scope and immutable evidence |
+| GET /admin/support/tickets/{id}/messages | readSupportTranscript | admin / support.transcript.read | — → SupportTranscript | A06 K38; current admin entitlement, required case-reason digest, per-message audit before KMS decrypt, retention lock and redacted marker |
 
 ## v0.2.8 additions — eight rows appended 30 Dec 2026
 
@@ -345,3 +349,15 @@ I02 remains open: this inventory covers every table/operation but not every sour
 ## v0.3.4 — commission source gap closed at schema/fixture level
 
 The global `commission_rule` is explicitly legacy/read-only and cannot originate a new accrual. New `commission` rows must carry a composite reference to the exact `order_line_tariff_snapshot` (tenant, order, line, target, source category, tariff version and currency). MariaDB denies legacy-rule inserts and mismatched category/currency references; a second trigger prevents rewriting the commission's source, basis, amount or currency while allowing lifecycle-state progression. The exact-engine probe covers these positive and negative cases. This resolves the former unscoped-rule-to-ledger ambiguity in the design candidate; it does not approve a rate or claim a production posting service.
+
+
+## K06 finite semantic ownership review — v0.3.4 (01.01.2027)
+
+A new machine-readable semantic ownership catalogue, `contracts/06-SEMANTIC-ACCEPTANCE.json`, assigns all **177/177** physical tables to 29 domain invariant profiles and maps all **116/116** OpenAPI operations to actor, scope, idempotency, audit and fail-closed decision rules. The new `prototypes/session06/k06_semantic_acceptance_probe.py` validates exact table coverage, profile/domain ownership, PK/FK target/type integrity, operation coverage, schema references, owner-field non-delegation, and high-consequence commission snapshot, typed support sender/ticket ownership, import quarantine and device-support scope relations. It is added to Specification CI.
+
+This closes a machine-checkable item-level design trace gap; it does **not** assert that a profile's runtime behavior is implemented or that the 177 tables/116 operations have independent domain-owner approval. A01/A02 design inventory is materially strengthened, but full domain review and runtime proof remain separately stated. No K07, production migration, route activation, deployment or user-review request.
+
+
+## 02.01.2027 — I02 final finite design disposition
+
+All 179 physical tables and all 118 API operations are mapped to their ownership/invariant profiles. The 29 profiles are reviewed against domain responsibility, actor, owner, scope, key/FK and fail-closed behavior. API selectors are not authorities; the 16 anonymous routes are explicit; business mutation idempotency requirements and permission metadata are guarded by Specification CI. A01/A02 trace is accepted at K06 design-contract level. The operation and table rows remain useful implementation trace for later sessions; they are not blanket claims of completed runtime handlers, live provider integration or legal/production acceptance. The definitive A01–A13 decision and exact-head CI evidence is [the K06 final architecture acceptance](06-FINAL-ARCHITECTURE-ACCEPTANCE.md).

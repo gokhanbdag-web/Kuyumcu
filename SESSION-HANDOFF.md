@@ -1,3 +1,91 @@
+# K06/60 — güncel tek oturumlu kabul kaydı · 02.01.2027
+
+**Güncel karar:** K06'nın kendi sonlu mimari tasarım ve izole prototip kapsamı PR #19 adayı üzerinde tamamlandı. Bu karar üretim dağıtımı veya tüm Kuyumcu programının bittiği anlamına gelmez. K06 kabul belgesi: [contracts/06-FINAL-ARCHITECTURE-ACCEPTANCE.md](contracts/06-FINAL-ARCHITECTURE-ACCEPTANCE.md).
+
+- Repo: `gokhanbdag-web/Kuyumcu`; PR #19: https://github.com/gokhanbdag-web/Kuyumcu/pull/19; branch: `session/k06-final-semantic-review`.
+- Kabul edilen aday: v0.3.7 — 179 tablo, 1.238 kolon, 386 FK, 115 unique, 71 CHECK, 468 secondary index; OpenAPI 118 operation, 115 path, 130 schema; 29 semantic invariant profile, 179/179 table mapping, 118/118 operation mapping.
+- A01–A13 tasarım/prototip sınırları bir arada değerlendirildi: veri modeli ve sahiplik, API sözleşme/selector/idempotency kuralları, finans ve ledger invariants, tek stok yazarı/offline lease, Windows WPF/SQLCipher/MSI prototipi, support/consent/KMS/legal-hold/transcript-read sınırı, PITR/backup fixture, SEO/public projection, tek KodPazar Hub mimarisi, source grant/capability, migration quarantine/cutover, device/fiscal evidence, exact-head CI.
+- Exact candidate source evidence commit: `41f996ef319ff6f134487c306b3c02faad624007`. Push 5/5 ve PR 5/5 workflow/job sonuçları başarılı; toplam 10/10 job. On ham logun tamamı incelendi; her birinde expected HEAD ve actual checkout HEAD eşleşti. Run IDs: Push specification `53263800247`, PHP/MariaDB `53263800240`, Session 06 `53263800248`; PR specification `53263804790`, PHP/MariaDB `53263804769`, Session 06 `53263804923`. PASS output lines are not unique test counts.
+- Source-right MariaDB fixture and the complete 179-table design fixture passed; native Windows WPF/encrypted SQLite and isolated signed MSI install/execute/uninstall/reinstall passed. PHP/MariaDB foundation 523 PASS and Hub contract 29 PASS per event.
+- PR #19 has since received the acceptance document and this handoff synchronization; the final documentation HEAD still requires its own exact-head Push/PR rerun. Then normal PR mergeability and exact Main CI are required before recording K06 as integrated/closed.
+- Later owners remain later owners, not false K06 blockers: live AWS account/IAM/key policy and key lifecycle; production provider/Google/Hub and physical fiscal hardware; complete runtime handlers for all API operations; production quote-to-ledger; customer/pilot and production signing; independent security assessment; immutable off-site recovery and measured RPO/RTO. K06 has not claimed any of these as completed.
+- Support transcript read and per-message pre-decryption audit are implemented on PR #19. Export is not implemented. `X-Access-Reason-Digest` is only an audit case-reference digest, not independent legal approval. Fake KMS transport tests do not prove live AWS access.
+- No production migration, live activation or deployment is claimed. K07 does not start before PR #19 is normally merged and exact Main CI succeeds. The 6 January full-project target remains the governing critical path; this K06 result is one project gate, not a claim that the whole project is complete.
+
+---
+
+# Historical handoff and earlier candidate records
+
+The dated records below are preserved for traceability. Their older status/counts and open-gate wording are historical and superseded by the 02.01.2027 finite acceptance record above and `contracts/06-FINAL-ARCHITECTURE-ACCEPTANCE.md`.
+
+# K06 handoff — 01.01.2027 · v0.3.7 candidate
+
+- Project/repository: Kuyumcu only — `gokhanbdag-web/Kuyumcu`. PR #19: https://github.com/gokhanbdag-web/Kuyumcu/pull/19. Branch: `session/k06-final-semantic-review`. Do not switch to QuintPrivate, Pazardayız or KodPazar; do not start K07.
+- New runtime increment: `GET /api/v1/admin/support/tickets/{id}/messages` via `SupportTranscriptReader`. Requires a current platform-admin session and `support.transcript.read`. Dedicated transcript reader and identity DB accounts; ticket/message row locks serialize with retention; one message-scoped audit event commits before decryption/response; AWS KMS `Decrypt` uses the original bound EncryptionContext; redacted messages return markers only; max 100 messages; no export.
+- Regression additions: deny without entitlement; valid admin reads and decrypts a local-test AES-GCM fixture; one access audit per message with a mandatory case-reason digest; staff/wrong-realm denial; missing ticket 404; redacted transcript does not expose plaintext and is audited again. Existing KMS fake-transport `Decrypt` tests remain.
+- Candidate: v0.3.7; 179 tables / 1,238 columns / 386 FK / 115 unique / 71 CHECK / 468 indexes; 118 operations / 115 paths / 130 schemas.
+- Implementation SHA `df0f16e996799767580f3fe8d09fba1bd420aaa7` passed exact-head Push and PR CI: PHP/MariaDB 523 PASS, Hub-contract 29 PASS and Specification 101 PASS per event. All expected and actual checkout SHAs matched. This documentation-only follow-up is subject to its own exact-head checks; no source code changed after the passing implementation run. Do not reuse earlier v0.3.6 results.
+- Open gates: real AWS/IAM/key policy/short-lived credentials, rotation/deletion/CloudTrail/backup purge, legal retention approval, file export + export audit, complete runtime authorization/state transitions, A09, production quote-to-ledger, real provider/device integration, independent security review, immutable off-site recovery and measured RPO/RTO. K06 OPEN, K07 NOT STARTED; no main merge, production migration, deployment or live activation. Ecosystem counter unchanged.
+
+---
+
+# K06 tek oturumlu çalışma kaydı — 01.01.2027
+
+Bağlayıcı kural: K06 tek, kesintisiz çalışma olarak yürütülür; yapay alt oturum/oturum üzerine oturum yok. K06 kapanmadan K07 yok. Tamamlanmayan dış/üretim kanıtı tamamlandı diye yazılmaz. İnsan incelemesi yalnız tüm proje bittiğinde.
+
+## Güncel dal ve kabul durumu
+
+- Repo: `gokhanbdag-web/Kuyumcu`; PR #19: https://github.com/gokhanbdag-web/Kuyumcu/pull/19
+- Branch: `session/k06-final-semantic-review`; PR #19 açık ve merge edilmedi.
+- Güncel v0.3.6 source HEAD 51c843cb802eb1d0df8ebdf3b1bcd7a2f3cfada0 için Push 3/3 + PR 3/3 başarılı: Push Specification 53136806957, PHP/MariaDB 53136806963; PR Specification 53136812838, PHP/MariaDB 53136812813. Altı ham logun tamamında expected/actual checkout SHA eşleşti; fatal, parse, uncaught, assertion veya Actions error yok. KMS fake-transport testleri sabit SigV4 imzası, GenerateDataKey/Decrypt, EncryptionContext, key_ref uyuşmazlığı ve KMS deny fail-closed doğrulamalarını geçti.
+- K06 fiziksel/OpenAPI adayı v0.3.6: **179 tablo / 1.238 kolon / 386 FK / 115 unique / 71 CHECK / 468 indeks**; **117 operation / 114 path / 127 schema**.
+- Önceki buyer support handler ve retention worker korunmuştur: buyer realm session-derived ownership, foreign-order denial, AES-256-GCM envelope: local-test fixture + AWS KMS SigV4 GenerateDataKey/Decrypt production path, buyer-scoped idempotency, atomic ticket/message/outbox, bounded retention redaction. AWS KMS adapter is implemented; actual AWS account/IAM key policy and live credentials are not provisioned/verified, so aws-kms mode fails closed until configured.
+
+## Bu dalda eklenen legal-hold işlevi
+
+- `0014_support_legal_hold.sql`: aktif ticket başına tek legal hold ve ayrı placed/released olay geçmişi.
+- `0015_support_wrapped_data_key.sql`: support_message.wrapped_key opaque KMS DEK envelope column.
+- AwsKmsDataKeyProvider: SigV4 GenerateDataKey/Decrypt, message-bound EncryptionContext, key ARN-derived key_ref, plaintext DEK zeroization. Retention worker clears both ciphertext and wrapped_key.
+- `POST /api/v1/admin/support/legal-holds`: güncel admin session + ayrı place/release entitlement, ticket UUID ve reason digest, bounded admin-scoped idempotency; hold state, event ve audit metadata atomik.
+- Retention worker ticket satırında kilitlenir ve redaction öncesi active hold'u tekrar kontrol eder. Hold aktifken ciphertext silinmez; release sonrası süresi geçmiş mesaj bir kez redakte edilir.
+- Governance için ayrı identity/ops DB hesapları; bu hesaplar support-message ciphertext okuyamaz.
+
+## K06 açık kabul kapıları — tamamlandı denemez
+
+- AWS KMS SigV4 envelope provider ve wrapped-key storage/retention erasure kodu var; canlı AWS account/IAM role/key policy, short-lived credentials, rotation/deletion/CloudTrail/backup purge kanıtı yok. `local-test` yalnız explicit CI opt-in ile açılır.
+- Support transcript read/export ve her mesaj için erişim audit'i henüz yok; legal hold için yasal politika/onay da dış kabul gerektirir.
+- 117 API operation'ın tamamı için runtime handler/permission/state-transition enforcement yok; yeni legal-hold route yalnız kendi action-specific entitlement'ını uygular. Tam domain-semantic review ve A09 final architecture review açık.
+- Production signed quote-to-ledger (trusted signer/key lifecycle, current policy authority, captured payment, tax/rounding, lock order, atomic journal/outbox, reversals) yok.
+- Real source/provider/device integration, independent security review, immutable off-site recovery, key custody, restore drill ve measured RPO/RTO kanıtı yok.
+
+K06 OPEN, K07 başlamadı. Main merge, production migration, deployment veya live activation yok. PR merge yalnız tüm K06 kabul kapıları kanıtlandığında; kullanıcı ara incelemesine yönlendirme yok.
+
+---
+
+# K06 tek oturumlu çalışma kaydı — 01.01.2027
+
+Kullanıcının bağlayıcı çalışma kuralı: Her oturum gerçek anlamda tek, kesintisiz oturumdur. Aynı K06 işini yeni oturumlara bölme, alt oturum veya sonraki oturum talimatı üretme, durum mesajlarıyla gerçek çalışmanın yerine geçme. K06'nın mevcut kapsamını bu oturumda tamamlamak üzere çalış; tamamlanmayan harici/gerçek kanıtı tamamlandı diye işaretleme.
+
+## Güncel kaynak ve çalışma dalı
+
+- Main başlangıç: `d63492f77d0d08fe5ed1cc720a338d7aefa76e68`; PR #18 typed support sender merge edilmiş ve kendi exact-head Push 5/5 + PR 3/3 + Main 5/5 başarılıdır.
+- K06 aday: v0.3.4 — 177 tablo / 1.225 kolon / 382 FK / 114 unique / 69 CHECK / 465 indeks; OpenAPI 116 operation / 113 path / 125 schema.
+- PR #19 adayı: `session/k06-final-semantic-review`. 29 semantik invariant profili, 177/177 tablo eşlemesi, 116/116 API operation eşlemesi, yeni Specification CI probe'u eklendi. Yeni branch exact-head CI henüz çalıştırılmadı/doğrulanmadı.
+- Yeni dosyalar: `contracts/06-SEMANTIC-ACCEPTANCE.json`, `prototypes/session06/k06_semantic_acceptance_probe.py`. Specification workflow yeni probe'u çalıştıracak şekilde güncellendi.
+- A01/A02 tasarım envanteri ve sahiplik/semantik izlenebilirliği güçlendirildi. Profil eşlemesi bağımsız domain-owner onayı, her operation için tam state-transition review veya runtime handler kanıtı değildir.
+
+## Açık kabul kapıları — K06 açık
+
+- Tam endpoint state-transition/permission/response hata semantiği review ve A09 final architecture review henüz kapanmadı.
+- Buyer support handler/gerçek AEAD/KMS/retention worker/access audit/transcript export/legal hold; signed quote-to-ledger gerçek servis; trusted source grant resolver, gerçek okuyucu/wire/cutover; fiziksel provider/device; immutable offsite key custody ve ölçülmüş DR; bağımsız güvenlik/gerçek pilot kendi planlı oturumlarına aittir. Tasarım fixture'ı bu gerçek kanıtları ikame etmez.
+- No K07, no production migration, no deployment, no live API/provider/device activation. User review is reserved for whole-project completion; do not request intermediate review.
+
+## Sonraki teknik adım aynı K06 oturumunun içinde
+
+Branch'in yeni Specification, PHP/MariaDB Foundation, Session06 MariaDB/Windows Push ve PR CI sonuçlarını exact-head raw logs ile doğrula; başarısız adımı düzelt ve aynı branch'te yeniden test et. Sonra tüm K06 tasarım/semantik kaynaklarında çelişkili tarihsel sürüm/count/status notlarını güncel v0.3.4 ve bu branch kanıtıyla uzlaştır. A01/A02/A09 kapıları için yalnız kanıtlanan tasarım sonuçlarını kaydet. K06'nın dış/gerçek bağımlılıklarını sonraki oturuma bırakılan yapılacaklar gibi değil, planlı kabul sınırları olarak doğru sınıflandır. K06 gerçekten tamamlanmadıkça merge veya accepted=true yapma.
+
+---
+
 ## K06 typed support sender — merged and exact-head verified (31.12.2026)
 
 - PR #18 [K06/60 — v0.3.4 typed support sender integrity](https://github.com/gokhanbdag-web/Kuyumcu/pull/18) merged to Main as `d63492f77d0d08fe5ed1cc720a338d7aefa76e68`; source HEAD `af5cf66130faa079575a5f896ce98c7a3903b57b`, base `b2787839cee3b4e8f0b4544963b81dd5394c027d`.

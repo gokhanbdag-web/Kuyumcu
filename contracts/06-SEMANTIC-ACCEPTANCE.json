@@ -1,0 +1,3218 @@
+{
+  "version": "1.0.0",
+  "purpose": "K06 design-level semantic ownership and invariant matrix; not runtime proof or production schema.",
+  "source_model": "contracts/physical-model-v0.2.json",
+  "source_openapi": "contracts/openapi-v1.json",
+  "profiles": {
+    "identity.tenant-membership": {
+      "owner": "identity",
+      "actor": "authenticated staff or platform authority",
+      "scope": "tenant; branch and warehouse descendants",
+      "invariants": [
+        "membership and role grants are tenant-bound",
+        "role permissions resolve through active grants and role ceiling",
+        "revocation and epoch changes invalidate stale authority"
+      ],
+      "failure": "deny cross-tenant, inactive membership, stale version and privilege escalation"
+    },
+    "identity.session-device": {
+      "owner": "identity",
+      "actor": "realm-specific principal plus registered device where required",
+      "scope": "staff, buyer and admin realms are non-interchangeable",
+      "invariants": [
+        "challenge and MFA are one-use and purpose-bound",
+        "session token is hashed, expiring and revocable",
+        "device identity is proven by registered key and current epoch, not caller ID"
+      ],
+      "failure": "deny replay, stale epoch, wrong realm, expired or revoked session"
+    },
+    "identity.buyer-principal": {
+      "owner": "identity",
+      "actor": "buyer",
+      "scope": "global buyer principal; private attributes never public",
+      "invariants": [
+        "unique normalized login identity",
+        "status and authentication epoch are authoritative",
+        "commerce ownership derives from authenticated principal"
+      ],
+      "failure": "deny disabled principal and caller-supplied owner substitution"
+    },
+    "identity.seller-verification": {
+      "owner": "identity",
+      "actor": "applicant and separately authorized verifier",
+      "scope": "tenant application and private evidence",
+      "invariants": [
+        "application state transitions are explicit and audited",
+        "verification evidence is private and purpose-limited",
+        "approval does not itself publish offers or grant unrelated permissions"
+      ],
+      "failure": "deny duplicate, stale, unauthorized and cross-tenant decisions"
+    },
+    "identity.platform-admin": {
+      "owner": "identity",
+      "actor": "platform administrator",
+      "scope": "platform realm, separate from tenant staff",
+      "invariants": [
+        "admin sessions and MFA are independent",
+        "admin role membership and permission graph are explicit",
+        "platform admin never inherits tenant ERP access by realm membership"
+      ],
+      "failure": "deny staff-token substitution and inactive/overbroad admin grant"
+    },
+    "catalog.taxonomy": {
+      "owner": "catalog",
+      "actor": "central taxonomy authority via verified Hub projection",
+      "scope": "central category and target-specific projection",
+      "invariants": [
+        "category graph is acyclic and parent scoped",
+        "target projection is versioned, signed and idempotent",
+        "local presentation metadata is not overwritten by central projection"
+      ],
+      "failure": "deny stale, withdrawn, unauthorized target and malformed hierarchy"
+    },
+    "catalog.product-variant": {
+      "owner": "catalog",
+      "actor": "catalog authority",
+      "scope": "canonical product, variant and applicable attributes",
+      "invariants": [
+        "attribute applicability is category-bound",
+        "metal/purity and jewelry specification are typed, not free-form substitutions",
+        "media and certificate references are immutable evidence with controlled visibility"
+      ],
+      "failure": "deny invalid variant, attribute, purity and certificate binding"
+    },
+    "erp.product-publication": {
+      "owner": "erp",
+      "actor": "tenant staff under product/publication permission",
+      "scope": "tenant and branch-owned product",
+      "invariants": [
+        "private product facts remain ERP-owned",
+        "publication is a scoped projection, not a stock writer",
+        "suspension and publish transitions preserve audit and source version"
+      ],
+      "failure": "deny foreign tenant, ineligible product and stale publication state"
+    },
+    "erp.inventory-authority": {
+      "owner": "erp",
+      "actor": "single active stock writer with scoped staff/device authority",
+      "scope": "tenant, branch, warehouse, unit and allocation",
+      "invariants": [
+        "one writer per stock scope and epoch",
+        "movements are append-only and quantity/unit exact",
+        "reservations, allocations, transfer and count transitions lock and reconcile before commit"
+      ],
+      "failure": "deny negative/overallocated stock, stale writer, duplicate movement and cross-warehouse scope"
+    },
+    "erp.private-party-transactions": {
+      "owner": "erp",
+      "actor": "tenant staff with party and transaction permission",
+      "scope": "tenant private parties and transaction",
+      "invariants": [
+        "private customer/supplier identity is isolated from public seller projection",
+        "business transaction lines and payment legs reconcile to source transaction",
+        "historical and private data do not leak to marketplace projections"
+      ],
+      "failure": "deny cross-tenant party, unbalanced transaction and unauthorized private export"
+    },
+    "erp.ledger-cash-bank": {
+      "owner": "erp",
+      "actor": "tenant finance role",
+      "scope": "tenant and exact currency/metal unit",
+      "invariants": [
+        "posted journal is immutable and balanced per unit",
+        "cash/bank entries reconcile without mixing TRY and metal quantities",
+        "correction is append-only reversal with source reference"
+      ],
+      "failure": "deny unbalanced posting, duplicate source, cross-unit netting and mutation of posted entries"
+    },
+    "erp.metal-processing": {
+      "owner": "erp",
+      "actor": "authorized workshop/custody staff",
+      "scope": "tenant, custody, batch, recipe and work order",
+      "invariants": [
+        "custody chain is continuous and ownership is explicit",
+        "input/output mass and purity are exact and reconciled",
+        "refinery, recipe and work-step transitions retain provenance and quality evidence"
+      ],
+      "failure": "deny missing custody, impossible mass balance and unauthorized completion"
+    },
+    "erp.price-rates": {
+      "owner": "erp",
+      "actor": "trusted rate source or authorized manual-price role",
+      "scope": "tenant, unit, source and effective version",
+      "invariants": [
+        "rates are immutable time/version snapshots",
+        "price rules and state resolve to a single effective policy",
+        "manual changes are reasoned, permissioned and audited"
+      ],
+      "failure": "deny stale/ambiguous rate, float arithmetic and unapproved override"
+    },
+    "erp.integration-route": {
+      "owner": "erp",
+      "actor": "tenant integration manager and verified Hub service",
+      "scope": "app, sector, tenant, store, connection, target and capability",
+      "invariants": [
+        "only one authoritative route and writer per scope",
+        "credentials remain in external vault; mapping is versioned",
+        "inbox receipt and channel event replay are idempotent"
+      ],
+      "failure": "deny wrong app/tenant/target, revoked grant, direct bypass and stale epoch"
+    },
+    "erp.source-migration": {
+      "owner": "erp",
+      "actor": "verified source principal and tenant migration approver",
+      "scope": "tenant, source instance, store, data group, grant revision and target",
+      "invariants": [
+        "source identity is stable across replay and version changes",
+        "preview/approval digest binds manifest, mapping, source and actor",
+        "row receipt/checkpoint/reconciliation commit atomically; quarantine has no target effect"
+      ],
+      "failure": "deny stale grant, altered source, ambiguous row, duplicate historical effect and unfrozen cutover"
+    },
+    "erp.device-fiscal": {
+      "owner": "erp",
+      "actor": "registered device and authorized fiscal operator/provider",
+      "scope": "tenant, branch, device, equipment profile, original operation and amount",
+      "invariants": [
+        "equipment evidence binds model/firmware/driver/protocol and validity",
+        "unknown fiscal outcome remains pending and never auto-retries",
+        "only latest definitive failure permits one atomic retry consumption"
+      ],
+      "failure": "deny stale/foreign device, forged inquiry, changed amount and replayed retry"
+    },
+    "erp.offline-lease": {
+      "owner": "erp",
+      "actor": "registered device under a current lease",
+      "scope": "tenant, branch, device, lease epoch and contiguous cursor",
+      "invariants": [
+        "lease binds trusted key, allocation and expiry",
+        "close receipt binds exact contiguous sequence/hash and no unsettled effects",
+        "replay returns exact prior receipt and never releases uncertain allocation"
+      ],
+      "failure": "deny stale key, gaps, altered journal, expiry bypass and duplicate close"
+    },
+    "commerce.seller-offer": {
+      "owner": "commerce",
+      "actor": "verified seller staff",
+      "scope": "seller tenant and public offer projection",
+      "invariants": [
+        "seller and offer ownership are tenant-bound",
+        "offer stock is a bounded projection of ERP allocation, not a second writer",
+        "publication/media/campaign states are versioned and moderated"
+      ],
+      "failure": "deny unverified seller, foreign offer and stock over-publication"
+    },
+    "commerce.buyer-cart-order": {
+      "owner": "commerce",
+      "actor": "authenticated buyer",
+      "scope": "buyer-owned cart/order with multi-seller line scopes",
+      "invariants": [
+        "cart and line customer ownership cannot diverge",
+        "multi-seller checkout preserves per-line seller tenant and currency",
+        "order/line identity is immutable after capture except explicit lifecycle transitions"
+      ],
+      "failure": "deny caller-supplied buyer identity, foreign order and duplicate line"
+    },
+    "commerce.payment-allocation": {
+      "owner": "commerce",
+      "actor": "buyer, payment provider and commerce ledger service",
+      "scope": "own online order, payment intent, allocation and currency",
+      "invariants": [
+        "provider events are signature-verified and replay-protected",
+        "captured allocation and commerce journal/outbox commit atomically",
+        "unknown provider outcome remains pending for reconciliation"
+      ],
+      "failure": "deny forged/duplicate event, amount/currency mismatch and payout on uncertainty"
+    },
+    "commerce.commission-settlement": {
+      "owner": "commerce",
+      "actor": "verified own-order payment and trusted tariff authority",
+      "scope": "same tenant/order line/target/category/version/currency",
+      "invariants": [
+        "commission is sourced only from immutable line tariff snapshot",
+        "signed quote evidence is bound to the same order line",
+        "settlement cannot precede verified capture and reconciled ledger"
+      ],
+      "failure": "deny legacy unscoped rule, external-channel commission, stale policy and duplicate accrual"
+    },
+    "commerce.fulfillment-refund": {
+      "owner": "commerce",
+      "actor": "buyer, seller staff and verified shipping/payment provider",
+      "scope": "order line, shipment, return and confirmed payment allocation",
+      "invariants": [
+        "fulfillment state follows order and provider evidence",
+        "delivery token and provider receipts are one-use",
+        "refund is capped by confirmed refundable amount and reverses exact ledger allocation"
+      ],
+      "failure": "deny over-refund, duplicate delivery, foreign order and unverified provider state"
+    },
+    "commerce.messaging-moderation": {
+      "owner": "commerce",
+      "actor": "buyer, seller staff and moderation authority",
+      "scope": "thread participants and content object",
+      "invariants": [
+        "thread/message access is participant-bound",
+        "moderation decisions are reasoned, appealable and audited",
+        "reviews/questions/favorites and notification preferences derive owner from session"
+      ],
+      "failure": "deny cross-party read/write, spam replay and private data disclosure"
+    },
+    "commerce.support": {
+      "owner": "commerce",
+      "actor": "buyer, tenant staff or platform support principal",
+      "scope": "ticket owner/customer/tenant and typed sender identity",
+      "invariants": [
+        "sender FK binds to ticket customer or tenant, or platform admin",
+        "message content is envelope-only and redaction is irreversible",
+        "runtime session/permission and access audit are required before activation"
+      ],
+      "failure": "deny wrong ticket owner, cross-tenant sender, mixed actor shape and redacted-content restore"
+    },
+    "commerce.public-content-seo": {
+      "owner": "commerce",
+      "actor": "public reader, buyer consent or admin SEO role",
+      "scope": "publicly publishable projection only",
+      "invariants": [
+        "private/unpublished/consent-restricted content is excluded from public surfaces",
+        "sitemap, redirects and merchant projection are versioned and canonical",
+        "analytics events require purpose/consent and source attribution"
+      ],
+      "failure": "deny private ERP data, noindex/private leakage and stale projection"
+    },
+    "ops.idempotency-messaging": {
+      "owner": "ops",
+      "actor": "authenticated domain service",
+      "scope": "principal/tenant/route and bounded idempotency key",
+      "invariants": [
+        "idempotency binds request digest and scope",
+        "inbox/outbox event and queue claim are durable and replay-safe",
+        "external effects occur outside DB transaction and reconcile by stable receipt"
+      ],
+      "failure": "deny key reuse with different payload, stale lease and duplicate side effect"
+    },
+    "ops.audit-release": {
+      "owner": "ops",
+      "actor": "domain service and release authority",
+      "scope": "tenant or platform event metadata",
+      "invariants": [
+        "audit records are append-only and minimize sensitive payload",
+        "release manifest binds artifact digest, version and signer",
+        "admin audit is read-only and separately permissioned"
+      ],
+      "failure": "deny audit rewrite, secret/PII payload and unsigned/downgraded release"
+    },
+    "ops.diagnostics-support": {
+      "owner": "ops",
+      "actor": "consented tenant staff/device and independent support authority",
+      "scope": "same tenant/device, purpose, consent and expiry",
+      "invariants": [
+        "diagnostic asset is redacted and same-device",
+        "support grant has separate authority, narrow scope and expiry",
+        "revocation and expiry immediately deny further access"
+      ],
+      "failure": "deny foreign device, absent consent, broad scope and revoked grant"
+    },
+    "ops.backup-recovery": {
+      "owner": "ops",
+      "actor": "independent backup/recovery identities",
+      "scope": "immutable backup generation and recovery epoch",
+      "invariants": [
+        "manifest chain and ciphertext digest are authenticated",
+        "writer cannot delete, overwrite, shorten retention or decrypt",
+        "restore uses independent copy, verifies financial/stock invariants and advances recovery epoch"
+      ],
+      "failure": "deny tampered/gapped chain, lost/revoked key and unverified restore"
+    }
+  },
+  "table_profiles": {
+    "tenant": "identity.tenant-membership",
+    "branch": "identity.tenant-membership",
+    "warehouse": "identity.tenant-membership",
+    "staff": "identity.tenant-membership",
+    "staff_branch": "identity.tenant-membership",
+    "role": "identity.tenant-membership",
+    "permission": "identity.tenant-membership",
+    "role_permission": "identity.tenant-membership",
+    "staff_role": "identity.tenant-membership",
+    "device": "identity.session-device",
+    "staff_session": "identity.session-device",
+    "mfa_factor": "identity.session-device",
+    "customer_session": "identity.session-device",
+    "customer_mfa": "identity.session-device",
+    "admin_session": "identity.session-device",
+    "admin_mfa": "identity.session-device",
+    "customer": "identity.buyer-principal",
+    "seller_application": "identity.seller-verification",
+    "verification_document": "identity.seller-verification",
+    "platform_admin": "identity.platform-admin",
+    "admin_role": "identity.platform-admin",
+    "admin_role_member": "identity.platform-admin",
+    "admin_role_permission": "identity.platform-admin",
+    "category": "catalog.taxonomy",
+    "attribute": "catalog.taxonomy",
+    "attribute_value": "catalog.taxonomy",
+    "category_attribute": "catalog.taxonomy",
+    "metal": "catalog.taxonomy",
+    "purity": "catalog.taxonomy",
+    "category_target_projection": "catalog.taxonomy",
+    "canonical_product": "catalog.product-variant",
+    "canonical_variant": "catalog.product-variant",
+    "variant_attribute": "catalog.product-variant",
+    "sarrafiye_spec": "catalog.product-variant",
+    "media_asset": "catalog.product-variant",
+    "certificate_type": "catalog.product-variant",
+    "product": "erp.product-publication",
+    "product_certificate": "erp.product-publication",
+    "product_measurement": "erp.product-publication",
+    "product_media": "erp.product-publication",
+    "publication": "erp.product-publication",
+    "inventory_unit": "erp.inventory-authority",
+    "inventory_lot": "erp.inventory-authority",
+    "stock_bucket": "erp.inventory-authority",
+    "stock_movement": "erp.inventory-authority",
+    "stock_allocation": "erp.inventory-authority",
+    "serial_claim": "erp.inventory-authority",
+    "reservation": "erp.inventory-authority",
+    "transfer": "erp.inventory-authority",
+    "transfer_line": "erp.inventory-authority",
+    "count_session": "erp.inventory-authority",
+    "count_line": "erp.inventory-authority",
+    "private_party": "erp.private-party-transactions",
+    "business_tx": "erp.private-party-transactions",
+    "business_line": "erp.private-party-transactions",
+    "payment_leg": "erp.private-party-transactions",
+    "ledger_account": "erp.ledger-cash-bank",
+    "journal": "erp.ledger-cash-bank",
+    "journal_line": "erp.ledger-cash-bank",
+    "cash_shift": "erp.ledger-cash-bank",
+    "cash_shift_balance": "erp.ledger-cash-bank",
+    "bank_connection_ref": "erp.ledger-cash-bank",
+    "bank_entry": "erp.ledger-cash-bank",
+    "bank_match": "erp.ledger-cash-bank",
+    "deposit": "erp.ledger-cash-bank",
+    "staff_incentive": "erp.ledger-cash-bank",
+    "loyalty_event": "erp.ledger-cash-bank",
+    "custody": "erp.metal-processing",
+    "custody_movement": "erp.metal-processing",
+    "refinery_batch": "erp.metal-processing",
+    "refinery_line": "erp.metal-processing",
+    "recipe": "erp.metal-processing",
+    "recipe_line": "erp.metal-processing",
+    "work_order": "erp.metal-processing",
+    "work_step": "erp.metal-processing",
+    "work_material": "erp.metal-processing",
+    "quality_case": "erp.metal-processing",
+    "rate_snapshot": "erp.price-rates",
+    "price_rule": "erp.price-rates",
+    "price_state": "erp.price-rates",
+    "integration_binding": "erp.integration-route",
+    "integration_connection": "erp.integration-route",
+    "external_mapping": "erp.integration-route",
+    "external_order_ref": "erp.integration-route",
+    "channel_route": "erp.integration-route",
+    "channel_event_receipt": "erp.integration-route",
+    "import_batch": "erp.source-migration",
+    "import_row": "erp.source-migration",
+    "import_source_instance": "erp.source-migration",
+    "import_source_grant": "erp.source-migration",
+    "import_batch_context": "erp.source-migration",
+    "import_source_identity": "erp.source-migration",
+    "import_grant_scope": "erp.source-migration",
+    "import_row_receipt": "erp.source-migration",
+    "equipment": "erp.device-fiscal",
+    "equipment_profile_evidence": "erp.device-fiscal",
+    "fiscal_document": "erp.device-fiscal",
+    "fiscal_operation_context": "erp.device-fiscal",
+    "fiscal_inquiry_evidence": "erp.device-fiscal",
+    "fiscal_retry_authorization": "erp.device-fiscal",
+    "fiscal_retry_consumption": "erp.device-fiscal",
+    "training_session": "erp.device-fiscal",
+    "offline_lease": "erp.offline-lease",
+    "lease_close_receipt": "erp.offline-lease",
+    "seller_public": "commerce.seller-offer",
+    "offer": "commerce.seller-offer",
+    "offer_stock": "commerce.seller-offer",
+    "offer_media": "commerce.seller-offer",
+    "special_offer": "commerce.seller-offer",
+    "campaign": "commerce.seller-offer",
+    "cart": "commerce.buyer-cart-order",
+    "cart_line": "commerce.buyer-cart-order",
+    "checkout": "commerce.buyer-cart-order",
+    "customer_address": "commerce.buyer-cart-order",
+    "order_header": "commerce.buyer-cart-order",
+    "order_line": "commerce.buyer-cart-order",
+    "favorite": "commerce.buyer-cart-order",
+    "payment_intent": "commerce.payment-allocation",
+    "payment_event": "commerce.payment-allocation",
+    "payment_allocation": "commerce.payment-allocation",
+    "commerce_journal": "commerce.payment-allocation",
+    "commerce_journal_line": "commerce.payment-allocation",
+    "commission_rule": "commerce.commission-settlement",
+    "commission": "commerce.commission-settlement",
+    "settlement": "commerce.commission-settlement",
+    "settlement_line": "commerce.commission-settlement",
+    "category_tariff_version": "commerce.commission-settlement",
+    "order_line_tariff_snapshot": "commerce.commission-settlement",
+    "order_line_tariff_evidence": "commerce.commission-settlement",
+    "order_line_tariff_posting": "commerce.commission-settlement",
+    "shipment": "commerce.fulfillment-refund",
+    "delivery_token": "commerce.fulfillment-refund",
+    "return_case": "commerce.fulfillment-refund",
+    "return_line": "commerce.fulfillment-refund",
+    "refund": "commerce.fulfillment-refund",
+    "dispute": "commerce.fulfillment-refund",
+    "warranty_case": "commerce.fulfillment-refund",
+    "b2b_request": "commerce.fulfillment-refund",
+    "b2b_quote": "commerce.fulfillment-refund",
+    "b2b_award": "commerce.fulfillment-refund",
+    "thread": "commerce.messaging-moderation",
+    "message": "commerce.messaging-moderation",
+    "moderation_case": "commerce.messaging-moderation",
+    "review": "commerce.messaging-moderation",
+    "question": "commerce.messaging-moderation",
+    "notification_preference": "commerce.messaging-moderation",
+    "notification": "commerce.messaging-moderation",
+    "support_ticket": "commerce.support",
+    "support_message": "commerce.support",
+    "cms_page": "commerce.public-content-seo",
+    "cms_menu_item": "commerce.public-content-seo",
+    "public_offer_price_event": "commerce.public-content-seo",
+    "price_alert": "commerce.public-content-seo",
+    "alert_delivery": "commerce.public-content-seo",
+    "public_share_snapshot": "commerce.public-content-seo",
+    "seo_page_policy": "commerce.public-content-seo",
+    "url_redirect": "commerce.public-content-seo",
+    "sitemap_manifest": "commerce.public-content-seo",
+    "sitemap_segment": "commerce.public-content-seo",
+    "merchant_projection_status": "commerce.public-content-seo",
+    "organic_metric_daily": "commerce.public-content-seo",
+    "seo_health_issue": "commerce.public-content-seo",
+    "analytics_consent": "commerce.public-content-seo",
+    "analytics_event": "commerce.public-content-seo",
+    "idempotency_record": "ops.idempotency-messaging",
+    "outbox_event": "ops.idempotency-messaging",
+    "inbox_event": "ops.idempotency-messaging",
+    "queue_job": "ops.idempotency-messaging",
+    "sync_device_cursor": "ops.idempotency-messaging",
+    "sync_event": "ops.idempotency-messaging",
+    "audit_event": "ops.audit-release",
+    "release_manifest": "ops.audit-release",
+    "diagnostics_event": "ops.diagnostics-support",
+    "support_grant": "ops.diagnostics-support",
+    "support_audit": "ops.diagnostics-support",
+    "backup_manifest": "ops.backup-recovery",
+    "recovery_case": "ops.backup-recovery",
+    "support_legal_hold": "ops.audit-release",
+    "support_legal_hold_event": "ops.audit-release"
+  },
+  "operation_rules": {
+    "buyerLogin": {
+      "method": "POST",
+      "path": "/auth/buyer/login",
+      "tags": [
+        "auth"
+      ],
+      "summary": "buyer Login",
+      "permission": "login",
+      "security": [],
+      "actor": "realm-specific public challenge followed by authenticated principal",
+      "scope": "challenge/session/device binding",
+      "idempotency": "single-use challenge and rotation semantics; no generic idempotency cache",
+      "audit": "auth attempt, factor result, session issue/revoke metadata; operation=buyerLogin",
+      "failure": "deny replay, wrong realm, stale device and expired challenge",
+      "profile": "identity.session-device",
+      "request_schema": "Login",
+      "scope_binding": null
+    },
+    "staffLogin": {
+      "method": "POST",
+      "path": "/auth/staff/login",
+      "tags": [
+        "auth"
+      ],
+      "summary": "staff Login",
+      "permission": "login",
+      "security": [],
+      "actor": "realm-specific public challenge followed by authenticated principal",
+      "scope": "challenge/session/device binding",
+      "idempotency": "single-use challenge and rotation semantics; no generic idempotency cache",
+      "audit": "auth attempt, factor result, session issue/revoke metadata; operation=staffLogin",
+      "failure": "deny replay, wrong realm, stale device and expired challenge",
+      "profile": "identity.session-device",
+      "request_schema": "Login",
+      "scope_binding": null
+    },
+    "adminLogin": {
+      "method": "POST",
+      "path": "/auth/admin/login",
+      "tags": [
+        "auth"
+      ],
+      "summary": "admin Login",
+      "permission": "login",
+      "security": [],
+      "actor": "realm-specific public challenge followed by authenticated principal",
+      "scope": "challenge/session/device binding",
+      "idempotency": "single-use challenge and rotation semantics; no generic idempotency cache",
+      "audit": "auth attempt, factor result, session issue/revoke metadata; operation=adminLogin",
+      "failure": "deny replay, wrong realm, stale device and expired challenge",
+      "profile": "identity.session-device",
+      "request_schema": "Login",
+      "scope_binding": null
+    },
+    "buyerMfa": {
+      "method": "POST",
+      "path": "/auth/buyer/mfa",
+      "tags": [
+        "auth"
+      ],
+      "summary": "buyer Mfa",
+      "permission": "challenge",
+      "security": [],
+      "actor": "realm-specific public challenge followed by authenticated principal",
+      "scope": "challenge/session/device binding",
+      "idempotency": "single-use challenge and rotation semantics; no generic idempotency cache",
+      "audit": "auth attempt, factor result, session issue/revoke metadata; operation=buyerMfa",
+      "failure": "deny replay, wrong realm, stale device and expired challenge",
+      "profile": "identity.session-device",
+      "request_schema": "Mfa",
+      "scope_binding": null
+    },
+    "staffMfa": {
+      "method": "POST",
+      "path": "/auth/staff/mfa",
+      "tags": [
+        "auth"
+      ],
+      "summary": "staff Mfa",
+      "permission": "challenge",
+      "security": [],
+      "actor": "realm-specific public challenge followed by authenticated principal",
+      "scope": "challenge/session/device binding",
+      "idempotency": "single-use challenge and rotation semantics; no generic idempotency cache",
+      "audit": "auth attempt, factor result, session issue/revoke metadata; operation=staffMfa",
+      "failure": "deny replay, wrong realm, stale device and expired challenge",
+      "profile": "identity.session-device",
+      "request_schema": "Mfa",
+      "scope_binding": null
+    },
+    "adminMfa": {
+      "method": "POST",
+      "path": "/auth/admin/mfa",
+      "tags": [
+        "auth"
+      ],
+      "summary": "admin Mfa",
+      "permission": "challenge",
+      "security": [],
+      "actor": "realm-specific public challenge followed by authenticated principal",
+      "scope": "challenge/session/device binding",
+      "idempotency": "single-use challenge and rotation semantics; no generic idempotency cache",
+      "audit": "auth attempt, factor result, session issue/revoke metadata; operation=adminMfa",
+      "failure": "deny replay, wrong realm, stale device and expired challenge",
+      "profile": "identity.session-device",
+      "request_schema": "Mfa",
+      "scope_binding": null
+    },
+    "buyerRefresh": {
+      "method": "POST",
+      "path": "/auth/buyer/refresh",
+      "tags": [
+        "auth"
+      ],
+      "summary": "buyer Refresh",
+      "permission": "refresh",
+      "security": [],
+      "actor": "realm-specific public challenge followed by authenticated principal",
+      "scope": "challenge/session/device binding",
+      "idempotency": "single-use challenge and rotation semantics; no generic idempotency cache",
+      "audit": "auth attempt, factor result, session issue/revoke metadata; operation=buyerRefresh",
+      "failure": "deny replay, wrong realm, stale device and expired challenge",
+      "profile": "identity.session-device",
+      "request_schema": "Refresh",
+      "scope_binding": null
+    },
+    "staffRefresh": {
+      "method": "POST",
+      "path": "/auth/staff/refresh",
+      "tags": [
+        "auth"
+      ],
+      "summary": "staff Refresh",
+      "permission": "refresh",
+      "security": [],
+      "actor": "realm-specific public challenge followed by authenticated principal",
+      "scope": "challenge/session/device binding",
+      "idempotency": "single-use challenge and rotation semantics; no generic idempotency cache",
+      "audit": "auth attempt, factor result, session issue/revoke metadata; operation=staffRefresh",
+      "failure": "deny replay, wrong realm, stale device and expired challenge",
+      "profile": "identity.session-device",
+      "request_schema": "Refresh",
+      "scope_binding": null
+    },
+    "adminRefresh": {
+      "method": "POST",
+      "path": "/auth/admin/refresh",
+      "tags": [
+        "auth"
+      ],
+      "summary": "admin Refresh",
+      "permission": "refresh",
+      "security": [],
+      "actor": "realm-specific public challenge followed by authenticated principal",
+      "scope": "challenge/session/device binding",
+      "idempotency": "single-use challenge and rotation semantics; no generic idempotency cache",
+      "audit": "auth attempt, factor result, session issue/revoke metadata; operation=adminRefresh",
+      "failure": "deny replay, wrong realm, stale device and expired challenge",
+      "profile": "identity.session-device",
+      "request_schema": "Refresh",
+      "scope_binding": null
+    },
+    "registerDevice": {
+      "method": "POST",
+      "path": "/staff/devices",
+      "tags": [
+        "staff"
+      ],
+      "summary": "register Device",
+      "permission": "device.enroll.bootstrap",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated tenant staff principal; authenticated staff tenant; active staff-to-branch membership; short-lived enrollment-only grant; proof of possession of the newly registered public key",
+      "scope": "selectors: branch_id; authenticated staff tenant; active staff-to-branch membership; short-lived enrollment-only grant; proof of possession of the newly registered public key",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=registerDevice",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation; deny: branch belongs to another tenant; grant is expired or already consumed; new-key proof is invalid",
+      "profile": "identity.tenant-membership",
+      "request_schema": "DeviceRegister",
+      "scope_binding": {
+        "selectors": [
+          "branch_id"
+        ],
+        "must_revalidate_against": [
+          "authenticated staff tenant",
+          "active staff-to-branch membership",
+          "short-lived enrollment-only grant",
+          "proof of possession of the newly registered public key"
+        ],
+        "deny_if": [
+          "branch belongs to another tenant",
+          "grant is expired or already consumed",
+          "new-key proof is invalid"
+        ],
+        "failure_mode": "deny"
+      }
+    },
+    "revokeDevice": {
+      "method": "POST",
+      "path": "/staff/devices/{id}/revoke",
+      "tags": [
+        "staff"
+      ],
+      "summary": "revoke Device",
+      "permission": "device.revoke",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=revokeDevice",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": "Approval",
+      "scope_binding": null
+    },
+    "listBranches": {
+      "method": "GET",
+      "path": "/staff/branches",
+      "tags": [
+        "staff"
+      ],
+      "summary": "list Branches",
+      "permission": "branch.read",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=listBranches",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": null,
+      "scope_binding": null
+    },
+    "createBranch": {
+      "method": "POST",
+      "path": "/staff/branches",
+      "tags": [
+        "staff"
+      ],
+      "summary": "create Branch",
+      "permission": "branch.write",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=createBranch",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": "BranchCreate",
+      "scope_binding": null
+    },
+    "inviteStaff": {
+      "method": "POST",
+      "path": "/staff/personnel",
+      "tags": [
+        "staff"
+      ],
+      "summary": "invite Staff",
+      "permission": "staff.invite",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=inviteStaff",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": "StaffCreate",
+      "scope_binding": null
+    },
+    "assignRole": {
+      "method": "POST",
+      "path": "/staff/roles/assign",
+      "tags": [
+        "staff"
+      ],
+      "summary": "assign Role",
+      "permission": "role.assign",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated tenant staff principal; authenticated grantor tenant and active membership; target staff and branch belong to the same tenant; grantor role.assign permission and role ceiling; target role permissions and branch scope",
+      "scope": "selectors: staff_id, branch_id, role_ids; authenticated grantor tenant and active membership; target staff and branch belong to the same tenant; grantor role.assign permission and role ceiling; target role permissions and branch scope",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=assignRole",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation; deny: cross-tenant target; grantor assigns a role above own authority; self-escalation or privilege expansion; stale role version",
+      "profile": "identity.tenant-membership",
+      "request_schema": "RoleAssignment",
+      "scope_binding": {
+        "selectors": [
+          "staff_id",
+          "branch_id",
+          "role_ids"
+        ],
+        "must_revalidate_against": [
+          "authenticated grantor tenant and active membership",
+          "target staff and branch belong to the same tenant",
+          "grantor role.assign permission and role ceiling",
+          "target role permissions and branch scope"
+        ],
+        "deny_if": [
+          "cross-tenant target",
+          "grantor assigns a role above own authority",
+          "self-escalation or privilege expansion",
+          "stale role version"
+        ],
+        "failure_mode": "deny"
+      }
+    },
+    "applySeller": {
+      "method": "POST",
+      "path": "/seller-applications",
+      "tags": [
+        "seller-applications"
+      ],
+      "summary": "apply Seller",
+      "permission": "seller.apply",
+      "security": [
+        {
+          "buyer": []
+        }
+      ],
+      "actor": "buyer applicant and separately authorized platform verifier",
+      "scope": "application identity and private verification evidence",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for application and decision mutations",
+      "audit": "application state, reviewer, decision and evidence reference; operation=applySeller",
+      "failure": "deny duplicate, stale, unauthorized and cross-tenant decisions",
+      "profile": "identity.seller-verification",
+      "request_schema": "SellerApply",
+      "scope_binding": null
+    },
+    "verifySeller": {
+      "method": "POST",
+      "path": "/admin/seller-applications/decision",
+      "tags": [
+        "admin"
+      ],
+      "summary": "verify Seller",
+      "permission": "seller.verify",
+      "security": [
+        {
+          "admin": []
+        }
+      ],
+      "actor": "platform admin realm",
+      "scope": "platform commerce/operations projection, never private ERP",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for mutations",
+      "audit": "privileged decision and minimal projection access; operation=verifySeller",
+      "failure": "deny staff token, private ERP access and stale role",
+      "profile": "identity.platform-admin",
+      "request_schema": "VerifySeller",
+      "scope_binding": null
+    },
+    "categories": {
+      "method": "GET",
+      "path": "/public/categories",
+      "tags": [
+        "public"
+      ],
+      "summary": "categories",
+      "permission": "public.read",
+      "security": [],
+      "actor": "anonymous public reader",
+      "scope": "published allow-listed projection only",
+      "idempotency": "read-only; no mutation",
+      "audit": "rate/abuse controls; no private payload logging; operation=categories",
+      "failure": "deny unpublished, private, noindex and tenant-private content",
+      "profile": "commerce.public-content-seo",
+      "request_schema": null,
+      "scope_binding": null
+    },
+    "variants": {
+      "method": "GET",
+      "path": "/public/variants",
+      "tags": [
+        "public"
+      ],
+      "summary": "variants",
+      "permission": "public.read",
+      "security": [],
+      "actor": "anonymous public reader",
+      "scope": "published allow-listed projection only",
+      "idempotency": "read-only; no mutation",
+      "audit": "rate/abuse controls; no private payload logging; operation=variants",
+      "failure": "deny unpublished, private, noindex and tenant-private content",
+      "profile": "commerce.public-content-seo",
+      "request_schema": null,
+      "scope_binding": null
+    },
+    "offers": {
+      "method": "GET",
+      "path": "/public/offers",
+      "tags": [
+        "public"
+      ],
+      "summary": "offers",
+      "permission": "public.read",
+      "security": [],
+      "actor": "anonymous public reader",
+      "scope": "published allow-listed projection only",
+      "idempotency": "read-only; no mutation",
+      "audit": "rate/abuse controls; no private payload logging; operation=offers",
+      "failure": "deny unpublished, private, noindex and tenant-private content",
+      "profile": "commerce.public-content-seo",
+      "request_schema": null,
+      "scope_binding": null
+    },
+    "offerDetail": {
+      "method": "GET",
+      "path": "/public/offers/{id}",
+      "tags": [
+        "public"
+      ],
+      "summary": "offer Detail",
+      "permission": "public.read",
+      "security": [],
+      "actor": "anonymous public reader",
+      "scope": "published allow-listed projection only",
+      "idempotency": "read-only; no mutation",
+      "audit": "rate/abuse controls; no private payload logging; operation=offerDetail",
+      "failure": "deny unpublished, private, noindex and tenant-private content",
+      "profile": "commerce.public-content-seo",
+      "request_schema": null,
+      "scope_binding": null
+    },
+    "rates": {
+      "method": "GET",
+      "path": "/public/rates",
+      "tags": [
+        "public"
+      ],
+      "summary": "rates",
+      "permission": "public.read",
+      "security": [],
+      "actor": "anonymous public reader",
+      "scope": "published allow-listed projection only",
+      "idempotency": "read-only; no mutation",
+      "audit": "rate/abuse controls; no private payload logging; operation=rates",
+      "failure": "deny unpublished, private, noindex and tenant-private content",
+      "profile": "commerce.public-content-seo",
+      "request_schema": null,
+      "scope_binding": null
+    },
+    "staffProducts": {
+      "method": "GET",
+      "path": "/staff/products",
+      "tags": [
+        "staff"
+      ],
+      "summary": "staff Products",
+      "permission": "product.read",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=staffProducts",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": null,
+      "scope_binding": null
+    },
+    "createProduct": {
+      "method": "POST",
+      "path": "/staff/products",
+      "tags": [
+        "staff"
+      ],
+      "summary": "create Product",
+      "permission": "product.write",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=createProduct",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": "ProductCreate",
+      "scope_binding": null
+    },
+    "publishProduct": {
+      "method": "POST",
+      "path": "/staff/publications",
+      "tags": [
+        "staff"
+      ],
+      "summary": "publish Product",
+      "permission": "publication.write",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=publishProduct",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": "Publish",
+      "scope_binding": null
+    },
+    "suspendPublication": {
+      "method": "POST",
+      "path": "/staff/publications/{id}/suspend",
+      "tags": [
+        "staff"
+      ],
+      "summary": "suspend Publication",
+      "permission": "publication.write",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=suspendPublication",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": "Approval",
+      "scope_binding": null
+    },
+    "stockBuckets": {
+      "method": "GET",
+      "path": "/staff/stock",
+      "tags": [
+        "staff"
+      ],
+      "summary": "stock Buckets",
+      "permission": "stock.read",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=stockBuckets",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": null,
+      "scope_binding": null
+    },
+    "allocateStock": {
+      "method": "POST",
+      "path": "/staff/stock/grants",
+      "tags": [
+        "staff"
+      ],
+      "summary": "allocate Stock",
+      "permission": "stock.allocate",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=allocateStock",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": "Grant",
+      "scope_binding": null
+    },
+    "closeGrant": {
+      "method": "POST",
+      "path": "/staff/stock/grants/close",
+      "tags": [
+        "staff"
+      ],
+      "summary": "close Grant",
+      "permission": "stock.reconcile",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=closeGrant",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": "GrantClose",
+      "scope_binding": null
+    },
+    "transferStock": {
+      "method": "POST",
+      "path": "/staff/stock/transfers",
+      "tags": [
+        "staff"
+      ],
+      "summary": "transfer Stock",
+      "permission": "stock.transfer",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=transferStock",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": "StockTransfer",
+      "scope_binding": null
+    },
+    "createCount": {
+      "method": "POST",
+      "path": "/staff/stock/counts",
+      "tags": [
+        "staff"
+      ],
+      "summary": "create Count",
+      "permission": "stock.count",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated tenant staff principal; authenticated staff tenant; active staff branch and warehouse assignment; unit belongs to the selected tenant and inventory domain",
+      "scope": "selectors: warehouse_id, lines[].unit_id; authenticated staff tenant; active staff branch and warehouse assignment; unit belongs to the selected tenant and inventory domain",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=createCount",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation; deny: foreign tenant or branch warehouse; unit outside selected inventory scope",
+      "profile": "identity.tenant-membership",
+      "request_schema": "Count",
+      "scope_binding": {
+        "selectors": [
+          "warehouse_id",
+          "lines[].unit_id"
+        ],
+        "must_revalidate_against": [
+          "authenticated staff tenant",
+          "active staff branch and warehouse assignment",
+          "unit belongs to the selected tenant and inventory domain"
+        ],
+        "deny_if": [
+          "foreign tenant or branch warehouse",
+          "unit outside selected inventory scope"
+        ],
+        "failure_mode": "deny"
+      }
+    },
+    "approveCount": {
+      "method": "POST",
+      "path": "/staff/stock/counts/approve",
+      "tags": [
+        "staff"
+      ],
+      "summary": "approve Count",
+      "permission": "stock.approve",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=approveCount",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": "Approval",
+      "scope_binding": null
+    },
+    "physicalSale": {
+      "method": "POST",
+      "path": "/staff/sales",
+      "tags": [
+        "staff"
+      ],
+      "summary": "physical Sale",
+      "permission": "sale.post",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated tenant staff principal; authenticated staff tenant and branch; warehouse assignment and active stock writer; each inventory unit and party within permitted scope; payment intent and ledger ownership",
+      "scope": "selectors: warehouse_id, lines[].unit_id, party_id; authenticated staff tenant and branch; warehouse assignment and active stock writer; each inventory unit and party within permitted scope; payment intent and ledger ownership",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=physicalSale",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation; deny: foreign tenant/branch/warehouse; unavailable or already consumed stock; party or payment intent outside scope",
+      "profile": "identity.tenant-membership",
+      "request_schema": "PhysicalSale",
+      "scope_binding": {
+        "selectors": [
+          "warehouse_id",
+          "lines[].unit_id",
+          "party_id"
+        ],
+        "must_revalidate_against": [
+          "authenticated staff tenant and branch",
+          "warehouse assignment and active stock writer",
+          "each inventory unit and party within permitted scope",
+          "payment intent and ledger ownership"
+        ],
+        "deny_if": [
+          "foreign tenant/branch/warehouse",
+          "unavailable or already consumed stock",
+          "party or payment intent outside scope"
+        ],
+        "failure_mode": "deny"
+      }
+    },
+    "scrapPurchase": {
+      "method": "POST",
+      "path": "/staff/scrap-purchases",
+      "tags": [
+        "staff"
+      ],
+      "summary": "scrap Purchase",
+      "permission": "scrap.post",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=scrapPurchase",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": "ScrapPurchase",
+      "scope_binding": null
+    },
+    "reverseTransaction": {
+      "method": "POST",
+      "path": "/staff/transactions/{id}/reverse",
+      "tags": [
+        "staff"
+      ],
+      "summary": "reverse Transaction",
+      "permission": "ledger.reverse",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=reverseTransaction",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": "Approval",
+      "scope_binding": null
+    },
+    "listPrivateJournals": {
+      "method": "GET",
+      "path": "/staff/journals",
+      "tags": [
+        "staff"
+      ],
+      "summary": "list Private Journals",
+      "permission": "ledger.read",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=listPrivateJournals",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": null,
+      "scope_binding": null
+    },
+    "createParty": {
+      "method": "POST",
+      "path": "/staff/parties",
+      "tags": [
+        "staff"
+      ],
+      "summary": "create Party",
+      "permission": "party.write",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=createParty",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": "PartyCreate",
+      "scope_binding": null
+    },
+    "partyBalances": {
+      "method": "GET",
+      "path": "/staff/parties/{id}/balances",
+      "tags": [
+        "staff"
+      ],
+      "summary": "party Balances",
+      "permission": "balance.read",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=partyBalances",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": null,
+      "scope_binding": null
+    },
+    "cashEntry": {
+      "method": "POST",
+      "path": "/staff/cash-entries",
+      "tags": [
+        "staff"
+      ],
+      "summary": "cash Entry",
+      "permission": "cash.post",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=cashEntry",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": "CashEntry",
+      "scope_binding": null
+    },
+    "openCustody": {
+      "method": "POST",
+      "path": "/staff/custodies",
+      "tags": [
+        "staff"
+      ],
+      "summary": "open Custody",
+      "permission": "custody.write",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=openCustody",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": "Custody",
+      "scope_binding": null
+    },
+    "returnCustody": {
+      "method": "POST",
+      "path": "/staff/custodies/return",
+      "tags": [
+        "staff"
+      ],
+      "summary": "return Custody",
+      "permission": "custody.return",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=returnCustody",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": "CustodyReturn",
+      "scope_binding": null
+    },
+    "refineryBatch": {
+      "method": "POST",
+      "path": "/staff/refinery/batches",
+      "tags": [
+        "staff"
+      ],
+      "summary": "refinery Batch",
+      "permission": "refinery.write",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=refineryBatch",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": "Refinery",
+      "scope_binding": null
+    },
+    "refineryReturn": {
+      "method": "POST",
+      "path": "/staff/refinery/return",
+      "tags": [
+        "staff"
+      ],
+      "summary": "refinery Return",
+      "permission": "refinery.reconcile",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=refineryReturn",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": "RefineryReturn",
+      "scope_binding": null
+    },
+    "createWorkOrder": {
+      "method": "POST",
+      "path": "/staff/work-orders",
+      "tags": [
+        "staff"
+      ],
+      "summary": "create Work Order",
+      "permission": "work.write",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=createWorkOrder",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": "WorkOrder",
+      "scope_binding": null
+    },
+    "completeWorkStep": {
+      "method": "POST",
+      "path": "/staff/work-orders/steps",
+      "tags": [
+        "staff"
+      ],
+      "summary": "complete Work Step",
+      "permission": "work.complete",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=completeWorkStep",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": "WorkStep",
+      "scope_binding": null
+    },
+    "createDeposit": {
+      "method": "POST",
+      "path": "/staff/deposits",
+      "tags": [
+        "staff"
+      ],
+      "summary": "create Deposit",
+      "permission": "deposit.write",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=createDeposit",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": "Deposit",
+      "scope_binding": null
+    },
+    "manualPrice": {
+      "method": "POST",
+      "path": "/staff/prices/manual",
+      "tags": [
+        "staff"
+      ],
+      "summary": "manual Price",
+      "permission": "price.manual",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=manualPrice",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": "PriceChange",
+      "scope_binding": null
+    },
+    "cartAdd": {
+      "method": "POST",
+      "path": "/buyer/cart/lines",
+      "tags": [
+        "buyer"
+      ],
+      "summary": "cart Add",
+      "permission": "cart.write",
+      "security": [
+        {
+          "buyer": []
+        }
+      ],
+      "actor": "authenticated buyer principal",
+      "scope": "buyer-owned cart/order/alert/content",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for mutations",
+      "audit": "owner-derived operation and result metadata; operation=cartAdd",
+      "failure": "deny caller-supplied ownership and foreign object access",
+      "profile": "commerce.buyer-cart-order",
+      "request_schema": "CartLine",
+      "scope_binding": null
+    },
+    "checkout": {
+      "method": "POST",
+      "path": "/buyer/checkout",
+      "tags": [
+        "buyer"
+      ],
+      "summary": "checkout",
+      "permission": "checkout.write",
+      "security": [
+        {
+          "buyer": []
+        }
+      ],
+      "actor": "authenticated buyer principal",
+      "scope": "buyer-owned cart/order/alert/content",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for mutations",
+      "audit": "owner-derived operation and result metadata; operation=checkout",
+      "failure": "deny caller-supplied ownership and foreign object access",
+      "profile": "commerce.buyer-cart-order",
+      "request_schema": "Checkout",
+      "scope_binding": null
+    },
+    "startPayment": {
+      "method": "POST",
+      "path": "/buyer/payments",
+      "tags": [
+        "buyer"
+      ],
+      "summary": "start Payment",
+      "permission": "payment.initiate",
+      "security": [
+        {
+          "buyer": []
+        }
+      ],
+      "actor": "authenticated buyer principal",
+      "scope": "buyer-owned cart/order/alert/content",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for mutations",
+      "audit": "owner-derived operation and result metadata; operation=startPayment",
+      "failure": "deny caller-supplied ownership and foreign object access",
+      "profile": "commerce.buyer-cart-order",
+      "request_schema": "PaymentStart",
+      "scope_binding": null
+    },
+    "listOrders": {
+      "method": "GET",
+      "path": "/buyer/orders",
+      "tags": [
+        "buyer"
+      ],
+      "summary": "list Orders",
+      "permission": "order.own",
+      "security": [
+        {
+          "buyer": []
+        }
+      ],
+      "actor": "authenticated buyer principal",
+      "scope": "buyer-owned cart/order/alert/content",
+      "idempotency": "bounded key required for mutations",
+      "audit": "owner-derived operation and result metadata; operation=listOrders",
+      "failure": "deny caller-supplied ownership and foreign object access",
+      "profile": "commerce.buyer-cart-order",
+      "request_schema": null,
+      "scope_binding": null
+    },
+    "getOrder": {
+      "method": "GET",
+      "path": "/buyer/orders/{id}",
+      "tags": [
+        "buyer"
+      ],
+      "summary": "get Order",
+      "permission": "order.own",
+      "security": [
+        {
+          "buyer": []
+        }
+      ],
+      "actor": "authenticated buyer principal",
+      "scope": "buyer-owned cart/order/alert/content",
+      "idempotency": "bounded key required for mutations",
+      "audit": "owner-derived operation and result metadata; operation=getOrder",
+      "failure": "deny caller-supplied ownership and foreign object access",
+      "profile": "commerce.buyer-cart-order",
+      "request_schema": null,
+      "scope_binding": null
+    },
+    "requestReturn": {
+      "method": "POST",
+      "path": "/buyer/returns",
+      "tags": [
+        "buyer"
+      ],
+      "summary": "request Return",
+      "permission": "return.own",
+      "security": [
+        {
+          "buyer": []
+        }
+      ],
+      "actor": "authenticated buyer principal",
+      "scope": "buyer-owned cart/order/alert/content",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for mutations",
+      "audit": "owner-derived operation and result metadata; operation=requestReturn",
+      "failure": "deny caller-supplied ownership and foreign object access",
+      "profile": "commerce.buyer-cart-order",
+      "request_schema": "ReturnRequest",
+      "scope_binding": null
+    },
+    "sellerReturnDecision": {
+      "method": "POST",
+      "path": "/staff/returns/decision",
+      "tags": [
+        "staff"
+      ],
+      "summary": "seller Return Decision",
+      "permission": "online.return",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=sellerReturnDecision",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": "ReturnDecision",
+      "scope_binding": null
+    },
+    "createShipment": {
+      "method": "POST",
+      "path": "/staff/shipments",
+      "tags": [
+        "staff"
+      ],
+      "summary": "create Shipment",
+      "permission": "online.shipment",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=createShipment",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": "Shipment",
+      "scope_binding": null
+    },
+    "confirmDelivery": {
+      "method": "POST",
+      "path": "/staff/delivery/confirm",
+      "tags": [
+        "staff"
+      ],
+      "summary": "confirm Delivery",
+      "permission": "online.delivery",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=confirmDelivery",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": "Delivery",
+      "scope_binding": null
+    },
+    "buyerMessage": {
+      "method": "POST",
+      "path": "/buyer/messages",
+      "tags": [
+        "buyer"
+      ],
+      "summary": "buyer Message",
+      "permission": "message.own",
+      "security": [
+        {
+          "buyer": []
+        }
+      ],
+      "actor": "authenticated buyer principal",
+      "scope": "buyer-owned cart/order/alert/content",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for mutations",
+      "audit": "owner-derived operation and result metadata; operation=buyerMessage",
+      "failure": "deny caller-supplied ownership and foreign object access",
+      "profile": "commerce.buyer-cart-order",
+      "request_schema": "Message",
+      "scope_binding": null
+    },
+    "staffMessage": {
+      "method": "POST",
+      "path": "/staff/messages",
+      "tags": [
+        "staff"
+      ],
+      "summary": "staff Message",
+      "permission": "online.message",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=staffMessage",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": "Message",
+      "scope_binding": null
+    },
+    "specialOffer": {
+      "method": "POST",
+      "path": "/staff/special-offers",
+      "tags": [
+        "staff"
+      ],
+      "summary": "special Offer",
+      "permission": "online.offer",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=specialOffer",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": "SpecialOffer",
+      "scope_binding": null
+    },
+    "reviewProduct": {
+      "method": "POST",
+      "path": "/buyer/reviews",
+      "tags": [
+        "buyer"
+      ],
+      "summary": "review Product",
+      "permission": "review.own",
+      "security": [
+        {
+          "buyer": []
+        }
+      ],
+      "actor": "authenticated buyer principal",
+      "scope": "buyer-owned cart/order/alert/content",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for mutations",
+      "audit": "owner-derived operation and result metadata; operation=reviewProduct",
+      "failure": "deny caller-supplied ownership and foreign object access",
+      "profile": "commerce.buyer-cart-order",
+      "request_schema": "Review",
+      "scope_binding": null
+    },
+    "askQuestion": {
+      "method": "POST",
+      "path": "/buyer/questions",
+      "tags": [
+        "buyer"
+      ],
+      "summary": "ask Question",
+      "permission": "question.own",
+      "security": [
+        {
+          "buyer": []
+        }
+      ],
+      "actor": "authenticated buyer principal",
+      "scope": "buyer-owned cart/order/alert/content",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for mutations",
+      "audit": "owner-derived operation and result metadata; operation=askQuestion",
+      "failure": "deny caller-supplied ownership and foreign object access",
+      "profile": "commerce.buyer-cart-order",
+      "request_schema": "Question",
+      "scope_binding": null
+    },
+    "setPreferences": {
+      "method": "POST",
+      "path": "/buyer/preferences",
+      "tags": [
+        "buyer"
+      ],
+      "summary": "set Preferences",
+      "permission": "preference.own",
+      "security": [
+        {
+          "buyer": []
+        }
+      ],
+      "actor": "authenticated buyer principal",
+      "scope": "buyer-owned cart/order/alert/content",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for mutations",
+      "audit": "owner-derived operation and result metadata; operation=setPreferences",
+      "failure": "deny caller-supplied ownership and foreign object access",
+      "profile": "commerce.buyer-cart-order",
+      "request_schema": "Preference",
+      "scope_binding": null
+    },
+    "openDispute": {
+      "method": "POST",
+      "path": "/buyer/disputes",
+      "tags": [
+        "buyer"
+      ],
+      "summary": "open Dispute",
+      "permission": "dispute.own",
+      "security": [
+        {
+          "buyer": []
+        }
+      ],
+      "actor": "authenticated buyer principal",
+      "scope": "buyer-owned cart/order/alert/content",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for mutations",
+      "audit": "owner-derived operation and result metadata; operation=openDispute",
+      "failure": "deny caller-supplied ownership and foreign object access",
+      "profile": "commerce.buyer-cart-order",
+      "request_schema": "Dispute",
+      "scope_binding": null
+    },
+    "warrantyRequest": {
+      "method": "POST",
+      "path": "/buyer/warranty",
+      "tags": [
+        "buyer"
+      ],
+      "summary": "warranty Request",
+      "permission": "warranty.own",
+      "security": [
+        {
+          "buyer": []
+        }
+      ],
+      "actor": "authenticated buyer principal",
+      "scope": "buyer-owned cart/order/alert/content",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for mutations",
+      "audit": "owner-derived operation and result metadata; operation=warrantyRequest",
+      "failure": "deny caller-supplied ownership and foreign object access",
+      "profile": "commerce.buyer-cart-order",
+      "request_schema": "Warranty",
+      "scope_binding": null
+    },
+    "b2bRequest": {
+      "method": "POST",
+      "path": "/staff/b2b/requests",
+      "tags": [
+        "staff"
+      ],
+      "summary": "b2b Request",
+      "permission": "b2b.request",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=b2bRequest",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": "B2BRequest",
+      "scope_binding": null
+    },
+    "b2bQuote": {
+      "method": "POST",
+      "path": "/staff/b2b/quotes",
+      "tags": [
+        "staff"
+      ],
+      "summary": "b2b Quote",
+      "permission": "b2b.quote",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=b2bQuote",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": "B2BQuote",
+      "scope_binding": null
+    },
+    "b2bAward": {
+      "method": "POST",
+      "path": "/staff/b2b/awards",
+      "tags": [
+        "staff"
+      ],
+      "summary": "b2b Award",
+      "permission": "b2b.award",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=b2bAward",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": "B2BAward",
+      "scope_binding": null
+    },
+    "paymentWebhook": {
+      "method": "POST",
+      "path": "/webhooks/payments",
+      "tags": [
+        "webhooks"
+      ],
+      "summary": "payment Webhook",
+      "permission": "provider.payment",
+      "security": [
+        {
+          "providerSignature": []
+        }
+      ],
+      "actor": "cryptographically verified provider principal",
+      "scope": "configured provider/account and exact event/order/payment",
+      "idempotency": "required header Idempotency-Key (8-128 chars); provider event ID plus payload digest, durable inbox receipt",
+      "audit": "signature/key version, event digest and reconciliation outcome; operation=paymentWebhook",
+      "failure": "deny invalid signature, replay, amount/currency mismatch and unknown provider binding",
+      "profile": "commerce.payment-allocation",
+      "request_schema": "ProviderEvent",
+      "scope_binding": null
+    },
+    "shippingWebhook": {
+      "method": "POST",
+      "path": "/webhooks/shipping",
+      "tags": [
+        "webhooks"
+      ],
+      "summary": "shipping Webhook",
+      "permission": "provider.shipping",
+      "security": [
+        {
+          "providerSignature": []
+        }
+      ],
+      "actor": "cryptographically verified provider principal",
+      "scope": "configured provider/account and exact event/order/payment",
+      "idempotency": "required header Idempotency-Key (8-128 chars); provider event ID plus payload digest, durable inbox receipt",
+      "audit": "signature/key version, event digest and reconciliation outcome; operation=shippingWebhook",
+      "failure": "deny invalid signature, replay, amount/currency mismatch and unknown provider binding",
+      "profile": "commerce.payment-allocation",
+      "request_schema": "ProviderEvent",
+      "scope_binding": null
+    },
+    "syncBatch": {
+      "method": "POST",
+      "path": "/staff/sync/batches",
+      "tags": [
+        "staff"
+      ],
+      "summary": "sync Batch",
+      "permission": "sync.write",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated tenant staff principal; authenticated staff tenant; registered device identity and active epoch; device proof bound to this batch and cursor",
+      "scope": "selectors: device_id; authenticated staff tenant; registered device identity and active epoch; device proof bound to this batch and cursor",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=syncBatch",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation; deny: caller-selected foreign device; revoked/stale device epoch; replayed event or receipt",
+      "profile": "identity.tenant-membership",
+      "request_schema": "SyncBatch",
+      "scope_binding": {
+        "selectors": [
+          "device_id"
+        ],
+        "must_revalidate_against": [
+          "authenticated staff tenant",
+          "registered device identity and active epoch",
+          "device proof bound to this batch and cursor"
+        ],
+        "deny_if": [
+          "caller-selected foreign device",
+          "revoked/stale device epoch",
+          "replayed event or receipt"
+        ],
+        "failure_mode": "deny"
+      }
+    },
+    "syncCursor": {
+      "method": "GET",
+      "path": "/staff/sync/cursor",
+      "tags": [
+        "staff"
+      ],
+      "summary": "sync Cursor",
+      "permission": "sync.read",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=syncCursor",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": null,
+      "scope_binding": null
+    },
+    "importDryRun": {
+      "method": "POST",
+      "path": "/staff/imports/dry-run",
+      "tags": [
+        "staff"
+      ],
+      "summary": "import Dry Run",
+      "permission": "import.preview",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=importDryRun",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": "ImportDryRun",
+      "scope_binding": null
+    },
+    "approveImport": {
+      "method": "POST",
+      "path": "/staff/imports/approve",
+      "tags": [
+        "staff"
+      ],
+      "summary": "approve Import",
+      "permission": "import.apply",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=approveImport",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": "Approval",
+      "scope_binding": null
+    },
+    "exportPrivate": {
+      "method": "POST",
+      "path": "/staff/exports",
+      "tags": [
+        "staff"
+      ],
+      "summary": "export Private",
+      "permission": "export.private",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=exportPrivate",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": "Export",
+      "scope_binding": null
+    },
+    "capabilityDiscovery": {
+      "method": "GET",
+      "path": "/staff/integrations/capabilities",
+      "tags": [
+        "staff"
+      ],
+      "summary": "capability Discovery",
+      "permission": "integration.discover",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=capabilityDiscovery",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": null,
+      "scope_binding": null
+    },
+    "bindBusiness": {
+      "method": "POST",
+      "path": "/staff/integrations/binding",
+      "tags": [
+        "staff"
+      ],
+      "summary": "bind Business",
+      "permission": "integration.bind",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=bindBusiness",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": "HubBind",
+      "scope_binding": null
+    },
+    "connectProvider": {
+      "method": "POST",
+      "path": "/staff/integrations/connections",
+      "tags": [
+        "staff"
+      ],
+      "summary": "connect Provider",
+      "permission": "integration.manage",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=connectProvider",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": "HubConnection",
+      "scope_binding": null
+    },
+    "revokeConnection": {
+      "method": "POST",
+      "path": "/staff/integrations/connections/{id}/revoke",
+      "tags": [
+        "staff"
+      ],
+      "summary": "revoke Connection",
+      "permission": "integration.revoke",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=revokeConnection",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": "Approval",
+      "scope_binding": null
+    },
+    "mapProduct": {
+      "method": "POST",
+      "path": "/staff/integrations/mappings",
+      "tags": [
+        "staff"
+      ],
+      "summary": "map Product",
+      "permission": "integration.map",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=mapProduct",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": "HubMapping",
+      "scope_binding": null
+    },
+    "sendProjection": {
+      "method": "POST",
+      "path": "/staff/integrations/projection",
+      "tags": [
+        "staff"
+      ],
+      "summary": "send Projection",
+      "permission": "integration.publish",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=sendProjection",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": "HubProjection",
+      "scope_binding": null
+    },
+    "receiveHubEvent": {
+      "method": "POST",
+      "path": "/internal/hub/events",
+      "tags": [
+        "internal"
+      ],
+      "summary": "receive Hub Event",
+      "permission": "hub.events",
+      "security": [
+        {
+          "service": []
+        }
+      ],
+      "actor": "verified KodPazar service identity",
+      "scope": "bound app/sector/tenant/store/target/capability and writer epoch",
+      "idempotency": "required header Idempotency-Key (8-128 chars); durable inbox/event ID and exact payload digest",
+      "audit": "service identity, binding version, event receipt and decision; operation=receiveHubEvent",
+      "failure": "deny direct bypass, wrong target, revoked grant, replay and stale writer",
+      "profile": "erp.integration-route",
+      "request_schema": "HubEvent",
+      "scope_binding": null
+    },
+    "submitDiagnostics": {
+      "method": "POST",
+      "path": "/staff/diagnostics",
+      "tags": [
+        "staff"
+      ],
+      "summary": "submit Diagnostics",
+      "permission": "diagnostics.consent",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated tenant staff principal; authenticated staff and registered device binding; consent owner, purpose, requested scope and expiry; asset redaction state and same-device relation",
+      "scope": "selectors: device_id, consent_ref, redacted_asset_ref; authenticated staff and registered device binding; consent owner, purpose, requested scope and expiry; asset redaction state and same-device relation",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=submitDiagnostics",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation; deny: foreign device or consent; expired/revoked consent; unredacted or unrelated asset",
+      "profile": "identity.tenant-membership",
+      "request_schema": "Diagnostics",
+      "scope_binding": {
+        "selectors": [
+          "device_id",
+          "consent_ref",
+          "redacted_asset_ref"
+        ],
+        "must_revalidate_against": [
+          "authenticated staff and registered device binding",
+          "consent owner, purpose, requested scope and expiry",
+          "asset redaction state and same-device relation"
+        ],
+        "deny_if": [
+          "foreign device or consent",
+          "expired/revoked consent",
+          "unredacted or unrelated asset"
+        ],
+        "failure_mode": "deny"
+      }
+    },
+    "startSupport": {
+      "method": "POST",
+      "path": "/staff/support/requests",
+      "tags": [
+        "staff"
+      ],
+      "summary": "start Support",
+      "permission": "support.local_request",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated tenant staff principal; authenticated staff tenant and registered device; local consent owner, purpose, scope and expiry; support request permission and device epoch",
+      "scope": "selectors: device_id, consent_ref; authenticated staff tenant and registered device; local consent owner, purpose, scope and expiry; support request permission and device epoch",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=startSupport",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation; deny: foreign device or consent; expired/revoked consent; unapproved remote-control scope",
+      "profile": "identity.tenant-membership",
+      "request_schema": "SupportRequest",
+      "scope_binding": {
+        "selectors": [
+          "device_id",
+          "consent_ref"
+        ],
+        "must_revalidate_against": [
+          "authenticated staff tenant and registered device",
+          "local consent owner, purpose, scope and expiry",
+          "support request permission and device epoch"
+        ],
+        "deny_if": [
+          "foreign device or consent",
+          "expired/revoked consent",
+          "unapproved remote-control scope"
+        ],
+        "failure_mode": "deny"
+      }
+    },
+    "revokeSupport": {
+      "method": "POST",
+      "path": "/support/grants/revoke",
+      "tags": [
+        "support"
+      ],
+      "summary": "revoke Support",
+      "permission": "support.revoke",
+      "security": [
+        {
+          "support": []
+        }
+      ],
+      "actor": "separate support authority plus locally consented tenant principal",
+      "scope": "tenant/device/purpose/consent/expiry",
+      "idempotency": "required header Idempotency-Key (8-128 chars); one-use grant/proof and revocation epoch",
+      "audit": "request, approval, connect, access, denial, revoke and expiry metadata; operation=revokeSupport",
+      "failure": "deny remote shell, broad scope, wrong device, absent consent and revoked grant",
+      "profile": "ops.diagnostics-support",
+      "request_schema": "SupportRevoke",
+      "scope_binding": null
+    },
+    "releaseManifest": {
+      "method": "GET",
+      "path": "/staff/releases/current",
+      "tags": [
+        "staff"
+      ],
+      "summary": "release Manifest",
+      "permission": "release.read",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=releaseManifest",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": null,
+      "scope_binding": null
+    },
+    "adminOnlineOrders": {
+      "method": "GET",
+      "path": "/admin/orders",
+      "tags": [
+        "admin"
+      ],
+      "summary": "admin Online Orders",
+      "permission": "online.orders",
+      "security": [
+        {
+          "admin": []
+        }
+      ],
+      "actor": "platform admin realm",
+      "scope": "platform commerce/operations projection, never private ERP",
+      "idempotency": "bounded key required for mutations",
+      "audit": "privileged decision and minimal projection access; operation=adminOnlineOrders",
+      "failure": "deny staff token, private ERP access and stale role",
+      "profile": "identity.platform-admin",
+      "request_schema": null,
+      "scope_binding": null
+    },
+    "adminCommission": {
+      "method": "GET",
+      "path": "/admin/commissions",
+      "tags": [
+        "admin"
+      ],
+      "summary": "admin Commission",
+      "permission": "online.commission",
+      "security": [
+        {
+          "admin": []
+        }
+      ],
+      "actor": "platform admin realm",
+      "scope": "platform commerce/operations projection, never private ERP",
+      "idempotency": "bounded key required for mutations",
+      "audit": "privileged decision and minimal projection access; operation=adminCommission",
+      "failure": "deny staff token, private ERP access and stale role",
+      "profile": "identity.platform-admin",
+      "request_schema": null,
+      "scope_binding": null
+    },
+    "adminSettlement": {
+      "method": "GET",
+      "path": "/admin/settlements",
+      "tags": [
+        "admin"
+      ],
+      "summary": "admin Settlement",
+      "permission": "online.settlement",
+      "security": [
+        {
+          "admin": []
+        }
+      ],
+      "actor": "platform admin realm",
+      "scope": "platform commerce/operations projection, never private ERP",
+      "idempotency": "bounded key required for mutations",
+      "audit": "privileged decision and minimal projection access; operation=adminSettlement",
+      "failure": "deny staff token, private ERP access and stale role",
+      "profile": "identity.platform-admin",
+      "request_schema": null,
+      "scope_binding": null
+    },
+    "moderateContent": {
+      "method": "POST",
+      "path": "/admin/moderation",
+      "tags": [
+        "admin"
+      ],
+      "summary": "moderate Content",
+      "permission": "moderation.decide",
+      "security": [
+        {
+          "admin": []
+        }
+      ],
+      "actor": "platform admin realm",
+      "scope": "platform commerce/operations projection, never private ERP",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for mutations",
+      "audit": "privileged decision and minimal projection access; operation=moderateContent",
+      "failure": "deny staff token, private ERP access and stale role",
+      "profile": "identity.platform-admin",
+      "request_schema": "Moderate",
+      "scope_binding": null
+    },
+    "updateCms": {
+      "method": "POST",
+      "path": "/admin/cms/pages",
+      "tags": [
+        "admin"
+      ],
+      "summary": "update Cms",
+      "permission": "cms.write",
+      "security": [
+        {
+          "admin": []
+        }
+      ],
+      "actor": "platform admin realm",
+      "scope": "platform commerce/operations projection, never private ERP",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for mutations",
+      "audit": "privileged decision and minimal projection access; operation=updateCms",
+      "failure": "deny staff token, private ERP access and stale role",
+      "profile": "identity.platform-admin",
+      "request_schema": "Cms",
+      "scope_binding": null
+    },
+    "adminDeviceHealth": {
+      "method": "GET",
+      "path": "/admin/device-health",
+      "tags": [
+        "admin"
+      ],
+      "summary": "admin Device Health",
+      "permission": "diagnostics.minimal",
+      "security": [
+        {
+          "admin": []
+        }
+      ],
+      "actor": "platform admin realm",
+      "scope": "platform commerce/operations projection, never private ERP",
+      "idempotency": "bounded key required for mutations",
+      "audit": "privileged decision and minimal projection access; operation=adminDeviceHealth",
+      "failure": "deny staff token, private ERP access and stale role",
+      "profile": "identity.platform-admin",
+      "request_schema": null,
+      "scope_binding": null
+    },
+    "adminAudit": {
+      "method": "GET",
+      "path": "/admin/audit",
+      "tags": [
+        "admin"
+      ],
+      "summary": "admin Audit",
+      "permission": "audit.online",
+      "security": [
+        {
+          "admin": []
+        }
+      ],
+      "actor": "platform admin realm",
+      "scope": "platform commerce/operations projection, never private ERP",
+      "idempotency": "bounded key required for mutations",
+      "audit": "privileged decision and minimal projection access; operation=adminAudit",
+      "failure": "deny staff token, private ERP access and stale role",
+      "profile": "identity.platform-admin",
+      "request_schema": null,
+      "scope_binding": null
+    },
+    "adminJobs": {
+      "method": "GET",
+      "path": "/admin/jobs",
+      "tags": [
+        "admin"
+      ],
+      "summary": "admin Jobs",
+      "permission": "ops.queue.minimal",
+      "security": [
+        {
+          "admin": []
+        }
+      ],
+      "actor": "platform admin realm",
+      "scope": "platform commerce/operations projection, never private ERP",
+      "idempotency": "bounded key required for mutations",
+      "audit": "privileged decision and minimal projection access; operation=adminJobs",
+      "failure": "deny staff token, private ERP access and stale role",
+      "profile": "identity.platform-admin",
+      "request_schema": null,
+      "scope_binding": null
+    },
+    "listChannelRoutes": {
+      "method": "GET",
+      "path": "/staff/integrations/routes",
+      "tags": [
+        "staff"
+      ],
+      "summary": "listChannelRoutes",
+      "permission": "integration.discover",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=listChannelRoutes",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": null,
+      "scope_binding": null
+    },
+    "autoBindOwnChannel": {
+      "method": "POST",
+      "path": "/staff/integrations/routes/auto-bind",
+      "tags": [
+        "staff"
+      ],
+      "summary": "autoBindOwnChannel",
+      "permission": "integration.bind",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=autoBindOwnChannel",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": "HubBind",
+      "scope_binding": null
+    },
+    "sendChannelProjection": {
+      "method": "POST",
+      "path": "/staff/integrations/channel-projection",
+      "tags": [
+        "staff"
+      ],
+      "summary": "sendChannelProjection",
+      "permission": "integration.publish",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal and registered device where required",
+      "scope": "tenant/branch/warehouse plus selected resource",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for every business mutation",
+      "audit": "actor, permission, target scope, decision and state transition; operation=sendChannelProjection",
+      "failure": "deny missing permission, cross-tenant selector, stale membership and privilege escalation",
+      "profile": "identity.tenant-membership",
+      "request_schema": "ChannelProjection",
+      "scope_binding": null
+    },
+    "receiveChannelEvent": {
+      "method": "POST",
+      "path": "/internal/hub/channel-events",
+      "tags": [
+        "internal"
+      ],
+      "summary": "receiveChannelEvent",
+      "permission": "hub.events",
+      "security": [
+        {
+          "service": []
+        }
+      ],
+      "actor": "verified KodPazar service identity",
+      "scope": "bound app/sector/tenant/store/target/capability and writer epoch",
+      "idempotency": "required header Idempotency-Key (8-128 chars); durable inbox/event ID and exact payload digest",
+      "audit": "service identity, binding version, event receipt and decision; operation=receiveChannelEvent",
+      "failure": "deny direct bypass, wrong target, revoked grant, replay and stale writer",
+      "profile": "erp.integration-route",
+      "request_schema": "ChannelEvent",
+      "scope_binding": null
+    },
+    "reserveViaHub": {
+      "method": "POST",
+      "path": "/internal/hub/reservations",
+      "tags": [
+        "internal"
+      ],
+      "summary": "reserveViaHub",
+      "permission": "hub.reserve",
+      "security": [
+        {
+          "service": []
+        }
+      ],
+      "actor": "verified KodPazar service identity",
+      "scope": "bound app/sector/tenant/store/target/capability and writer epoch",
+      "idempotency": "required header Idempotency-Key (8-128 chars); durable inbox/event ID and exact payload digest",
+      "audit": "service identity, binding version, event receipt and decision; operation=reserveViaHub",
+      "failure": "deny direct bypass, wrong target, revoked grant, replay and stale writer",
+      "profile": "erp.integration-route",
+      "request_schema": "ChannelReservation",
+      "scope_binding": null
+    },
+    "transitionViaHub": {
+      "method": "POST",
+      "path": "/internal/hub/reservations/transition",
+      "tags": [
+        "internal"
+      ],
+      "summary": "transitionViaHub",
+      "permission": "hub.reserve",
+      "security": [
+        {
+          "service": []
+        }
+      ],
+      "actor": "verified KodPazar service identity",
+      "scope": "bound app/sector/tenant/store/target/capability and writer epoch",
+      "idempotency": "required header Idempotency-Key (8-128 chars); durable inbox/event ID and exact payload digest",
+      "audit": "service identity, binding version, event receipt and decision; operation=transitionViaHub",
+      "failure": "deny direct bypass, wrong target, revoked grant, replay and stale writer",
+      "profile": "erp.integration-route",
+      "request_schema": "ChannelReservationTransition",
+      "scope_binding": null
+    },
+    "offerPriceHistory": {
+      "method": "GET",
+      "path": "/public/offers/{id}/price-history",
+      "tags": [
+        "public"
+      ],
+      "summary": "offerPriceHistory",
+      "permission": "public.read",
+      "security": [],
+      "actor": "anonymous public reader",
+      "scope": "published allow-listed projection only",
+      "idempotency": "read-only; no mutation",
+      "audit": "rate/abuse controls; no private payload logging; operation=offerPriceHistory",
+      "failure": "deny unpublished, private, noindex and tenant-private content",
+      "profile": "commerce.public-content-seo",
+      "request_schema": null,
+      "scope_binding": null
+    },
+    "offerShareCard": {
+      "method": "GET",
+      "path": "/public/offers/{id}/share-card",
+      "tags": [
+        "public"
+      ],
+      "summary": "offerShareCard",
+      "permission": "public.read",
+      "security": [],
+      "actor": "anonymous public reader",
+      "scope": "published allow-listed projection only",
+      "idempotency": "read-only; no mutation",
+      "audit": "rate/abuse controls; no private payload logging; operation=offerShareCard",
+      "failure": "deny unpublished, private, noindex and tenant-private content",
+      "profile": "commerce.public-content-seo",
+      "request_schema": null,
+      "scope_binding": null
+    },
+    "listPriceAlerts": {
+      "method": "GET",
+      "path": "/buyer/price-alerts",
+      "tags": [
+        "buyer"
+      ],
+      "summary": "listPriceAlerts",
+      "permission": "alert.own",
+      "security": [
+        {
+          "buyer": []
+        }
+      ],
+      "actor": "authenticated buyer principal",
+      "scope": "buyer-owned cart/order/alert/content",
+      "idempotency": "bounded key required for mutations",
+      "audit": "owner-derived operation and result metadata; operation=listPriceAlerts",
+      "failure": "deny caller-supplied ownership and foreign object access",
+      "profile": "commerce.buyer-cart-order",
+      "request_schema": null,
+      "scope_binding": null
+    },
+    "createPriceAlert": {
+      "method": "POST",
+      "path": "/buyer/price-alerts",
+      "tags": [
+        "buyer"
+      ],
+      "summary": "createPriceAlert",
+      "permission": "alert.own",
+      "security": [
+        {
+          "buyer": []
+        }
+      ],
+      "actor": "authenticated buyer principal",
+      "scope": "buyer-owned cart/order/alert/content",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for mutations",
+      "audit": "owner-derived operation and result metadata; operation=createPriceAlert",
+      "failure": "deny caller-supplied ownership and foreign object access",
+      "profile": "commerce.buyer-cart-order",
+      "request_schema": "AlertCreate",
+      "scope_binding": null
+    },
+    "updatePriceAlert": {
+      "method": "PATCH",
+      "path": "/buyer/price-alerts/{id}",
+      "tags": [
+        "buyer"
+      ],
+      "summary": "updatePriceAlert",
+      "permission": "alert.own",
+      "security": [
+        {
+          "buyer": []
+        }
+      ],
+      "actor": "authenticated buyer principal",
+      "scope": "buyer-owned cart/order/alert/content",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for mutations",
+      "audit": "owner-derived operation and result metadata; operation=updatePriceAlert",
+      "failure": "deny caller-supplied ownership and foreign object access",
+      "profile": "commerce.buyer-cart-order",
+      "request_schema": "AlertUpdate",
+      "scope_binding": null
+    },
+    "setAnalyticsConsent": {
+      "method": "POST",
+      "path": "/buyer/analytics-consent",
+      "tags": [
+        "buyer"
+      ],
+      "summary": "setAnalyticsConsent",
+      "permission": "consent.own",
+      "security": [
+        {
+          "buyer": []
+        }
+      ],
+      "actor": "authenticated buyer principal",
+      "scope": "buyer-owned cart/order/alert/content",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for mutations",
+      "audit": "owner-derived operation and result metadata; operation=setAnalyticsConsent",
+      "failure": "deny caller-supplied ownership and foreign object access",
+      "profile": "commerce.buyer-cart-order",
+      "request_schema": "AnalyticsConsent",
+      "scope_binding": null
+    },
+    "listSeoIssues": {
+      "method": "GET",
+      "path": "/admin/seo/issues",
+      "tags": [
+        "admin"
+      ],
+      "summary": "listSeoIssues",
+      "permission": "seo.read",
+      "security": [
+        {
+          "admin": []
+        }
+      ],
+      "actor": "platform admin realm",
+      "scope": "platform commerce/operations projection, never private ERP",
+      "idempotency": "bounded key required for mutations",
+      "audit": "privileged decision and minimal projection access; operation=listSeoIssues",
+      "failure": "deny staff token, private ERP access and stale role",
+      "profile": "identity.platform-admin",
+      "request_schema": null,
+      "scope_binding": null
+    },
+    "updateSeoPolicy": {
+      "method": "POST",
+      "path": "/admin/seo/policy",
+      "tags": [
+        "admin"
+      ],
+      "summary": "updateSeoPolicy",
+      "permission": "seo.write",
+      "security": [
+        {
+          "admin": []
+        }
+      ],
+      "actor": "platform admin realm",
+      "scope": "platform commerce/operations projection, never private ERP",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for mutations",
+      "audit": "privileged decision and minimal projection access; operation=updateSeoPolicy",
+      "failure": "deny staff token, private ERP access and stale role",
+      "profile": "identity.platform-admin",
+      "request_schema": "SeoPolicy",
+      "scope_binding": null
+    },
+    "sitemapStatus": {
+      "method": "GET",
+      "path": "/admin/seo/sitemap",
+      "tags": [
+        "admin"
+      ],
+      "summary": "sitemapStatus",
+      "permission": "seo.read",
+      "security": [
+        {
+          "admin": []
+        }
+      ],
+      "actor": "platform admin realm",
+      "scope": "platform commerce/operations projection, never private ERP",
+      "idempotency": "bounded key required for mutations",
+      "audit": "privileged decision and minimal projection access; operation=sitemapStatus",
+      "failure": "deny staff token, private ERP access and stale role",
+      "profile": "identity.platform-admin",
+      "request_schema": null,
+      "scope_binding": null
+    },
+    "merchantProductStatus": {
+      "method": "GET",
+      "path": "/admin/merchant/products",
+      "tags": [
+        "admin"
+      ],
+      "summary": "merchantProductStatus",
+      "permission": "merchant.read",
+      "security": [
+        {
+          "admin": []
+        }
+      ],
+      "actor": "platform admin realm",
+      "scope": "platform commerce/operations projection, never private ERP",
+      "idempotency": "bounded key required for mutations",
+      "audit": "privileged decision and minimal projection access; operation=merchantProductStatus",
+      "failure": "deny staff token, private ERP access and stale role",
+      "profile": "identity.platform-admin",
+      "request_schema": null,
+      "scope_binding": null
+    },
+    "organicMetrics": {
+      "method": "GET",
+      "path": "/admin/analytics/organic",
+      "tags": [
+        "admin"
+      ],
+      "summary": "organicMetrics",
+      "permission": "analytics.online",
+      "security": [
+        {
+          "admin": []
+        }
+      ],
+      "actor": "platform admin realm",
+      "scope": "platform commerce/operations projection, never private ERP",
+      "idempotency": "bounded key required for mutations",
+      "audit": "privileged decision and minimal projection access; operation=organicMetrics",
+      "failure": "deny staff token, private ERP access and stale role",
+      "profile": "identity.platform-admin",
+      "request_schema": null,
+      "scope_binding": null
+    },
+    "requestSeoJob": {
+      "method": "POST",
+      "path": "/admin/seo/jobs",
+      "tags": [
+        "admin"
+      ],
+      "summary": "requestSeoJob",
+      "permission": "seo.manage",
+      "security": [
+        {
+          "admin": []
+        }
+      ],
+      "actor": "platform admin realm",
+      "scope": "platform commerce/operations projection, never private ERP",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded key required for mutations",
+      "audit": "privileged decision and minimal projection access; operation=requestSeoJob",
+      "failure": "deny staff token, private ERP access and stale role",
+      "profile": "identity.platform-admin",
+      "request_schema": "SeoJob",
+      "scope_binding": null
+    },
+    "receiveMerchantStatus": {
+      "method": "POST",
+      "path": "/internal/hub/merchant-status",
+      "tags": [
+        "internal"
+      ],
+      "summary": "receiveMerchantStatus",
+      "permission": "hub.merchant",
+      "security": [
+        {
+          "service": []
+        }
+      ],
+      "actor": "verified KodPazar service identity",
+      "scope": "bound app/sector/tenant/store/target/capability and writer epoch",
+      "idempotency": "required header Idempotency-Key (8-128 chars); durable inbox/event ID and exact payload digest",
+      "audit": "service identity, binding version, event receipt and decision; operation=receiveMerchantStatus",
+      "failure": "deny direct bypass, wrong target, revoked grant, replay and stale writer",
+      "profile": "erp.integration-route",
+      "request_schema": "MerchantStatus",
+      "scope_binding": null
+    },
+    "merchantProjectionAck": {
+      "method": "POST",
+      "path": "/internal/hub/merchant-projection",
+      "tags": [
+        "internal"
+      ],
+      "summary": "merchantProjectionAck",
+      "permission": "hub.merchant",
+      "security": [
+        {
+          "service": []
+        }
+      ],
+      "actor": "verified KodPazar service identity",
+      "scope": "bound app/sector/tenant/store/target/capability and writer epoch",
+      "idempotency": "required header Idempotency-Key (8-128 chars); durable inbox/event ID and exact payload digest",
+      "audit": "service identity, binding version, event receipt and decision; operation=merchantProjectionAck",
+      "failure": "deny direct bypass, wrong target, revoked grant, replay and stale writer",
+      "profile": "erp.integration-route",
+      "request_schema": "MerchantProjection",
+      "scope_binding": null
+    },
+    "receiveCategoryTariffProjection": {
+      "method": "POST",
+      "path": "/internal/hub/catalog-projections",
+      "tags": [
+        "internal"
+      ],
+      "summary": "Candidate own-target category/tariff projection; verified service binding, no cross-channel sales entitlement",
+      "permission": "hub.catalog.projection",
+      "security": [
+        {
+          "service": []
+        }
+      ],
+      "actor": "verified KodPazar service identity",
+      "scope": "bound app/sector/tenant/store/target/capability and writer epoch",
+      "idempotency": "required header Idempotency-Key (8-128 chars); durable inbox/event ID and exact payload digest",
+      "audit": "service identity, binding version, event receipt and decision; operation=receiveCategoryTariffProjection",
+      "failure": "deny direct bypass, wrong target, revoked grant, replay and stale writer",
+      "profile": "erp.integration-route",
+      "request_schema": null,
+      "scope_binding": null
+    },
+    "adminOrderLineTariffSnapshots": {
+      "method": "GET",
+      "path": "/admin/commission-snapshots",
+      "tags": [
+        "admin"
+      ],
+      "summary": "Read own online commission snapshots only",
+      "permission": "online.commission",
+      "security": [
+        {
+          "admin": []
+        }
+      ],
+      "actor": "platform admin realm",
+      "scope": "platform commerce/operations projection, never private ERP",
+      "idempotency": "bounded key required for mutations",
+      "audit": "privileged decision and minimal projection access; operation=adminOrderLineTariffSnapshots",
+      "failure": "deny staff token, private ERP access and stale role",
+      "profile": "identity.platform-admin",
+      "request_schema": null,
+      "scope_binding": null
+    },
+    "createBuyerSupportRequest": {
+      "method": "POST",
+      "path": "/buyer/support/requests",
+      "tags": [
+        "buyer",
+        "support"
+      ],
+      "summary": "Create buyer support request",
+      "permission": "support.create",
+      "security": [
+        {
+          "buyer": []
+        }
+      ],
+      "actor": "authenticated buyer principal; authenticated buyer identity; order customer ownership and order state",
+      "scope": "selectors: order_id; authenticated buyer identity; order customer ownership and order state",
+      "idempotency": "required header Idempotency-Key (8-128 chars); bounded buyer-scoped request key and request digest",
+      "audit": "buyer principal, ticket reference and decision metadata; no message plaintext; operation=createBuyerSupportRequest",
+      "failure": "deny caller-supplied customer, foreign order, stale buyer session and duplicate mutation; deny: order belongs to another buyer; order is inaccessible or deleted",
+      "profile": "commerce.support",
+      "request_schema": "BuyerSupportCreateRequest",
+      "scope_binding": {
+        "selectors": [
+          "order_id"
+        ],
+        "must_revalidate_against": [
+          "authenticated buyer identity",
+          "order customer ownership and order state"
+        ],
+        "deny_if": [
+          "order belongs to another buyer",
+          "order is inaccessible or deleted"
+        ],
+        "failure_mode": "deny"
+      },
+      "description": "Creates a support ticket for the authenticated buyer. The customer identity is resolved only from the current buyer session; caller-supplied customer or tenant identifiers are not accepted. If order_id is supplied, the service locks and rechecks an order belonging to that customer before creating the ticket. The subject, initial message and optional order reference are encrypted together with AES-256-GCM; plaintext is not stored in the commerce database or emitted to the outbox. The ticket, encrypted first message, buyer-scoped idempotency result and outbox event are committed atomically. Repeating the same key and request digest returns the original receipt; reusing the key with a different digest returns 409. The current executable key adapter is deliberately limited to the explicit local-test provider; production remains fail-closed until a KMS-backed key provider, key custody and rotation are implemented. Retention redaction is available as a separately privileged CLI worker; it removes ciphertext but does not claim cryptographic key destruction.",
+      "response_statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "405",
+        "409",
+        "422",
+        "429",
+        "503"
+      ]
+    },
+    "manageSupportLegalHold": {
+      "method": "POST",
+      "path": "/admin/support/legal-holds",
+      "tags": [
+        "admin",
+        "support"
+      ],
+      "summary": "Place or release a support ticket legal hold",
+      "description": "Requires a current platform-admin session and the action-specific support.legal_hold.place or support.legal_hold.release entitlement. The request contains only a ticket UUID and a SHA-256 digest of the legal basis or release authority; plaintext legal records are not accepted. Placement and release, their immutable event, audit metadata and idempotency result commit atomically. An active hold prevents retention redaction for every message on the ticket.",
+      "permission": "support.legal_hold.{action}",
+      "security": [
+        {
+          "admin": []
+        }
+      ],
+      "actor": "current platform-admin session with action-specific legal-hold entitlement",
+      "scope": "one support ticket; one active hold per ticket; only digest of legal basis or release authority is stored",
+      "idempotency": "required bounded Idempotency-Key scoped to the authenticated platform administrator",
+      "audit": "immutable placed/released event plus platform audit metadata; no legal plaintext; operation=manageSupportLegalHold",
+      "failure": "deny missing/stale admin session, absent action entitlement, foreign or missing ticket, duplicate active hold, release without hold and idempotency digest conflict",
+      "profile": "commerce.support",
+      "request_schema": "SupportLegalHoldCommand",
+      "scope_binding": null,
+      "response_statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "413",
+        "415",
+        "422",
+        "429",
+        "503"
+      ]
+    },
+    "readSupportTranscript": {
+      "method": "GET",
+      "path": "/admin/support/tickets/{id}/messages",
+      "tags": [
+        "admin",
+        "support"
+      ],
+      "permission": "support.transcript.read",
+      "security": [
+        {
+          "admin": []
+        }
+      ],
+      "actor": "current platform-admin session with support.transcript.read entitlement",
+      "scope": "one support ticket; bounded maximum 100 messages; only envelope ciphertext is decrypted",
+      "idempotency": "read-only; no mutation",
+      "audit": "append one audit event per message before decrypting or returning plaintext; actor, message scope, decision, approved access-reason digest and exact ciphertext-envelope digest; never plaintext",
+      "failure": "deny stale or wrong-realm session, missing entitlement, invalid access-reason digest, unknown ticket, redacted ciphertext, invalid authentication tag, wrong KMS encryption context and unavailable KMS",
+      "profile": "commerce.support",
+      "request_schema": null,
+      "scope_binding": {
+        "selectors": [
+          "id"
+        ],
+        "must_revalidate_against": [
+          "authenticated platform-admin session",
+          "support.transcript.read entitlement",
+          "valid X-Access-Reason-Digest for the approved access case"
+        ],
+        "deny_if": [
+          "ticket unavailable",
+          "message redacted",
+          "message envelope authentication fails",
+          "missing or invalid access-reason digest"
+        ],
+        "failure_mode": "deny"
+      },
+      "description": "Reads at most 100 messages for one support ticket. A current admin session, explicit support.transcript.read entitlement and a valid X-Access-Reason-Digest are required. Ticket/message locks serialize with retention. A per-message audit row binds actor, reason digest and exact ciphertext envelope and is committed before KMS decryption or plaintext response. Redacted messages return markers only; no export.",
+      "summary": "Read an authorized support ticket transcript"
+    }
+  }
+}
