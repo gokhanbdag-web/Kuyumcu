@@ -451,7 +451,7 @@ final class Grants
     }
 
     /** Product writer: tenant ERP writes plus read-only Hub catalog and identity metadata. */
-    public function provisionProductService(string $user,#[\\SensitiveParameter] string $password,string $host='localhost'): void
+    public function provisionProductService(string $user,#[\SensitiveParameter] string $password,string $host='localhost'): void
     {
         if(!preg_match('/\\A[a-z][a-z0-9_]{0,31}\\z/D',$user)||
             !preg_match('/\\A(?:localhost|[0-9.]+|%)\\z/D',$host)||strlen($password)<24){
