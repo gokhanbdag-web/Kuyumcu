@@ -61,6 +61,7 @@ jobs:
           php -l src/Http/Kernel.php
           php -l src/Http/ProductService.php
           php -l src/Http/ProductMediaUploadService.php
+          php -l src/Http/PublicVariantReader.php
           php -l src/Identity/StaffRequestProof.php
           php -l src/Catalog/HubCatalogIdentity.php
           php -l src/Catalog/CatalogProjectionWriter.php
