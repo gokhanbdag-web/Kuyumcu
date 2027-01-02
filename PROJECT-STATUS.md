@@ -1,29 +1,34 @@
 # Kuyumcu — güncel proje durumu · 2 Ocak 2027
 
-## Kabul edilen Main aşamaları
+## Main'e alınmış kimlik ve katalog aşamaları
 
-| Aşama | Main / kaynak kanıtı | Exact-head CI |
+Aşağıdaki PR'lar Main'de mevcuttur; K08'i yeniden açmak veya aynı kimlik altyapısını yeniden yazmak yoktur.
+
+| Oturum | Kaynak / Main | Kabul ve CI durumu |
 |---|---|---|
-| K06/60 — mimari ve prototip | PR [#19](https://github.com/gokhanbdag-web/Kuyumcu/pull/19), Main `831f25284e9a0ca5221368cfecc269fe2a6de116` | Main 5/5; beş ham logda exact merge SHA |
-| K07/60 — PHP 8.5 / MariaDB migrasyon bütünlüğü | PR [#20](https://github.com/gokhanbdag-web/Kuyumcu/pull/20), kaynak `714d0da85af95598f3adb8c78bd8d61dcb013b41`, Main `ce7e7151a125eb320cae31a4bd63dbf70ecff198` | Push 3/3 + PR 5/5 + Main 3/3; bütün ham loglarda exact source/merge SHA |
+| K08 — Kimlik yönetimi | PR [#9](https://github.com/gokhanbdag-web/Kuyumcu/pull/9); source `f7a06af30a11272f5680fa51842a2011afbe1eb4`; Main `9194da71e271b8dd09d30ecc8ce1d7ac0cbec706` | `accepted=true`; Push 2/2 + PR 2/2 + Main 4/4; 8/8 exact-head log |
+| K09 — MFA, cihaz ve destek kimlikleri | PR [#10](https://github.com/gokhanbdag-web/Kuyumcu/pull/10); source `aa97ae63e99db05e01311a7a61e0f898a102bcb5`; Main `0ad429543f913e4cabea4f878c617f90d9a4e7b3` | `accepted=true` (teknik kapsam); 8/8 exact-head CI; gerçek fiziksel authenticator/pilot/production ayrı |
+| K10 — Firma/şube/depo/personel izolasyonu | PR [#11](https://github.com/gokhanbdag-web/Kuyumcu/pull/11); Main `7d830b280d9d4d261d77955bdba12dddf21d4489` | Birleşti; migration/foundation, specification ve Windows/MariaDB mimari Main işleri başarılı (5/5 job) |
+| K11 — Satıcı başvuru ve doğrulama | PR [#12](https://github.com/gokhanbdag-web/Kuyumcu/pull/12); Main `eadae08102c55f69bc2bdce25e6755cfbea356c2` | `accepted=true`; 8/8 exact-head CI; gerçek hukuki/sağlayıcı/pilot kanıtları ayrı |
+| K12 — HTTP/REST/OpenAPI/webhook/rate limit | PR [#13](https://github.com/gokhanbdag-web/Kuyumcu/pull/13); Main `258c1bdc186c46e282014b13d32daa563ee9f69b` | `accepted=true`; Push 3/3 + PR 3/3 + Main 5/5 = 11/11 |
+| K13 — Merkezi katalog ve nitelikler | PR [#14](https://github.com/gokhanbdag-web/Kuyumcu/pull/14); teknik kabul kaydı PR [#15](https://github.com/gokhanbdag-web/Kuyumcu/pull/15); Main `8583550439199e3facf661c4510059f2abc81da7` | `accepted=true`; Push 3/3 + PR 3/3 + Main 5/5 = 11/11 |
 
-K07'nin uygulaması migrasyon sürümlerini `0001` başlangıçlı, benzersiz ve kesintisiz hale getirir; boşluk, yinelenen numara veya `0001` dışı başlangıç metadata şeması ve DDL başlamadan önce reddedilir.
+## K06 ve K07 — 2 Ocak 2027 Main tabanı
 
-## Sıradaki aşama — K08/60
+- Güncel Main: `ce7e7151a125eb320cae31a4bd63dbf70ecff198`.
+- K06 PR #19 Main birleşimi `831f25284e9a0ca5221368cfecc269fe2a6de116`; Main CI 5/5, beş ham log exact merge SHA ile eşleşti.
+- K07 PR #20 kaynak `714d0da85af95598f3adb8c78bd8d61dcb013b41`; Push 3/3 + PR 5/5; Main birleşimi `ce7e7151a125eb320cae31a4bd63dbf70ecff198`; Main CI 3/3. Ham loglar exact SHA ile doğrulandı.
+- K07 migrasyon adlarının `0001` ile başlamasını, benzersiz ve kesintisiz sürümlenmesini zorunlu kılar; hatalı plan metadata ve DDL öncesinde reddedilir.
 
-Sabit `DEVELOPMENT-PLAN.md` sırasındaki K08 kapsamı **Kimlik mimarisi**dir. K08 bu durum kaydı hazırlanırken başlamamıştır. Önceki K06/K07 kabulü korunur; yeni K08 çalışması ayrı, tek parça oturum olarak yürütülür. K09 MFA/cihaz kapsamı erkenden K08'e alınmaz.
+## Sıradaki kapsam — K14/60
 
-## Ayrı kalan ürün ve üretim kapıları
+Sabit `DEVELOPMENT-PLAN.md` içindeki K14 **ürün / varyasyon / sertifika / medya** kapsamıdır. `session/k14-product-variant-certificate-media` dalının güncel ucu Main ile aynıdır (`ce7e7151a125eb320cae31a4bd63dbf70ecff198`); bu dalda henüz Main'e göre ayrı K14 değişikliği yoktur ve K14 PR'ı açık değildir. K14 çalışmasına başlamadan önce K13 katalog sözleşmesi ve mevcut Hub-authority sınırları korunarak eksik ürün sözleşmesi/şeması belirlenir.
 
-- K51: KodPazar ve harici pazaryeri SDK entegrasyonu.
-- K59: gerçek kuyumcu pilotu.
-- K60: felaket tatbikatı, nihai dağıtım ve 60/60 kabul.
-- WindowsProbe yalnızca izole CI mimari prototipidir; gerçek imzalı Windows ERP/POS ürünü değildir.
-- Gerçek AWS hesabı/IAM/anahtar politikası, sağlayıcı aktivasyonları, fiziksel mali cihaz, üretim quote-to-ledger, bağımsız güvenlik incelemesi, immutable off-site DR ve ölçülmüş RPO/RTO kanıtları tamamlanmış sayılmaz.
+## Daha sonraki kapılar ve teslimat sınırı
 
-## Teslimat odağı
+K51 tam KodPazar Hub entegrasyonu; K59 gerçek kuyumcu pilotu; K60 nihai kurtarma/dağıtım kabulü ayrı aşamalardır. WindowsProbe gerçek imzalı ve dağıtılabilir ERP/POS değildir. Gerçek AWS/IAM, üretim sağlayıcıları, fiziksel mali cihaz, üretim quote-to-ledger, bağımsız güvenlik incelemesi, immutable off-site DR ve ölçülmüş RPO/RTO tamamlandı sayılmaz.
 
-6 Ocak 2027 hedefi KodPazar + Kuyumcu'dur. Bu tarih tüm 60 oturumun tamamlandığına veya üretim kabul kapılarının kapandığına dair garanti değildir. Hiçbir üretim migrasyonu, canlı aktivasyon veya dağıtım bu CI kayıtlarıyla yetkilendirilmiş değildir.
+6 Ocak 2027 hedefi KodPazar + Kuyumcu'dur; Pazardayız kısa dönem hedefin dışındadır. Birleşmiş teknik PR'lar üretim dağıtımı, canlı sağlayıcı aktivasyonu veya tüm 60/852 oturumların tamamlandığı anlamına gelmez. Sayaçlar yalnız kalıcı kabul kaydı ve ortak plan kanıtıyla güncellenir.
 
 ---
 
