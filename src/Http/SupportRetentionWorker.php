@@ -30,11 +30,11 @@ final class SupportRetentionWorker
             // Every support operation takes the ticket lock before its messages.
             // Selecting candidate ticket IDs without locks prevents this worker
             // from inverting the transcript/legal-hold lock order.
-            $candidates=$this->db->prepare("SELECT ticket_id,MIN(retention_until) AS first_expiry
+            $candidates=$this->db->prepare("SELECT ticket_id
                 FROM $commerce.support_message
                 WHERE redacted_at IS NULL AND retention_until<=UTC_TIMESTAMP(6)
                 GROUP BY ticket_id
-                ORDER BY first_expiry,ticket_id LIMIT ?");
+                ORDER BY ticket_id LIMIT ?");
             $candidates->bindValue(1,$limit,PDO::PARAM_INT);
             $candidates->execute();
             $tickets=$candidates->fetchAll(PDO::FETCH_COLUMN,0);
