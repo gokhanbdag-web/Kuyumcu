@@ -22,6 +22,29 @@ check((int)$db->query("SELECT COUNT(*) FROM ci005_migration.history WHERE state=
 $m->migrate($dir);
 check((int)$db->query("SELECT COUNT(*) FROM ci005_migration.history")->fetchColumn() === 1, 'exact replay');
 rejects(fn() => new Migrator($db, 'bad;name'), 'invalid namespace');
+
+// Migration version numbers are part of the immutable upgrade contract. A gap,
+// duplicate or missing initial version must fail before any schema is created.
+$invalidPlans = [
+    ['gap005', ['0001_initial.sql', '0003_gap.sql'], 'migration version gap rejected'],
+    ['duplicate005', ['0001_initial.sql', '0001_duplicate.sql'], 'duplicate migration version rejected'],
+    ['start005', ['0002_initial.sql'], 'migration sequence starting at 0001 required'],
+];
+foreach ($invalidPlans as [$prefix, $names, $label]) {
+    $planDir = sys_get_temp_dir().'/kuyumcu-plan-'.bin2hex(random_bytes(8));
+    mkdir($planDir,0700);
+    foreach ($names as $name) {
+        copy($source.'/0001_initial.sql', $planDir.'/'.$name);
+    }
+    $planMigrator = new Migrator($db, $prefix);
+    rejects(fn() => $planMigrator->migrate($planDir), $label);
+    $schemaCheck = $db->prepare('SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME=?');
+    $schemaCheck->execute([$prefix.'_migration']);
+    check((int)$schemaCheck->fetchColumn() === 0, $label.' before migration metadata creation');
+    foreach (glob($planDir.'/*') ?: [] as $file) { unlink($file); }
+    rmdir($planDir);
+}
+
 $tmp = sys_get_temp_dir() . '/kuyumcu-' . bin2hex(random_bytes(8));
 mkdir($tmp, 0700);
 copy($dir . '/0001_initial.sql', $tmp . '/0001_initial.sql');
