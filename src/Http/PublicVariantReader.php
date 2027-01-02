@@ -55,6 +55,18 @@ final class PublicVariantReader
             $after=$decoded;
         }
 
+        // Parse every required projection dependency even when no Hub snapshot is ready.
+        $this->db->query("SELECT v.id,cp.category_id,cp.sku,cp.display_name,v.version,
+                hs.app_id,snap.token,hn.node_id,im.local_id,im.central_id,
+                tp.target_app_id,tp.distribution_version,tp.schema_version
+            FROM {$this->catalog}.canonical_variant v
+            JOIN {$this->catalog}.canonical_product cp ON cp.id=v.product_id
+            JOIN {$this->catalog}.hub_catalog_state hs ON hs.app_id=v.hub_app_id
+            JOIN {$this->catalog}.hub_catalog_snapshot snap ON snap.app_id=hs.app_id AND snap.token=hs.token
+            JOIN {$this->catalog}.hub_catalog_node hn ON hn.app_id=v.hub_app_id AND hn.token=v.hub_snapshot_token
+            JOIN {$this->catalog}.hub_catalog_identity_map im ON im.app_id=v.hub_app_id
+            JOIN {$this->catalog}.category_target_projection tp ON tp.central_category_id=im.central_id
+            LIMIT 0");
         $apps=$this->db->query("SELECT app_id FROM {$this->catalog}.hub_catalog_state WHERE phase='ready'")->fetchAll(PDO::FETCH_COLUMN);
         $terms=[];$appBindings=[];
         foreach(array_unique($apps) as $appValue){
