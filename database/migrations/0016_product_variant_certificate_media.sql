@@ -91,34 +91,13 @@ CREATE TABLE __PREFIX___erp.tenant_media_asset (
             OR (asset_kind = 'product_image' AND access_state IN ('private','pending_review')))
 ) ENGINE=InnoDB;
 
-ALTER TABLE __PREFIX___erp.product
-    ADD CONSTRAINT fk_product_variant
-        FOREIGN KEY (variant_id) REFERENCES __PREFIX___catalog.canonical_variant (id)
-        ON DELETE RESTRICT ON UPDATE RESTRICT;
-
 ALTER TABLE __PREFIX___erp.product_certificate
-    ADD CONSTRAINT fk_product_certificate_product
-        FOREIGN KEY (tenant_id,product_id) REFERENCES __PREFIX___erp.product (tenant_id,id)
-        ON DELETE RESTRICT ON UPDATE RESTRICT,
-    ADD CONSTRAINT fk_product_certificate_type
-        FOREIGN KEY (type_id) REFERENCES __PREFIX___catalog.certificate_type (id)
-        ON DELETE RESTRICT ON UPDATE RESTRICT,
     ADD CONSTRAINT fk_product_certificate_asset
         FOREIGN KEY (tenant_id,secure_asset_ref) REFERENCES __PREFIX___erp.tenant_media_asset (tenant_id,id)
         ON DELETE RESTRICT ON UPDATE RESTRICT;
 
-ALTER TABLE __PREFIX___erp.product_measurement
-    ADD CONSTRAINT fk_product_measurement_product
-        FOREIGN KEY (tenant_id,product_id) REFERENCES __PREFIX___erp.product (tenant_id,id)
-        ON DELETE RESTRICT ON UPDATE RESTRICT,
-    ADD CONSTRAINT fk_product_measurement_purity
-        FOREIGN KEY (purity_id) REFERENCES __PREFIX___catalog.purity (id)
-        ON DELETE RESTRICT ON UPDATE RESTRICT;
-
 ALTER TABLE __PREFIX___erp.product_media
-    ADD CONSTRAINT fk_product_media_product
-        FOREIGN KEY (tenant_id,product_id) REFERENCES __PREFIX___erp.product (tenant_id,id)
-        ON DELETE RESTRICT ON UPDATE RESTRICT,
+    DROP FOREIGN KEY fk_product_media_2,
     ADD CONSTRAINT fk_product_media_asset
         FOREIGN KEY (tenant_id,media_id) REFERENCES __PREFIX___erp.tenant_media_asset (tenant_id,id)
         ON DELETE RESTRICT ON UPDATE RESTRICT;
