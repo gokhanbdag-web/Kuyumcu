@@ -61,6 +61,10 @@ putenv('KUYUMCU_SUPPORT_ALLOW_LOCAL_TEST=1');
     (new Grants($root,'scope011'))->provisionProductMediaWriter('scope011_product_media',$mediaWriterPass,'%');
     putenv('KUYUMCU_PRODUCT_MEDIA_WRITER_USER=scope011_product_media');
     putenv('KUYUMCU_PRODUCT_MEDIA_WRITER_PASSWORD='.$mediaWriterPass);
+    $variantReaderPass=bin2hex(random_bytes(24));
+    (new Grants($root,'scope011'))->provisionPublicVariantReader('scope011_variant_reader',$variantReaderPass,'%');
+    putenv('KUYUMCU_PUBLIC_VARIANT_READER_USER=scope011_variant_reader');
+    putenv('KUYUMCU_PUBLIC_VARIANT_READER_PASSWORD='.$variantReaderPass);
     putenv('KUYUMCU_PRIVATE_MEDIA_ROOT='.$work.'/private-media');
     putenv('KUYUMCU_HTTP_DIAGNOSTICS=1');
     putenv('KUYUMCU_MFA_KEY_HEX='.bin2hex($key));
@@ -97,6 +101,13 @@ putenv('KUYUMCU_SUPPORT_ALLOW_LOCAL_TEST=1');
         $check($hit('/',200)['status']==='ready','root TLS ready and plaintext blocked');
         $hit('/health',200);
         $hit('/health',405,[],'x');
+        $variants=$hit('/api/v1/public/variants',200);
+        $check(($variants['items']??null)===[]&&array_key_exists('next_cursor',$variants),
+            'K14 public variants return an empty list when no signed selectable Hub variant exists');
+        $paged=$hit('/api/v1/public/variants?limit=10',200);
+        $check(($paged['items']??null)===[],'K14 public variants validate and accept bounded pagination');
+        $hit('/api/v1/public/variants?unknown=1',400);
+        $hit('/api/v1/public/variants',405,['Content-Type: application/json'],'{}');
         // A live PDO connection alone cannot detect a pre-upgrade column grant.
         foreach ([
             ['scope011_warehouse_reader','scope011_identity.device','SELECT (public_key)'],
