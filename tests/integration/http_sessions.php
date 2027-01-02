@@ -353,7 +353,9 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
     $transcriptMessageQuery->execute([$transcriptTicketBytes]);$transcriptMessage=$transcriptMessageQuery->fetchColumn();
     if(!is_string($transcriptMessage)||strlen($transcriptMessage)!==16)throw new RuntimeException('Support transcript test message missing');
     $transcriptPath='/api/v1/admin/support/tickets/'.$transcriptTicket['id'].'/messages';
-    $transcriptReasonHeader='X-Access-Reason-Digest: '.hash('sha256','approved support transcript review case 2027-01');
+    $transcriptReasonDigest=hash('sha256','approved support transcript review case 2027-01');
+    $transcriptReasonBytes=hex2bin($transcriptReasonDigest);
+    $transcriptReasonHeader='X-Access-Reason-Digest: '.$transcriptReasonDigest;
     $deniedTranscript=$hit($transcriptPath,403,['Authorization: Bearer '.$adminPair['access_token'],$transcriptReasonHeader],null,true,'127.0.0.11');
     $transcriptAudit=$root->prepare("SELECT COUNT(*) FROM scope011_ops.audit_event WHERE scope_ref=? AND action='support.transcript.message.read'");
     $transcriptAudit->execute([$transcriptMessage]);
@@ -377,6 +379,20 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
     $transcriptAudit->execute([$transcriptMessage]);
     $check((int)$transcriptAudit->fetchColumn()===1,
         'each decrypted support message has one access audit committed before response');
+    $envelopeQuery=$root->prepare('SELECT ciphertext,nonce,auth_tag,key_ref,wrapped_key FROM scope011_commerce.support_message WHERE id=?');
+    $envelopeQuery->execute([$transcriptMessage]);$auditEnvelope=$envelopeQuery->fetch(PDO::FETCH_ASSOC);
+    $envelopeAuditBytes="kuyumcu/support-envelope-audit/v1\0";
+    foreach(['ciphertext','nonce','auth_tag','key_ref','wrapped_key'] as $field){
+        $value=$auditEnvelope[$field]??'';
+        if(!is_string($value))throw new RuntimeException('Support envelope audit fixture is invalid');
+        $envelopeAuditBytes.=pack('N',strlen($value)).$value;
+    }
+    $envelopeAuditDigest=hash('sha256',$envelopeAuditBytes,true);
+    $expectedTranscriptAudit=hash('sha256',"kuyumcu/support-transcript/read/v2\0".$transcriptTicketBytes.$transcriptMessage.$admin.$transcriptReasonBytes.$envelopeAuditDigest,true);
+    $auditDigestQuery=$root->prepare("SELECT digest FROM scope011_ops.audit_event WHERE scope_ref=? AND actor_ref=? AND action='support.transcript.message.read' AND result='authorized'");
+    $auditDigestQuery->execute([$transcriptMessage,$admin]);$storedTranscriptAudit=$auditDigestQuery->fetchColumn();
+    $check(is_string($storedTranscriptAudit)&&hash_equals($expectedTranscriptAudit,$storedTranscriptAudit),
+        'transcript access audit binds ciphertext, nonce, tag, key reference and wrapped-key envelope');
     $hit($transcriptPath,401,['Authorization: Bearer '.$token,$transcriptReasonHeader],null,true,'127.0.0.14');
     $buyerPairForHold=$buyerLogin();
     $holdPayload=['purpose'=>'account','subject'=>'Legal hold test','initial_message'=>'Retention must pause while a legal hold is active'];
