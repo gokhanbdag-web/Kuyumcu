@@ -1,3 +1,23 @@
+# K06/60 — güncel tek oturumlu kabul kaydı · 02.01.2027
+
+**Güncel karar:** K06'nın kendi sonlu mimari tasarım ve izole prototip kapsamı PR #19 adayı üzerinde tamamlandı. Bu karar üretim dağıtımı veya tüm Kuyumcu programının bittiği anlamına gelmez. K06 kabul belgesi: [contracts/06-FINAL-ARCHITECTURE-ACCEPTANCE.md](contracts/06-FINAL-ARCHITECTURE-ACCEPTANCE.md).
+
+- Repo: `gokhanbdag-web/Kuyumcu`; PR #19: https://github.com/gokhanbdag-web/Kuyumcu/pull/19; branch: `session/k06-final-semantic-review`.
+- Kabul edilen aday: v0.3.7 — 179 tablo, 1.238 kolon, 386 FK, 115 unique, 71 CHECK, 468 secondary index; OpenAPI 118 operation, 115 path, 130 schema; 29 semantic invariant profile, 179/179 table mapping, 118/118 operation mapping.
+- A01–A13 tasarım/prototip sınırları bir arada değerlendirildi: veri modeli ve sahiplik, API sözleşme/selector/idempotency kuralları, finans ve ledger invariants, tek stok yazarı/offline lease, Windows WPF/SQLCipher/MSI prototipi, support/consent/KMS/legal-hold/transcript-read sınırı, PITR/backup fixture, SEO/public projection, tek KodPazar Hub mimarisi, source grant/capability, migration quarantine/cutover, device/fiscal evidence, exact-head CI.
+- Exact candidate source evidence commit: `41f996ef319ff6f134487c306b3c02faad624007`. Push 5/5 ve PR 5/5 workflow/job sonuçları başarılı; toplam 10/10 job. On ham logun tamamı incelendi; her birinde expected HEAD ve actual checkout HEAD eşleşti. Run IDs: Push specification `53263800247`, PHP/MariaDB `53263800240`, Session 06 `53263800248`; PR specification `53263804790`, PHP/MariaDB `53263804769`, Session 06 `53263804923`. PASS output lines are not unique test counts.
+- Source-right MariaDB fixture and the complete 179-table design fixture passed; native Windows WPF/encrypted SQLite and isolated signed MSI install/execute/uninstall/reinstall passed. PHP/MariaDB foundation 523 PASS and Hub contract 29 PASS per event.
+- PR #19 has since received the acceptance document and this handoff synchronization; the final documentation HEAD still requires its own exact-head Push/PR rerun. Then normal PR mergeability and exact Main CI are required before recording K06 as integrated/closed.
+- Later owners remain later owners, not false K06 blockers: live AWS account/IAM/key policy and key lifecycle; production provider/Google/Hub and physical fiscal hardware; complete runtime handlers for all API operations; production quote-to-ledger; customer/pilot and production signing; independent security assessment; immutable off-site recovery and measured RPO/RTO. K06 has not claimed any of these as completed.
+- Support transcript read and per-message pre-decryption audit are implemented on PR #19. Export is not implemented. `X-Access-Reason-Digest` is only an audit case-reference digest, not independent legal approval. Fake KMS transport tests do not prove live AWS access.
+- No production migration, live activation or deployment is claimed. K07 does not start before PR #19 is normally merged and exact Main CI succeeds. The 6 January full-project target remains the governing critical path; this K06 result is one project gate, not a claim that the whole project is complete.
+
+---
+
+# Historical handoff and earlier candidate records
+
+The dated records below are preserved for traceability. Their older status/counts and open-gate wording are historical and superseded by the 02.01.2027 finite acceptance record above and `contracts/06-FINAL-ARCHITECTURE-ACCEPTANCE.md`.
+
 # K06 handoff — 01.01.2027 · v0.3.7 candidate
 
 - Project/repository: Kuyumcu only — `gokhanbdag-web/Kuyumcu`. PR #19: https://github.com/gokhanbdag-web/Kuyumcu/pull/19. Branch: `session/k06-final-semantic-review`. Do not switch to QuintPrivate, Pazardayız or KodPazar; do not start K07.
