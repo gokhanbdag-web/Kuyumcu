@@ -69,7 +69,6 @@ final class PublicVariantReader
 
         $items=[];$scanAfter=$after;$exhausted=false;$batches=0;
         $batchSize=max(250,$limit+1);
-        $whereAfter=$scanAfter!==null?' AND v.id>?':'';
         $appFilter=implode(' OR ',$terms);
         $sql="SELECT v.id,v.hub_app_id,v.hub_category_node_id,im.central_id,tp.target_app_id,
                 cp.category_id,cp.sku,COALESCE(NULLIF(cp.display_name,''),cp.sku) AS name,v.version
@@ -90,13 +89,13 @@ final class PublicVariantReader
             JOIN {$this->catalog}.category_target_projection tp ON tp.central_category_id=im.central_id
                 AND tp.distribution_version=hs.revision AND tp.schema_version=v.hub_scope_revision
                 AND tp.state='active' AND ($appFilter)
-            WHERE v.hub_app_id IS NOT NULL AND v.hub_category_node_id IS NOT NULL".$whereAfter."
+            WHERE v.hub_app_id IS NOT NULL AND v.hub_category_node_id IS NOT NULL
+                AND (? IS NULL OR v.id>?)
             ORDER BY v.id LIMIT ".$batchSize;
 
         while(count($items)<=$limit&&$batches<20){
             $query=$this->db->prepare($sql);
-            $bindings=$appBindings;
-            if($scanAfter!==null)$bindings[]=$scanAfter;
+            $bindings=[...$appBindings,$scanAfter,$scanAfter];
             $query->execute($bindings);
             $rows=$query->fetchAll(PDO::FETCH_ASSOC);
             if(!$rows){$exhausted=true;break;}
@@ -122,9 +121,6 @@ final class PublicVariantReader
             }
             if(count($rows)<$batchSize){$exhausted=true;break;}
             if(count($items)>$limit)break;
-            $whereAfter=' AND v.id>?';
-            $sql=str_replace('WHERE v.hub_app_id IS NOT NULL AND v.hub_category_node_id IS NOT NULL',
-                'WHERE v.hub_app_id IS NOT NULL AND v.hub_category_node_id IS NOT NULL',$sql);
         }
         $hasMore=count($items)>$limit;
         if($hasMore)array_pop($items);
