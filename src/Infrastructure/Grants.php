@@ -487,6 +487,23 @@ final class Grants
             foreach($catalogTables as $table=>$columns){
                 $this->admin->exec("GRANT SELECT ($columns) ON $catalog.$table TO $account");
             }
+            $identity=chr(96).$this->prefix.'_identity'.chr(96);
+            $identityTables=[
+                'tenant'=>'id,status',
+                'branch'=>'tenant_id,id,status',
+                'staff'=>'tenant_id,id,status,auth_epoch',
+                'staff_branch'=>'tenant_id,staff_id,branch_id,status',
+                'device'=>'tenant_id,id,branch_id,public_key,epoch,status',
+                'verified_session'=>'*',
+                'staff_role'=>'tenant_id,staff_id,role_id,branch_id,valid_until',
+                'role'=>'tenant_id,id,version',
+                'role_permission'=>'tenant_id,role_id,permission_id,scope_kind',
+                'permission'=>'id,code'
+            ];
+            foreach($identityTables as $table=>$columns){
+                $privilege=$columns==='*'?'SELECT':"SELECT ($columns)";
+                $this->admin->exec("GRANT $privilege ON $identity.$table TO $account");
+            }
         }catch(\\Throwable $error){
             $this->admin->exec("DROP USER $account");
             throw $error;
