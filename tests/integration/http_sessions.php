@@ -177,10 +177,10 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,StaffRequestPro
     $root->prepare("INSERT INTO scope011_catalog.certificate_type(id,issuer_code,scheme,required_fields_version)
         VALUES (?,'fixture-issuer','assay-v1',1)")->execute([$certificateTypeId]);
 
-    $publicRows=$hit('/api/v1/public/variants',200);
+    $publicRows=$hit('/api/v1/public/variants',200,[],null,true,'127.0.0.17');
     $check(count($publicRows['items'])===1&&$publicRows['items'][0]['sku']==='HUB-K14-RING',
         'K14 public variant listing returns only the active signed Hub projection');
-    $publicPage=$hit('/api/v1/public/variants?limit=1',200);
+    $publicPage=$hit('/api/v1/public/variants?limit=1',200,[],null,true,'127.0.0.17');
     $check(count($publicPage['items'])===1&&$publicPage['next_cursor']===null,
         'K14 public variant keyset paging returns the last page without a false cursor');
 
