@@ -395,7 +395,7 @@ final class Grants
             foreach($tables as $table=>$privileges){
                 $this->admin->exec("GRANT $privileges ON $catalog.$table TO $account");
             }
-        } catch (\\Throwable $error) {
+        } catch (\Throwable $error) {
             $this->admin->exec("DROP USER $account");
             throw $error;
         }
