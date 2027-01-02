@@ -111,6 +111,11 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,StaffRequestPro
     $mediaPermission=random_bytes(16);
     sql($db,'INSERT INTO permission(id,code,resource,action) VALUES (?,?,?,?)',[$mediaPermission,'media.write','media','write']);
     sql($db,'INSERT INTO role_permission(tenant_id,role_id,permission_id,scope_kind) VALUES (?,?,?,?)',[$t,$role,$mediaPermission,'branch']);
+    foreach([['product.write','product','write'],['product.read','product','read']] as [$code,$resource,$action]){
+        $permissionId=random_bytes(16);
+        sql($db,'INSERT INTO permission(id,code,resource,action) VALUES (?,?,?,?)',[$permissionId,$code,$resource,$action]);
+        sql($db,'INSERT INTO role_permission(tenant_id,role_id,permission_id,scope_kind) VALUES (?,?,?,?)',[$t,$role,$permissionId,'branch']);
+    }
     $upload=function(string $kind,string $bytes,string $idem,int $status=201)use($hit,$branchUuid,$a,$sk):array {
         $timestamp=(string)time();
         $message=StaffRequestProof::canonicalMessage('POST','/api/v1/staff/media',$branchUuid,$timestamp,$idem,$bytes,$a,$kind);
