@@ -59,6 +59,8 @@ jobs:
           php -l index.php
           php -l bootstrap.php
           php -l src/Http/Kernel.php
+          php -l src/Http/ProductService.php
+          php -l src/Identity/StaffRequestProof.php
           php -l src/Catalog/HubCatalogIdentity.php
           php -l src/Catalog/CatalogProjectionWriter.php
           php -l src/Catalog/CatalogSync.php
@@ -86,6 +88,7 @@ jobs:
           php tests/integration/migrations.php
           php tests/integration/catalog_projection.php
           php -l src/Infrastructure/Connections.php
+          php -l src/Infrastructure/Grants.php
           php -l src/Infrastructure/Grants.php
           php -l src/Application/Runtime.php
           php -l tests/integration/isolation.php
