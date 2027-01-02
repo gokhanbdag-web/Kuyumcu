@@ -222,7 +222,7 @@ final class CatalogProjectionWriter
         $fields=[];$fieldByRemote=[];
         while($row=$fieldQuery->fetch(PDO::FETCH_ASSOC)){
             $node=self::positive($row['node_id']);$remote=self::positive($row['field_id']);
-            if(!isset($nodes[$node])||$nodes[$node]['scope']===null)throw new RuntimeException('Field is outside a selected category');
+            if(!isset($nodes[$node]))throw new RuntimeException('Field is outside the signed selected-category paths');
             $kind=$row['kind'];
             if(!in_array($kind,['text','enum'],true))throw new RuntimeException('Unsupported Hub attribute kind');
             $mandatory=(int)$row['mandatory'];$variation=(int)$row['variation'];
@@ -249,7 +249,7 @@ final class CatalogProjectionWriter
         $options=0;$optionDefinitions=[];
         while($row=$optionQuery->fetch(PDO::FETCH_ASSOC)){
             $node=self::positive($row['node_id']);$field=self::positive($row['field_id']);$remote=self::positive($row['option_id']);
-            if(!isset($nodes[$node])||$nodes[$node]['scope']===null||!isset($fieldByRemote[$field])||$fieldByRemote[$field]['kind']!=='enum')
+            if(!isset($nodes[$node])||!isset($fieldByRemote[$field])||$fieldByRemote[$field]['kind']!=='enum')
                 throw new RuntimeException('Hub option is outside an enum field');
             $title=self::title($row['title']);$release=self::positive($row['release_id']);
             $definition=[$title,$release];
