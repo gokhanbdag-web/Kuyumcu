@@ -48,6 +48,17 @@ final class Kernel
 
     public function handle(array $s): array
     {
+        // PHP-FPM may expose custom headers inconsistently across FastCGI pools;
+        // Nginx also supplies these exact values under application-scoped params.
+        foreach([
+            'HTTP_X_BRANCH_ID'=>'KUYUMCU_REQUEST_BRANCH',
+            'HTTP_X_DEVICE_TIMESTAMP'=>'KUYUMCU_DEVICE_TIMESTAMP',
+            'HTTP_X_DEVICE_PROOF'=>'KUYUMCU_DEVICE_PROOF',
+            'HTTP_X_ASSET_KIND'=>'KUYUMCU_ASSET_KIND',
+            'HTTP_IDEMPOTENCY_KEY'=>'KUYUMCU_IDEMPOTENCY_KEY'
+        ] as $header=>$parameter){
+            if(array_key_exists($parameter,$s))$s[$header]=$s[$parameter];
+        }
         $path=$s['REQUEST_URI'];
         $routePath=parse_url($path,PHP_URL_PATH);
         // Query strings are not part of any v1 route contract. Reject them
