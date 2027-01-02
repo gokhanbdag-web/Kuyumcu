@@ -115,9 +115,8 @@ ALTER TABLE __PREFIX___erp.product_media
         ON DELETE RESTRICT ON UPDATE RESTRICT;
 
 -- Product/media permissions exist as assignable branch entitlements, but are not granted by default.
-INSERT INTO __PREFIX___identity.permission (id,code,resource,action) VALUES
+INSERT IGNORE INTO __PREFIX___identity.permission (id,code,resource,action) VALUES
     (UNHEX('91a00000000080008000000000000001'),'product.read','product','read'),
     (UNHEX('91a00000000080008000000000000002'),'product.write','product','write'),
     (UNHEX('91a00000000080008000000000000003'),'product.media.write','product_media','write'),
     (UNHEX('91a00000000080008000000000000004'),'product.certificate.write','product_certificate','write')
-ON DUPLICATE KEY UPDATE id=VALUES(id);
