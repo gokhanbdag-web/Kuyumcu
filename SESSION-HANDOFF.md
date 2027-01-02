@@ -1,21 +1,30 @@
 # Kuyumcu — güncel oturum devri · 2 Ocak 2027
 
-## Main durumu
+## Doğrulanmış kimlik, izolasyon ve Hub önkoşulları
 
-- Güncel Main: `ce7e7151a125eb320cae31a4bd63dbf70ecff198`.
-- **K06/60 tamamlandı ve Main'e entegre edildi.** PR [#19](https://github.com/gokhanbdag-web/Kuyumcu/pull/19), merge SHA `831f25284e9a0ca5221368cfecc269fe2a6de116`. Post-merge Main CI 5/5 başarılı; beş ham iş günlüğünde actual checkout SHA ile merge SHA eşleşti.
-- **K07/60 tamamlandı ve Main'e entegre edildi.** PR [#20](https://github.com/gokhanbdag-web/Kuyumcu/pull/20), kaynak SHA `714d0da85af95598f3adb8c78bd8d61dcb013b41`, merge SHA `ce7e7151a125eb320cae31a4bd63dbf70ecff198`. Push CI 3/3 + PR CI 5/5; post-merge Main CI 3/3. Sekiz kaynak olayı ham loglarda expected/actual checkout SHA ile doğrulandı.
-- K07, migrasyon adlarının `0001` ile başlamasını ve sürümlerin benzersiz/ardışık olmasını zorunlu kılar. Başlangıç sürümü eksik, sıra boşluklu veya yinelenmişse metadata/DDL öncesinde reddedilir.
+K08–K13 uygulamalarının tamamı mevcut Main ağacındadır. K08'i yeniden açma veya aynı kimlik altyapısını tekrar yazma:
 
-## Sıradaki planlı aşama
+- **K08** PR [#9](https://github.com/gokhanbdag-web/Kuyumcu/pull/9), source `f7a06af30a11272f5680fa51842a2011afbe1eb4`, Main `9194da71e271b8dd09d30ecc8ce1d7ac0cbec706`, `accepted=true`. Push 2/2 + PR 2/2 + Main 4/4, 8/8 exact-head ham log.
+- **K09** PR [#10](https://github.com/gokhanbdag-web/Kuyumcu/pull/10), source `aa97ae63e99db05e01311a7a61e0f898a102bcb5`, Main `0ad429543f913e4cabea4f878c617f90d9a4e7b3`, teknik kapsam `accepted=true`. 8/8 exact-head CI; canlı authenticator, remote transport ve pilot kabulü ayrı.
+- **K10** PR [#11](https://github.com/gokhanbdag-web/Kuyumcu/pull/11), Main `7d830b280d9d4d261d77955bdba12dddf21d4489`; tenant/branch/warehouse/personnel izolasyonu uygulaması Main'de. Main'de specification + PHP/MariaDB + Session06 MariaDB/Windows işleri 5/5 başarılı.
+- **K11** PR [#12](https://github.com/gokhanbdag-web/Kuyumcu/pull/12), Main `eadae08102c55f69bc2bdce25e6755cfbea356c2`, `accepted=true`; 8/8 exact-head CI. Gerçek hukuki uzman, canlı sağlayıcı ve pilot kanıtları değildir.
+- **K12** PR [#13](https://github.com/gokhanbdag-web/Kuyumcu/pull/13), Main `258c1bdc186c46e282014b13d32daa563ee9f69b`, `accepted=true`; Push 3/3 + PR 3/3 + Main 5/5 = 11/11.
+- **K13** PR [#14](https://github.com/gokhanbdag-web/Kuyumcu/pull/14) ve teknik kabul kaydı [#15](https://github.com/gokhanbdag-web/Kuyumcu/pull/15), Main `8583550439199e3facf661c4510059f2abc81da7`, `accepted=true`; 11/11 exact-head CI.
 
-Kuyumcu sabit 60 oturumluk plana göre **K08 — Kimlik mimarisi** sıradadır. Bu devir anında K08 için açık branch veya PR yoktur; K08 henüz başlamamıştır. K09 MFA/cihaz kimliği daha sonra gelir; K08 kapsamına erkenden taşınmaz.
+## K06/K07 güncel Main
 
-## Program sınırları
+- Main HEAD: `ce7e7151a125eb320cae31a4bd63dbf70ecff198`.
+- K06 PR #19 merge `831f25284e9a0ca5221368cfecc269fe2a6de116`; Main CI 5/5.
+- K07 PR #20 source `714d0da85af95598f3adb8c78bd8d61dcb013b41`; Push 3/3 + PR 5/5; Main merge `ce7e7151a125eb320cae31a4bd63dbf70ecff198`; Main CI 3/3.
+- K07 migration scanner `0001`-başlangıçlı, benzersiz ve ardışık dört haneli sürüm gerektirir. Gap/duplicate/başlangıç sürümü eksik fixture'ları metadata/DDL öncesinde reddedilir.
 
-K06 mimari/prototip kabulü ve K07 migrasyon altyapısı, tüm Kuyumcu ürününün tamamlandığı anlamına gelmez. K51 KodPazar ve harici pazaryeri SDK entegrasyonu; K59 gerçek kuyumcu pilotu; K60 nihai kurtarma/dağıtım kabulü ayrı aşamalardır. WindowsProbe gerçek imzalı, dağıtılabilir ERP/POS istemcisi veya gerçek müşteri pilotu değildir. Canlı AWS hesabı, sağlayıcılar, mali cihaz, production quote-to-ledger, bağımsız güvenlik değerlendirmesi ve off-site DR kanıtları tamamlandı iddia edilmez.
+## Tek sonraki planlı kapsam: K14/60
 
-**Güvenlik sınırı:** üretim migrasyonu, canlı aktivasyon, gerçek sağlayıcı kullanımı veya dağıtım yapılmadı. 6 Ocak hedefi KodPazar + Kuyumcu teslimat odağıdır; tüm 60 oturumun kabul edildiği anlamına gelmez.
+`DEVELOPMENT-PLAN.md` K14 kapsamı ürün, varyasyon, sertifika ve medyadır. Branch `session/k14-product-variant-certificate-media` güncel Main ile aynı commit'te (`ce7e7151a125eb320cae31a4bd63dbf70ecff198`); ayrı K14 source değişikliği ve açık K14 PR'ı yok. K13'ün yetkili merkezi katalog ve KodPazar Hub authority sınırları korunarak K14 kapsamı gerçek kod ve pozitif/negatif testlerle ilerletilmeli.
+
+K51 tam Hub entegrasyonu, K59 pilot ve K60 final kabul daha sonraki kapılardır. WindowsProbe dağıtılabilir imzalı ERP/POS değildir. Gerçek AWS/IAM, provider/device, production quote-to-ledger, external pentest ve DR/RPO/RTO sentetik CI ile tamamlandı sayılamaz.
+
+6 Ocak hedefi KodPazar + Kuyumcu; Pazardayız bu kısa dönem hedefinin dışındadır. Üretim migrasyonu, canlı aktivasyon, credential veya deployment yapılmadı.
 
 ---
 
