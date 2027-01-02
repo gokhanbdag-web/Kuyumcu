@@ -479,7 +479,7 @@ final class Grants
                 'hub_catalog_state'=>'app_id,revision,token,phase',
                 'hub_catalog_snapshot'=>'app_id,token,revision',
                 'hub_catalog_node'=>'app_id,token,node_id,selectable,scope_revision',
-                'hub_catalog_identity_map'=>'app_id,entity_kind,remote_id,local_id,snapshot_token,source_revision,scope_revision,state',
+                'hub_catalog_identity_map'=>'app_id,entity_kind,remote_id,owner_remote_id,local_id,central_id,snapshot_token,source_revision,scope_revision,state',
                 'category_target_projection'=>'target_app_id,central_category_id,distribution_version,schema_version,state',
                 'purity'=>'id,metal_id,karat_theoretical,commercial_milyem',
                 'certificate_type'=>'id,issuer_code,scheme,required_fields_version'
