@@ -83,6 +83,13 @@ putenv('KUYUMCU_SUPPORT_ALLOW_LOCAL_TEST=1');
         if ($code!==$expected) {
             if (getenv('KUYUMCU_HTTP_DIAGNOSTICS')==='1') {
                 $outgoing=(string)curl_getinfo($curl,CURLINFO_HEADER_OUT);
+                $responseHeaderSize=(int)curl_getinfo($curl,CURLINFO_HEADER_SIZE);
+                $responseHeaders=substr((string)$reply,0,$responseHeaderSize);
+                foreach (explode("\r\n",$responseHeaders) as $observedLine) {
+                    if (preg_match('/^X-K14-Test-(Timestamp|Branch|Asset):/i',$observedLine)) {
+                        echo 'K14 Nginx parsed header: '.$observedLine.PHP_EOL;
+                    }
+                }
                 foreach (explode("\r\n",$outgoing) as $outgoingLine) {
                     if (preg_match('/^(X-Device-Timestamp|X-Branch-ID|X-Asset-Kind):/i',$outgoingLine)) {
                         echo 'K14 cURL sent header: '.$outgoingLine.PHP_EOL;
