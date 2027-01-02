@@ -3213,6 +3213,28 @@
       },
       "description": "Reads at most 100 messages for one support ticket. A current admin session, explicit support.transcript.read entitlement and a valid X-Access-Reason-Digest are required. Ticket/message locks serialize with retention. A per-message audit row binds actor, reason digest and exact ciphertext envelope and is committed before KMS decryption or plaintext response. Redacted messages return markers only; no export.",
       "summary": "Read an authorized support ticket transcript"
+    },
+    "uploadStaffProductMedia": {
+      "method": "POST",
+      "path": "/staff/media",
+      "tags": [
+        "staff"
+      ],
+      "summary": "upload Staff Product Media",
+      "permission": "media.write",
+      "security": [
+        {
+          "staff": []
+        }
+      ],
+      "actor": "authenticated staff principal bound to a currently verified registered device",
+      "scope": "tenant and branch derived from the verified staff session; binary object stored only below the private tenant media root",
+      "idempotency": "required Idempotency-Key is hashed and unique per tenant, staff and branch; replay returns the original asset only when the raw body and asset kind match",
+      "audit": "record uploader, tenant, branch, asset kind, digest, size and idempotency receipt without exposing storage object keys",
+      "failure": "deny missing device proof, stale session, absent media.write branch permission, cross-tenant access, MIME spoofing, oversized body and changed idempotency replay",
+      "profile": "identity.tenant-membership",
+      "request_schema": null,
+      "scope_binding": null
     }
   }
 }
