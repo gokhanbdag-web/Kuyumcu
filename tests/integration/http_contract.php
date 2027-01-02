@@ -6,8 +6,8 @@ function checkK12Response(string $path,string $method,int $code,string $headers,
 {
     static $apis=[];
     $buyerSupport=$path==='/api/v1/buyer/support/requests';
-    $v1Staff=in_array($path,['/api/v1/staff/products','/api/v1/staff/media'],true);
-    if ($buyerSupport||$v1Staff) {
+    $v1Api=in_array($path,['/api/v1/staff/products','/api/v1/staff/media','/api/v1/public/variants'],true);
+    if ($buyerSupport||$v1Api) {
         $api=$apis['v1']??=json_decode(file_get_contents(dirname(__DIR__,2).'/contracts/openapi-v1.json'),true,64,JSON_THROW_ON_ERROR);
         $key=$buyerSupport?'/buyer/support/requests':substr($path,7);
     } else {
@@ -50,5 +50,5 @@ function checkK12Response(string $path,string $method,int $code,string $headers,
             throw new RuntimeException("Invalid response field $field");
         }
     }
-    if (!$v1Staff && $code>=400 && isset($data['error']) && $data['error']!==$response['description']) throw new RuntimeException('Error contract mismatch');
+    if (!$v1Api && $code>=400 && isset($data['error']) && $data['error']!==$response['description']) throw new RuntimeException('Error contract mismatch');
 }
