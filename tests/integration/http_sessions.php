@@ -139,6 +139,86 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,StaffRequestPro
         $certificate['access_state']==='private','K14 certificate upload remains private PDF');
     $invalid=$upload('product_image','not-an-image','media-invalid-0001',422);
     $check(($invalid['error']??'')==='invalid_media','K14 media upload rejects content-type spoofing');
+
+    // Synthetic signed-Hub fixture for the real public-variant and tenant product flows.
+    $hubApp=9001;$hubNode=200;$hubToken=hash('sha256','k14-http-active-snapshot');
+    $categoryId=\\Kuyumcu\\Catalog\\HubCatalogIdentity::local($hubApp,'category',$hubNode);
+    $centralCategory=\\Kuyumcu\\Catalog\\HubCatalogIdentity::centralCategory($hubApp,$hubNode);
+    $targetApp=\\Kuyumcu\\Catalog\\HubCatalogIdentity::targetApp($hubApp);
+    $canonicalProduct=random_bytes(16);$variantId=random_bytes(16);
+    $metalId=random_bytes(16);$purityId=random_bytes(16);$certificateTypeId=random_bytes(16);
+    $root->prepare("INSERT INTO scope011_catalog.hub_catalog_state(app_id,revision,token,phase,touched_at)
+        VALUES (?,1,?,'ready',UTC_TIMESTAMP(6))")->execute([$hubApp,$hubToken]);
+    $manifest=json_encode(['target_app_id'=>$hubApp,'target_app_revision'=>1,'snapshot_token'=>$hubToken],JSON_THROW_ON_ERROR);
+    $root->prepare("INSERT INTO scope011_catalog.hub_catalog_snapshot(app_id,token,revision,manifest,imported_at)
+        VALUES (?,?,1,?,UTC_TIMESTAMP(6))")->execute([$hubApp,$hubToken,$manifest]);
+    $root->prepare("INSERT INTO scope011_catalog.hub_catalog_node
+        (app_id,token,node_id,parent_id,title,release_id,selectable,scope_revision)
+        VALUES (?,?,?,NULL,'Ring',1,1,1)")->execute([$hubApp,$hubToken,$hubNode]);
+    $root->prepare("INSERT INTO scope011_catalog.category(id,parent_id,code,name,version,state)
+        VALUES (?,NULL,?,'Ring',1,'active')")->execute([$categoryId,'k14-http-ring']);
+    $root->prepare("INSERT INTO scope011_catalog.canonical_product
+        (id,category_id,sku,brand,state,version,display_name)
+        VALUES (?,?,?,'Fixture brand','active',1,'Test Ring')")->execute([$canonicalProduct,$categoryId,'HUB-K14-RING']);
+    $root->prepare("INSERT INTO scope011_catalog.canonical_variant
+        (id,product_id,variant_key,version,hub_app_id,hub_snapshot_token,hub_category_node_id,hub_scope_revision)
+        VALUES (?,?, 'default',1,?,?,?,1)")->execute([$variantId,$canonicalProduct,$hubApp,$hubToken,$hubNode]);
+    $root->prepare("INSERT INTO scope011_catalog.hub_catalog_identity_map
+        (app_id,entity_kind,remote_id,owner_remote_id,local_id,central_id,snapshot_token,source_revision,scope_revision,state)
+        VALUES (?,'category',?,0,?,?,?,1,1,'active')")
+        ->execute([$hubApp,$hubNode,$categoryId,$centralCategory,$hubToken]);
+    $root->prepare("INSERT INTO scope011_catalog.category_target_projection
+        (target_app_id,central_category_id,parent_central_id,local_category_id,distribution_version,schema_version,digest,state)
+        VALUES (?,?,NULL,?,1,1,?,'active')")
+        ->execute([$targetApp,$centralCategory,$categoryId,hex2bin($hubToken)]);
+    $root->prepare("INSERT INTO scope011_catalog.metal(id,code,unit) VALUES (?,'gold','g')")->execute([$metalId]);
+    $root->prepare("INSERT INTO scope011_catalog.purity(id,metal_id,karat_theoretical,commercial_milyem)
+        VALUES (?,?,22.0000,916.0000)")->execute([$purityId,$metalId]);
+    $root->prepare("INSERT INTO scope011_catalog.certificate_type(id,issuer_code,scheme,required_fields_version)
+        VALUES (?,'fixture-issuer','assay-v1',1)")->execute([$certificateTypeId]);
+
+    $publicRows=$hit('/api/v1/public/variants',200);
+    $check(count($publicRows['items'])===1&&$publicRows['items'][0]['sku']==='HUB-K14-RING',
+        'K14 public variant listing returns only the active signed Hub projection');
+    $publicPage=$hit('/api/v1/public/variants?limit=1',200);
+    $check(count($publicPage['items'])===1&&$publicPage['next_cursor']===null,
+        'K14 public variant keyset paging returns the last page without a false cursor');
+
+    $variantUuid=substr(bin2hex($variantId),0,8).'-'.substr(bin2hex($variantId),8,4).'-'.substr(bin2hex($variantId),12,4).'-'.substr(bin2hex($variantId),16,4).'-'.substr(bin2hex($variantId),20,12);
+    $purityUuid=substr(bin2hex($purityId),0,8).'-'.substr(bin2hex($purityId),8,4).'-'.substr(bin2hex($purityId),12,4).'-'.substr(bin2hex($purityId),16,4).'-'.substr(bin2hex($purityId),20,12);
+    $certificateTypeUuid=substr(bin2hex($certificateTypeId),0,8).'-'.substr(bin2hex($certificateTypeId),8,4).'-'.substr(bin2hex($certificateTypeId),12,4).'-'.substr(bin2hex($certificateTypeId),16,4).'-'.substr(bin2hex($certificateTypeId),20,12);
+    $productBody=json_encode([
+        'variant_id'=>$variantUuid,'local_sku'=>'K14-HTTP-001','owner_kind'=>'owned',
+        'gross_g'=>'10.00000000','gemstone_ct'=>'1.00000000','other_g'=>'0.50000000',
+        'purity_id'=>$purityUuid,'actual_milyem'=>'916.0000',
+        'media_ids'=>[$uploaded['id']],
+        'certificates'=>[['type_id'=>$certificateTypeUuid,'number'=>'K14-CERT-001','media_id'=>$certificate['id']]]
+    ],JSON_THROW_ON_ERROR);
+    $productKey='product-create-0001';$productStamp=(string)time();
+    $productMessage=StaffRequestProof::canonicalMessage('POST','/api/v1/staff/products',$branchUuid,$productStamp,$productKey,$productBody,$a);
+    $productHeaders=['Content-Type: application/json','Authorization: Bearer '.$a,'X-Branch-ID: '.$branchUuid,
+        'X-Device-Timestamp: '.$productStamp,'Idempotency-Key: '.$productKey,
+        'X-Device-Proof: '.base64_encode(sodium_crypto_sign_detached($productMessage,$sk))];
+    $created=$hit('/api/v1/staff/products',200,$productHeaders,$productBody,true,'127.0.0.10');
+    $check(($created['state']??'')==='created'&&($created['version']??0)===1,
+        'K14 branch-authorized product create persists Hub variant, measurement, image and private certificate');
+    $replayedProduct=$hit('/api/v1/staff/products',200,$productHeaders,$productBody,true,'127.0.0.10');
+    $check($replayedProduct['id']===$created['id'],'K14 product create idempotency returns the original receipt');
+    $changedProductBody=str_replace('K14-HTTP-001','K14-HTTP-002',$productBody);
+    $changedProductMessage=StaffRequestProof::canonicalMessage('POST','/api/v1/staff/products',$branchUuid,$productStamp,$productKey,$changedProductBody,$a);
+    $changedProductHeaders=array_replace($productHeaders,['X-Device-Proof'=>base64_encode(sodium_crypto_sign_detached($changedProductMessage,$sk))]);
+    $productConflict=$hit('/api/v1/staff/products',409,$changedProductHeaders,$changedProductBody,true,'127.0.0.10');
+    $check(($productConflict['error']??'')==='idempotency_conflict','K14 product idempotency rejects changed payload under the same key');
+
+    $productListTarget='/api/v1/staff/products?limit=10';$listStamp=(string)time();
+    $listMessage=StaffRequestProof::canonicalMessage('GET',$productListTarget,$branchUuid,$listStamp,'','',$a);
+    $listHeaders=['Authorization: Bearer '.$a,'X-Branch-ID: '.$branchUuid,'X-Device-Timestamp: '.$listStamp,
+        'X-Device-Proof: '.base64_encode(sodium_crypto_sign_detached($listMessage,$sk))];
+    $productList=$hit($productListTarget,200,$listHeaders,null,true,'127.0.0.10');
+    $check(count($productList['items'])===1&&$productList['items'][0]['id']===$created['id']&&
+        $productList['items'][0]['net_g']==='9.30000000',
+        'K14 tenant product list reads back measured net weight and exact product identity');
+
     $stale=$getServer;$stale['HTTP_X_DEVICE_TIMESTAMP']=(string)(time()-600);
     $staleMessage=StaffRequestProof::canonicalMessage('GET',$target,$branchUuid,$stale['HTTP_X_DEVICE_TIMESTAMP'],'','',$a);
     $stale['HTTP_X_DEVICE_PROOF']=base64_encode(sodium_crypto_sign_detached($staleMessage,$sk));
