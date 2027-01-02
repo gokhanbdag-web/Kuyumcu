@@ -206,7 +206,12 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,StaffRequestPro
     $check($replayedProduct['id']===$created['id'],'K14 product create idempotency returns the original receipt');
     $changedProductBody=str_replace('K14-HTTP-001','K14-HTTP-002',$productBody);
     $changedProductMessage=StaffRequestProof::canonicalMessage('POST','/api/v1/staff/products',$branchUuid,$productStamp,$productKey,$changedProductBody,$a);
-    $changedProductHeaders=array_replace($productHeaders,['X-Device-Proof'=>base64_encode(sodium_crypto_sign_detached($changedProductMessage,$sk))]);
+    $changedProductHeaders=$productHeaders;
+    foreach($changedProductHeaders as $headerIndex=>$headerLine){
+        if(str_starts_with($headerLine,'X-Device-Proof: ')){
+            $changedProductHeaders[$headerIndex]='X-Device-Proof: '.base64_encode(sodium_crypto_sign_detached($changedProductMessage,$sk));
+        }
+    }
     $productConflict=$hit('/api/v1/staff/products',409,$changedProductHeaders,$changedProductBody,true,'127.0.0.10');
     $check(($productConflict['error']??'')==='idempotency_conflict','K14 product idempotency rejects changed payload under the same key');
 
