@@ -98,6 +98,11 @@ final class Connections
     {
         return $this->connect(Domain::Erp,'KUYUMCU_PRODUCT_SERVICE_');
     }
+    /** Independent identity reader used for product/media session and entitlement checks. */
+    public function productMediaIdentity(): PDO
+    {
+        return $this->connect(Domain::Identity,'KUYUMCU_PRODUCT_MEDIA_IDENTITY_');
+    }
     /** Dedicated insert/read-only account for tenant private media metadata. */
     public function productMediaWriter(): PDO
     {
