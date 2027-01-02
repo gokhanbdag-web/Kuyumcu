@@ -1,18 +1,31 @@
-## 01.01.2027 — K06 audited support transcript reader (v0.3.7 candidate)
+# K06/60 — güncel kabul ayrımı · 02.01.2027
 
-PR #19 adds `SupportTranscriptReader` and `GET /api/v1/admin/support/tickets/{id}/messages`:
-- Current admin-realm session plus explicit `support.transcript.read` entitlement; buyer/staff/anonymous and admins without that entitlement are denied.
-- Ticket/message row locks serialize the read decision with the retention worker. At most 100 messages are considered.
-- A 64-character `X-Access-Reason-Digest` is required. One per-message `audit_event` is committed before decryption or plaintext response; its digest binds actor, case-reason digest and exact ciphertext envelope, never message plaintext.
-- AWS KMS `Decrypt` consumes the same ticket/message/customer/purpose/schema EncryptionContext as creation. The local-test adapter is permitted only in disposable CI fixtures.
-- Redacted messages return a redacted marker without plaintext. File export is not included.
-- Dedicated transcript ops and identity DB accounts receive only the SELECT/INSERT and identity columns required for this route.
+**K06 sonlu tasarım/prototip kapsamı PR #19 v0.3.7 adayında tamamlandı.** A01–A13 kabul disposition, semantik kararlar ve exact-head log kanıtı [final architecture acceptance](06-FINAL-ARCHITECTURE-ACCEPTANCE.md) içinde kayıtlıdır. Current model: 179 tables / 1,238 columns / 386 FK / 115 unique / 71 CHECK / 468 indexes; OpenAPI 118 operations / 115 paths / 130 schemas.
 
-The OpenAPI candidate is **v0.3.7: 118 operations / 115 paths / 130 schemas**; physical model remains **179 tables / 1,238 columns / 386 FK / 115 unique / 71 CHECK / 468 indexes**. HTTP regressions cover missing entitlement, successful local envelope decryption, per-message audit, wrong realm, unknown ticket and retention-redacted transcript. The KMS provider's fake-transport test covers `Decrypt` separately.
+## K06 scope: completed on candidate
 
-**Verified implementation CI:** Implementation SHA `df0f16e996799767580f3fe8d09fba1bd420aaa7` passed exact-head Push and PR CI: PHP/MariaDB 523 PASS, Hub-contract 29 PASS and Specification 101 PASS per event. All expected and actual checkout SHAs matched. This documentation-only follow-up is subject to its own exact-head checks; no source code changed after the passing implementation run.
+- A01/A02: 29 invariant profile, 179/179 table and 118/118 operation mapping; explicit owner, actor, scope, idempotency, audit and fail-closed contract rules; selector binding and anonymous/public allow-list.
+- A03/A04: decimal/unit and immutable journal rules; captured-payment/own-order quote evidence; sole-writer stock, bounded allocations, offline lease epoch/cursor and replay/close boundaries.
+- A05: native Windows WPF + encrypted SQLite/SQLCipher/DPAPI probe and isolated signed test MSI installation lifecycle.
+- A06: typed buyer support, KMS adapter contract, retention and legal-hold serialization, admin transcript read, message-scoped audit before decrypt, redaction marker, least-privilege DB identities.
+- A07/A08: isolated MariaDB PITR/encrypted backup fixtures; G01–G12 public projection/SEO/consent contracts.
+- A09/A10/A11/A12: binding single-Hub/one-stock-writer architecture; source grant/capability distinction; migration identity/quarantine/cutover model; device/fiscal evidence and one-use retry contract.
+- A13: exact-head Push/PR evidence commit `41f996ef319ff6f134487c306b3c02faad624007`, six workflow runs, ten successful jobs and ten inspected raw logs with matching expected/actual source SHA.
 
-**Still open:** real AWS account, IAM role/key policy and short-lived credentials; key rotation/deletion, CloudTrail and backup purge; independent legal/retention approval; file export and export-specific audit; complete runtime authorization/state-transition proof for all operations; A09 final review; production signed quote-to-ledger; real provider/device integration; independent security review; immutable off-site recovery and measured RPO/RTO. K06 remains OPEN; K07 has not started. No merge, production migration, deployment or live activation.
+## Later-session delivery gates (not K06 blockers)
+
+These remain mandatory project work, but do not reopen the finite K06 design task: live AWS/IAM/KMS account and key lifecycle; transcript file export if/when required by product/legal policy; production route handlers and state transitions for all APIs; signed quote-to-ledger service; real KodPazar/Google/payment/shipping/bank/fiscal/ERP providers; actual hardware and customer pilot; production signing/updater; independent penetration/security assessment; immutable off-site backups, independent key custody and measured RPO/RTO. Their owners remain the numbered implementation/security/pilot/DR sessions cited in the final acceptance record.
+
+## Explicit limitations that remain true
+
+No live AWS account/key policy was used; fake-transport tests are not live KMS proof. Transcript read is implemented but file export is not. The caller-provided case-reason digest is not independent legal approval. MariaDB and Windows proofs are disposable/isolated technical prototypes, not production migrations or certifications. No production activation or deployment has occurred.
+
+PR #19 must pass its final documentation HEAD Push/PR CI, be merged normally, and pass exact Main CI before the K06 repository integration is recorded as closed. K07 does not start before that gate.
+
+---
+# Historical acceptance-gap snapshots
+
+Dated snapshots below record earlier candidates; their prior "K06 open" statements and pre-v0.3.7 counts are superseded by the current disposition above.
 
 ---
 ## 01.01.2027 — K06 support legal hold runtime increment (v0.3.6 candidate)
