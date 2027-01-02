@@ -19,7 +19,10 @@ listen = $listen
 pm = static
 pm.max_children = 3
 clear_env = yes
+catch_workers_output = yes
 php_admin_flag[display_errors] = off
+php_admin_flag[log_errors] = on
+php_admin_value[error_log] = $work/php-error.log
 EOF
 export KUYUMCU_DB_PORT="${KUYUMCU_DB_PORT:-3306}"
 for key in KUYUMCU_DB_PREFIX KUYUMCU_DB_HOST KUYUMCU_DB_PORT KUYUMCU_WAREHOUSE_READER_USER KUYUMCU_WAREHOUSE_READER_PASSWORD KUYUMCU_HTTP_USER KUYUMCU_HTTP_PASSWORD \
