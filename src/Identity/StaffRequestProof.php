@@ -79,8 +79,18 @@ final class StaffRequestProof
         if (!is_string($branchUuid)||($branch=self::branch($branchUuid))===null) return $this->reject('branch');
 
         $timestamp=$server['HTTP_X_DEVICE_TIMESTAMP']??'';
-        if (!is_string($timestamp)||!preg_match('/\A[0-9]{10}\z/D',$timestamp)||
-            abs(time()-(int)$timestamp)>self::MAX_CLOCK_SKEW) return $this->reject('timestamp');
+        $timestampValid=is_string($timestamp)&&preg_match('/\\A[0-9]{10}\\z/D',$timestamp)===1;
+        $clockSkew=$timestampValid?time()-(int)$timestamp:null;
+        if (!$timestampValid||abs((int)$clockSkew)>self::MAX_CLOCK_SKEW) {
+            if (getenv('KUYUMCU_HTTP_DIAGNOSTICS')==='1') {
+                error_log('K14 timestamp detail: present='.(array_key_exists('HTTP_X_DEVICE_TIMESTAMP',$server)?'1':'0').
+                    ' value='.json_encode($timestamp,JSON_THROW_ON_ERROR).
+                    ' bytes='.(is_string($timestamp)?strlen($timestamp):0).
+                    ' server_time='.time().
+                    ' skew='.($clockSkew===null?'invalid':(string)$clockSkew));
+            }
+            return $this->reject('timestamp');
+        }
 
         $idempotencyKey=$server['HTTP_IDEMPOTENCY_KEY']??'';
         if (!is_string($idempotencyKey)) return $this->reject('idempotency_type');
