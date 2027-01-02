@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAssertion};
+use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,StaffRequestProof,Totp,WebAuthnAssertion};
 
 (function()use($root,$db,$con,$hit,$check,$work,$stock,$t,$other,$b,$w,$id,$device,$sk,$key,$password,$token):void {
     $json=['Content-Type: application/json'];
@@ -82,6 +82,35 @@ use Kuyumcu\Identity\{Credentials,DeviceProof,Realm,SessionStore,Totp,WebAuthnAs
     $r=$first['refresh_token'];
     $read($r,404);
     $read($a,200);
+    $branchUuid=substr(bin2hex($b),0,8).'-'.substr(bin2hex($b),8,4).'-'.substr(bin2hex($b),12,4).'-'.substr(bin2hex($b),16,4).'-'.substr(bin2hex($b),20,12);
+    $target='/api/v1/staff/products?limit=10';
+    $stamp=(string)time();
+    $getMessage=StaffRequestProof::canonicalMessage('GET',$target,$branchUuid,$stamp,'','',$a);
+    $getServer=['REQUEST_METHOD'=>'GET','REQUEST_URI'=>$target,'HTTP_X_BRANCH_ID'=>$branchUuid,
+        'HTTP_X_DEVICE_TIMESTAMP'=>$stamp,'HTTP_AUTHORIZATION'=>'Bearer '.$a,
+        'HTTP_X_DEVICE_PROOF'=>base64_encode(sodium_crypto_sign_detached($getMessage,$sk))];
+    $requestProof=new StaffRequestProof($auth);
+    $verified=$requestProof->verify($getServer,'');
+    $check($verified?->id===$id,'K14 GET proof binds live staff session, device, branch and exact request target');
+    $changedTarget=$getServer;$changedTarget['REQUEST_URI']='/api/v1/staff/products?limit=11';
+    $check($requestProof->verify($changedTarget,'')===null,'K14 request proof rejects changed query string');
+    $stale=$getServer;$stale['HTTP_X_DEVICE_TIMESTAMP']=(string)(time()-600);
+    $staleMessage=StaffRequestProof::canonicalMessage('GET',$target,$branchUuid,$stale['HTTP_X_DEVICE_TIMESTAMP'],'','',$a);
+    $stale['HTTP_X_DEVICE_PROOF']=base64_encode(sodium_crypto_sign_detached($staleMessage,$sk));
+    $check($requestProof->verify($stale,'')===null,'K14 request proof rejects stale signed timestamps');
+    $postBody='{"request":"product-create-fixture"}';
+    $postKey='product-create-0001';
+    $postMessage=StaffRequestProof::canonicalMessage('POST','/api/v1/staff/products',$branchUuid,$stamp,$postKey,$postBody,$a);
+    $postServer=['REQUEST_METHOD'=>'POST','REQUEST_URI'=>'/api/v1/staff/products','HTTP_X_BRANCH_ID'=>$branchUuid,
+        'HTTP_X_DEVICE_TIMESTAMP'=>$stamp,'HTTP_IDEMPOTENCY_KEY'=>$postKey,'HTTP_AUTHORIZATION'=>'Bearer '.$a,
+        'HTTP_X_DEVICE_PROOF'=>base64_encode(sodium_crypto_sign_detached($postMessage,$sk))];
+    $verifiedPost=$requestProof->verify($postServer,$postBody);
+    $check($verifiedPost?->id===$id,'K14 POST proof binds raw body and idempotency key');
+    $check($requestProof->verify($postServer,$postBody.' ')===null,'K14 POST proof rejects altered body');
+    $changedKey=$postServer;$changedKey['HTTP_IDEMPOTENCY_KEY']='product-create-0002';
+    $check($requestProof->verify($changedKey,$postBody)===null,'K14 POST proof rejects changed idempotency key');
+    $missingKey=$postServer;unset($missingKey['HTTP_IDEMPOTENCY_KEY']);
+    $check($requestProof->verify($missingKey,$postBody)===null,'K14 POST proof requires an idempotency key');
     $post('staff/refresh',$proof($a),401);
     $post('buyer/refresh',['refresh_token'=>$r],401);
     $post('admin/refresh',['refresh_token'=>$r],401);
