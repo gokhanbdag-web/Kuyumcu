@@ -63,7 +63,7 @@ final class Kernel
         $auth=preg_match('~^/api/v1/auth/(buyer|staff|admin)/(login|mfa|refresh)$~D',$routePath,$route);
         if (!$stock&&!$auth&&!$buyerSupport&&!$supportLegalHold&&!$supportTranscript&&!$productRoute&&!in_array($routePath,['/','/health',self::EVENT],true)) return [404,['error'=>'not_found']];
         $method=($auth||$buyerSupport||$supportLegalHold||$path===self::EVENT)?'POST':'GET';
-        if ($s['REQUEST_METHOD']!==$method) {
+        if (!$productRoute && $s['REQUEST_METHOD']!==$method) {
             header("Allow: $method");
             if ($buyerSupport) return [405,['code'=>'method_not_allowed','message'=>'Only POST is supported','correlation_id'=>self::correlationId(),'retryable'=>false]];
             return [405,['error'=>'method_not_allowed']];
@@ -83,7 +83,7 @@ final class Kernel
                 $raw=file_get_contents('php://input',false,null,0,65537);
                 if (!is_string($raw)||strlen($raw)>65536) return [413,['error'=>'invalid_size']];
             }
-            $principal=(new \\Kuyumcu\\Identity\\StaffRequestProof($this->connections->httpAuth()))->verify($s,$raw);
+            $principal=(new \Kuyumcu\Identity\StaffRequestProof($this->connections->httpAuth()))->verify($s,$raw);
             if ($principal===null) return [401,['error'=>'unauthorized']];
             $branchHeader=$s['HTTP_X_BRANCH_ID']??'';
             if (!is_string($branchHeader)||!preg_match('/\\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\z/D',$branchHeader)) {
